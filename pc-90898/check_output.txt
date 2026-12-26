@@ -1,0 +1,39 @@
+========================================================================
+PC-90898 EXACT RATIONAL / INTEGER CERTIFICATE VERIFIER
+Directional Facilitated Exclusion Process on T_N^d (d >= 2)
+========================================================================
+[PASS P01] 3D hypercube cascade on T_4^3 at rho=3/4 (K=48): 12 legal jumps -> Lambda_4^(3)
+[PASS P02] 3D hypercube cascade on T_4^3 at sharp rho=7/8 (K=56): 20 legal jumps -> Lambda_4^(3)
+[PASS P03] 4D hypercube cascade on T_4^4: rho=3/4 (K=192, 24 jumps) & sharp rho=15/16 (K=240, 48 jumps) -> Lambda_4^(4)
+[PASS P04] Closedness of Lambda_N^(d) (even N) and Lambda_N^(d,odd) (odd N) verified for 7 (d,N) pairs
+[PASS P05] Exact 2^2-cube persistent-occupancy invariant & M_0(xi) <= M_0(eta) verified on all 512 (T_3^2) + 65536 (T_4^2) states
+[PASS P06] Odd-N parity obstruction ({N-1,0}^2 subset H_2^odd) & exact Bernoulli probabilities verified
+[PASS P07] Exact line-based characterization of Sigma_N^abs verified exhaustively on T_3^2 (512) and T_4^2 (65536)
+[PASS P08] Sharp K_max^abs(N, d) = N^d - ceil(N/2)^d verified exhaustively on T_3^2, T_4^2 and constructively up to T_5^3
+[PASS P09] Exact 1D transfer-matrix identity p_abs^(1)(N,rho) = rho^N + Tr(T_rho^N) & rho=2/3 crossover verified over Q
+[PASS P10] Exact rational inequality nu_rho^N(Sigma_N^abs) < (p_abs^(1)(N,rho))^N verified on T_3^2 and T_4^2
+[PASS P11] Exact reversibility & zero-transience theorem verified on T_3^2 (all K=1..8: tr=0, act_rev=True)
+[PASS P12] Complete T_4^2 decomposition (K=1..15) & sharp structural transition at K=12 (rho=3/4) verified
+[PASS P13] Exact Q expected transience time on T_4^2 at K=12 (32 transient orbits): E_unif in (11.68, 11.69), max in (12.21, 12.22)
+[PASS P14] Exact Q expected transience times on T_4^2 for K=8..12 verified: E_12 > E_8 > E_10 > E_11 > E_9
+[PASS P15] Exact NESS on Sigma_{4,14}: pi=(2/13,3/13,3/13,4/13,1/13), pi_max/pi_min=3, current J=4/13
+[PASS P16] Non-reversibility of 2D Sigma_{4,13} vs exact reversibility of 1D E_{N,K} (N=4,5,6) verified
+[PASS P17] Exact rational constants gamma_{d,rho} and c_{d,rho} of Theorem 1(b) verified in [3/4, 1-2^{-d}) for d=3,4,5
+[PASS P18] Exact Conditional Reduction set inclusion D_4 cap Sigma_4^rec = empty verified (256 states in D_4, all transient)
+[PASS N01] Adversarial: K=57 > 56 on T_4^3 exceeds |T_4^3 \ H_3| = 56, so Lambda_4^(3) is empty in Sigma_{4,57}
+[PASS N02] Adversarial: 2D-slice H_2 has |T_4^3 \ H_2|=48 < 49, failing for rho > 3/4 where H_3 succeeds
+[PASS N03] Adversarial: naive {0,2}^2 is NOT closed on T_5^2 (legal jump (4,0)->(0,0) facilitated by (3,0))
+[PASS N04] Adversarial: Lambda_3^(2,odd) at K=5 is completely unreachable from all 125 states in O_{{2,0}^2}
+[PASS N05] Adversarial: isotropic facilitation violates 2^2-cube persistence (directionality is essential)
+[PASS N06] Adversarial: Sigma_{3,6}^abs and Sigma_{4,13}^abs are strictly empty above K_max^abs
+[PASS N07] Adversarial: horizontal-only absorbing state on T_4^2 has legal vertical jump (all d axes required)
+[PASS N08] Adversarial: uniform measure fails stationarity on Sigma_{4,14} (uQ[0]=-8/15, uQ[1]=8/15)
+[PASS N09] Adversarial: detailed balance fails on Sigma_{4,14} (pi_0 Q_{0,1} = 4/13 != 0 = pi_1 Q_{1,0})
+[PASS N10] Adversarial: +1/1000 perturbation to K=12 hitting-time vector caught by exact Q residual
+[PASS N11] Adversarial: irreversibility on T_4^2 (K=2) confirmed (fwd=True, bwd=False; N=3 is unique)
+[PASS N12] Adversarial: ballistic light-cone bound 4*r_N(t) < N strictly blocks t >= N/(96*d*e)
+========================================================================
+SUMMARY: 18/18 positive certificates PASSED, 12/12 adversarial negative controls PASSED
+Elapsed: 12478.610 ms
+ALL CHECKS PASSED (ZERO FLOATING-POINT ARITHMETIC IN PASS/FAIL LOGIC)
+========================================================================
