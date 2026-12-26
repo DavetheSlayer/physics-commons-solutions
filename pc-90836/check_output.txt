@@ -1,0 +1,33 @@
+[PASS] P1: Theorem 1 two-site operator inequality (n0+n1-2n0n1) - (b0^dag b1 + h.c.) >= 0 (exact 4x4 LDL^T PSD)
+[PASS] P2: Theorem 1 exact particle-hole conjugation on 2x2 torus & coherent-state identity (16x16 exact U_ph conjugation + exact rational identity)
+[PASS] P3: Theorem 1 ferromagnetic cone C_FM(R): H_{V,mu_ph} >= 0 with |0...0>, |1...1> exact ground states (certified for (K1,K2)=(-2,0) and (-3,-1/2))
+[PASS] P4: Theorem 2 hard-core hopping graph connectedness on T_3^2 (all N=0..9) and T_4^2 (N=1,2,3) (exact BFS matches C(L^2, N) in every sector)
+[PASS] P5: Theorem 2 exact T_2^2 (N=2, K1=2) Perron-Frobenius ground state, <b_0^dag b_x> > 0, n(0) > n(k!=0) (E0=-4, corr=['1/2', '1/3', '1/3', '1/6'], n(0)=4/3)
+[PASS] P6: Theorem 2 exact 16x16 two-copy Bell-basis sign-problem obstruction (H_hop off-diag in {0,-1}; V_int has -1/2 and +1/2 where H_hop=0)
+[PASS] P7: Theorem 3 O(3) orientation obstruction (K>=0) & R=sqrt(2) RP cone (K1 >= 2|K2|) (unique M=diag(1,1,-1))
+[PASS] P8: Theorem 3 exact 32x32 5-site star bounds: 8a <= sqrt(6)/2 and 8a + 4d <= 3/2 (exact 32x32 rational LDL^T PSD)
+[PASS] P9: Theorem 3 exact 2-site dimer variational bound e_0(V) <= -1 - (2+K1)^2/192 (exact rational identity verified across 5 couplings)
+[PASS] P10: Theorem 3 exact double commutator c_k formula & K=-2 Heisenberg cancellation (exact 4x4 matrix commutator identities)
+[PASS] P11: Theorem 3 pure-rational ODLRO at V=0 and nearest-neighbour K1 in [0, 1/10] (m0^2(0,0)>=0.008281, m0^2(1/10,0)>=0.001749)
+[PASS] P12: Theorem 3 pure-rational beyond-NN ODLRO on 0 <= K1 <= 3/50, |K2| <= K1/2 (m0^2(1/20,1/40)>=0.001534, m0^2(3/50,3/100)>=0.000168)
+[PASS] P13: Theorem 4 exact S^z double commutator & diagonal attraction gradient identity (exact 4x4 matrix identities)
+[PASS] P14: Theorem 4 pure-rational checkerboard/Neel LRO for K1 >= 5, -K1/2 <= K2 <= 0 (I_Neel<=1.422283, m_Neel^2(5)>=0.001126)
+[PASS] P15: Theorem 5 exact Bratteli-Robinson n0[H,n0]=b0^dag b1, f-sum rule, and LSM twist identity (exact 4x4 operator identities)
+[PASS] P16: Theorem 6 dimension sensitivity: 1D infrared integral diverges (> 20/21 on [2^-12, 1]) vs 2D convergence (1D lower bound >= 0.9524 (diverges as ln(1/eps)))
+[PASS-NEG] N1: Tampered two-site bound (2 -> 5/2) fails PSD
+[PASS-NEG] N2: Tampered particle-hole axis V_tot/4 fails conjugation
+[PASS-NEG] N3: Tampered FM cone K1=-1 fails H >= 0 (not phase separated)
+[PASS-NEG] N4: Bell basis without i on |e-> produces +1 off-diagonal hopping entry
+[PASS-NEG] N5: Two-copy +1/2 entry on |e+,e-> <-> |e-,e+> is invariant under all local phase gauges
+[PASS-NEG] N6: Tampered RP cone (K1,K2)=(1,1) fails W_hat(0) >= 0
+[PASS-NEG] N7: Tampered 5-site star bound 8a+4d <= 7/5 fails PSD
+[PASS-NEG] N8: Tampered 5-site star bound (8a)^2 <= 5/4 fails PSD
+[PASS-NEG] N9: ODLRO certificate correctly rejects K1=1/2 (margin < 0) (margin=-0.029321)
+[PASS-NEG] N10: Neel certificate correctly rejects K1=2 (margin < 0) (margin=-0.143504)
+[PASS-NEG] N11: 1D infrared lower bound exceeds 1/4 (2D ODLRO proof cannot falsely fire in 1D)
+[PASS-NEG] N12: Tampered sqrt(6) upper bound fails s^2 >= 6
+------------------------------------------------------------------------
+Positive checks: 16/16
+Negative controls: 12/12
+Elapsed: 1.13s
+ALL_CHECKS_PASSED
