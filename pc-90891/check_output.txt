@@ -1,0 +1,34 @@
+=== PC-90891 EXACT RATIONAL/INTEGER CERTIFICATE VERIFIER ===
+Positive certificates:
+  [PASS] P01: All 4 plaquette corners commute identically (TR conjugates, TL/BL/BR invariant) for S3, D4, A4
+  [PASS] P02: Exact GSD verified: Z2:4, Z3:9, S3:8, D4:22, A4:14
+  [PASS] P03: Sharp dichotomy certified: Z2/Z3 (0,0,Delta=2); S3(3,10), D4(6,18), A4(8,34) (Delta=1)
+  [PASS] P04: 1x2 torus (1296 states) exact match: GSD=8, d1p=3, d1s=10, d2p_adj=35, Tr(A0A1)=49
+  [PASS] P05: R_N=1 (Z2,Z3); strict 1 < R_2 < R_3 < R_inf for S3(3456/1393->8/3), D4(->11/5), A4(->7/2)
+  [PASS] P06: Non-commuting fractions exact (S3:1/2, D4:3/8, A4:2/3) and [L^g_a, A_s]!=0 for all g!=e in S3
+  [PASS] P07: Exact d2p_adj certified: Z2=4, Z3=18, S3=35, D4=142, A4=148
+  [PASS] P08: Exact N=2 Arrhenius constants: S3(sgn)=140/3, S3(E)=8960/111, Z2=8, D4(1D)=781/14
+  [PASS] P09: Pointwise operator inequality |Q - I_x otimes O_x|^2 <= (1-B0)(1-B1) verified on all 1296 configs
+  [PASS] P10: Zero single-edge transitions between 0-defect (1,1) and 1-defect (1,0)/(0,1) certified
+  [PASS] P11: Exact rational GNS Dirichlet form identity verified at q=1/2, 1/3, 1/5 with zero error
+  [PASS] P12: Exact rational depolarizing identity verified (dx=3, dr=2): LHS = RHS = 34478/5
+  [PASS] P13: Local Glauber-Davies bound |G|^2 e^{-4b}/(9(1+e^{4b})) >= |G|^2/18 e^{-8b} and detailed balance certified
+  [PASS] P14: Exact 36x36 S3 3-cycle operator certified: DP11=DP10=0, Tr(P_ab D^2)=(0,0,4,6)
+  [PASS] P15: Exact rational S3 1x1 bound ((2q+3q^2)(8+13q+15q^2))/(7+17q+30q^2+45/2 q^3+27/2 q^4) ~ (16/7)q certified
+  [PASS] P16: Cor 45 exponent chasm certified for S3: beta=1 > 3954561777664 (mu_1 >= 3884, vs Arrhenius 2)
+  [PASS] P17: Simply-connected 6-edge S3 patch certified: R_open=1, Z_open = 6^4 (e^beta + 5)^2
+  [PASS] P18: Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact > 0.56)
+Adversarial negative controls:
+  [PASS] N01: Wrong all-L^g star orientation breaks B_p commutation (rejected)
+  [PASS] N02: Naive commuting-pair formula gives 3 != 8 for S3 (rejected)
+  [PASS] N03: Claim Delta(H_N)=2 for S3 refuted by d1p=3, d1s=10 at Delta E=1 (rejected)
+  [PASS] N04: False torus factorization R_2(S3)=1 refuted (actual 3456/1393, rejected)
+  [PASS] N05: False [L^g, A_s]=0 for transposition g in S3 refuted (rejected)
+  [PASS] N06: False lower-bound exponent C_G = 1 < 2 contradicted by (140/3)q^2 < q at q=1/100 (rejected)
+  [PASS] N07: Claimed single-edge jump (1,1) <-> (1,0) does not exist (rejected)
+  [PASS] N08: Trivial character yields Var_GS = 0 (invalid test observable, rejected)
+  [PASS] N09: Wrong sign detailed balance ghat(-om) = e^{+beta om} ghat(om) refuted (rejected)
+  [PASS] N10: False claim gap(H_1x1, S3)=1 refuted at q=1/4 (exact upper bound 1430/2309 < 1, rejected)
+  [PASS] N11: Non-conjugation-invariant |c1><c1| fails (O otimes I - I otimes O) P_GS = 0 (rejected)
+  [PASS] N12: False claim R_open(S3) > 1 on simply-connected patch refuted (R_open = 1, rejected)
+SUMMARY: 18/18 positive certificates passed, 12/12 adversarial negative controls rejected in 12537.109 ms (exact rational/integer arithmetic, zero floats in checks).
