@@ -1,0 +1,33 @@
+=== PC-90845 Exact Rational Certificate Verifier ===
+Positive certificate suite (16 checks):
+  [PASS] P01: c_1=1/8, kappa_1=3/256, recurrence matches closed form for m=1..40
+  [PASS] P02: 64(2m+1)^2 m^3 - (16m^2-1)^2(m+1) = 96m^3+32m^2-m-1 >= 126 > 0 for m=1..199
+  [PASS] P03: 0.012562285 < kappa < 0.012562286 and 0.9328 < (3/256)/kappa < 0.9329 (M=250)
+  [PASS] P04: 3D ball self-energy = 3/5, E[|z1-z2|] = 18/35 exact
+  [PASS] P05: C_stab = 6*sqrt(6*pi)/(5*sqrt(7)) in (1.9691, 1.9692); R_opt < ell/4 for all N >= 6
+  [PASS] P06: e^pi > 23 (certified via Taylor) => h_ell(0,0)*ell < -88/23 < 0
+  [PASS] P07: 2x2 Coulomb matrix PSD & W_q = t(|r+|^2 - |r-|^2) >= -t|r-|^2 verified
+  [PASS] P08: Single-mode variational energy equals -a^2/(b + 2(a^2/b)N^2 S^2) < 0
+  [PASS] P09: Exact rescaling sqrt(n) d^(-5/2) = n^2 * n^(-1/4) * (sqrt(n) d)^(-5/2) ~ r_s^(1/2)
+  [PASS] P10: P*Q >= omega^2/16 & P+Q >= omega/2 verified (equality at single pole, strict for 2-pole)
+  [PASS] P11: (u+v)^3 - (u-v)^3 = 3 q^2 u^2 + q^6/4 & m2^2 <= m1*m3, S_N^2 >= q^6/(8 m3) verified
+  [PASS] P12: Exact N(N-1)-N(S-1)=N^2-NS and bilayer omega_pm^2 = omega_q^2(1 +/- e^{-qd}) verified
+  [PASS] P13: One-layer displacement quadratic optimum <= -omega_q e^{-2qd}/(8(1+delta)^{3/2}) verified
+  [PASS] P14: Squeezing e^{2 theta_pm} = (1 +/- t)^{-1/2} equalizes P_q, Q_q coeffs to sqrt(1+t)+sqrt(1-t)-2 < 0
+  [PASS] P15: Inverse squeezing: c_+ < 0 (unconditional), c_- > 0 (needs L2), sum = (omega_q/2)(2-sqrt(1+t)-sqrt(1-t))
+  [PASS] P16: Strict plasmon mode bracket t^2/4 < 2 - sqrt(1+t) - sqrt(1-t) < t^2 verified
+Adversarial negative-control suite (12 checks):
+  [PASS] N01: REJECTED (c_1 must be positive)
+  [PASS] N02: REJECTED (kappa strictly exceeds 3/256)
+  [PASS] N03: REJECTED (kappa exceeds 0.012562285)
+  [PASS] N04: REJECTED (E[|z1-z2|] is 18/35, not 1/2)
+  [PASS] N05: REJECTED (G_ell + (2pi/ell^2)|z| fails to cancel background delta(z))
+  [PASS] N06: REJECTED (C_stab > 1.9691 > 1.9605)
+  [PASS] N07: REJECTED (Violates Cauchy-Schwarz m1^2 <= m0*m2)
+  [PASS] N08: REJECTED (Violates Cauchy-Schwarz m2^2 <= m1*m3)
+  [PASS] N09: REJECTED (Wrong squeezing parameter fails to equalize P_q and Q_q)
+  [PASS] N10: REJECTED (Inverse-squeezing minus-mode coeff is strictly positive)
+  [PASS] N11: REJECTED (r_s^2 scales as n^(-1), not n^(-1/4))
+  [PASS] N12: REJECTED (t >= 1 gives non-positive eigenvalue 1 - t <= 0)
+Summary: 16/16 positive passed, 12/12 negative controls rejected in 0.114s
+ALL_CHECKS_PASSED

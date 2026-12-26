@@ -1,0 +1,560 @@
+# PC-90845: Rigorous Partial Progress on the Asymptotic Attraction Between Two Distant 2D Electron Layers
+
+**Problem:** Physics Commons PC-90845 (Issue #6882) -- *Two distant electron layers: prove or disprove that their attraction is $-\kappa\sqrt{n}\,d^{-5/2}$ at every density*.
+
+**Scope of this work.** This document establishes **five unconditional, self-contained theorems** (Theorems 1--5) for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, together with an **Exact Conditional Reduction Theorem** (Theorem 6) that separates the remaining open problem into exact minimal analytical inputs for Milestone 1 (the upper bound $\limsup_{d\to\infty} d^{5/2} e^+(d) \le -\kappa\sqrt{n}$) and Milestone 2 / the sharp lower bound ($\liminf_{d\to\infty} d^{5/2} e^-(d) \ge -\kappa\sqrt{n}$). Every lemma, constant, and inequality is proved from first principles, and every algebraic identity and rational bound is independently verified in exact rational arithmetic by `verify_certificate.py` (`16/16` positive checks and `12/12` adversarial negative controls).
+
+---
+
+## 0. Exact Model and Notation
+
+We work in Hartree atomic units ($\hbar = m = e = 1$). Fix a density $n > 0$, particle number $N \in \mathbb{N}$ per layer, and interlayer separation $d > 0$. Set $\ell := (N/n)^{1/2}$ so that $N/\ell^2 = n$, let $\mathbb{T}_\ell := (\mathbb{R}/\ell\mathbb{Z})^2$ be the flat 2D square torus of side length $\ell$, and let $\Lambda_\ell^* := \frac{2\pi}{\ell}\mathbb{Z}^2$ be its reciprocal lattice. Define the zero-mode-omitted periodic intralayer and interlayer Coulomb potentials:
+$$
+v_\ell(x) = \frac{1}{\ell^2}\sum_{q \in \Lambda_\ell^* \setminus \{0\}} \frac{2\pi}{|q|}\,e^{iq\cdot x}, \qquad
+w_{\ell,d}(x) = \frac{1}{\ell^2}\sum_{q \in \Lambda_\ell^* \setminus \{0\}} \frac{2\pi}{|q|}\,e^{-|q|d}\,e^{iq\cdot x}.
+$$
+We write $\hat{v}(q) := 2\pi/|q|$ and $\hat{w}_d(q) := (2\pi/|q|)e^{-|q|d}$ for $q \neq 0$.
+
+The single-layer Hamiltonian on $\mathcal{H}_N := L^2_{\mathrm{asym}}((\mathbb{T}_\ell \times \{\uparrow,\downarrow\})^N)$ is
+$$
+H_N = T^{(x)} + V^{(x)} := -\frac{1}{2}\sum_{i=1}^N \Delta_{x_i} + \sum_{1 \le i < j \le N} v_\ell(x_i - x_j),
+$$
+defined via its closed, semibounded quadratic form (proved semibounded explicitly in Theorem 2 below). The coupled two-layer Hamiltonian on $\mathcal{H}_N \otimes \mathcal{H}_N$ (antisymmetric separately in $x_1,\dots,x_N$ and in $y_1,\dots,y_N$, with no interlayer tunnelling and unrestricted spin) is
+$$
+H_N(d) = H_0 + W_{N,d}, \qquad H_0 := H_N^{(x)} + H_N^{(y)}, \qquad W_{N,d} := \sum_{i,j=1}^N w_{\ell,d}(x_i - y_j).
+$$
+Let $E_N := \inf \sigma(H_N)$ and $E_N(d) := \inf \sigma(H_N(d))$, and define at fixed $n > 0$ and $d > 0$:
+$$
+e^+(d) := \limsup_{N\to\infty}\frac{E_N(d) - 2E_N}{\ell^2}, \qquad
+e^-(d) := \liminf_{N\to\infty}\frac{E_N(d) - 2E_N}{\ell^2}.
+$$
+For $q \in \Lambda_\ell^* \setminus \{0\}$, define the layer density operators and collective in-phase ($+$) and out-of-phase ($-$) density operators:
+$$
+\rho_q^{(x)} := \sum_{i=1}^N e^{-iq\cdot x_i}, \qquad \rho_q^{(y)} := \sum_{j=1}^N e^{-iq\cdot y_j}, \qquad \rho_q^\pm := \frac{1}{\sqrt{2}}\left(\rho_q^{(x)} \pm \rho_q^{(y)}\right).
+$$
+Note that $(\rho_q^{(\alpha)})^\dagger = \rho_{-q}^{(\alpha)}$ and $[\rho_q^{(\alpha)}, \rho_{q'}^{(\beta)}] = 0$ for all $q, q', \alpha, \beta$. The interlayer interaction has the exact Fourier representation
+$$
+W_{N,d} = \frac{1}{\ell^2}\sum_{q \neq 0} \hat{w}_d(q)\, \rho_q^{(x)}\rho_{-q}^{(y)}
+= \frac{1}{2\ell^2}\sum_{q \neq 0} \hat{w}_d(q)\left(|\rho_q^+|^2 - |\rho_q^-|^2\right),
+$$
+where $|A|^2 := A^\dagger A$. We also define the 2D plasmon frequencies
+$$
+\omega_q := \sqrt{2\pi n |q|}, \qquad \omega_\pm(q) := \omega_q \sqrt{1 \pm e^{-|q|d}} = \sqrt{2\pi n |q|\,(1 \pm e^{-|q|d})}.
+$$
+Finally, the target universal constant is
+$$
+\kappa := \frac{1}{2\sqrt{2\pi}}\int_0^\infty x^{3/2}\left[2 - \sqrt{1 + e^{-x}} - \sqrt{1 - e^{-x}}\right] dx.
+$$
+
+---
+
+## Theorem 1: Exact Hypergeometric Series, Certified Rational Brackets, and Plasmon Integral Equivalence for $\kappa$
+
+**Theorem 1.** *Let $\kappa$ be defined as above. Then:*
+
+1. *(Exact positive-term series)* *For every integer $m \ge 1$, define*
+   $$
+   c_m := -\binom{1/2}{2m} = \frac{(4m-3)!!}{(2m)!\,2^{2m}} = \frac{(4m)!}{2^{4m}(4m-1)\,((2m)!)^2} > 0,
+   $$
+   *which satisfies $c_1 = 1/8$ and the exact recurrence*
+   $$
+   c_{m+1} = c_m\,\frac{(4m-1)(4m+1)}{4(2m+1)(2m+2)} \qquad (m \ge 1).
+   $$
+   *Then $\kappa$ admits the absolutely convergent positive-term series*
+   $$
+   \kappa = \frac{3}{32}\sum_{m=1}^\infty \frac{c_m}{m^{5/2}},
+   $$
+   *whose $m=1$ term is exactly the single-displacement constant $\kappa_1 := \frac{3}{32} c_1 = \frac{3}{256} = 0.01171875$.*
+
+2. *(Monotonicity and exact tail bound)* *The sequence $b_m := c_m m^{3/2}$ is strictly decreasing for all $m \ge 1$. Consequently, for every integer $M \ge 1$,*
+   $$
+   0 < \kappa - \frac{3}{32}\sum_{m=1}^M \frac{c_m}{m^{5/2}} \le \frac{c_{M+1}(M+1)^{3/2}}{32\,M^3}.
+   $$
+
+3. *(Certified rational bracket)* *Evaluating the series at $M = 250$ in exact rational arithmetic yields*
+   $$
+   \frac{12562285}{10^9} < \kappa < \frac{12562286}{10^9} \qquad (\text{i.e., } \kappa = 0.012562285\ldots),
+   $$
+   *and hence $0.9328 < \kappa_1/\kappa < 0.9329$.*
+
+4. *(Exact 2D plasmon integral and finite-torus convergence)* *For every $n > 0$ and $d > 0$,*
+   $$
+   \int_{\mathbb{R}^2}\frac{d^2q}{(2\pi)^2}\,\frac{1}{2}\left(\omega_+(q) + \omega_-(q) - 2\omega_q\right) = -\kappa\sqrt{n}\,d^{-5/2},
+   $$
+   *and the finite-torus Riemann sum satisfies*
+   $$
+   \lim_{\ell\to\infty}\frac{1}{2\ell^2}\sum_{q \in \Lambda_\ell^* \setminus \{0\}} \left(\omega_+(q) + \omega_-(q) - 2\omega_q\right) = -\kappa\sqrt{n}\,d^{-5/2}.
+   $$
+
+### Proof of Theorem 1
+
+*(1) Series representation.* For $t \in [0, 1)$, the binomial series $(1 \pm t)^{1/2} = \sum_{k=0}^\infty \binom{1/2}{k} (\pm t)^k$ converges absolutely. Averaging the two signs cancels all odd powers:
+$$
+\sqrt{1+t} + \sqrt{1-t} = 2\sum_{m=0}^\infty \binom{1/2}{2m} t^{2m} = 2 - 2\sum_{m=1}^\infty c_m t^{2m},
+$$
+where $c_m = -\binom{1/2}{2m}$. For $m \ge 1$,
+$$
+\binom{1/2}{2m} = \frac{\frac{1}{2}\left(-\frac{1}{2}\right)\left(-\frac{3}{2}\right)\cdots\left(\frac{1}{2} - 2m + 1\right)}{(2m)!}
+= -\frac{1\cdot 3\cdot 5 \cdots (4m-3)}{2^{2m}(2m)!} = -\frac{(4m-3)!!}{2^{2m}(2m)!} < 0,
+$$
+so $c_m > 0$ for all $m \ge 1$, with $c_1 = \frac{1}{2^2 \cdot 2!} = \frac{1}{8}$. Multiplying numerator and denominator by $(4m-1)(4m)!! = (4m-1)\cdot 2^{2m}(2m)!$ gives $c_m = \frac{(4m)!}{2^{4m}(4m-1)((2m)!)^2}$. Taking the ratio $c_{m+1}/c_m$ yields
+$$
+\frac{c_{m+1}}{c_m} = \frac{(4m-1)(4m+1)}{2^2(2m+1)(2m+2)} = \frac{(4m-1)(4m+1)}{4(2m+1)(2m+2)}.
+$$
+Substituting $t = e^{-x}$ for $x > 0$, we have $2 - \sqrt{1+e^{-x}} - \sqrt{1-e^{-x}} = 2\sum_{m=1}^\infty c_m e^{-2mx}$, a series of strictly positive measurable functions on $(0,\infty)$. By the Tonelli monotone convergence theorem, we may integrate term by term:
+$$
+\int_0^\infty x^{3/2} e^{-2mx}\,dx = \frac{\Gamma(5/2)}{(2m)^{5/2}} = \frac{\frac{3}{4}\sqrt{\pi}}{4\sqrt{2}\,m^{5/2}} = \frac{3\sqrt{\pi}}{16\sqrt{2}\,m^{5/2}}.
+$$
+Multiplying by $\frac{2}{2\sqrt{2\pi}} = \frac{1}{\sqrt{2\pi}}$ gives
+$$
+\kappa = \frac{1}{\sqrt{2\pi}}\sum_{m=1}^\infty c_m \frac{3\sqrt{\pi}}{16\sqrt{2}\,m^{5/2}} = \frac{3}{32}\sum_{m=1}^\infty \frac{c_m}{m^{5/2}}.
+$$
+For $m=1$, $\kappa_1 = \frac{3}{32}\cdot\frac{1}{8} = \frac{3}{256}$.
+
+*(2) Strict monotonicity of $b_m = c_m m^{3/2}$ and tail bound.* For every integer $m \ge 1$, $b_{m+1} < b_m$ is equivalent (since $b_m > 0$) to $(c_{m+1}/c_m)^2 ((m+1)/m)^3 < 1$. Substituting the recurrence:
+$$
+\left(\frac{(4m-1)(4m+1)}{4(2m+1)(2m+2)}\right)^2 \frac{(m+1)^3}{m^3}
+= \frac{(16m^2 - 1)^2 (m+1)}{64(2m+1)^2 m^3}.
+$$
+Computing the exact polynomial difference between denominator and numerator:
+$$
+64(2m+1)^2 m^3 - (16m^2 - 1)^2(m+1)
+= (256m^5 + 256m^4 + 64m^3) - (256m^5 + 256m^4 - 32m^3 - 32m^2 + m + 1)
+= 96m^3 + 32m^2 - m - 1.
+$$
+For every $m \ge 1$, $96m^3 + 32m^2 - m - 1 \ge 96 + 32 - 1 - 1 = 126 > 0$. Hence $b_{m+1} < b_m$ for all $m \ge 1$. Consequently, for any $M \ge 1$,
+$$
+\sum_{m=M+1}^\infty \frac{c_m}{m^{5/2}} = \sum_{m=M+1}^\infty \frac{b_m}{m^4}
+\le b_{M+1}\sum_{m=M+1}^\infty \frac{1}{m^4}
+\le b_{M+1}\int_M^\infty \frac{dx}{x^4} = \frac{b_{M+1}}{3M^3}.
+$$
+Multiplying by $3/32$ gives $0 < \kappa - \frac{3}{32}\sum_{m=1}^M \frac{c_m}{m^{5/2}} \le \frac{c_{M+1}(M+1)^{3/2}}{32\,M^3}$.
+
+*(3) Certified rational bracket.* For each $m \in \{1,\dots,250\}$, using exact integer square roots $s_m := \lfloor 10^{12}\sqrt{m} \rfloor$ satisfying $s_m \le 10^{12}\sqrt{m} < s_m + 1$, we obtain exact rational lower and upper bounds on $m^{-5/2} = m^{-2}/\sqrt{m}$ and on $(M+1)^{3/2}$ in pure `Fraction` arithmetic. Summing for $M = 250$ (verified in `verify_certificate.py`, check `P03`) proves $\frac{12562285}{10^9} < \kappa < \frac{12562286}{10^9}$ and $0.9328 < \kappa_1/\kappa < 0.9329$.
+
+*(4) Plasmon integral and Riemann-sum limit.* Writing $q$ in polar coordinates ($d^2q = |q|\,d|q|\,d\theta$) and substituting $x = |q|d$:
+$$
+\int_{\mathbb{R}^2}\frac{d^2q}{(2\pi)^2}\,\frac{1}{2}\left(\omega_+(q)+\omega_-(q)-2\omega_q\right)
+= \frac{2\pi}{(2\pi)^2}\cdot\frac{\sqrt{2\pi n}}{2}\int_0^\infty |q|^{3/2}\left(\sqrt{1+e^{-|q|d}}+\sqrt{1-e^{-|q|d}}-2\right)d|q|
+= -\kappa\sqrt{n}\,d^{-5/2}.
+$$
+For fixed $d > 0$, the integrand $F_d(q) := \frac{1}{2}(\omega_+(q)+\omega_-(q)-2\omega_q)$ is continuous on $\mathbb{R}^2$, vanishes at $q=0$ (as $O(|q|^{1/2})$), and satisfies $|F_d(q)| \le C_d |q|^{1/2} e^{-2|q|d}$ for $|q|d \ge 1$ (since $0 \le 2 - \sqrt{1+t} - \sqrt{1-t} \le t^2$ for $t \in [0,1]$). Thus $F_d$ is continuous and dominated by an integrable radially decreasing function on $\mathbb{R}^2$, so the lattice Riemann sum $\frac{1}{\ell^2}\sum_{q \in \Lambda_\ell^* \setminus \{0\}} F_d(q)$ converges to $\int_{\mathbb{R}^2}\frac{d^2q}{(2\pi)^2} F_d(q) = -\kappa\sqrt{n}\,d^{-5/2}$ as $\ell \to \infty$. $\blacksquare$
+
+---
+
+## Theorem 2: Exact Superharmonic 3D-Ball Onsager Stability and Uniform Kinetic-Energy Control
+
+**Theorem 2.** *Let $n > 0$, $N \in \mathbb{N}$, $\ell = (N/n)^{1/2}$, and $d > 0$. Define the periodic 3D electrostatic Green's function on $\mathbb{T}_\ell \times \mathbb{R}$,*
+$$
+G_\ell(x, z) := \frac{1}{\ell^2}\sum_{q \in \Lambda_\ell^* \setminus \{0\}} \frac{2\pi}{|q|}\,e^{-|q||z|}\,e^{iq\cdot x},
+$$
+*and for any radius $R \in (0, \ell/4)$, let $\eta_R(u) := \frac{3}{4\pi R^3}\mathbf{1}_{|u| \le R}$ be the uniform probability density on the 3D ball $B_R \subset \mathbb{T}_\ell \times \mathbb{R}$. Define the non-negative smeared electrostatic field energies*
+$$
+\mathcal{E}_R^{(x)} := \frac{1}{2\ell^2}\sum_{q \neq 0}\int_{-\infty}^\infty \frac{dk_z}{2\pi}\,\frac{4\pi}{|q|^2 + k_z^2}\left|\hat{\eta}_R\!\left(\sqrt{|q|^2 + k_z^2}\right)\right|^2 \left|\rho_q^{(x)}\right|^2 \ge 0,
+$$
+$$
+\mathcal{E}_R(x, y; d) := \frac{1}{2\ell^2}\sum_{q \neq 0}\int_{-\infty}^\infty \frac{dk_z}{2\pi}\,\frac{4\pi}{|q|^2 + k_z^2}\left|\hat{\eta}_R\!\left(\sqrt{|q|^2 + k_z^2}\right)\right|^2 \left|\rho_q^{(x)} + e^{-ik_z d}\rho_q^{(y)}\right|^2 \ge 0.
+$$
+*Then:*
+
+1. *(Exact single-layer Onsager inequality)* *For every $R \in (0, \ell/4)$ and every configuration $(x_1,\dots,x_N) \in \mathbb{T}_\ell^N$,*
+   $$
+   V^{(x)} \ge \mathcal{E}_R^{(x)} - \frac{3N}{5R} - \frac{18\pi}{35}\,n N R.
+   $$
+   *In particular, for every $N \ge 6$ (choosing $R_{\mathrm{opt}} = \sqrt{\frac{7}{6\pi n}} < \ell/4$),*
+   $$
+   \frac{E_N}{N} \ge \frac{\inf V^{(x)}}{N} \ge -C_{\mathrm{stab}}\sqrt{n}, \qquad C_{\mathrm{stab}} := \frac{6\sqrt{6\pi}}{5\sqrt{7}} \in (1.9691,\, 1.9692).
+   $$
+
+2. *(Exact bilayer Onsager inequality with zero interlayer error)* *For every $R \in (0, \min(\ell/4, d/2))$ and every configuration $(x_1,\dots,x_N; y_1,\dots,y_N) \in \mathbb{T}_\ell^{2N}$,*
+   $$
+   V_{\mathrm{tot}}(d) := V^{(x)} + V^{(y)} + W_{N,d} \ge \mathcal{E}_R(x, y; d) - \frac{6N}{5R} - \frac{36\pi}{35}\,n N R.
+   $$
+   *In particular, for every $N \ge 6$ and $d \ge \sqrt{\frac{14}{3\pi n}}$,*
+   $$
+   \frac{E_N(d)}{N} \ge -2 C_{\mathrm{stab}}\sqrt{n}.
+   $$
+
+3. *(Uniform kinetic-energy and fluctuation bounds)* *For any single-layer ground state $\psi_0$ of $H_N$ and any bilayer ground state $\Psi_d$ of $H_N(d)$ (with $N \ge 6$ and $d \ge \sqrt{\frac{14}{3\pi n}}$),*
+   $$
+   \frac{\langle \psi_0, T^{(x)} \psi_0 \rangle}{N} \le \frac{E_N^{\mathrm{FS}}}{N} + C_{\mathrm{stab}}\sqrt{n}, \qquad
+   \frac{\langle \Psi_d, (T^{(x)} + T^{(y)} + \mathcal{E}_{R_{\mathrm{opt}}}(x,y;d)) \Psi_d \rangle}{N} \le 2\frac{E_N^{\mathrm{FS}}}{N} + 2 C_{\mathrm{stab}}\sqrt{n},
+   $$
+   *where $E_N^{\mathrm{FS}}$ is the kinetic energy of the spin-unpolarized plane-wave Fermi-sea Slater determinant on $\mathbb{T}_\ell$, satisfying $\lim_{N\to\infty} E_N^{\mathrm{FS}}/N = \frac{\pi n}{2}$.*
+
+*(Remark: $C_{\mathrm{stab}} \approx 1.96917$ is within $0.44\%$ of the exact 2D triangular Wigner crystal Madelung constant $1.96051\ldots$)*
+
+### Proof of Theorem 2
+
+**Step 1 (Superharmonic shift of $G_\ell$).** In the sense of distributions on $\mathbb{T}_\ell \times \mathbb{R}$, $-\partial_z^2 e^{-|q||z|} = (2|q|\delta(z) - |q|^2)e^{-|q||z|}$, so
+$$
+-\Delta_{x,z} G_\ell(x, z) = \frac{1}{\ell^2}\sum_{q \neq 0} \frac{2\pi}{|q|}\left(|q|^2 + 2|q|\delta(z) - |q|^2\right) e^{-|q||z|} e^{iq\cdot x}
+= 4\pi\,\delta(z)\left(\delta_{\mathbb{T}_\ell}(x) - \frac{1}{\ell^2}\right).
+$$
+Since $\partial_z^2 |z| = 2\delta(z)$, the shifted Green's function
+$$
+\widetilde{G}_\ell(x, z) := G_\ell(x, z) - \frac{2\pi}{\ell^2}|z|
+$$
+satisfies $-\Delta_{x,z}\widetilde{G}_\ell(x,z) = 4\pi\,\delta_{\mathbb{T}_\ell}(x)\delta(z) \ge 0$ globally on $\mathbb{T}_\ell \times \mathbb{R}$. Hence $\widetilde{G}_\ell$ is globally superharmonic on $\mathbb{T}_\ell \times \mathbb{R}$, and its regular part $\widetilde{h}_\ell(x, z) := \widetilde{G}_\ell(x, z) - (|x|^2 + z^2)^{-1/2}$ is harmonic on $(-\ell/2, \ell/2)^2 \times \mathbb{R}$.
+
+**Step 2 (Exact 3D ball integrals).** Let $u_1 = (x_1, z_1)$ and $u_2 = (x_2, z_2)$ be independent uniform random points in the 3D ball $B_R$ of radius $R$.
+- *Self-energy:* The Newtonian potential inside a uniform 3D ball of radius $R$ and unit charge is $\Phi_R(r) = (3R^2 - r^2)/(2R^3)$, so
+  $$
+  \frac{1}{2}\iint_{B_R \times B_R} \frac{\eta_R(u_1)\eta_R(u_2)}{|u_1 - u_2|}\,du_1\,du_2
+  = \frac{1}{2}\int_0^R \frac{3R^2 - r^2}{2R^3}\cdot\frac{3r^2}{R^3}\,dr = \frac{3}{5R}.
+  $$
+- *Vertical $z$-marginal expectation:* By rescaling $z = R s$, the marginal density of $s = z/R$ on $[-1, 1]$ is $p(s) = \frac{3}{4}(1 - s^2)$. For $s \in [-1, 1]$,
+  $$
+  \int_{-1}^s p(t)\,dt = \frac{1}{4}(2 + 3s - s^3), \qquad \int_{-1}^s t\,p(t)\,dt = -\frac{3}{16}(1 - s^2)^2.
+  $$
+  Hence
+  $$
+  \mathbb{E}[|z_1 - z_2|] = 2R\int_{-1}^1 p(s)\left[\frac{s}{4}(2 + 3s - s^3) + \frac{3}{16}(1 - s^2)^2\right] ds
+  = \frac{3R}{2}\left[\frac{1}{4}\int_{-1}^1(3s^2 - 4s^4 + s^6)\,ds + \frac{3}{16}\int_{-1}^1 (1-s^2)^3\,ds\right]
+  = \frac{3R}{2}\left(\frac{6}{35} + \frac{6}{35}\right) = \frac{18}{35}R.
+  $$
+- *Disjoint-layer vertical expectation:* When $R \le d/2$, we have $|z_1 - z_2| \le 2R \le d$, so $|d + z_1 - z_2| = d + z_1 - z_2$ identically; since $\mathbb{E}[z_1] = \mathbb{E}[z_2] = 0$, $\mathbb{E}[|d + z_1 - z_2|] = d$.
+
+**Step 3 (Negativity of the 2D square Madelung constant $h_\ell(0,0)$).** Using $\frac{1}{|r|} = \frac{1}{\sqrt{\pi}}\int_0^\infty t^{-1/2} e^{-t|r|^2}\,dt$ and Poisson summation on $\mathbb{Z}^2$ with $\theta_3(s) := \sum_{k\in\mathbb{Z}} e^{-\pi k^2 s} = s^{-1/2}\theta_3(1/s)$, the regular part $h_\ell(0,0) = \widetilde{h}_\ell(0,0) = \lim_{x\to 0}(v_\ell(x) - 1/|x|)$ equals
+$$
+h_\ell(0,0) = \frac{1}{\ell}\left[\int_1^\infty \frac{\theta_3(s)^2 - 1}{\sqrt{s}}\,ds - \int_1^\infty \frac{ds}{s^{3/2}} + \int_0^1 \frac{\theta_3(s)^2 - s^{-1} - 1}{\sqrt{s}}\,ds\right]
+= \frac{2}{\ell}\left(\int_1^\infty \frac{\theta_3(u)^2 - 1}{\sqrt{u}}\,du - 2\right),
+$$
+where the second equality substitutes $s = 1/u$ in the $(0,1)$ integral and uses $\theta_3(1/u)^2 = u\,\theta_3(u)^2$. For all $u \ge 1$,
+$$
+\theta_3(u) - 1 = 2\sum_{k=1}^\infty e^{-\pi k^2 u} \le 2\sum_{k=1}^\infty e^{-\pi k u} = \frac{2e^{-\pi u}}{1 - e^{-\pi u}} \le \frac{2e^{-\pi u}}{1 - e^{-\pi}}.
+$$
+Since $e^\pi > 23$, $1 - e^{-\pi} > \frac{22}{23}$ and $\theta_3(u) + 1 \le 2 + \frac{46}{22} e^{-\pi} < \frac{5}{2}$, whence $\theta_3(u)^2 - 1 \le 6 e^{-\pi u}$ for all $u \ge 1$. Therefore
+$$
+\int_1^\infty \frac{\theta_3(u)^2 - 1}{\sqrt{u}}\,du \le 6\int_1^\infty e^{-\pi u}\,du = \frac{6}{\pi e^\pi} < \frac{6}{3\cdot 23} = \frac{2}{23},
+$$
+and consequently $h_\ell(0,0) < \frac{2}{\ell}(\frac{2}{23} - 2) = -\frac{88}{23\ell} < 0$.
+
+**Step 4 (Assembling the Onsager bound).** Let $R \in (0, \min(\ell/4, d/2))$. Because $2R < \ell/2$, the ball $B_{2R}(0,0)$ embeds isometrically in $(-\ell/2,\ell/2)^2 \times \mathbb{R}$. By the superharmonic mean-value inequality $(\eta_R * \eta_R * \widetilde{G}_\ell)(x,z) \le \widetilde{G}_\ell(x,z)$ and the harmonic mean-value property $(\eta_R * \eta_R * \widetilde{h}_\ell)(0,0) = \widetilde{h}_\ell(0,0) = h_\ell(0,0) < 0$:
+1. *Diagonal ($i=j$, same layer):*
+   $$
+   \frac{1}{2}(\eta_R * \eta_R * G_\ell)(0,0) = \frac{3}{5R} + \frac{1}{2}h_\ell(0,0) + \frac{\pi}{\ell^2}\cdot\frac{18}{35}R < \frac{3}{5R} + \frac{18\pi}{35\ell^2}R.
+   $$
+2. *Intralayer off-diagonal ($i \neq j$, same layer):*
+   $$
+   (\eta_R * \eta_R * G_\ell)(x_i - x_j, 0) = (\eta_R * \eta_R * \widetilde{G}_\ell)(x_i - x_j, 0) + \frac{2\pi}{\ell^2}\cdot\frac{18}{35}R \le v_\ell(x_i - x_j) + \frac{36\pi}{35\ell^2}R.
+   $$
+3. *Interlayer ($i, j$, different layers):* Since $R \le d/2$, $\mathbb{E}[|d + z_1 - z_2|] = d$, so
+   $$
+   (\eta_R * \eta_R * G_\ell)(x_i - y_j, d) = (\eta_R * \eta_R * \widetilde{G}_\ell)(x_i - y_j, d) + \frac{2\pi}{\ell^2}d \le \widetilde{G}_\ell(x_i - y_j, d) + \frac{2\pi}{\ell^2}d = w_{\ell,d}(x_i - y_j).
+   $$
+
+Expanding $\mathcal{E}_R(x,y;d) = \frac{1}{2}\iint \mu_R(r)\mu_R(r')G_\ell(r-r')\,dr\,dr'$ for $\mu_R(x,z) = \sum_i \eta_R(x-x_i,z) + \sum_j \eta_R(x-y_j,z-d)$ and summing the three contributions gives
+$$
+0 \le \mathcal{E}_R(x,y;d) \le V_{\mathrm{tot}}(d) + 2N\left(\frac{3}{5R} + \frac{18\pi}{35\ell^2}R\right) + 2\binom{N}{2}\frac{36\pi}{35\ell^2}R
+= V_{\mathrm{tot}}(d) + \frac{6N}{5R} + \frac{36\pi}{35}\,n N R,
+$$
+using $N + 2\binom{N}{2} = N^2$ and $N/\ell^2 = n$. The single-layer bound follows identically by omitting layer $y$. Optimizing $f(R) = \frac{3}{5R} + \frac{18\pi}{35} n R$ at $R_{\mathrm{opt}} = \sqrt{\frac{7}{6\pi n}}$ yields $f(R_{\mathrm{opt}}) = \frac{6\sqrt{6\pi}}{5\sqrt{7}}\sqrt{n} = C_{\mathrm{stab}}\sqrt{n}$. The constraint $R_{\mathrm{opt}} < \ell/4$ holds iff $N = n\ell^2 > \frac{112}{6\pi} \approx 5.94$, i.e., for all $N \ge 6$; and $R_{\mathrm{opt}} \le d/2$ holds iff $d \ge \sqrt{\frac{14}{3\pi n}}$.
+
+**Step 5 (Kinetic-energy upper bound).** For a spin-unpolarized plane-wave Slater determinant $\Psi_{\mathrm{FS}}$ occupying the $N$ lowest momentum-spin states on $\mathbb{T}_\ell$, the direct Coulomb energy vanishes (since $q=0$ is omitted) and the exchange energy is non-positive:
+$$
+\langle \Psi_{\mathrm{FS}}, V^{(x)} \Psi_{\mathrm{FS}} \rangle = -\frac{1}{2\ell^2}\sum_{q \neq 0} \frac{2\pi}{|q|}\sum_{\sigma\in\{\uparrow,\downarrow\}} \#\{k \in \mathcal{F}_\sigma : k+q \in \mathcal{F}_\sigma\} \le 0.
+$$
+Thus $E_N \le \langle \Psi_{\mathrm{FS}}, H_N \Psi_{\mathrm{FS}} \rangle \le \langle \Psi_{\mathrm{FS}}, T^{(x)} \Psi_{\mathrm{FS}} \rangle =: E_N^{\mathrm{FS}}$, with $E_N^{\mathrm{FS}}/N \to \frac{k_F^2}{4} = \frac{\pi n}{2}$. Since $E_N(d) \le 2E_N \le 2E_N^{\mathrm{FS}}$ (Theorem 3(1)) and $V^{(x)} \ge -C_{\mathrm{stab}}\sqrt{n}\,N$, $V_{\mathrm{tot}}(d) \ge \mathcal{E}_{R_{\mathrm{opt}}}(x,y;d) - 2C_{\mathrm{stab}}\sqrt{n}\,N$, we immediately obtain Part (3). $\blacksquare$
+
+---
+
+## Theorem 3: Non-Positivity, Strict Finite-Volume Attraction, and Exact Density-Distance Rescaling
+
+**Theorem 3.** *For every $n > 0$, $N \in \mathbb{N}$, and $d > 0$:*
+
+1. *(Exact non-positivity and interlayer energy decomposition)* *Let $\psi_0$ be a single-layer ground state of $H_N$ that is a joint eigenstate of total momentum $P = \sum_{i=1}^N (-i\nabla_{x_i})$, $P\psi_0 = K\psi_0$, and let $\Psi_0 := \psi_0^{(x)} \otimes \psi_0^{(y)}$. Then $\langle \Psi_0, W_{N,d} \Psi_0 \rangle = 0$ identically, so $E_N(d) \le 2E_N$ and $e^-(d) \le e^+(d) \le 0$. Moreover, for any ground state $\Psi_d$ of $H_N(d)$,*
+   $$
+   \langle \Psi_d, W_{N,d} \Psi_d \rangle \le E_N(d) - 2E_N \le 0, \qquad
+   D_N(d) := \langle \Psi_d, (H_0 - 2E_N)\Psi_d \rangle \ge 0.
+   $$
+
+2. *(Strict finite-volume attraction)* *For every $N \ge 1$, $n > 0$, and $d > 0$, the attraction is strict: $E_N(d) < 2E_N$. Explicitly, for every $q \in \Lambda_\ell^* \setminus \{0\}$, with $S_N(q) := \frac{1}{N}\langle \psi_0, |\rho_q|^2 \psi_0 \rangle > 0$ and $O_q := \rho_q^{(x)}\rho_{-q}^{(y)} + \rho_{-q}^{(x)}\rho_q^{(y)}$,*
+   $$
+   E_N(d) - 2E_N \le -\frac{a^2}{b + 2(a^2/b)\,N^2 S_N(q)^2} < 0,
+   $$
+   *where $a := \frac{2}{\ell^2}\hat{w}_d(q)\,N^2 S_N(q)^2 > 0$ and $b := 2N^2 |q|^2 S_N(q) + \langle \Psi_0, O_q W_{N,d} O_q \Psi_0 \rangle_+ > 0$ (with $x_+ := \max(x, 0)$).*
+
+3. *(Exact unitary density-distance rescaling)* *The dilatation $(U_n \Psi)(x,y) := n^{N}\Psi(n^{1/2} x, n^{1/2} y)$ maps $\mathcal{H}_N(\mathbb{T}_\ell)^{\otimes 2}$ unitarily onto $\mathcal{H}_N(\mathbb{T}_{\sqrt{N}})^{\otimes 2}$ and satisfies*
+   $$
+   U_n H_N(d; n)\, U_n^\dagger = n\left[T_{\tilde{x}} + T_{\tilde{y}} + n^{-1/2}\left(V_{\tilde{x}} + V_{\tilde{y}} + W_{\sqrt{n}\,d}\right)\right].
+   $$
+   *Consequently, writing $r_s := (\pi n)^{-1/2}$ and $\tilde{d} := \sqrt{n}\,d$, the target law $-\kappa\sqrt{n}\,d^{-5/2} = -\kappa\, n^2 (\pi^{1/4} r_s^{1/2}) \tilde{d}^{-5/2}$ scales as $r_s^{1/2}$ (non-perturbative in the Coulomb coupling $g = \pi^{1/2} r_s$), whereas unscreened second-order perturbation theory around free 2D fermions ($V=0$) yields an $O(r_s^2 \sqrt{n}\, d^{-1})$ attraction.*
+
+### Proof of Theorem 3
+
+*(1) Non-positivity.* Since $H_N$ is translation invariant on $\mathbb{T}_\ell$, $[H_N, P] = 0$, and because $H_N$ has compact resolvent on $\mathbb{T}_\ell^N$ (bounded below by Theorem 2, with $-\frac{1}{2}\Delta$ having discrete spectrum), its ground-state eigenspace is finite-dimensional and contains a joint eigenstate $H_N\psi_0 = E_N\psi_0$, $P\psi_0 = K\psi_0$. For every $q \neq 0$, $P(\rho_q \psi_0) = (K - q)\rho_q \psi_0$, so $\rho_q \psi_0 \perp \psi_0$ and $\langle \psi_0, \rho_q \psi_0 \rangle = 0$. Therefore
+$$
+\langle \Psi_0, W_{N,d} \Psi_0 \rangle = \frac{1}{\ell^2}\sum_{q\neq 0} \hat{w}_d(q)\,\langle \psi_0, \rho_q \psi_0 \rangle\langle \psi_0, \rho_{-q} \psi_0 \rangle = 0,
+$$
+giving $E_N(d) \le \langle \Psi_0, H_N(d)\Psi_0 \rangle = 2E_N$. Dividing by $\ell^2$ and taking $\liminf/\limsup$ as $N\to\infty$ gives $e^-(d) \le e^+(d) \le 0$. For any ground state $\Psi_d$ of $H_N(d)$, $H_0 \ge 2E_N$ implies $D_N(d) = \langle \Psi_d, (H_0 - 2E_N)\Psi_d \rangle \ge 0$, hence $\langle \Psi_d, W_{N,d}\Psi_d \rangle = E_N(d) - 2E_N - D_N(d) \le E_N(d) - 2E_N \le 0$.
+
+*(2) Strict finite-volume attraction.* Fix any $q \in \Lambda_\ell^* \setminus \{0\}$ and define the self-adjoint bounded multiplication operator $O_q := \rho_q^{(x)}\rho_{-q}^{(y)} + \rho_{-q}^{(x)}\rho_q^{(y)}$ and the trial state $\Psi(\alpha) := (1 - \alpha O_q)\Psi_0$ for $\alpha > 0$. Since $O_q$ is smooth on $\mathbb{T}_\ell^{2N}$, $\Psi(\alpha)$ lies in the form domain of $H_N(d)$. Because $q \in \frac{2\pi}{\ell}\mathbb{Z}^2 \setminus \{0\}$ implies $2q \neq 0$, the states $\psi_0$, $\rho_q\psi_0$, and $\rho_{-q}\psi_0$ have pairwise distinct total momenta $K$, $K-q$, and $K+q$, so they are pairwise orthogonal:
+- $\langle \Psi_0, O_q \Psi_0 \rangle = 0$,
+- $\|O_q \Psi_0\|^2 = 2\langle |\rho_q|^2 \rangle^2 = 2N^2 S_N(q)^2$, so $\|\Psi(\alpha)\|^2 = 1 + 2\alpha^2 N^2 S_N(q)^2$,
+- $\langle \Psi_0, W_{N,d} O_q \Psi_0 \rangle = \frac{1}{\ell^2}\sum_{k\neq 0} \hat{w}_d(k)\left(\langle \rho_k \rho_q \rangle\langle \rho_{-k}\rho_{-q} \rangle + \langle \rho_k \rho_{-q}\rangle\langle \rho_{-k}\rho_q\rangle\right) = \frac{2}{\ell^2}\hat{w}_d(q) N^2 S_N(q)^2 = a$,
+- By the exact f-sum rule proved in Theorem 4(1) below ($\langle \rho_q\psi_0, (H_N - E_N)\rho_q\psi_0 \rangle + \langle \rho_{-q}\psi_0, (H_N - E_N)\rho_{-q}\psi_0 \rangle = N|q|^2 > 0$), we have $S_N(q) > 0$, and
+  $$
+  \langle O_q \Psi_0, (H_0 - 2E_N) O_q \Psi_0 \rangle = 2 N S_N(q)\left(\langle \rho_q\psi_0, (H_N - E_N)\rho_q\psi_0\rangle + \langle \rho_{-q}\psi_0, (H_N - E_N)\rho_{-q}\psi_0\rangle\right) = 2 N^2 |q|^2 S_N(q).
+  $$
+Therefore, with $b := 2N^2|q|^2 S_N(q) + \langle \Psi_0, O_q W_{N,d} O_q \Psi_0 \rangle_+ > 0$,
+$$
+E_N(d) - 2E_N \le \frac{-2\alpha a + \alpha^2 b}{1 + 2\alpha^2 N^2 S_N(q)^2}.
+$$
+Choosing $\alpha^* := a/b > 0$ gives $-2\alpha^* a + (\alpha^*)^2 b = -a^2/b < 0$, and hence
+$$
+E_N(d) - 2E_N \le -\frac{a^2}{b + 2(a^2/b)\,N^2 S_N(q)^2} < 0.
+$$
+
+*(3) Unitary rescaling.* Under $x_i = n^{-1/2}\tilde{x}_i$, $y_j = n^{-1/2}\tilde{y}_j$, we have $\Delta_{x_i} = n \Delta_{\tilde{x}_i}$, $\ell = n^{-1/2}\sqrt{N}$, $q = n^{1/2}\tilde{q}$, $\ell^{-2}\frac{2\pi}{|q|} = n^{1/2} N^{-1}\frac{2\pi}{|\tilde{q}|}$, and $|q|d = |\tilde{q}|(\sqrt{n}\,d)$. Thus $U_n H_N(d;n) U_n^\dagger = n[T_{\tilde{x}} + T_{\tilde{y}} + n^{-1/2}(V_{\tilde{x}} + V_{\tilde{y}} + W_{\sqrt{n}\,d})]$. Dividing $E_N(d) - 2E_N = n[\tilde{E}_N(\tilde{d}; r_s) - 2\tilde{E}_N(r_s)]$ by $\ell^2 = N/n$ gives $n^2 (\tilde{E}_N(\tilde{d}; r_s) - 2\tilde{E}_N(r_s))/N$. Substituting $d = \tilde{d}\, n^{-1/2}$ into $-\kappa\sqrt{n}\,d^{-5/2}$ gives $-\kappa n^{7/4}\tilde{d}^{-5/2} = -\kappa n^2 n^{-1/4}\tilde{d}^{-5/2} = -\kappa n^2 (\pi^{1/4} r_s^{1/2})\tilde{d}^{-5/2}$. $\blacksquare$
+
+---
+
+## Theorem 4: Exact Single-Layer and Coupled-Bilayer Spectral Sum Rules
+
+**Theorem 4.** *Let $n > 0$, $N \in \mathbb{N}$, $d > 0$, and $q \in \Lambda_\ell^* \setminus \{0\}$. For a single-layer ground state $\psi_0$ of $H_N$ and a coupled-bilayer ground state $\Psi_d$ of $H_N(d)$, define the $\pm q$-symmetrized spectral moments ($k = 0, 1, 2, 3$):*
+$$
+m_k(q) := \frac{1}{2N}\left(\langle \rho_q\psi_0, (H_N - E_N)^k \rho_q\psi_0 \rangle + (q \leftrightarrow -q)\right),
+$$
+$$
+m_k^\pm(q; d) := \frac{1}{2N}\left(\langle \rho_q^\pm\Psi_d, (H_N(d) - E_N(d))^k \rho_q^\pm\Psi_d \rangle + (q \leftrightarrow -q)\right),
+$$
+*and the mode potential and longitudinal current energies per area:*
+$$
+P_q := \frac{\pi}{|q|\ell^4}\langle |\rho_q|^2 \rangle = \frac{\omega_q^2}{2|q|^2\ell^2} m_0(q), \qquad
+Q_q := \frac{1}{4n\ell^4}\left(\langle |J_q|^2 \rangle + \langle |J_{-q}|^2 \rangle\right) = \frac{m_2(q)}{2|q|^2\ell^2},
+$$
+$$
+P_q^\pm(d) := \frac{\pi(1 \pm e^{-|q|d})}{|q|\ell^4}\langle |\rho_q^\pm|^2 \rangle_d = \frac{\omega_\pm(q)^2}{2|q|^2\ell^2} m_0^\pm(q;d), \qquad
+Q_q^\pm(d) := \frac{1}{4n\ell^4}\left(\langle |J_q^\pm|^2 \rangle_d + \langle |J_{-q}^\pm|^2 \rangle_d\right) = \frac{m_2^\pm(q;d)}{2|q|^2\ell^2},
+$$
+*where $|q| J_q := [H_N, \rho_q]$ and $|q| J_q^\pm := [H_N(d), \rho_q^\pm]$. Then:*
+
+1. *(Exact single-layer and bilayer f-sum rules)*
+   $$
+   m_1(q) = \frac{|q|^2}{2}, \qquad m_1^+(q; d) = m_1^-(q; d) = \frac{|q|^2}{2}.
+   $$
+
+2. *(Exact mode-energy product and sum bounds)*
+   $$
+   (\ell^2 P_q)(\ell^2 Q_q) \ge \frac{\omega_q^2}{16}, \qquad \ell^2(P_q + Q_q) \ge \frac{\omega_q}{2},
+   $$
+   $$
+   (\ell^2 P_q^\pm(d))(\ell^2 Q_q^\pm(d)) \ge \frac{\omega_\pm(q)^2}{16}, \qquad \ell^2\left(P_q^\pm(d) + Q_q^\pm(d)\right) \ge \frac{\omega_\pm(q)}{2},
+   $$
+   *with equality in $\ell^2(P_q + Q_q) = \omega_q/2$ (resp. $\ell^2(P_q^\pm(d)+Q_q^\pm(d)) = \omega_\pm(q)/2$) if and only if $\rho_{\pm q}\psi_0$ (resp. $\rho_{\pm q}^\pm\Psi_d$) is an exact eigenstate of $H_N - E_N$ with eigenvalue $\omega_q$ (resp. of $H_N(d) - E_N(d)$ with eigenvalue $\omega_\pm(q)$).*
+
+3. *(Exact third-moment sum rules)* *With $p_i = -i\nabla_{x_i}$ and $p_i^{(x)} = -i\nabla_{x_i}$, $p_i^{(y)} = -i\nabla_{y_i}$,*
+   $$
+   m_3(q) = \frac{|q|^6}{8} + \frac{3|q|^2}{2N}\sum_{i=1}^N \langle (q\cdot p_i)^2 \rangle + \frac{1}{2}\omega_q^2 |q|^2 + R_N^{\mathrm{int}}(q),
+   $$
+   $$
+   m_3^\pm(q; d) = \frac{|q|^6}{8} + \frac{3|q|^2}{4N}\sum_{\alpha\in\{x,y\}}\sum_{i=1}^N \langle (q\cdot p_i^{(\alpha)})^2 \rangle_d + \frac{1}{2}\omega_\pm(q)^2 |q|^2 + R_{N,d}^{\mathrm{int},\pm}(q),
+   $$
+   *where the single-layer correlation remainder is*
+   $$
+   R_N^{\mathrm{int}}(q) = -\frac{|q|^4\hat{v}(q)}{2\ell^2} S_N(q) + \frac{1}{4\ell^2}\sum_{k \neq 0, \pm q} \left[(q\cdot(k+q))^2\hat{v}(k+q) + (q\cdot(k-q))^2\hat{v}(k-q) - 2(q\cdot k)^2\hat{v}(k)\right]\left(S_N(k) - 1\right),
+   $$
+   *and $R_{N,d}^{\mathrm{int},\pm}(q)$ is the corresponding bilayer correlation remainder (explicitly given in the proof).*
+
+4. *(Cauchy-Schwarz moment consequences)* *For every $q \neq 0$,*
+   $$
+   m_2(q) \le \frac{|q|}{\sqrt{2}}\sqrt{m_3(q)}, \qquad \ell^2 Q_q \le \frac{\sqrt{m_3(q)}}{2\sqrt{2}\,|q|}, \qquad S_N(q) \ge \frac{|q|^3}{2\sqrt{2\,m_3(q)}},
+   $$
+   *and identically for $m_2^\pm(q;d)$, $Q_q^\pm(d)$, and $S_N^\pm(q;d) := m_0^\pm(q;d)$ with $m_3^\pm(q;d)$.*
+
+### Proof of Theorem 4
+
+*(1) f-sum rules.* Because $V^{(x)}$ and $W_{N,d}$ are multiplication operators, $[H_N, \rho_q] = [T^{(x)}, \rho_q] = -\frac{1}{2}\sum_{i=1}^N (q\cdot p_i e^{-iq\cdot x_i} + e^{-iq\cdot x_i} q\cdot p_i)$. Using $[e^{iq\cdot x_i}, -q\cdot p_i] = |q|^2 e^{iq\cdot x_i}$, we obtain the operator identity
+$$
+[\rho_{-q}, [H_N, \rho_q]] = N |q|^2.
+$$
+Taking the ground-state expectation value $\langle \psi_0, \cdot \psi_0 \rangle$ yields
+$$
+\langle \rho_q\psi_0, (H_N - E_N)\rho_q\psi_0 \rangle + \langle \rho_{-q}\psi_0, (H_N - E_N)\rho_{-q}\psi_0 \rangle = N |q|^2,
+$$
+so $m_1(q) = |q|^2/2$. For the coupled bilayer, $[H_N(d), \rho_q^\pm] = \frac{1}{\sqrt{2}}([T^{(x)}, \rho_q^{(x)}] \pm [T^{(y)}, \rho_q^{(y)}])$, and since $x$- and $y$-operators commute,
+$$
+[\rho_{-q}^\pm, [H_N(d), \rho_q^\pm]] = \frac{1}{2}\left([\rho_{-q}^{(x)}, [T^{(x)}, \rho_q^{(x)}]] + [\rho_{-q}^{(y)}, [T^{(y)}, \rho_q^{(y)}]]\right) = \frac{1}{2}(N|q|^2 + N|q|^2) = N|q|^2,
+$$
+giving $m_1^\pm(q;d) = |q|^2/2$.
+
+*(2) Mode-energy inequalities.* By the spectral theorem for the non-negative self-adjoint operator $H_N - E_N$, there is a non-negative Borel measure $\mu_q$ on $[0, \infty)$ such that $m_k(q) = \int_0^\infty \omega^k\,d\mu_q(\omega)$ for $k = 0, 1, 2, 3$. By Cauchy-Schwarz,
+$$
+\frac{|q|^4}{4} = m_1(q)^2 \le m_0(q) m_2(q) = \left(\frac{2|q|^2}{\omega_q^2}\ell^2 P_q\right)\left(2|q|^2\ell^2 Q_q\right) = \frac{4|q|^4}{\omega_q^2}(\ell^2 P_q)(\ell^2 Q_q),
+$$
+so $(\ell^2 P_q)(\ell^2 Q_q) \ge \omega_q^2/16$. By AM-GM, $\ell^2(P_q + Q_q) \ge 2\sqrt{(\ell^2 P_q)(\ell^2 Q_q)} \ge \omega_q/2$. Equality in Cauchy-Schwarz holds iff $\mu_q$ is supported on a single point $\omega_* > 0$, and equality in AM-GM holds iff $\ell^2 P_q = \ell^2 Q_q = \omega_q/4$, which fixes $\omega_* = m_1(q)/m_0(q) = \omega_q$. The exact same proof applies to $\rho_q^\pm$ with $\omega_\pm(q)$ in place of $\omega_q$.
+
+*(3) Third-moment sum rules.* Set $A_q := [H_N, \rho_q]$, so $A_q^\dagger = -[H_N, \rho_{-q}]$. Then
+$$
+2N m_3(q) = \langle A_q\psi_0, (H_N - E_N) A_q\psi_0 \rangle + \langle A_q^\dagger\psi_0, (H_N - E_N) A_q^\dagger\psi_0 \rangle = \langle \psi_0, [A_q^\dagger, [H_N, A_q]] \psi_0 \rangle.
+$$
+Split $[A_q^\dagger, [H_N, A_q]] = [A_q^\dagger, [T^{(x)}, A_q]] + [A_q^\dagger, [V^{(x)}, A_q]]$.
+- *Kinetic part:* In the single-particle plane-wave basis $|k\rangle$, $a_q |k\rangle = -(q\cdot k - |q|^2/2)|k-q\rangle$ and $a_q^\dagger |k\rangle = -(q\cdot k + |q|^2/2)|k+q\rangle$. With $T(k) = |k|^2/2$,
+  $$
+  \langle k | [a_q^\dagger, [T, a_q]] | k \rangle = (q\cdot k + |q|^2/2)^3 - (q\cdot k - |q|^2/2)^3 = 3|q|^2(q\cdot k)^2 + \frac{|q|^6}{4},
+  $$
+  using $(u+v)^3 - (u-v)^3 = 6u^2 v + 2v^3$. Summing over $i=1,\dots,N$ and dividing by $2N$ gives $\frac{|q|^6}{8} + \frac{3|q|^2}{2N}\sum_{i=1}^N \langle (q\cdot p_i)^2 \rangle$.
+- *Single-layer potential part:* Using $[V^{(x)}, A_q] = -i\sum_i e^{-iq\cdot x_i}(q\cdot\nabla_{x_i} V^{(x)})$ and $[A_q^\dagger, F] = i\sum_j e^{iq\cdot x_j}(q\cdot\nabla_{x_j} F)$, together with translation invariance $\sum_i \nabla_{x_i} V^{(x)} = 0$, we obtain
+  $$
+  [A_q^\dagger, [V^{(x)}, A_q]] = \sum_{i\neq j}\left(1 - e^{iq\cdot(x_j - x_i)}\right)(q\cdot\nabla)^2 v_\ell(x_i - x_j).
+  $$
+  Substituting $(q\cdot\nabla)^2 v_\ell(r) = -\frac{1}{\ell^2}\sum_{k\neq 0} (q\cdot k)^2 \hat{v}(k) e^{ik\cdot r}$ and separating the $k=q$ term (where $e^{i(k-q)\cdot(x_i-x_j)} = 1$ sums to $N(N-1)$), then combining it with the $k=-q$ term from the second sum (using $N(N-1) - N(S_N(-q) - 1) = N^2 - N S_N(q)$) and symmetrizing $k \leftrightarrow -k$, yields
+  $$
+  \frac{1}{2N}\langle [A_q^\dagger, [V^{(x)}, A_q]] \rangle = \frac{N}{2\ell^2}|q|^4\hat{v}(q) + R_N^{\mathrm{int}}(q) = \frac{1}{2}\omega_q^2 |q|^2 + R_N^{\mathrm{int}}(q).
+  $$
+- *Coupled-bilayer potential part:* For $A_q^\pm = \frac{1}{\sqrt{2}}(A_q^{(x)} \pm A_q^{(y)})$, the intralayer terms $V^{(x)}, V^{(y)}$ contribute $\frac{1}{2}\omega_q^2 |q|^2$ plus their correlation remainders, while the interlayer interaction $W_{N,d} = \sum_{i,j} w_{\ell,d}(x_i - y_j)$ gives
+  $$
+  [(A_q^\pm)^\dagger, [W_{N,d}, A_q^\pm]] = \sum_{i,j=1}^N \left(1 \mp \cos(q\cdot(x_i - y_j))\right)(q\cdot\nabla)^2 w_{\ell,d}(x_i - y_j).
+  $$
+  In Fourier space, $(q\cdot\nabla)^2 w_{\ell,d}(r) = -\frac{1}{\ell^2}\sum_{k\neq 0} (q\cdot k)^2 \hat{w}_d(k) e^{ik\cdot r}$. The $k = \pm q$ terms in $\mp \cos(q\cdot(x_i - y_j))$ contribute $\pm \frac{N^2}{\ell^2}|q|^4 \hat{w}_d(q) = \pm N (2\pi n |q| e^{-|q|d}) |q|^2$; dividing by $2N$ gives $\pm \frac{1}{2}(2\pi n |q| e^{-|q|d})|q|^2$. Adding the intralayer plasmon term $\frac{1}{2}(2\pi n |q|)|q|^2$ yields $\frac{1}{2}\omega_\pm(q)^2 |q|^2$ plus the correlation remainder $R_{N,d}^{\mathrm{int},\pm}(q)$ (consisting of all $k \neq 0, \pm q$ terms in $v_\ell$ and $w_{\ell,d}$ plus the $-S_N$ diagonal subtraction).
+
+*(4) Cauchy-Schwarz consequences.* For the spectral measure $\mu_q$, $m_2(q)^2 \le m_1(q) m_3(q) = \frac{|q|^2}{2} m_3(q)$, giving $m_2(q) \le \frac{|q|}{\sqrt{2}}\sqrt{m_3(q)}$ and $\ell^2 Q_q = \frac{m_2(q)}{2|q|^2} \le \frac{\sqrt{m_3(q)}}{2\sqrt{2}|q|}$. Combined with $m_1(q)^2 \le m_0(q) m_2(q)$, we obtain $S_N(q) = m_0(q) \ge \frac{|q|^4}{4 m_2(q)} \ge \frac{|q|^3}{2\sqrt{2\,m_3(q)}}$. The exact same inequalities hold for the bilayer $\pm$ modes. $\blacksquare$
+
+---
+
+## Theorem 5: Exact Unitary Displacement and Collective-Mode Squeezing Functionals
+
+**Theorem 5.** *Let $\Psi_0 = \psi_0^{(x)} \otimes \psi_0^{(y)}$ be the momentum-eigenstate product of single-layer ground states from Theorem 3.*
+
+1. *(Exact one-layer unitary displacement curvature)* *For any real even coefficients $\{\alpha_q\}_{q\neq 0}$ ($\alpha_q = \alpha_{-q} \in \mathbb{R}$, finitely supported), define the self-adjoint displacement generator*
+   $$
+   G := \frac{1}{\ell^2}\sum_{q\neq 0} \alpha_q \left(i A_q^{(x)}\right)\rho_{-q}^{(y)}, \qquad A_q^{(x)} := [H_N^{(x)}, \rho_q^{(x)}],
+   $$
+   *and the unitary family $U(t) := e^{itG}$ with energy $f(t) := \langle \Psi_0, e^{-itG} H_N(d) e^{itG} \Psi_0 \rangle$. Then $f(0) = 2E_N$, and the exact first derivative and $H_0$-curvature at $t=0$ are strictly extensive:*
+   $$
+   \frac{f'(0)}{\ell^2} = -\frac{n^2}{\ell^2}\sum_{q\neq 0} \hat{w}_d(q)\,\alpha_q |q|^2 S_N(q), \qquad
+   \frac{f''_0(0)}{\ell^2} := \frac{1}{\ell^2}\langle \Psi_0, [G, [H_0, G]] \Psi_0 \rangle = \frac{n^2}{\ell^2}\sum_{q\neq 0} \alpha_q^2\left(2 m_3(q) S_N(q) + |q|^2 m_2(q)\right).
+   $$
+   *Moreover, defining $\delta_q := \frac{m_3(q)}{\frac{1}{2}\omega_q^2 |q|^2} - 1 > -1$, the unconstrained minimum of the quadratic functional $\frac{1}{\ell^2}(f'(0) + \frac{1}{2}f''_0(0))$ over $\{\alpha_q\}$ satisfies the unconditional upper bound (requiring no upper bound on $S_N(q)$):*
+   $$
+   \min_{\{\alpha_q\}} \frac{1}{\ell^2}\left(f'(0) + \frac{1}{2}f''_0(0)\right)
+   = -\frac{n^2}{2\ell^2}\sum_{q\neq 0}\frac{\hat{w}_d(q)^2 |q|^4 S_N(q)^2}{2 m_3(q) S_N(q) + |q|^2 m_2(q)}
+   \le -\frac{1}{8\ell^2}\sum_{q\neq 0} \frac{\omega_q\, e^{-2|q|d}}{(1 + \delta_q)^{3/2}}.
+   $$
+   *In the plasmonic limit $\delta_q \to 0$ and $\ell \to \infty$, the right-hand side converges to $-\frac{3}{256}\sqrt{n}\,d^{-5/2} = -\kappa_1\sqrt{n}\,d^{-5/2}$.*
+
+2. *(Exact harmonic squeezing algebraic collapse to $\kappa$)* *For each $q \in \Lambda_\ell^* \setminus \{0\}$, define the quadratic collective-mode squeezing functional with parameters $\theta_q^\pm \in \mathbb{R}$:*
+   $$
+   \mathcal{Q}_q^{\mathrm{sq}}(\theta_q^+, \theta_q^-) := \left[e^{2\theta_q^+}(1+e^{-|q|d}) + e^{2\theta_q^-}(1-e^{-|q|d}) - 2\right] P_q
+   + \left[e^{-2\theta_q^+} + e^{-2\theta_q^-} - 2\right] Q_q.
+   $$
+   *Choosing the harmonic squeezing parameters $e^{2\theta_q^\pm} := (1 \pm e^{-|q|d})^{-1/2}$, the coefficients of $P_q$ and $Q_q$ become identically equal and strictly negative:*
+   $$
+   \mathcal{Q}_q^{\mathrm{sq}}(\theta_q^+, \theta_q^-) = (P_q + Q_q)\left[\sqrt{1 + e^{-|q|d}} + \sqrt{1 - e^{-|q|d}} - 2\right].
+   $$
+   *By the unconditional f-sum rule $\ell^2(P_q + Q_q) \ge \omega_q/2$ (Theorem 4(2)),*
+   $$
+   \sum_{q\neq 0} \mathcal{Q}_q^{\mathrm{sq}}(\theta_q^+, \theta_q^-) \le \frac{1}{2\ell^2}\sum_{q\neq 0} \omega_q\left[\sqrt{1 + e^{-|q|d}} + \sqrt{1 - e^{-|q|d}} - 2\right] \xrightarrow{\ell\to\infty} -\kappa\sqrt{n}\,d^{-5/2}.
+   $$
+
+### Proof of Theorem 5
+
+*(1) Unitary displacement.* Since $(A_q^{(x)})^\dagger = -A_{-q}^{(x)}$, $(i A_q^{(x)})^\dagger = i A_{-q}^{(x)}$, so $\alpha_q = \alpha_{-q} \in \mathbb{R}$ implies $G^\dagger = G$. Because $H_0 \Psi_0 = 2E_N\Psi_0$, $\langle \Psi_0, i[H_0, G]\Psi_0 \rangle = 0$, and hence
+$$
+f'(0) = \langle \Psi_0, i[W_{N,d}, G]\Psi_0 \rangle = \frac{i}{\ell^4}\sum_{k,q\neq 0} \hat{w}_d(k)\alpha_q\, i[\rho_k^{(x)}, A_q^{(x)}]\rho_{-k}^{(y)}\rho_{-q}^{(y)}.
+$$
+Since $[\rho_k^{(x)}, A_q^{(x)}] = -(k\cdot q)\rho_{k+q}^{(x)}$ and $\langle \psi_0, \rho_{k+q}^{(x)}\psi_0 \rangle = N\delta_{k+q, 0}$, only $k = -q$ survives, giving
+$$
+f'(0) = -\frac{N}{\ell^4}\sum_{q\neq 0} \hat{w}_d(q)\alpha_q |q|^2 \langle |\rho_q^{(y)}|^2 \rangle = -n^2\sum_{q\neq 0}\hat{w}_d(q)\alpha_q |q|^2 S_N(q).
+$$
+For the $H_0$-curvature $f''_0(0) = \langle \Psi_0, [G, [H_0, G]]\Psi_0 \rangle = 2\langle G\Psi_0, (H_0 - 2E_N)G\Psi_0 \rangle$, momentum conservation orthogonally decouples all $q \neq q'$ terms (because $A_q^{(x)}\psi_0$ has momentum $K-q$ and $\rho_{-q}^{(y)}\psi_0$ has momentum $K+q$), yielding
+$$
+f''_0(0) = \frac{1}{\ell^4}\sum_{q\neq 0} \alpha_q^2 \left[\langle [A_{-q}^{(x)}, [H_N^{(x)}, A_q^{(x)}]] \rangle \langle |\rho_q^{(y)}|^2 \rangle + \langle |A_q^{(x)}|^2 \rangle \langle [\rho_q^{(y)}, [H_N^{(y)}, \rho_{-q}^{(y)}]] \rangle\right].
+$$
+Substituting $\langle [A_{-q}, [H_N, A_q]] \rangle = 2N m_3(q)$, $\langle |\rho_q|^2 \rangle = N S_N(q)$, $\langle |A_q|^2 \rangle + (q\leftrightarrow -q) = 2N m_2(q)$, and $\langle [\rho_q, [H_N, \rho_{-q}]] \rangle = N|q|^2$ gives $f''_0(0) = n^2\sum_{q\neq 0} \alpha_q^2(2 m_3(q) S_N(q) + |q|^2 m_2(q))$. Minimizing the quadratic in each $\alpha_q$ gives $-\frac{n^2}{2}\sum_{q\neq 0}\frac{\hat{w}_d(q)^2 |q|^4}{2 m_3(q)/S_N(q) + |q|^2 m_2(q)/S_N(q)^2}$. By Theorem 4(4), with $m_3(q) = \frac{1}{2}\omega_q^2 |q|^2 (1+\delta_q)$,
+$$
+m_2(q) \le \frac{1}{2}\omega_q |q|^2\sqrt{1+\delta_q}, \qquad S_N(q) \ge \frac{|q|^2}{2\omega_q\sqrt{1+\delta_q}},
+$$
+whence $\frac{2 m_3(q)}{S_N(q)} \le 2\omega_q^3(1+\delta_q)^{3/2}$ and $\frac{|q|^2 m_2(q)}{S_N(q)^2} \le 2\omega_q^3(1+\delta_q)^{3/2}$. Summing the denominator bounds gives $\le 4\omega_q^3(1+\delta_q)^{3/2}$, so each mode contributes at most $-\frac{n^2 \hat{w}_d(q)^2 |q|^4}{8\omega_q^3 (1+\delta_q)^{3/2}} = -\frac{\omega_q e^{-2|q|d}}{8(1+\delta_q)^{3/2}}$ (using $n^2 \hat{w}_d(q)^2 |q|^4 = 4\pi^2 n^2 |q|^2 e^{-2|q|d} = \omega_q^4 e^{-2|q|d}$). As $\ell\to\infty$ and $\delta_q\to 0$, $\frac{1}{8\ell^2}\sum_{q\neq 0}\omega_q e^{-2|q|d} \to \frac{1}{8}\int \frac{d^2q}{(2\pi)^2}\sqrt{2\pi n|q|} e^{-2|q|d} = \frac{3}{256}\sqrt{n}\,d^{-5/2}$.
+
+*(2) Squeezing collapse.* Substituting $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ into $\mathcal{Q}_q^{\mathrm{sq}}$ gives:
+- Coefficient of $P_q$: $\frac{1+e^{-|q|d}}{\sqrt{1+e^{-|q|d}}} + \frac{1-e^{-|q|d}}{\sqrt{1-e^{-|q|d}}} - 2 = \sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2 < 0$.
+- Coefficient of $Q_q$: $\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2 < 0$.
+Since both coefficients are equal and strictly negative, Theorem 4(2) ($\ell^2(P_q + Q_q) \ge \omega_q/2$) directly implies the stated upper bound, whose $\ell\to\infty$ limit is $-\kappa\sqrt{n}\,d^{-5/2}$ by Theorem 1(4). $\blacksquare$
+
+---
+
+## Theorem 6: Exact Conditional Reduction Theorem for PC-90845
+
+**Theorem 6.** *Fix $n > 0$. For each $d > 0$ and cutoff $\Lambda > 0$, let $\mathcal{Q}_\Lambda := \{q \in \Lambda_\ell^* : 0 < |q| \le \Lambda\}$, and let $U_{\mathrm{sq}}(\Lambda)$ be any unitary operator on $\mathcal{H}_N \otimes \mathcal{H}_N$ realizing the harmonic collective-mode squeezing $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ on modes $q \in \mathcal{Q}_\Lambda$ up to nonlinear remainders defined by*
+$$
+\frac{1}{\ell^2}\left(\langle U_{\mathrm{sq}}(\Lambda)\Psi_0, H_N(d)\, U_{\mathrm{sq}}(\Lambda)\Psi_0 \rangle - 2E_N\right)
+=: \sum_{q\in\mathcal{Q}_\Lambda} \mathcal{Q}_q^{\mathrm{sq}}(\theta_q^+, \theta_q^-) + \frac{R_N^{\mathrm{fwd}}(\Lambda, d)}{\ell^2},
+$$
+$$
+\frac{1}{\ell^2}\left(\langle U_{\mathrm{sq}}(\Lambda)^\dagger\Psi_d, H_0\, U_{\mathrm{sq}}(\Lambda)^\dagger\Psi_d \rangle - E_N(d)\right)
+=: \sum_{q\in\mathcal{Q}_\Lambda} \widetilde{\mathcal{Q}}_q^{\mathrm{inv}}(\theta_q^+, \theta_q^-) + \frac{R_N^{\mathrm{inv}}(\Lambda, d)}{\ell^2},
+$$
+*where the inverse-squeezing quadratic functional on the coupled bilayer ground state $\Psi_d$ is*
+$$
+\widetilde{\mathcal{Q}}_q^{\mathrm{inv}}(\theta_q^+, \theta_q^-)
+:= \left(\frac{1}{\sqrt{1+e^{-|q|d}}} - 1\right)\left(P_q^+(d) + Q_q^+(d)\right)
++ \left(\frac{1}{\sqrt{1-e^{-|q|d}}} - 1\right)\left(P_q^-(d) + Q_q^-(d)\right).
+$$
+*Then:*
+
+1. *(Reduction of Milestone 1 -- Upper Bound)* *Suppose there exists a cutoff function $\Lambda(d)$ with $\Lambda(d)\,d \to \infty$ as $d \to \infty$ such that*
+   - **(U)** *$\limsup_{d\to\infty} d^{5/2} \limsup_{N\to\infty} R_N^{\mathrm{fwd}}(\Lambda(d), d)/\ell^2 \le 0$.*
+
+   *Then $\limsup_{d\to\infty} d^{5/2} e^+(d) \le -\kappa\sqrt{n}$ (Milestone 1 holds at density $n$).*
+
+2. *(Reduction of Milestone 2 and Sharp Lower Bound)* *Suppose there exists $\Lambda(d)$ with $\Lambda(d)\,d \to \infty$ as $d \to \infty$ such that*
+   - **(L1)** *$\limsup_{d\to\infty} d^{5/2} \limsup_{N\to\infty} R_N^{\mathrm{inv}}(\Lambda(d), d)/\ell^2 \le 0$,*
+   - **(L2)** *(Out-of-phase mode upper bound) For a constant $C_-(n) \ge 1/2$,*
+     $$
+     \limsup_{d\to\infty} d^{5/2}\limsup_{N\to\infty} \sum_{q\in\mathcal{Q}_{\Lambda(d)}} \left(\frac{1}{\sqrt{1-e^{-|q|d}}} - 1\right)\left(P_q^-(d) + Q_q^-(d) - C_-(n)\frac{\omega_-(q)}{\ell^2}\right) \le 0.
+     $$
+   *Then $\liminf_{d\to\infty} d^{5/2} e^-(d) \ge -\kappa_-(n)\sqrt{n} > -\infty$ (Milestone 2 holds at density $n$), with*
+   $$
+   \kappa_-(n) = \kappa + \left(C_-(n) - \frac{1}{2}\right)\frac{1}{\sqrt{2\pi}}\int_0^\infty x^{3/2}\left(1 - \sqrt{1 - e^{-x}}\right)dx.
+   $$
+   *In particular, if **(L2)** holds with the sharp plasmonic constant $C_-(n) = 1/2$, then $\liminf_{d\to\infty} d^{5/2} e^-(d) \ge -\kappa\sqrt{n}$.*
+
+3. *(Full Task)* *If **(U)**, **(L1)**, and **(L2)** with $C_-(n) = 1/2$ hold at every $n > 0$, then*
+   $$
+   \lim_{d\to\infty} d^{5/2} e^-(d) = \lim_{d\to\infty} d^{5/2} e^+(d) = -\kappa\sqrt{n} \qquad \forall\, n > 0.
+   $$
+
+### Proof of Theorem 6
+
+*(1) Upper bound.* By the variational principle applied to $H_N(d)$ with the normalized trial state $U_{\mathrm{sq}}(\Lambda(d))\Psi_0$ and Theorem 5(2):
+$$
+\frac{E_N(d) - 2E_N}{\ell^2} \le \frac{1}{2\ell^2}\sum_{q\in\mathcal{Q}_{\Lambda(d)}} \omega_q\left[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2\right] + \frac{R_N^{\mathrm{fwd}}(\Lambda(d), d)}{\ell^2}.
+$$
+Taking $\limsup_{N\to\infty}$ at fixed $d$ (using Theorem 1(4) for the truncated Riemann sum, which converges to $-\kappa_{\Lambda(d) d}\sqrt{n}\,d^{-5/2}$ where $\kappa_X := \frac{1}{2\sqrt{2\pi}}\int_0^X x^{3/2}[2 - \sqrt{1+e^{-x}} - \sqrt{1-e^{-x}}]\,dx \to \kappa$ as $X \to \infty$), multiplying by $d^{5/2}$, and taking $\limsup_{d\to\infty}$ under **(U)** yields $\limsup_{d\to\infty} d^{5/2} e^+(d) \le -\kappa\sqrt{n}$.
+
+*(2) Lower bound via inverse squeezing duality.* Apply the variational principle to $H_0 = H_N^{(x)} + H_N^{(y)}$ with the normalized trial state $U_{\mathrm{sq}}(\Lambda(d))^\dagger \Psi_d$: since $H_0 \ge 2E_N$,
+$$
+\frac{2E_N - E_N(d)}{\ell^2} \le \frac{1}{\ell^2}\left(\langle U_{\mathrm{sq}}(\Lambda(d))^\dagger \Psi_d, H_0\, U_{\mathrm{sq}}(\Lambda(d))^\dagger \Psi_d \rangle - E_N(d)\right)
+= \sum_{q\in\mathcal{Q}_{\Lambda(d)}} \widetilde{\mathcal{Q}}_q^{\mathrm{inv}}(\theta_q^+, \theta_q^-) + \frac{R_N^{\mathrm{inv}}(\Lambda(d), d)}{\ell^2}.
+$$
+Crucially, for every $q \neq 0$, the in-phase ($+$) coefficient satisfies $\frac{1}{\sqrt{1+e^{-|q|d}}} - 1 < 0$. Therefore, the **unconditional** coupled-bilayer f-sum rule $\ell^2(P_q^+(d) + Q_q^+(d)) \ge \frac{1}{2}\omega_+(q) = \frac{1}{2}\omega_q\sqrt{1+e^{-|q|d}}$ (Theorem 4(2)) gives, with zero extra hypothesis,
+$$
+\left(\frac{1}{\sqrt{1+e^{-|q|d}}} - 1\right)\left(P_q^+(d) + Q_q^+(d)\right) \le \frac{\omega_q}{2\ell^2}\left(1 - \sqrt{1 + e^{-|q|d}}\right).
+$$
+By contrast, the out-of-phase ($-$) coefficient $\frac{1}{\sqrt{1-e^{-|q|d}}} - 1$ is strictly positive. Under **(L2)**, replacing $P_q^-(d) + Q_q^-(d)$ by $C_-(n)\omega_-(q)/\ell^2 = C_-(n)\omega_q\sqrt{1-e^{-|q|d}}/\ell^2$ yields
+$$
+\left(\frac{1}{\sqrt{1-e^{-|q|d}}} - 1\right)\cdot C_-(n)\frac{\omega_-(q)}{\ell^2} = C_-(n)\frac{\omega_q}{\ell^2}\left(1 - \sqrt{1 - e^{-|q|d}}\right).
+$$
+Summing the $+$ and $-$ contributions over $q \in \mathcal{Q}_{\Lambda(d)}$, taking $\limsup_{N\to\infty}$ at fixed $d$, multiplying by $d^{5/2}$, and taking $\limsup_{d\to\infty}$ under **(L1)** and **(L2)** gives
+$$
+\limsup_{d\to\infty} d^{5/2}\left(-e^-(d)\right) \le \frac{\sqrt{n}}{2\sqrt{2\pi}}\int_0^\infty x^{3/2}\left[\left(1 - \sqrt{1+e^{-x}}\right) + 2 C_-(n)\left(1 - \sqrt{1-e^{-x}}\right)\right]dx = \kappa_-(n)\sqrt{n},
+$$
+since the integral $\int_0^\infty x^{3/2}(1 - \sqrt{1-e^{-x}})\,dx$ is finite (as $1 - \sqrt{1-e^{-x}} \le e^{-x}$ for $x > 0$). Negating gives $\liminf_{d\to\infty} d^{5/2} e^-(d) \ge -\kappa_-(n)\sqrt{n}$, and at $C_-(n) = 1/2$ we recover $\kappa_-(n) = \kappa$.
+
+*(3) Full Task.* Combining Parts (1) and (2) with $e^-(d) \le e^+(d)$ yields the equality of the Task at every $n > 0$. $\blacksquare$
+
+---
+
+## Summary of Proof Debt and Exact Open Bottlenecks
+
+| Component | Status | Exact Mathematical Content |
+|---|---|---|
+| Exact series, monotonicity, and rational bracket for $\kappa$ | **Proved unconditionally** (Theorem 1) | $\kappa = \frac{3}{32}\sum_{m=1}^\infty c_m m^{-5/2} \in (0.012562285, 0.012562286)$, $\kappa_1 = 3/256$ |
+| Single-layer & bilayer stability + uniform kinetic bound | **Proved unconditionally** (Theorem 2) | $E_N/N \ge -C_{\mathrm{stab}}\sqrt{n}$, $E_N(d)/N \ge -2C_{\mathrm{stab}}\sqrt{n}$ ($C_{\mathrm{stab}} = \frac{6\sqrt{6\pi}}{5\sqrt{7}}$) |
+| Non-positivity, strict attraction, and rescaling law | **Proved unconditionally** (Theorem 3) | $E_N(d) < 2E_N$ for all $N \ge 1, d > 0$; $r_s^{1/2}$ non-perturbative scaling |
+| Single-layer & coupled-bilayer f-sum and 3rd-moment rules | **Proved unconditionally** (Theorem 4) | $\ell^2(P_q + Q_q) \ge \omega_q/2$, $\ell^2(P_q^\pm + Q_q^\pm) \ge \omega_\pm(q)/2$, exact $m_3, m_3^\pm$ |
+| Unitary displacement & harmonic squeezing collapse | **Proved unconditionally** (Theorem 5) | Quadratic displacement $\le -\frac{3}{256}\sqrt{n}\,d^{-5/2}$; squeezing $\le -\kappa\sqrt{n}\,d^{-5/2}$ |
+| Milestone 1 (upper bound) | **Reduced to (U)** (Theorem 6(1)) | Nonlinear mode-coupling remainder control for unitary squeezing $U_{\mathrm{sq}}(\Lambda(d))\Psi_0$ |
+| Milestone 2 & sharp lower bound | **Reduced to (L1)+(L2)** (Theorem 6(2)) | Inverse-squeezing remainder **(L1)** + out-of-phase fluctuation upper bound **(L2)** (2D bilayer analogue of open 3D jellium upper bound in #5226) |
