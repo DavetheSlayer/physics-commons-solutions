@@ -1,0 +1,38 @@
+PC-90895 Exact Rational/Integer Certificate Verifier
+====================================================================
+Positive Certificates:
+  [PASS] P01: 225 rational (u,b) states verified identically
+  [PASS] P02: E=(E_+ + E_-)/2, H_c=(E_+ - E_-)/2, |H_c|<=E with exact Alfven saturation (2/4 cases)
+  [PASS] P03: S:(z_+,z_-)->(z_-,z_+), T:H_c->-H_c, and E_+=E_- => H_c=0 verified
+  [PASS] P04: CET commutator identity r_ell = <dz_- x dz_+> - (z_- - z_-^ell) x (z_+ - z_+^ell) exact
+  [PASS] P05: isotropic threshold=1/3; asymmetric (2/5,1/4) gives exp_+=1/20>0, exp_-=-1/10<0, dH_c=-dE
+  [PASS] P06: u x b - b x u = -(u.nabla psi)J and div(u x b - b x u) = +nabla^perp(u.nabla psi) exact
+  [PASS] P07: A-conservation threshold=-1/3 vs (E,H_c) threshold=1/3 (gap=2/3); C^0 flux O(ell^{1+a_u})
+  [PASS] P08: min |k|^2 = 1 on 4 fundamental modes; E_mag=649/392 >= A(0)=261/392 > 0
+  [PASS] P09: single-mode and multi-mode zero-mean Maxwell stress average identically 0 in 2D
+  [PASS] P10: R^- = (R^+)^T, tr(R^+-)=0, ||R^+-||_F^2 = ||R||_F^2 + 2m^2 exact
+  [PASS] P11: det(B)=-384/625; on |r1|,|r2|<=rho/5: min(c1,c2,c3)=(1/8,5/12,5/12) > 0
+  [PASS] P12: 5 rational Elsasser biases sigma!=1 cancel S_target identically with dH_c/dE=(s^4-1)/(s^4+1)
+  [PASS] P13: 2b^2-b-1=(b-1)(2b+1) => alpha_max(b)=1/(2b+1) -> 1/3 as b->1+
+  [PASS] P14: 4b^2-3b-1=(b-1)(4b+1) => alpha_max(1,b)=1/(4b+1) -> 1/5 as b->1+
+  [PASS] P15: alpha_max(M,1+)=M/(3M+2) verified for M in {1,2,3,5,10,50} and exact M_min(alpha)
+  [PASS] P16: Bernoulli b^n>=1+n(b-1) verified; exact rational C^alpha tail bound=1/16
+  [PASS] P17: linear witness on [0,2]: e(T)-A(0)=1>0, min(e-|h|)=3/4>0, h(T)-h(0)=1
+  [PASS] P18: alpha=3/10, beta=31/100, M=10, b=101/100<345/341; c_mid=6906321/10000000, slacks=(59/10000000,59/1000000)>0
+--------------------------------------------------------------------
+Adversarial Negative Controls:
+  [PASS] N01: REJECTED: u x u + b x b != (z_+ x z_- + z_- x z_+)/2
+  [PASS] N02: REJECTED: b=0 and u.b=0 degeneracies force H_c === 0 (violates condition 2)
+  [PASS] N03: REJECTED: alpha=7/20 gives flux exponent 3*alpha-1 = 1/20 > 0 => E,H_c conserved
+  [PASS] N04: REJECTED: 2*alpha_+ + alpha_- - 1 = 1/20 > 0 locks E_+ constant (dE + dH_c = 0)
+  [PASS] N05: REJECTED: u x b - b x u != +(u.nabla psi)J (sign error caught)
+  [PASS] N06: REJECTED: E(T)=1/2 < A(0)=3/4 impossible for any C^0 weak solution on T^2
+  [PASS] N07: REJECTED: zero-mean 2D div-free fields produce mean Maxwell stress 0 != 1/4
+  [PASS] N08: REJECTED: 2-direction span forces S_12 = (3/4)S_22, cannot represent S_12=-1
+  [PASS] N09: REJECTED: r1=1/2 > 7/25 yields c1=-11/32 < 0 (outside positive Nash cone)
+  [PASS] N10: REJECTED: sigma=1 gives dH_c = 0 (cannot break cross-helicity conservation)
+  [PASS] N11: REJECTED: M=1, alpha=1/4, b=101/100 gives c_min=15101/20000 > c_max=15049/20000 (infeasible)
+  [PASS] N12: REJECTED: M=6 at alpha=3/10 gives b_max=1 (no b>1 feasible; c_min>c_max)
+====================================================================
+SUMMARY: 18/18 positive certificates PASSED; 12/12 negative controls PASSED.
+Elapsed: 16.791 ms (exact Fraction/int arithmetic; zero floats in checks).
