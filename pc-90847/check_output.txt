@@ -1,0 +1,37 @@
+PC-90847 Exact Rational Certificate Verifier
+================================================================
+Positive certificates (16):
+  [PASS] P01_e8_characteristic_polynomial: P30(lam) exact & irreducible over Q (deg 8); 4 positive roots isolated in (0,4)
+  [PASS] P02_e8_pf_eigenvector_polynomials: A_E8 * Q(lam) == lam * Q(lam) mod P30 exact for all 8 nodes; Q2^2-Q2-1 == 0 mod P30
+  [PASS] P03_certified_rational_brackets_all_8_masses: All 8 E8 mass ratios bracketed to <1e-10; strictly 3 below 2m1 (r1 < r2 < r3 < 2 < r4)
+  [PASS] P04_exact_m3_threshold_gap_bracket: 2 - r3 in (0.010956, 0.010957); (2-r2)/(2-r3) in (34.86, 34.87); 1/(2-r3) > 91.26
+  [PASS] P05_exact_scaling_exponents: Exact scaling exponents: field=15/8, mass=8/15, H_h=2/15, K_h=-2/5, rho_h=-2/5
+  [PASS] P06_hankel_cauchy_binet_3atom_exact: Exact Cauchy-Binet det M_3, det M_4 and 2x2 no-subthreshold upper bound verified
+  [PASS] P07_spin7_exact_factorization: F_7(y) == -7 (y - 1)^2 (y^2 - 3y + 1) (y^2 - 4y + 1) exact in Z[y]
+  [PASS] P08_spin7_uniqueness_in_7463_enclosure: Unique root of F_7(y)=0 in #7463 enclosure [1.6105, 1.6233] is y = phi^2 (m2/m1 = phi)
+  [PASS] P09_universal_pi12_obstruction_all_e8_spins: Both (y^2-3y+1) and (y^2-4y+1) divide F_s(y) for all 8 E8 exponents s in {1,7,11,13,17,19,23,29}
+  [PASS] P10_virasoro_c_half_counting_1_to_30: Exact c=1/2 Virasoro counting: Delta(s)>0 on [1,30] iff s in {1,7,11,13,17,19} (all +1); Delta(23)=0
+  [PASS] P11_smatrix_self_bootstrap_and_closure: Exact E8 bootstrap closure verified for S_11, S_12, S_13, S_22, S_33
+  [PASS] P12_spurious_pi12_smatrix_elimination: Spurious 2cos(pi/12) candidate (10)(5) fails A1+A1->A1 self-bootstrap -> (5)^-1 (10)(15)
+  [PASS] P13_s12_pole_masses_including_m4: Exact S_12 s-channel pole masses in Z[lam]/(P30): u=(24,18,14,8)*pi/30 -> (m1,m2,m3,m4)
+  [PASS] P14_s11_residue_positivity_exact_brackets: Exact S_11 residues > 0: R1 in (120.799,120.800), R2 in (205.139,205.140), R3 in (1.0818,1.0819)
+  [PASS] P15_e8_spin_charge_eigenvectors: All 8 E8 exponents satisfy exact spin-s additivity & Galois closure in Z[lam]/(P30)
+  [PASS] P16_conditional_reduction_logical_closure: Conditional Reduction closure verified: #7463 + Q_7 isolates phi; S_11 isolates {1, phi, 2cos(pi/30)} < 2
+
+Adversarial negative controls (12):
+  [PASS] N01_tampered_e8_adjacency: Tampered branch node (3,7) rejected (charpoly != P30)
+  [PASS] N02_tampered_q2_polynomial: Tampered Q_2 + 1 rejected (fails Q^2 - Q - 1 == 0 mod P30)
+  [PASS] N03_tampered_subthreshold_count: False claim r_4 < 2 rejected (exact lower bound r_4 > 2.4)
+  [PASS] N04_tampered_scaling_exponent: Tampered scaling dimension 1/7 rejected (mass exponent != 8/15)
+  [PASS] N05_tampered_hankel_single_atom: Single-atom measure rejected by strict Hankel positivity (det M_2 == 0)
+  [PASS] N06_tampered_spin7_factorization: Tampered F_7 coefficient rejected (no longer divisible by y^2 - 3y + 1)
+  [PASS] N07_tampered_7463_interval_contains_pi12: Widened enclosure [1.6105, 1.95] fails uniqueness (admits spurious root 2cos(pi/12))
+  [PASS] N08_tampered_non_e8_spin_s5_s3: Non-E8 spins rejected (s=5 fails phi mutual fusion; s=3 fails A1+A1->A1)
+  [PASS] N09_tampered_virasoro_s23_positive: False claim Delta(23) > 0 rejected (exact Delta(23) == 0)
+  [PASS] N10_tampered_s11_drop_m3_pole: Truncated S_11=(10)(12) without m3 pole rejected (fails A1+A1->A1 self-bootstrap)
+  [PASS] N11_tampered_tchannel_residue_sign: Crossed t-channel pole u=3pi/5 rejected by s-channel residue positivity (Res < 0)
+  [PASS] N12_tampered_s12_wrong_pole_m4: Tampered S_12 pole u=6pi/30 rejected (does not match m4^2 mod P30)
+================================================================
+Summary: 16/16 positive certificates passed, 12/12 negative controls passed.
+Elapsed: 26.137 ms
+ALL_CHECKS_PASSED
