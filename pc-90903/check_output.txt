@@ -1,0 +1,35 @@
+=== PC-90903 EXACT RATIONAL CERTIFICATE VERIFIER ===
+Positive certificates:
+  [PASS] P01: Gauge equivalence h(k) <-> h_tilde(k) & t_pd sign symmetry -- Exact U(k)^dag h(k) U(k) = h_tilde(k) and t_pd -> -t_pd gauge equivalence verified for P1, P2, P3
+  [PASS] P02: Band-1 global extrema & Schur-complement PSD certificate -- P1: e1(M) in [-2372277/1000000, -593069/250000], alpha>0; P2: e1(M) in [-622181/250000, -2488723/1000000], alpha>0; P3: e1(M) in [-2638377/1000000, -329797/125000], alpha>0
+  [PASS] P03: Band-2 global minimum exact determinant factorization -- P1: mu=57499/10000, margin=1321257/2500000; P2: mu=68559/10000, margin=550053/625000; P3: mu=787/125, margin=36741/31250
+  [PASS] P04: Band-2 global maximum bilinear-convexity Sylvester inertia -- P1: e2(M) in [93909/15625, 6010177/1000000], W2>=1301/5000; P2: e2(M) in [7232623/1000000, 452039/62500], W2>=3767/10000; P3: e2(M) in [852797/125000, 6822377/1000000], W2>=5263/10000
+  [PASS] P05: Band-3 global extrema & universal bandwidth W3 = 78/25 eV -- P1: Band3=[57499/10000, 88699/10000], W3=78/25; P2: Band3=[68559/10000, 99759/10000], W3=78/25; P3: Band3=[787/125, 1177/125], W3=78/25
+  [PASS] P06: Non-interacting d-p interband gap & Gamma/X factorizations -- Exact Gamma/X factorizations and interband gaps 5.7499, 6.8559, 6.2960 eV verified
+  [PASS] P07: Atomic-limit ZSA classification & P2 oxygen-hopping crossover -- Atomic: P1(CT, 60019/10000), P2(MH, 65429/10000), P3(CT, 1637/250); Ligand epsL < U_d for all three (48199/10000, 59259/10000, 2683/500)
+  [PASS] P08: 5-orbital CuO4 plaquette exact C4v block diagonalization -- Exact 5x5 C4v block diagonalization verified for P1, P2, P3 (zero off-block entries)
+  [PASS] P09: Single-plaquette N_h=1 exact ground-state brackets -- E0(1): P1~-1.186821, P2~-1.253574, P3~-1.341735 eV certified to <1e-6 eV
+  [PASS] P10: Single-plaquette N_h=2 Zhang-Rice singlet Sturm cubic -- Sturm-certified E_ZR: P1~0.752994, P2~1.011374, P3~1.256169 eV (3 distinct real roots)
+  [PASS] P11: Single-plaquette N_h=2 hierarchy (E_ZR < E0(1)+eps_Eu < eps_L) -- P1: E_nb-E_ZR>2956/751, E_T-E_ZR>3404/837; P2: E_nb-E_ZR>3033/643, E_T-E_ZR>575/117; P3: E_nb-E_ZR>1587/415, E_T-E_ZR>3929/956
+  [PASS] P12: Single-plaquette charge gaps & strict P1 < P2 < P3 ordering -- Delta_plaq: P1~3.126636 < P2~3.518521 < P3~3.939638 eV (diffs 0.3919, 0.8130 eV)
+  [PASS] P13: Cu2O trimer exact Fock-space reduction to Q2 & Q4 -- Exact 3x3 & 9x9 Cu2O Fock-space invariant subspaces and Q2/Q4 charpolys verified for P1, P2, P3
+  [PASS] P14: Exact 4th-order superexchange identity & J_Cu2O clustering -- J_Cu2O: P1~94.250, P2~100.324, P3~100.907 meV (P2/P3 within <0.67%; exact 4th-order identity verified)
+  [PASS] P15: Periodic-torus exact plaquette-sum decomposition (L=2,4) -- Exact zero-overlap plaquette-sum decomposition H = sum_r H_cell(r) verified on L=2 and L=4 tori
+  [PASS] P16: Thermodynamic-limit Anderson lower bound on e0(1) -- P1: e0(1) >= -9709/4840; P2: e0(1) >= -18505/8833; P3: e0(1) >= -13427/6192
+  [PASS] P17: U_d-independent ferromagnetic variational upper bound on e0(1) -- P1: e0(1) <= -5512/5327 (c=39/100); P2: e0(1) <= -8362/7561 (c=37/100); P3: e0(1) <= -10317/8830 (c=39/100)
+  [PASS] P18: Exact Conditional Reduction Theorem interval-decision logic -- Exact [1.8, 2.2] eV compatibility and 0.10 eV error-budget decision logic verified
+Adversarial negative controls:
+  [PASS] N01: Sign flip in across-Cu t'_pp -- Caught sign flip in t'_pp breaking h_tilde(X)
+  [PASS] N02: Band-2 positivity violation at t_pd=1 -- Caught Band-2 positivity violation at t_pd=1 (factor=-647467/625000 < 0)
+  [PASS] N03: Over-tight Band-1 lower bound (+1e-3) -- Caught over-tight Band-1 lower bound (det S(M) < 0)
+  [PASS] N04: Over-tight Band-3 upper bound (-1e-3) -- Caught over-tight Band-3 upper bound (eigenvalue at M exceeds Lam_bad)
+  [PASS] N05: False atomic-CT classification of P2 -- Rejected false atomic-CT claim for P2 (Delta - U_d = +0.5650 eV)
+  [PASS] N06: Omission of t'_pp from B1g ligand energy -- Caught omission of across-Cu t'_pp in B1g ligand energy eps_L
+  [PASS] N07: Perturbed Zhang-Rice singlet root bracket -- Rejected perturbed Zhang-Rice bracket [0.76, 0.77] (0 Sturm roots)
+  [PASS] N08: False claim that (d,L) triplet is 1st excited state -- Rejected false claim that (d,L) triplet is 1st excited state (E0(1)+eps_Eu < eps_L)
+  [PASS] N09: Missing 1/Delta superexchange channel -- Caught missing 1/Delta superexchange channel (s^2 residual != 0)
+  [PASS] N10: Double-counted oxygen Delta in Anderson sum -- Caught double-counted oxygen on-site energy in Anderson plaquette sum
+  [PASS] N11: Invalid FM variational parameter c > c_max -- Caught invalid FM variational c=9/10 (numerator > 0 at X)
+  [PASS] N12: Exceeded 0.10 eV error budget / straddling interval -- Rejected error budget 0.11 > 0.10 eV and flagged 1.82 +/- 0.05 eV as UNDECIDED
+SUMMARY: 18/18 positive certificates PASSED, 12/12 negative controls PASSED (163.525 ms)
+ALL_CHECKS_PASSED
