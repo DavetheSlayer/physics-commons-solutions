@@ -1,0 +1,19 @@
+# PC-90840 Research, Self-Audit, and Verification Log
+
+## 1. Workflow and Problem Audit
+- Problem: Physics Commons **PC-90840** (Issue #6364), compact $U(1)$ lattice gauge theory with $N$ even fermion flavours on $\Lambda_L = (\mathbb{Z}/L\mathbb{Z})^2$ ($L \ge 4$ even), exact Gauss law $Q_r = 0$, observables $C_L(x)$, $D_j(r)$, $B_{L,jk}(x)$, and Definition of an algebraic ground state with exponents in $[b, a]$.
+- Methodology: `rmpr4-alpha` (runtime `4.0.0-alpha.5`, manifest `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`): exact target control, proof-debt tracking, exact symbolic/rational verification, and hostile self-audit.
+
+## 2. Hostile Self-Audit Findings Caught and Corrected During Research
+1. **Fierz linear density coefficient (`N02`):** An initial algebraic draft had $\frac{1}{N} n_r$ instead of $\frac{1}{N^2} n_r$ in the Fierz expansion of $D_j(r)$. Exact Fock-space matrix checks for $N = 2, 4$ caught the mismatch immediately; the corrected identity $D_j(r) = \frac{1}{2N^2}(n_r + n_{r+e_j}) - \frac{1}{N^3} n_r n_{r+e_j} - \frac{1}{2N^2}(K_\ell K_\ell^* + K_\ell^* K_\ell)$ holds identically (and explains the exact linear density cancellation at half filling).
+2. **Closed-form lower bound for $\Delta_{\rm q}(J)$ (`N08`):** A preliminary lower bound $\frac{\sqrt{J}}{4} - \frac{J}{32}$ was found to exceed $f(u) = \frac{1-u}{2} + \frac{J u^2}{16(1-u^2)}$ at $(J = 1, u = \frac{3}{4})$ ($\frac{23}{112} < \frac{7}{32}$). Replacing $-\frac{J}{32}$ by $-\frac{J}{16}$ yields an exact sum-of-squares certificate $f(u) - (\frac{\sqrt{J}}{4} - \frac{J}{16}) \ge \frac{(4\delta - \sqrt{J})^2}{32\delta} \ge 0$ valid for all $J > 0, u \in [0, 1)$.
+3. **Electric-field truncation artifact vs. exact compact $U(1)$ positivity (`N12`):** Exact diagonalization on a 4-site plaquette ($N = 2$) with $|E_\ell| \le 1$ gave $C(2) = -0.000499 < 0$ at $J = 0.5$, which turned strictly positive ($+0.001026$ at $|E_\ell| \le 2$, $+0.001097$ at $|E_\ell| \le 3$). This led to the exact proof in `N12` that $|E_\ell| \le 1$ truncation breaks heat-kernel positivity ($1 - 2e^{-1/2} < -1/5 < 0$), confirming that untruncated $L^2(S^1)$ is essential for Theorem 2.
+4. **Non-vanishing of $\langle L_1 Q_2\rangle_0$ in static bond Wick expansion (`N10`):** A naive bipartite-cycle heuristic suggested $\langle L_1 Q_2\rangle_0 = 0$, but exact 4-site $\pi$-flux computation in $\mathbb{Q}[\sqrt{2}]$ showed $\langle L_{01} Q_{23}\rangle_0 = -\frac{1}{256} \neq 0$ (three opposite-sublattice steps). The exact Wick decomposition in Theorem 5(3) retains $\langle L_1 Q_2\rangle_0 + \langle Q_1 L_2\rangle_0$ explicitly and bounds it as $O(N^{-3}|x|^{-4})$.
+5. **Magnetic second-order term in $H_{\rm eff}^{(2)}$ (`N09`):** Checked that $H_B = \frac{N}{2}\sum_p \cos\Theta_p$ creates 4-link plaquette loops of energy $\frac{JN}{2}$ and contributes $-\frac{N}{4J} L^2 P_0$ at second order, verified identically as a $16 \times 16$ rational matrix on the 4-site plaquette (`P11`).
+6. **Non-Hermitian $G(\theta, A_0)$ in Theorem 6:** In general Euclidean backgrounds with $A_0 \neq 0$, $\operatorname{Re} G_{rr} = \frac{1}{2}$ holds identically while $\operatorname{Im} G_{rr}$ can be nonzero; Theorem 6 therefore states explicit 4th-moment bounds in (H1) and closes every intra-background Wick term via the 4-factor Hölder inequality.
+
+## 3. Verification Run Record (`check_output.txt`)
+- Command: `python3 -I -B verify_certificate.py`
+- Outcome: **16/16 positive certificates passed, 12/12 negative controls passed in 16.258s** (`ALL_CHECKS_PASSED`, exit code `0`).
+- `-O` guard test: `python3 -O -I -B verify_certificate.py` exited with code `2` and error message refusing execution with assertions disabled.
+- Directory cleanliness: all scratch exploration scripts removed; only the 6 clean deliverable files remain in `/workspace/yang-mills/rmpr4/pc90840/`.

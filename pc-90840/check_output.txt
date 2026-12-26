@@ -1,0 +1,33 @@
+=== PC-90840 Exact Rational Certificate Verifier ===
+Positive certificates (16):
+  [PASS] P01: Exact Casimir-Gauss identity verified on full 1-site Fock space for N=2 (dim 4) and N=4 (dim 16)
+  [PASS] P02: Exact Fierz kinetic-bond identity (asymmetric and symmetric forms) verified on full 2-site Fock space for N=2 (dim 16) and N=4 (dim 256)
+  [PASS] P03: Sharp operator bounds -(N+1)/(4N) <= D(u,v) <= 1/(4N) proved algebraically for N<=12 and attained by exact singlet/aligned witnesses for N=2,4
+  [PASS] P04: Exact SU(N) commutation [S_tot, K_l] = 0 and total-Casimir singlet annihilation verified on 2-site Fock space
+  [PASS] P05: Exact identity eps U_tot^T eps = conj(U_tot)^{-1} verified in Q[i] on 3 multi-slice (L=4, M=2) gauge backgrounds
+  [PASS] P06: Exact reality Im(D(theta, A0)) = 0 and positivity D^N > 0 (N=2,4,6) verified in Q[i] on 3 backgrounds (signs=[1])
+  [PASS] P07: Exact identity eps G^T eps = I - conj(G), Re(G_rr)=1/2, and bipartite sign law (-1)^(x1+x2)(-G_{0,x}G_{x,0}) = |G_{0,x}|^2 >= 0 verified in Q[i]
+  [PASS] P08: Exact Gauss-law summation by parts verified on Lambda_4, Lambda_6 and exact rational heat-kernel positivity certified
+  [PASS] P09: Exact plaquette circulation SOS identity (1/2)sum E_l^2 - sum P_p^2 = (1/16)sum_p sum_{i<j}(s_i E_i - s_j E_j)^2 >= 0 verified on Lambda_4, Lambda_6
+  [PASS] P10: Exact SOS certificates for Delta_q(J) >= max(sqrt(J)/4 - J/16, 1/2 - 1/J) > 0 verified across 480 rational (J, u) grid points
+  [PASS] P11: Exact 16x16 Schrieffer-Wolff matrix H_eff^(2) = (16N/J) sum D_l - (16 + N/4)/J verified identically on 4-site plaquette
+  [PASS] P12: Exact VBS upper bound -(9/4 + 10/N)/J, Anderson lower bound -(33/4 + 16/N)/J, and 4-site ring exact eigenvalue -97/(2J) verified
+  [PASS] P13: Exact sublattice-zero pairing on L=6,10 (no Dirac zero modes) and axis box-maximum witness R <= x1 <= 2R verified
+  [PASS] P14: Exact Q[sqrt(2)] 4-site pi-flux Wick verification: <D01>=-3/32, <L01 L23>=1/64, B^(0)(01,23)=3/256
+  [PASS] P15: Exact law of total covariance B = E[B_intra] + Cov(Dbar_1, Dbar_2) and Holder bound verified on Q[i] gauge ensemble
+  [PASS] P16: Exact 4-site physical Hilbert space (dim=152): Gauss law Q_r=0, half-filling, and Hermiticity of H_E, H_F, H_B verified
+Adversarial negative controls (12):
+  [PASS] N01: Rejected tampered Casimir coefficient N/N^3 (true: (N+1)/N^3)
+  [PASS] N02: Rejected tampered Fierz coefficient (1/N)n_r (true: (1/N^2)n_r)
+  [PASS] N03: Rejected over-tight bond upper bound 1/(4N) - 1/100 via aligned half-filled witness
+  [PASS] N04: Confirmed odd N=3 yields negative Euclidean weight D^3 < 0 while even N=2 stays positive
+  [PASS] N05: Confirmed breaking bipartite symmetry produces Im(D) != 0
+  [PASS] N06: Rejected inverted bipartite sign law (-1)^(x1+x2+1) C_L(x) >= 0
+  [PASS] N07: Rejected tampered coefficient 1/4 in sum P_p^2 <= c * sum E_l^2 (witness gives 5/4 > 1)
+  [PASS] N08: Rejected over-optimistic bound sqrt(J)/4 - J/32 at (J=1, u=3/4): f=23/112 < 7/32
+  [PASS] N09: Rejected tampered H_eff^(2) omitting magnetic second-order shift -N/(4J)
+  [PASS] N10: Rejected false claim <L01 Q23> = 0 (exact value is -1/256)
+  [PASS] N11: Rejected omission of Cov(Dbar_j, Dbar_k) in law of total covariance (Cov = 1/64 != 0)
+  [PASS] N12: Confirmed |E|<=1 truncation yields negative kernel 1 - 2*e^{-1/2} < -1/5 < 0 (untruncated L^2(S^1) is essential)
+Summary: 16/16 positive certificates passed, 12/12 negative controls passed in 16.258s.
+ALL_CHECKS_PASSED
