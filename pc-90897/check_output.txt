@@ -1,0 +1,39 @@
+=== PC-90897 EXACT RATIONAL CERTIFICATE VERIFIER ===
+Python stdlib only | zero floats in pass/fail checks | __debug__ = True
+
+--- Positive Certificates (18) ---
+[PASS] P01: P_1234 + P_1234^-1 = 1/4 + sum_{a<b} S_a.S_b + 4 R_plaq (exact 16x16)
+[PASS] P02: 6 coupled sectors (1+1+3+3+3+5=16), exact rational eigenvalues & traces verified
+[PASS] P03: Classical Neel energies, stripe/FM gaps > 0, and exact R_plaq(theta)=S^4 verified
+[PASS] P04: Exact b0, D (Jc-independent), rho_cl, chi_perp_cl^-1, and c_LSWT^2 for NN/A/B/C
+[PASS] P05: Exact ZB ratios: NN=1, A=163/152, B=479/416, C=320/287; splitting = Jc/2+4J''-2J'
+[PASS] P06: Global BZ positivity omega_k^2 >= min(D,b0)^2 s(4-s) certified for NN/A/B/C
+[PASS] P07: Exact 10^-11 enclosures for c_LSWT, c_lin, exact rho_lin; c_lin(A)^2-(59/40)^2 > 0
+[PASS] P08: Exact Anderson plaquette singlet-triplet crossing at Jc = 2/5 J (A singlet; B,C triplet)
+[PASS] P09: Exact 8x8 3-site chain spectrum (2+2+4=8) and alpha-split bond conservation verified
+[PASS] P10: Exact optimized Anderson LBs: NN=-1, A=-3241/4000, B=-547/800, C=-1039/1600
+[PASS] P11: Exact Neel, 2x2 plaquette-singlet, and staggered-dimer UBs; LB < e_ED20 < e_Neel
+[PASS] P12: Gx antisymmetry, vertical-edge invariance, and exact 16x16 Leibniz identity for d2_R
+[PASS] P13: Exact minimal poly d2_R(d2_R^2-1/16)(d2_R^2-1/8)=0; spectrum {+-1/(2sqrt2), +-1/4, 0}, mult (1,2,10,2,1)
+[PASS] P14: <d2_R>_Neel = 0, <d2_R>_{S=0,(1,1)} = -1/4 < 0 (quantum reduction), SU(2) singlet identity exact
+[PASS] P15: Unconditional diamagnetic bounds: rho_s <= 1/2 (NN), 577/1000 (A), 647/1000 (B), 273/400 (C)
+[PASS] P16: Edges_M stoquastic; R_M has 26 strictly positive off-diag entries in Sz=0 (2 of +1/2, 24 of +1/8)
+[PASS] P17: Gauge-invariant 3-cycle obstruction M_ab*M_bc*M_ca > 0 certified for A, B, C & pure ring exchange
+[PASS] P18: Set A margins > 2.4% from 59/40; 1% rho_s & chi_perp errors certify < 2% error in c
+
+--- Adversarial Negative Controls (12) ---
+[PASS] N01: Rejected wrong coefficient 2*R_plaq in cyclic-permutation identity
+[PASS] N02: Rejected wrong + sign on diagonal term (breaks both P_1234 identity and twist invariance)
+[PASS] N03: Rejected supercritical Jc = 21/10 J (canting instability b0 = -1/20 < 0)
+[PASS] N04: Rejected supercritical frustration (D = -1/5 < 0, omega_k^2 < 0 near k=0)
+[PASS] N05: Rejected false flat zone boundary at Set A (splitting = 33/250 > 0)
+[PASS] N06: Rejected false claim c_lin(A) <= 1.475
+[PASS] N07: Rejected false singlet Anderson ground state at Set B (triplet is lower by 1/40 J)
+[PASS] N08: Rejected negative alpha and non-conserving NN bond count (12/5 != 2)
+[PASS] N09: Rejected false claim d2_R == 0 (Tr(d2_R^2)=1/2, <d2_R>_{S=0,(1,1)}=-1/4)
+[PASS] N10: Rejected incomplete minimal poly d2_R(d2_R^2-1/16) (misses +-1/(2sqrt2) eigenvalues)
+[PASS] N11: Rejected false sign-problem claim for pure NN (strictly stoquastic, 3-cycle vanishes)
+[PASS] N12: Exhaustively rejected all 64 Sz=0 sign gauges at Set A (3-cycle invariant > 0)
+
+Summary: 18/18 positive certificates passed, 12/12 adversarial negative controls passed in 104.769 ms.
+ALL_CHECKS_PASSED
