@@ -1,0 +1,67 @@
+PC-90896 EXACT RATIONAL/INTEGER CERTIFICATE VERIFICATION
+========================================================================
+Positive certificates: 18/18 PASSED
+  [PASS] P01: Exact sum rules & Green-midpoint identity
+         Verified exact boundary, symmetry, sum-rule, and Green-midpoint identities for 5 rational alpha values.
+  [PASS] P02: All-inclusion monotonicity equivalence & tight calG bounds
+         Verified calG_alpha factorization, 0 <= calG <= G/(1-s) <= 1, and finite nested-slab monotonicity.
+  [PASS] P03: Degree-4 polynomial obstruction G_ob (SOS certificate)
+         G_ob satisfies all BCFM axioms (SOS calG > 0, |G'| <= 1, G(1/2)=3/32) yet G_ob''(1/2) = +1/2 > 0.
+  [PASS] P04: Unconditional Fliss-Rolph eq. (111) QNEI enclosure
+         Verified g(v) <= M_G(v) <= g(zeta^{-1}(v)) for concave AND non-concave (alpha=-5/2, -3) kernels.
+  [PASS] P05: Exact overlapping-slab mixed-derivative & supermodularity
+         Exact supermodularity identity verified: Phi_free(0,1/4,3/4,1;1/2) = -1/24 < 0, while Phi_ob(0,1/10,9/10,1;1/2) = 157/116640 > 0.
+  [PASS] P06: Vacuum SSA divergence sign in d >= 3
+         Verified strict positivity of vacuum SSA excess for even d=4,6,8,10 (exact Q) and d=3 (72 > 49).
+  [PASS] P07: Derivative-free IBP curvature-moment identity
+         Exact agreement of M_0..M_7 between curvature integral and derivative-free IBP formula for 5 alpha values.
+  [PASS] P08: Free-field Hilbert-Hankel & Hausdorff positivity
+         Free-field M_m = 1/(2m+1): all 66 Delta^k M_m > 0, det(H_4) = 1073741824/242272682455369190625 > 0, det(SH_4) = 274877906944/11190332929931047545778125 > 0.
+  [PASS] P09: Concave boundary endpoints alpha = -2 and alpha = 1
+         Both concave boundary polynomials (alpha=-2, alpha=1) satisfy full Hausdorff and 4x4 Hankel positivity.
+  [PASS] P10: Exact finite-moment detection of G_ob (H_2, SH_2, Delta^7)
+         Exact G_ob detection: det(H_2)=-3008/38201625 < 0, det(SH_2)=-138752/16388497125 < 0, Delta^6=0, Delta^7=-1024/109395 < 0.
+  [PASS] P11: Extremal Rindler tent G_tent = min(s, 1-s)
+         Rindler tent: exact IBP moments M_0=1, M_{m>=1}=0, area=1/4, c_2=-1/2 (extremal boundary).
+  [PASS] P12: Holographic d=2 limit recovers G_2(s) = s(1-s)
+         d=2 (p=1) holographic limit recovers I(1)=2 and G_2(s)=s(1-s) identically on Pythagorean triples.
+  [PASS] P13: Exact Q enclosures for holographic C_d and G_d(1/2) (d=3..6)
+         Certified disjoint strictly-increasing Q enclosures for G_d(1/2) at d=3,4,5,6 in (1/4, 113/355) < 1/pi.
+  [PASS] P14: Holographic d->inf limit sin(pi s)/pi & strict Q ordering
+         Verified I(2) brackets pi/2 and strict Q-certified ordering s(1-s) < sin(pi s)/pi < s.
+  [PASS] P15: Holographic monotonicity power-chain (G_3 < G_4)
+         Verified exact rational power-chain (y/M4)^9 < (y/M3)^9 < (y/M3)^8 driving G_3(s) < G_4(s).
+  [PASS] P16: Hofman-Maldacena conformal-collider polytope (d=4,5,6)
+         Verified exact HM triangle vertices (TV, TS, VS) and strictly-interior Einstein point (0,0) for d=4,5,6.
+  [PASS] P17: Legendre harmonic basis & c_2 = 1 - 6*area identity
+         Verified exact Legendre k=1 mode identity -G_alpha''/2 = 1 + 5*(-alpha/5)*P_2(2s-1) and c_2 = 1 - 6*area.
+  [PASS] P18: Theorem 6 conditional-reduction round-trip
+         Theorem 6 round-trip verified: concave witness passes all 3 criteria; non-concave witness fails all 3.
+------------------------------------------------------------------------
+Adversarial negative controls: 12/12 PASSED
+  [PASS] N01: Reject alpha = -7/2 < -3 (fails inclusion)
+         Correctly rejected alpha=-7/2: calG(2/3) = -2/27 < 0.
+  [PASS] N02: Reject alpha = 3/2 > 1 (fails endpoint monotonicity)
+         Correctly rejected alpha=3/2: calG(1/20) = -169/320000 < 0 and G''(0) = +1 > 0.
+  [PASS] N03: Refute naive all-inclusion => concavity
+         Correctly refuted naive implication (all-inclusion => concavity) via G_ob.
+  [PASS] N04: Expose insufficiency of 2x2 Hankel alone
+         Correctly exposed insufficiency of 2x2 Hankel: H_1, SH_1 > 0 while H_2 < 0.
+  [PASS] N05: Expose insufficiency of k<=6 Hausdorff truncation
+         Correctly exposed insufficiency of k<=6 Hausdorff truncation: Delta^0..6 >= 0 while Delta^7 < 0.
+  [PASS] N06: Reject super-tent area = 7/24 > 1/4
+         Correctly rejected super-tent area=7/24: c_2=-3/4 < -1/2 and M_1=-1/6 < 0.
+  [PASS] N07: Refute wrong-sign supermodularity claim
+         Correctly caught wrong-sign supermodularity claim: Phi_free = -1/24 < 0.
+  [PASS] N08: Refute false holographic dimension ordering
+         Correctly refuted false holographic ordering: G_3(1/2) > 1/4 and G_4(1/2) > G_3(1/2).
+  [PASS] N09: Refute false G_3 == G_free identification
+         Correctly refuted G_3 == G_free: G_3(1/2) strictly exceeds 1/4.
+  [PASS] N10: Reject unphysical d=4 (t2, t4) = (6, -5)
+         Correctly rejected unphysical d=4 (t2,t4)=(6,-5): tensor margin = -1/3 < 0.
+  [PASS] N11: Refute necessity of concavity for Fliss-Rolph (111)
+         Correctly refuted necessity of concavity for Fliss-Rolph eq. (111) via G_ob.
+  [PASS] N12: Refute Markovianity of finite null-slab vacuum in d=4
+         Correctly refuted Markovianity of finite null-slab vacuum in d=4: excess coefficient = 1/3 > 0.
+========================================================================
+SUMMARY: 18/18 positive certificates PASSED, 12/12 adversarial negative controls PASSED in 38.331 ms (zero floating-point checks).
