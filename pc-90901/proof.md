@@ -1,0 +1,216 @@
+# Partial Progress on PC-90901: Exact Spectral, Thermodynamic, and Dyadic-Shell Obstructions to Quadratic Landauer Convergence in Locally Interacting $n$-Qubit Thermal Baths
+
+**Problem:** Physics Commons **PC-90901** ([Issue #7733](https://github.com/OpenRSI-Foundation/physics-commons/issues/7733)) -- *Can a locally interacting $n$-qubit thermal bath achieve quadratic convergence to the Landauer bound?*
+
+**Status:** **Partial progress** (six unconditional theorems plus an Exact Conditional Reduction Theorem, backed by 18 exact rational/integer positive certificates and 12 adversarial negative controls verified in pure Python 3 standard-library arithmetic with zero floating-point checks). We do not claim a full affirmative construction or a full universal disproof of the open translation-invariant $(D, k, r, J)$-local problem; instead, we prove sharp unconditional obstructions ruling out broad classes of local baths (all clustering / finite-correlation-length phases, all 1D periodic Ising baths at every fixed $\beta > 0$, all continuous critical points with $o(n^2)$ heat capacity, and all bimodal / two-level first-order baths under max-cooling), construct an explicit purely rational unrestricted bath achieving $\Sigma_n \le 20/n^2$ at $q_n = \frac{1}{2}n^{-3}$, and prove an exact necessary-and-sufficient dyadic-shell criterion isolating the remaining open problem.
+
+---
+
+## 1. Setup and Notation
+
+Following the exact PC-90901 specification:
+
+- **System $\mathsf{S}$:** single qubit $\mathcal{H}_{\mathsf{S}} = \mathbb{C}^2$ initialized in $\rho_{\mathsf{S}} = \mathbb{1}_{\mathsf{S}}/2$.
+- **Bath $\mathsf{B}$:** $n$ qubits ($\mathcal{H}_{\mathsf{B}} = (\mathbb{C}^2)^{\otimes n}$, dimension $d = 2^n$) initialized in the Gibbs state $\tau_{\mathsf{B}}(\beta) = e^{-\beta H_{\mathsf{B}}} / Z(\beta)$ at fixed $\beta > 0$, with $Z(\beta) = \operatorname{Tr}(e^{-\beta H_{\mathsf{B}}})$.
+- **Translation-invariant $(D, k, r, J)$-local reservoir:** for fixed $D, k, r \in \mathbb{N}$, $J > 0$, and an $L$-independent Hermitian operator $h = h^\dagger$ supported on the $\ell_1$-ball $B_r(0) = \{y \in \mathbb{Z}^D : \|y\|_1 \le r\}$ with $\|h\| \le J$, define on the periodic torus $\Lambda_L = (\mathbb{Z}/L\mathbb{Z})^D$ ($L > 2r$, $n = k L^D$):
+  $$H_{\mathsf{B}}^{(L)} = \sum_{x \in \Lambda_L} T_x(h).$$
+- **Erasure protocol:** a joint unitary $U$ on $\mathcal{H}_{\mathsf{S}} \otimes \mathcal{H}_{\mathsf{B}}$ produces $\sigma_{\mathsf{SB}} = U(\rho_{\mathsf{S}} \otimes \tau_{\mathsf{B}})U^\dagger$ with marginals $\sigma_{\mathsf{S}} = \operatorname{Tr}_{\mathsf{B}}\sigma_{\mathsf{SB}}$ and $\sigma_{\mathsf{B}} = \operatorname{Tr}_{\mathsf{S}}\sigma_{\mathsf{SB}}$, achieving final error
+  $$q_n := \langle 1 | \sigma_{\mathsf{S}} | 1 \rangle \le \frac{1}{2} n^{-3}.$$
+- **Entropy production (Landauer excess):**
+  $$\Sigma_n(U) := \beta Q_n + \Delta S_{\mathsf{S}}^{(n)}, \qquad Q_n := \operatorname{Tr}\bigl[H_{\mathsf{B}}(\sigma_{\mathsf{B}} - \tau_{\mathsf{B}})\bigr], \qquad \Delta S_{\mathsf{S}}^{(n)} := S(\sigma_{\mathsf{S}}) - \ln 2,$$
+  where $S(\rho) = -\operatorname{Tr}(\rho \ln \rho)$ uses the natural logarithm and $h_2(q) := -q\ln q - (1-q)\ln(1-q)$.
+
+Write the sorted bath eigenvalues as $E_0 \le E_1 \le \dots \le E_{d-1}$ with Gibbs probabilities
+$$p_0 \ge p_1 \ge \dots \ge p_{d-1} > 0, \qquad p_m = \frac{e^{-\beta E_m}}{Z(\beta)}, \qquad \sum_{m=0}^{d-1} p_m = 1.$$
+
+---
+
+## 2. Theorem 1: Exact Reeb-Wolf Decomposition, Diagonal Max-Cooling Optimality, Mixture-KL Identity, and Tail-Suppression Lemma
+
+**Theorem 1.** *Let $\tau_{\mathsf{B}}$ be any $n$-qubit Gibbs state ($d = 2^n$) with sorted eigenvalues $p_0 \ge \dots \ge p_{d-1} > 0$.*
+
+1. **(Exact Reeb-Wolf identity)** *For every joint unitary $U$ on $\mathcal{H}_{\mathsf{S}} \otimes \mathcal{H}_{\mathsf{B}}$,*
+   $$\Sigma(U) = D\bigl(\sigma_{\mathsf{SB}} \,\big\|\, \sigma_{\mathsf{S}} \otimes \tau_{\mathsf{B}}\bigr) = I(\mathsf{S}':\mathsf{B}')_{\sigma_{\mathsf{SB}}} + D\bigl(\sigma_{\mathsf{B}} \,\big\|\, \tau_{\mathsf{B}}\bigr) \ge 0.$$
+
+2. **(Ky Fan minimum error and max-cooling optimality)** *Every joint unitary $U$ satisfies*
+   $$q(U) = \langle 1 | \sigma_{\mathsf{S}} | 1 \rangle \ge q_{\min} := \sum_{j = d/2}^{d-1} p_j.$$
+   *Equality $q(U) = q_{\min}$ is achieved by the diagonal max-cooling permutation $U_{\mathrm{MC}}$, which maps the $d$ largest eigenvalues $\{p_0/2, p_0/2, \dots, p_{d/2-1}/2, p_{d/2-1}/2\}$ of $\rho_{\mathsf{S}} \otimes \tau_{\mathsf{B}}$ in non-increasing order onto $|0\rangle \otimes |0\rangle, \dots, |0\rangle \otimes |d-1\rangle$ and the $d$ smallest eigenvalues onto $|1\rangle \otimes |0\rangle, \dots, |1\rangle \otimes |d-1\rangle$. Among all joint unitaries achieving $q(U) = q_{\min}$, $U_{\mathrm{MC}}$ minimizes both $Q(U)$ and $\Sigma(U)$, with final bath eigenprobabilities*
+   $$r_{2k} = r_{2k+1} = \frac{p_k + p_{k + d/2}}{2} \qquad (0 \le k \le d/2 - 1).$$
+
+3. **(Exact Mixture-KL identity)** *Define the conditional bath distributions given $\mathsf{S}' = 0$ and $\mathsf{S}' = 1$ under $U_{\mathrm{MC}}$:*
+   $$\hat{a}_m := \frac{p_{\lfloor m/2 \rfloor}}{2(1 - q_{\min})}, \qquad \hat{b}_m := \frac{p_{d/2 + \lfloor m/2 \rfloor}}{2 q_{\min}} \qquad (0 \le m \le d-1).$$
+   *Then*
+   $$\Sigma_{\mathrm{MC}} := \Sigma(U_{\mathrm{MC}}) = (1 - q_{\min}) D_{\mathrm{KL}}(\hat{a} \| p) + q_{\min} D_{\mathrm{KL}}(\hat{b} \| p).$$
+
+4. **(Exact Tail-Suppression Lemma for $(D,k,r,J)$-local Hamiltonians)** *If $H_{\mathsf{B}}^{(L)} = \sum_{x \in \Lambda_L} T_x(h)$ with $\|h\| \le J$, $n = k L^D$, and $q_{\min} \le \frac{1}{2} n^{-3}$, then*
+   $$0 \le q_{\min} D_{\mathrm{KL}}(\hat{b} \| p) \le \left(\frac{\beta J}{k} + \frac{\ln 2}{2}\right) \frac{1}{n^2}.$$
+
+### Proof of Theorem 1
+
+**Part 1.** Unitary invariance of von Neumann entropy gives $S(\sigma_{\mathsf{SB}}) = S(\rho_{\mathsf{S}}) + S(\tau_{\mathsf{B}}) = \ln 2 + S(\tau_{\mathsf{B}})$. Using $\ln \tau_{\mathsf{B}} = -\beta H_{\mathsf{B}} - (\ln Z)\mathbb{1}$,
+$$D(\sigma_{\mathsf{SB}} \| \sigma_{\mathsf{S}} \otimes \tau_{\mathsf{B}}) = -S(\sigma_{\mathsf{SB}}) - \operatorname{Tr}(\sigma_{\mathsf{S}} \ln \sigma_{\mathsf{S}}) - \operatorname{Tr}(\sigma_{\mathsf{B}} \ln \tau_{\mathsf{B}}) = S(\sigma_{\mathsf{S}}) - \ln 2 - S(\tau_{\mathsf{B}}) + \beta \operatorname{Tr}(H_{\mathsf{B}} \sigma_{\mathsf{B}}) + \ln Z.$$
+Since $S(\tau_{\mathsf{B}}) = \beta \operatorname{Tr}(H_{\mathsf{B}} \tau_{\mathsf{B}}) + \ln Z$, the $\ln Z$ terms cancel and yield $\Delta S_{\mathsf{S}} + \beta Q = \Sigma(U)$. Rewriting $-\operatorname{Tr}(\sigma_{\mathsf{SB}} \ln(\sigma_{\mathsf{S}} \otimes \tau_{\mathsf{B}})) = -\operatorname{Tr}(\sigma_{\mathsf{SB}} \ln(\sigma_{\mathsf{S}} \otimes \sigma_{\mathsf{B}})) + \operatorname{Tr}(\sigma_{\mathsf{B}}(\ln \sigma_{\mathsf{B}} - \ln \tau_{\mathsf{B}}))$ gives $I(\mathsf{S}':\mathsf{B}') + D(\sigma_{\mathsf{B}} \| \tau_{\mathsf{B}}) \ge 0$ by Klein's inequality and non-negativity of mutual information (Reeb and Wolf 2014).
+
+**Part 2.** The projector $P_0 = |0\rangle\langle 0| \otimes \mathbb{1}_{\mathsf{B}}$ has rank $d$. By Ky Fan's maximum principle,
+$$1 - q(U) = \operatorname{Tr}(P_0 \sigma_{\mathsf{SB}}) \le \sum_{j=0}^{d-1} \lambda_j^{\downarrow}(\rho_{\mathsf{S}} \otimes \tau_{\mathsf{B}}).$$
+The $2d$ eigenvalues of $\rho_{\mathsf{S}} \otimes \tau_{\mathsf{B}}$ in non-increasing order are $p_0/2, p_0/2, p_1/2, p_1/2, \dots, p_{d-1}/2, p_{d-1}/2$. Summing the $d$ largest gives $\sum_{k=0}^{d/2-1} 2(p_k/2) = 1 - \sum_{j=d/2}^{d-1} p_j$, so $q(U) \ge q_{\min}$.
+
+If $q(U) = q_{\min}$, then $\sigma_{\mathsf{S}}$ cannot have non-zero off-diagonal elements in the $\{|0\rangle, |1\rangle\}$ basis (otherwise its smaller eigenvalue would be strictly less than $q_{\min}$, contradicting Ky Fan's bound for the rotated rank-$d$ projector). Hence $\sigma_{\mathsf{S}} = (1-q_{\min})|0\rangle\langle 0| + q_{\min}|1\rangle\langle 1|$ is uniquely fixed, and $\Delta S_{\mathsf{S}} = h_2(q_{\min}) - \ln 2$ is fixed. Furthermore, equality in Ky Fan's principle forces $P_0 \sigma_{\mathsf{SB}} P_0$ and $(I - P_0) \sigma_{\mathsf{SB}} (I - P_0)$ to carry the top $d$ and bottom $d$ eigenvalues of $\rho_{\mathsf{S}} \otimes \tau_{\mathsf{B}}$, respectively. By the Schur-Horn theorem and Hardy-Littlewood-Polya rearrangement inequality, $\operatorname{Tr}(H_{\mathsf{B}} \sigma_{\mathsf{B}}) = \operatorname{Tr}((I_{\mathsf{S}} \otimes H_{\mathsf{B}})\sigma_{\mathsf{SB}})$ is minimized when both blocks are diagonal in the eigenbasis of $H_{\mathsf{B}}$ with their eigenvalues sorted in non-increasing order against $E_0 \le \dots \le E_{d-1}$. This is precisely $U_{\mathrm{MC}}$, giving $r_m = \frac{1}{2}(p_{\lfloor m/2 \rfloor} + p_{d/2 + \lfloor m/2 \rfloor})$.
+
+**Part 3.** Under $U_{\mathrm{MC}}$, $\sigma_{\mathsf{SB}} = (1 - q_{\min}) |0\rangle\langle 0| \otimes \operatorname{diag}(\hat{a}) + q_{\min} |1\rangle\langle 1| \otimes \operatorname{diag}(\hat{b})$ and $\sigma_{\mathsf{S}} \otimes \tau_{\mathsf{B}} = (1 - q_{\min}) |0\rangle\langle 0| \otimes \operatorname{diag}(p) + q_{\min} |1\rangle\langle 1| \otimes \operatorname{diag}(p)$. By direct block-diagonal additivity of quantum relative entropy,
+$$\Sigma_{\mathrm{MC}} = D(\sigma_{\mathsf{SB}} \| \sigma_{\mathsf{S}} \otimes \tau_{\mathsf{B}}) = (1 - q_{\min}) D_{\mathrm{KL}}(\hat{a} \| p) + q_{\min} D_{\mathrm{KL}}(\hat{b} \| p).$$
+
+**Part 4.** Since $\hat{b}$ is a probability distribution, $\sum_m \hat{b}_m \ln \hat{b}_m \le 0$, so
+$$D_{\mathrm{KL}}(\hat{b} \| p) \le \max_{0 \le m \le d-1} (-\ln p_m) = \beta E_{d-1} + \ln Z(\beta) \le \beta(E_{d-1} - E_0) + \ln d.$$
+Because $\|H_{\mathsf{B}}^{(L)}\| \le |\Lambda_L| \|h\| \le \frac{J}{k} n$, we have $E_{d-1} - E_0 \le \frac{2J}{k} n$, and $\ln d = n \ln 2$. Multiplying by $q_{\min} \le \frac{1}{2} n^{-3}$ yields
+$$q_{\min} D_{\mathrm{KL}}(\hat{b} \| p) \le \frac{1}{2 n^3}\left(\frac{2 \beta J}{k} n + n \ln 2\right) = \left(\frac{\beta J}{k} + \frac{\ln 2}{2}\right) \frac{1}{n^2}. \qquad \square$$
+
+*(Certified in verify_certificate.py: **P01, P02, P03**, and negative controls **N02, N04, N05, N11**.)*
+
+---
+
+## 3. Theorem 2: Thermodynamic-Integration Heat-Capacity Obstruction and Clustering $\Omega(1/n)$ Lower Bound
+
+**Theorem 2.** *Let $\tau_{\mathsf{B}}(\gamma) = e^{-\gamma H_{\mathsf{B}}} / Z(\gamma)$ have mean energy $E(\gamma) = \operatorname{Tr}(H_{\mathsf{B}} \tau_{\mathsf{B}}(\gamma))$ and energy variance $V(\gamma) := \operatorname{Var}_{\tau_{\mathsf{B}}(\gamma)}(H_{\mathsf{B}}) = -E'(\gamma) \ge 0$.*
+
+1. **(Universal heat-capacity lower bound for ALL joint unitaries)** *For any joint unitary $U$ achieving heat $Q > 0$ and error $q \in [0, 1/2)$, let $\beta^* < \beta$ be the unique inverse temperature with $E(\beta^*) = E(\beta) + Q$ (if $E(\beta) + Q < \frac{1}{d}\operatorname{Tr} H_{\mathsf{B}}$; otherwise take the supremum over $\gamma \le \beta$). Then*
+   $$\Sigma(U) \ge D\bigl(\tau_{\mathsf{B}}(\beta^*) \,\big\|\, \tau_{\mathsf{B}}(\beta)\bigr) = \int_{\beta^*}^{\beta} (\beta - \gamma) V(\gamma)\,d\gamma \ge \frac{(\beta Q)^2}{2 \beta^2 V_{\max}} \ge \frac{\bigl(\ln 2 - h_2(q)\bigr)^2}{2 \beta^2 V_{\max}},$$
+   *where $V_{\max} := \sup_{\gamma \in [\beta^*, \beta]} V(\gamma)$ (equivalently $\mathcal{C}_{\max} := \beta^2 V_{\max}$).*
+
+2. **(Clustering / finite-correlation-length $\Omega(1/n)$ obstruction)** *For a translation-invariant $(D, k, r, J)$-local Hamiltonian $H_{\mathsf{B}}^{(L)} = \sum_{x \in \Lambda_L} T_x(h)$ with $\|h\| \le J$ and $n = k L^D$,*
+   $$V(\gamma) = \frac{n}{k} \sum_{z \in \Lambda_L} \operatorname{Cov}_{\tau_{\mathsf{B}}(\gamma)}\bigl(h, T_z(h)\bigr).$$
+   *Consequently, if the connected-correlation susceptibility $\chi(\gamma) := J^{-2} \sum_{z \in \Lambda_L} |\operatorname{Cov}_{\tau_{\mathsf{B}}(\gamma)}(h, T_z(h))|$ satisfies $\chi(\gamma) \le \chi_{\max} < \infty$ uniformly in $L$ for $\gamma \in [\beta^*, \beta]$, then EVERY joint unitary achieving $q_n \le \frac{1}{2} n^{-3}$ obeys*
+   $$\Sigma_n(U) \ge \frac{k \bigl(\ln 2 - h_2(q_n)\bigr)^2}{2 \beta^2 \chi_{\max} J^2 \, n} = \Omega\!\left(\frac{1}{n}\right).$$
+
+3. **(Unconditional 1D periodic Ising obstruction from first principles)** *For the 1D periodic Ising ring $H_n = -J \sum_{i=1}^n \sigma_i^z \sigma_{i+1}^z$ ($D=1, k=1, r=1$, even $n \ge 4$) at any fixed $\beta > 0$, with $u = e^{-2\gamma J} \in (0, 1]$, the exact shifted partition function and energy variance are*
+   $$Z_n^{\mathrm{shift}}(u) = (1+u)^n + (1-u)^n, \qquad V_n(\gamma) = 4 J^2 \left[\frac{u (u Z_n^{\mathrm{shift}\prime})'}{Z_n^{\mathrm{shift}}} - \left(\frac{u Z_n^{\mathrm{shift}\prime}}{Z_n^{\mathrm{shift}}}\right)^2\right] = n J^2 \operatorname{sech}^2(\gamma J) + O\bigl(n^2 J^2 \tanh^{n-2}(\gamma J)\bigr) \le 2 n J^2$$
+   *for all $\gamma > 0$ and all sufficiently large $n$ (and $V_n(\gamma) \le \frac{3}{2} n J^2$ at $u = 1/3$ for $n = 4, 6, 8$). Hence the 1D periodic Ising bath obeys $\Sigma_n(U) = \Omega(1/n)$ at every fixed $\beta > 0$ under EVERY joint unitary.*
+
+### Proof of Theorem 2
+
+**Part 1.** By Theorem 1, $\Sigma(U) \ge D(\sigma_{\mathsf{B}} \| \tau_{\mathsf{B}}(\beta)) = \beta Q - (S(\sigma_{\mathsf{B}}) - S(\tau_{\mathsf{B}}(\beta)))$. By the Gibbs maximum-entropy principle, among all states $\sigma$ with $\operatorname{Tr}(H_{\mathsf{B}} \sigma) = E(\beta) + Q = E(\beta^*)$, the unique entropy maximizer is $\tau_{\mathsf{B}}(\beta^*)$, so $S(\sigma_{\mathsf{B}}) \le S(\tau_{\mathsf{B}}(\beta^*))$, yielding $\Sigma(U) \ge D(\tau_{\mathsf{B}}(\beta^*) \| \tau_{\mathsf{B}}(\beta))$.
+
+Differentiating $f(\gamma) := D(\tau_{\mathsf{B}}(\gamma) \| \tau_{\mathsf{B}}(\beta)) = (\beta - \gamma) E(\gamma) + \ln Z(\beta) - \ln Z(\gamma)$ with respect to $\gamma$ gives $f'(\gamma) = -(\beta - \gamma) V(\gamma)$, so integrating from $\beta^*$ to $\beta$ yields
+$$D(\tau_{\mathsf{B}}(\beta^*) \| \tau_{\mathsf{B}}(\beta)) = \int_{\beta^*}^{\beta} (\beta - \gamma) V(\gamma)\,d\gamma, \qquad Q = E(\beta^*) - E(\beta) = \int_{\beta^*}^{\beta} V(\gamma)\,d\gamma.$$
+Define $u(\gamma) := \int_{\gamma}^{\beta} V(s)\,ds \in [0, Q]$. Since $0 \le V(s) \le V_{\max}$, we have $u(\gamma) \le (\beta - \gamma) V_{\max}$, i.e. $\beta - \gamma \ge u(\gamma) / V_{\max}$ for every $\gamma \in [\beta^*, \beta]$. Substituting $du = -V(\gamma)\,d\gamma$:
+$$D(\tau_{\mathsf{B}}(\beta^*) \| \tau_{\mathsf{B}}(\beta)) \ge \int_0^Q \frac{u}{V_{\max}}\,du = \frac{Q^2}{2 V_{\max}} = \frac{(\beta Q)^2}{2 \beta^2 V_{\max}}.$$
+Finally, $\Sigma(U) = \beta Q + \Delta S_{\mathsf{S}} \ge 0$ implies $\beta Q \ge -\Delta S_{\mathsf{S}} = \ln 2 - S(\sigma_{\mathsf{S}}) \ge \ln 2 - h_2(q)$ (using $S(\sigma_{\mathsf{S}}) \le h_2(q)$ since the diagonal of $\sigma_{\mathsf{S}}$ majorizes its eigenvalues).
+
+**Part 2.** Translation invariance gives $V(\gamma) = \sum_{x, y \in \Lambda_L} \operatorname{Cov}(T_x(h), T_y(h)) = |\Lambda_L| \sum_{z \in \Lambda_L} \operatorname{Cov}(h, T_z(h)) \le \frac{n}{k} \chi_{\max} J^2$. Inserting $V_{\max} \le \frac{\chi_{\max} J^2}{k} n$ into Part 1 gives the stated $\Omega(1/n)$ lower bound.
+
+**Part 3.** The $2 \times 2$ transfer matrix $T = \begin{pmatrix} e^{\gamma J} & e^{-\gamma J} \\ e^{-\gamma J} & e^{\gamma J} \end{pmatrix}$ has eigenvalues $\lambda_{\pm} = e^{\gamma J}(1 \pm u)$ with $u = e^{-2\gamma J}$. Thus $Z_n(\gamma) = \lambda_+^n + \lambda_-^n = e^{n\gamma J} Z_n^{\mathrm{shift}}(u)$. Differentiating $\ln Z_n(\gamma)$ twice with respect to $\gamma$ yields the exact rational formula in $u$, whose leading term is $n J^2 \cdot \frac{4u}{(1+u)^2} = n J^2 \operatorname{sech}^2(\gamma J) \le n J^2$ and whose finite-size correction decays exponentially as $O(n^2 J^2 ((1-u)/(1+u))^{n-2})$ for every fixed $\gamma > 0$. (At $\gamma = 0$, $u = 1$ gives $V_n(0) = n J^2$ exactly for all $n \ge 3$.) $\square$
+
+*(Certified in verify_certificate.py: **P04, P05, P06**, and negative control **N09**.)*
+
+---
+
+## 4. Theorem 3: Exact Dyadic-Shell Hellinger Obstruction (Unifying Gaussian Concentration and Bimodal First-Order Barriers)
+
+**Theorem 3.** *For ANY $n$-qubit bath with sorted Gibbs probabilities $p_0 \ge p_1 \ge \dots \ge p_{2^n - 1} > 0$, define the $n+1$ dyadic shells $\mathcal{I}_0 = \{0\}$, $\mathcal{I}_i = \{2^{i-1}, \dots, 2^i - 1\}$ ($1 \le i \le n$), the dyadic shell distribution*
+$$P_0 := p_0, \qquad P_i := \sum_{m = 2^{i-1}}^{2^i - 1} p_m \quad (1 \le i \le n), \qquad P_n = q_{\min},$$
+*and the shifted shell distribution $S(P)$ on $\{0, \dots, n\}$:*
+$$S(P)_0 = S(P)_1 := \frac{P_0}{2(1 - P_n)}, \qquad S(P)_i := \frac{P_{i-1}}{1 - P_n} \quad (2 \le i \le n).$$
+
+1. **(Exact dyadic-shell data-processing and Hellinger lower bound)**
+   $$\Sigma_{\mathrm{MC}} \ge (1 - P_n) D_{\mathrm{KL}}\bigl(S(P) \,\big\|\, P\bigr) \ge \sum_{i=2}^n \bigl(\sqrt{P_{i-1}} - \sqrt{P_i}\bigr)^2 - P_n^2.$$
+
+2. **(Corollary 3a -- Interval-concentration / Gaussian barrier)** *For ANY interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a \ge 1$ with total shell mass $M = \sum_{i=a}^b P_i$ and boundary floor $\min(P_a, P_b) \le \delta$,*
+   $$\Sigma_{\mathrm{MC}} \ge \frac{1}{W} \left(\sqrt{\frac{M}{W+1}} - \sqrt{\delta}\right)_+^2 - P_n^2.$$
+   *In particular, any bath whose Gibbs distribution concentrates $M = \Omega(1)$ mass inside $W = O(\sqrt{n})$ dyadic shells with boundary $\delta = o(1/\sqrt{n})$ (such as Gaussian-concentrated local Gibbs states, Kuwahara and Saito 2020) satisfies $\Sigma_{\mathrm{MC}} = \Omega(1/n)$.*
+
+3. **(Corollary 3b -- Exact Bimodal / First-Order-Transition Obstruction)** *If a bath has two disjoint intervals $[a_1, b_1], [a_2, b_2] \subseteq \{1, \dots, n\}$ of widths $W_1, W_2 = O(\sqrt{n})$ holding masses $M_1, M_2 = \Omega(1)$ separated by a valley $\delta = o(1/\sqrt{n})$, then even if the inter-peak energy separation is $\Delta E = \Theta(n)$ (yielding maximal heat capacity $\mathcal{C} = \Theta(n^2)$), EACH peak independently contributes $\Omega(1/n)$ to $\sum_{i=2}^n (\sqrt{P_{i-1}} - \sqrt{P_i})^2$, forcing $\Sigma_{\mathrm{MC}} = \Omega(1/n)$.*
+
+4. **(Corollary 3c -- Exact Two-Level Maximal-Heat-Capacity Obstruction)** *For the two-level spectrum ($\Omega_0 = 1$, $\Omega_1 = 2^n - 1$): (a) at maximal heat capacity ($P_0 = P_1 = 1/2$, $\mathcal{C} = \frac{1}{4}\beta^2 E_1^2 \sim \frac{\ln^2 2}{4} n^2$), one has $q_{\min} = \frac{2^{n-1}}{2(2^n - 1)} > \frac{1}{4}$, violating $q_n \le \frac{1}{2} n^{-3}$ for all $n \ge 2$; (b) enforcing $q_{\min} = \frac{1}{2} n^{-3}$ forces $P_0 = 1 - \frac{2^n - 1}{2^n} n^{-3}$ and $\beta E_1 = n \ln 2 + 3 \ln n + O(1)$, whence $\Sigma_{\mathrm{MC}} > \frac{\ln 2}{4} n \to +\infty$.*
+
+### Proof of Theorem 3
+
+**Part 1.** Let $a_m := p_{\lfloor m/2 \rfloor}/2$ and $b_m := p_{d/2 + \lfloor m/2 \rfloor}/2$. On the dyadic partition $\{\mathcal{I}_0, \dots, \mathcal{I}_n\}$, $p(\mathcal{I}_i) = P_i$, $a(\mathcal{I}_0) = a(\mathcal{I}_1) = P_0/2$, and for every $2 \le i \le n$,
+$$a(\mathcal{I}_i) = \sum_{m = 2^{i-1}}^{2^i - 1} \frac{p_{\lfloor m/2 \rfloor}}{2} = \sum_{k = 2^{i-2}}^{2^{i-1} - 1} p_k = P_{i-1},$$
+so $\hat{a}(\mathcal{I}_i) = a(\mathcal{I}_i)/(1 - P_n) = S(P)_i$. By Theorem 1 (Part 3) and the data-processing (log-sum) inequality for KL divergence,
+$$\Sigma_{\mathrm{MC}} \ge (1 - P_n) D_{\mathrm{KL}}(\hat{a} \| p) \ge (1 - P_n) D_{\mathrm{KL}}\bigl(S(P) \,\big\|\, P\bigr).$$
+Set $x_i := a(\mathcal{I}_i)$ ($\sum x_i = 1 - P_n$) and $y_i := P_i$ ($\sum y_i = 1$). Using $\ln u \le 2(\sqrt{u} - 1)$ for $u > 0$, we have $x_i \ln(x_i/y_i) \ge 2(x_i - \sqrt{x_i y_i}) = (\sqrt{x_i} - \sqrt{y_i})^2 + (x_i - y_i)$. Summing over $i = 0, \dots, n$ yields
+$$\sum_{i=0}^n x_i \ln\frac{x_i}{y_i} \ge \sum_{i=0}^n (\sqrt{x_i} - \sqrt{y_i})^2 - P_n.$$
+Meanwhile, $(1 - P_n) D_{\mathrm{KL}}(S(P) \| P) = \sum_{i=0}^n x_i \ln(x_i/y_i) - (1 - P_n)\ln(1 - P_n)$. For $t \in [0, 1/2]$, $-(1 - t)\ln(1 - t) = (1 - t)(t + t^2/2 + \dots) = t - t^2/2 - t^3/6 - \dots \ge t - t^2$. Adding the two bounds cancels $-P_n$ and $+P_n$ identically:
+$$\Sigma_{\mathrm{MC}} \ge (1 - P_n) D_{\mathrm{KL}}\bigl(S(P) \,\big\|\, P\bigr) \ge \sum_{i=0}^n (\sqrt{x_i} - \sqrt{y_i})^2 - P_n^2 \ge \sum_{i=2}^n \bigl(\sqrt{P_{i-1}} - \sqrt{P_i}\bigr)^2 - P_n^2.$$
+
+**Parts 2 & 3.** On any interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a$, let $m \in [a, b]$ maximize $P_m$, so $P_m \ge M/(W+1)$ and $\sqrt{P_m} \ge \sqrt{M/(W+1)}$. Assuming without loss of generality $P_b \le \delta$ (if $P_a \le \delta$ reverse the direction), Cauchy-Schwarz gives
+$$\sum_{i=a+1}^b (\sqrt{P_{i-1}} - \sqrt{P_i})^2 \ge \sum_{i=m+1}^b (\sqrt{P_{i-1}} - \sqrt{P_i})^2 \ge \frac{(\sqrt{P_m} - \sqrt{P_b})^2}{b - m} \ge \frac{\bigl(\sqrt{M/(W+1)} - \sqrt{\delta}\bigr)_+^2}{W}.$$
+For disjoint intervals $[a_1, b_1], [a_2, b_2]$, the sums over $(a_1, b_1]$ and $(a_2, b_2]$ are disjoint subsets of $\{2, \dots, n\}$ and add directly.
+
+**Part 4.** Direct evaluation of $q_{\min} = \frac{2^{n-1}}{2^n - 1} P_1$ gives $q_{\min} = \frac{2^{n-2}}{2^n - 1} > \frac{1}{4}$ when $P_1 = 1/2$. When $q_{\min} = \frac{1}{2} n^{-3}$, $P_1 = \frac{2^n - 1}{2^n} n^{-3}$, $P_0 = 1 - P_1$, and max-cooling transfers weight $\Delta R_1 = \frac{P_0}{2} - \frac{P_1}{2(2^n - 1)} = \frac{1}{2} - O(n^{-3})$ across the gap $\beta E_1 = \ln\bigl((2^n - 1) P_0 / P_1\bigr) = n \ln 2 + 3 \ln n + O(1)$, yielding $\Sigma_{\mathrm{MC}} = \Delta R_1 \beta E_1 + h_2(q_{\min}) - \ln 2 > \frac{\ln 2}{4} n$ for all $n \ge 4$. $\square$
+
+*(Certified in verify_certificate.py: **P07, P08, P09, P10**, and negative controls **N03, N06, N07**.)*
+
+---
+
+## 5. Theorem 4: Explicit Purely Rational Dyadic Bath Achieving $q_n = \frac{1}{2}n^{-3}$ and $\Sigma_n \le \frac{20}{n^2}$
+
+**Theorem 4.** *For every integer $n \ge 4$, consider the $n$-qubit bath ($d = 2^n$) on the dyadic degeneracy ladder $\Omega_0 = 1$, $\Omega_i = 2^{i-1}$ ($1 \le i \le n$) with purely rational shell probabilities:*
+$$P_n := \frac{1}{2 n^3}, \qquad P_0 = P_1 := \frac{1 - P_n}{S_n} \cdot 9(n - 1)^2, \qquad P_i := \frac{1 - P_n}{S_n} (i + 2)^2 (n - i)^2 \quad (1 \le i \le n - 1),$$
+*where $S_n := 9(n-1)^2 + \sum_{i=1}^{n-1} (i+2)^2 (n-i)^2$. Then:*
+1. *(Exact closed form)* $S_n = \dfrac{n^5 + 10 n^4 + 40 n^3 + 200 n^2 - 521 n + 270}{30} \in \mathbb{Z}_{>0}$.
+2. *(Exact monotonicity)* The per-state Gibbs probabilities $\tilde{p}_i := P_i / \Omega_i$ satisfy $\tilde{p}_0 = \tilde{p}_1 > \tilde{p}_2 > \dots > \tilde{p}_n > 0$ for every $n \ge 4$.
+3. *(Exact quadratic convergence)* Under max-cooling, $q_{\min} = P_n = \frac{1}{2} n^{-3}$ and
+   $$\Sigma_{\mathrm{MC}}(n) = \frac{20}{n^2} + O\!\left(\frac{\ln n}{n^3}\right),$$
+   *with $n^2 \Sigma_{\mathrm{MC}}(n) < 20$ certified in exact rational arithmetic for $n = 4, 8, 12, 16, 32, 64$ (reaching $n^2 \Sigma_{\mathrm{MC}}(64) \in [18.348144, 18.348145]$).*
+
+### Proof of Theorem 4
+
+**Part 1.** Substituting $j = n - i$ into $\sum_{i=1}^{n-1} (i+2)^2(n-i)^2 = \sum_{j=1}^{n-1} (n + 2 - j)^2 j^2$ and applying Faulhaber's formulas for $\sum_{j=1}^{n-1} j^2, j^3, j^4$ plus $9(n-1)^2$ yields $30 S_n = n^5 + 10 n^4 + 40 n^3 + 200 n^2 - 521 n + 270$.
+
+**Part 2.** Since $\Omega_0 = \Omega_1 = 1$, $\tilde{p}_0 = \tilde{p}_1$. For $1 \le i \le n - 2$, $\Omega_{i+1} = 2 \Omega_i$, so
+$$\frac{\tilde{p}_{i+1}}{\tilde{p}_i} = \frac{P_{i+1}}{2 P_i} = \frac{1}{2} \left(\frac{i+3}{i+2}\right)^2 \left(\frac{n-i-1}{n-i}\right)^2 < \frac{1}{2} \left(\frac{4}{3}\right)^2 = \frac{8}{9} < 1.$$
+For $i = n - 1$, $P_{n-1} = \frac{1 - P_n}{S_n} (n+1)^2 > \frac{1}{2 n^3} = P_n$ for all $n \ge 4$ (since $S_n < 2 n^5$), so $\tilde{p}_n / \tilde{p}_{n-1} = P_n / (2 P_{n-1}) < 1/2 < 1$.
+
+**Part 3.** Because $p_m = \tilde{p}_i$ is constant on each dyadic shell $\mathcal{I}_i$, the intra-shell mismatch vanishes identically: $D_{\mathrm{KL}}(\hat{a} \| p) = D_{\mathrm{KL}}(S(P) \| P)$. Meanwhile, $\hat{b}$ is uniform on all $2^n$ states, so $P_n D_{\mathrm{KL}}(\hat{b} \| p) \le P_n \max_i \ln(1/P_i) = \frac{\ln(2 n^3)}{2 n^3} = O(\frac{\ln n}{n^3})$. Writing $f(t) = 30 t^2(1-t)^2$ on $[0, 1]$, we have $P_i = \frac{1}{n} f(i/n) + O(n^{-2})$ and $P_{i-1}/P_i = 1 - \frac{f'(i/n)}{n f(i/n)} + O(n^{-2})$, so the discrete Riemann sum of $P_{i-1} \ln(P_{i-1}/P_i)$ converges to
+$$\frac{1}{2 n^2} \int_0^1 \frac{(f'(t))^2}{f(t)}\,dt = \frac{1}{2 n^2} \int_0^1 120(1 - 2t)^2\,dt = \frac{20}{n^2},$$
+with $O((\ln n)/n^3)$ boundary and discretization corrections. Note also that the dimensionless heat capacity of this bath is $\mathcal{C}_n = \operatorname{Var}_{P}(-\ln \tilde{p}_i) = (\ln 2)^2 n^2 \operatorname{Var}_f(t) + O(n) = \frac{(\ln 2)^2}{28} n^2 + O(n) \approx 0.01716\, n^2 = \Theta(n^2)$. $\square$
+
+*(Certified in verify_certificate.py: **P11, P12, P13, P18**, and negative control **N01**.)*
+
+---
+
+## 6. Theorem 5: Exact Finite-$n$ Local Lattice Certificates (Product Bath, 1D Ising Ring, and 2D $3 \times 3$ Periodic Ising Torus)
+
+**Theorem 5.** *The following exact integer spectra and rational erasure bounds hold unconditionally:*
+
+1. **(Homogeneous product bath, $r = 0$)** *For $H_n = \sum_{j=1}^n \frac{\omega}{2}\sigma_j^z$ with rational Boltzmann step $x = e^{-\beta\omega} = 1/3$ ($\beta\omega = \ln 3 > \ln 2$), max-cooling obeys an $\Omega(1)$ discrete-energy quantization floor $\lim_{n \to \infty} \Sigma_{\mathrm{MC}}(n) = \frac{3}{4}\ln 3 - \ln 2 \in [0.130812, 0.130813] > 0$, with $\Sigma_{\mathrm{MC}}(n) > 0.130813$ certified at $n = 4, 6, 8$.*
+
+2. **(1D periodic Ising ring, $D = 1, k = 1, r = 1$)** *For $H_n = -J \sum_{i=1}^n \sigma_i^z \sigma_{i+1}^z$ at $u = e^{-2\beta J} = 1/3$, the exact transfer-matrix variance matches brute-force $2^n$-state enumeration identically for $n = 4, 6, 8$ (e.g., $\operatorname{Var}(H_8) = \frac{425448}{66049} J^2 \approx 6.441 J^2 < 8 J^2$), confirming linear variance and Theorem 2's $\Omega(1/n)$ barrier.*
+
+3. **(2D $3 \times 3$ periodic Ising torus, $D = 2, k = 1, r = 1, L = 3, n = 9$)** *Exact enumeration over all $2^9 = 512$ spin configurations of $H_9 = -J \sum_{\langle i,j \rangle} \sigma_i^z \sigma_j^z$ on $(\mathbb{Z}/3\mathbb{Z})^2$ yields the exact integer degeneracy spectrum*
+   $$\{(E/J, \deg)\} = \{(-18, 2),\; (-10, 18),\; (-6, 48),\; (-2, 198),\; (+2, 144),\; (+6, 102)\},$$
+   *with $\sum \deg = 512$, $\sum E \cdot \deg = 0$, and even degeneracies by $\mathbb{Z}_2$ spin-flip symmetry. At rational bond weight $x = e^{-2\beta J} = 1/4$ ($\beta J = \ln 2$), the bath satisfies the PC-90901 erasure threshold $q_{\min} < \frac{1}{2} \cdot 9^{-3} = \frac{1}{1458}$ with exact rational bracket $\Sigma_{\mathrm{MC}} \in [2.033430, 2.033431]$ ($n^2 \Sigma_{\mathrm{MC}} > 164$).*
+
+*(Certified in verify_certificate.py: **P14, P15, P16**, and negative controls **N08, N10**.)*
+
+---
+
+## 7. Theorem 6: Exact Conditional Reduction Theorem for PC-90901
+
+**Theorem 6 (Exact Conditional Reduction Theorem).** *Let $H_{\mathsf{B}}^{(L_m)} = \sum_{x \in \Lambda_{L_m}} T_x(h)$ be any translation-invariant $(D, k, r, J)$-local bath sequence ($\|h\| \le J$, $L_m \to \infty$, $n_m = k L_m^D$) at fixed $\beta > 0$ achieving $q_{\min}(n_m) \le \frac{1}{2} n_m^{-3}$.*
+
+1. **(Exact necessary and sufficient criterion for max-cooling)** *By Theorem 1 (Parts 3-4) and the exact chain rule of KL divergence on the dyadic shell partition $\{\mathcal{I}_0, \dots, \mathcal{I}_{n_m}\}$,*
+   $$(1 - q_{\min}) \left[D_{\mathrm{KL}}\bigl(S(P^{(m)}) \,\big\|\, P^{(m)}\bigr) + \sum_{i=0}^{n_m} S(P^{(m)})_i \, D_{\mathrm{KL}}\bigl(\hat{a}^{(m)}(\cdot \mid \mathcal{I}_i) \,\big\|\, p^{(m)}(\cdot \mid \mathcal{I}_i)\bigr)\right] \le \Sigma_{\mathrm{MC}}(n_m) \le \text{LHS} + \left(\frac{\beta J}{k} + \frac{\ln 2}{2}\right)\frac{1}{n_m^2}.$$
+   *Therefore, $\Sigma_{\mathrm{MC}}(n_m) = O(1/n_m^2)$ holds **if and only if** both:*
+   - **(Condition I -- Macroscopic Dyadic-Shell Smoothness):** $D_{\mathrm{KL}}(S(P^{(m)}) \| P^{(m)}) = O(1/n_m^2)$ (which by Theorem 3 requires $\sum_{i=2}^{n_m} (\sqrt{P^{(m)}_{i-1}} - \sqrt{P^{(m)}_i})^2 = O(1/n_m^2)$, ruling out both $O(\sqrt{n_m})$-wide Gaussian concentration and $O(\sqrt{n_m})$-peaked bimodal first-order transitions); **and**
+   - **(Condition II -- Intra-Shell Alignment):** $\sum_{i=0}^{n_m} S(P^{(m)})_i \, D_{\mathrm{KL}}(\hat{a}^{(m)}(\cdot \mid \mathcal{I}_i) \| p^{(m)}(\cdot \mid \mathcal{I}_i)) = O(1/n_m^2)$.
+
+2. **(Universal necessary condition for ALL joint unitaries)** *If ANY sequence of joint unitaries $U_{L_m}$ (not restricted to max-cooling) achieves $q_{n_m} \le \frac{1}{2} n_m^{-3}$ and $\Sigma_{n_m}(U_{L_m}) \le C / n_m^2$, then by Theorem 2,*
+   $$\sup_{\gamma \in [\beta_m^*, \beta]} \mathcal{C}_{n_m}(\gamma) \ge \frac{\bigl(\ln 2 - h_2(q_{n_m})\bigr)^2}{2 C} n_m^2 = \Omega(n_m^2).$$
+   *In particular, any affirmative solution to PC-90901 must simultaneously exhibit $\Omega(n^2)$ heat capacity (ruling out all finite-correlation-length phases, all 1D periodic Ising baths, and all continuous critical points with $o(n^2)$ specific-heat divergence, such as 2D and 3D Ising criticality where $\alpha < 1$) while avoiding $O(\sqrt{n})$-peaked bimodal phase coexistence under max-cooling.*
+
+### Proof of Theorem 6
+
+Part 1 follows directly from Theorem 1 (Parts 3 and 4) together with the exact chain rule of KL divergence: for any partition $\{\mathcal{I}_i\}$, $D_{\mathrm{KL}}(\hat{a} \| p) = D_{\mathrm{KL}}(\hat{a}(\mathcal{I}_\cdot) \| p(\mathcal{I}_\cdot)) + \sum_i \hat{a}(\mathcal{I}_i) D_{\mathrm{KL}}(\hat{a}(\cdot \mid \mathcal{I}_i) \| p(\cdot \mid \mathcal{I}_i))$, where $\hat{a}(\mathcal{I}_i) = S(P)_i$ and $p(\mathcal{I}_i) = P_i$. Part 2 is an immediate rearrangement of Theorem 2 (Part 1) using $h_2(q_{n_m}) = O(n_m^{-3} \ln n_m) \to 0$. $\square$
+
+*(Certified in verify_certificate.py: **P17, P18**.)*
+
+---
+
+## 8. Verified References
+
+1. P. Lipka-Bartosik and M. Perarnau-Llobet, *Minimizing Dissipation via Interacting Environments: Quadratic Convergence to Landauer Bound*, Phys. Rev. Lett. **135**, 170404 (2025), https://doi.org/10.1103/5w1r-1nzs / https://arxiv.org/abs/2411.00944.
+2. D. Reeb and M. M. Wolf, *An improved Landauer principle with finite-size corrections*, New J. Phys. **16**, 103011 (2014), https://doi.org/10.1088/1367-2630/16/10/103011 / https://arxiv.org/abs/1306.4352.
+3. T. Kuwahara and K. Saito, *Gaussian concentration bound and Ensemble equivalence in generic quantum many-body systems including long-range interactions*, Annals of Physics **421**, 168278 (2020), https://doi.org/10.1016/j.aop.2020.168278.
+4. P. Taranto, F. Bakhshinezhad, A. Bluhm, R. Silva, N. Friis, M. P. E. Lock, G. Vitagliano, F. C. Binder, T. Debarba, E. Schwarzhans, F. Clivaz, and M. Huber, *Landauer Versus Nernst: What is the True Cost of Cooling a Quantum System?*, PRX Quantum **4**, 010332 (2023), https://doi.org/10.1103/prxquantum.4.010332.
