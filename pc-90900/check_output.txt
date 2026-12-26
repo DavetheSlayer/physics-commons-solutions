@@ -1,0 +1,37 @@
+PC-90900 Exact Rational/Integer Certificate Verifier
+========================================================================
+POSITIVE CERTIFICATES:
+  [PASS] P01: rho_AB (D=77, a=(40,36,48,27)) exact rational-square spectrum; rho_B = diag(9/25, 16/25)
+  [PASS] P02: 3-qubit witness: Petz=exact, Phi(ABC)=0, I(A:C|B)=0, ||[rho_AB, rho_BC]||_F^2=8969527296/175148681640625
+  [PASS] P03: 4-qubit entangled chain A-B1-B2-C: Phi=0, I(A:C|B1B2)=0, ||[rho_AB, rho_BC]||_F^2=2193599683523712662703194112/135273488950032085957183837890625
+  [PASS] P04: Lambda_L (L=4,5,6,8): |V|=L^2, |E|=2L^2, triangles=0, girth=4 => exact Markov => range-1
+  [PASS] P05: Mobius inversion exact on P(4); plaquette Gibbs state: Phi(|X|=2,3)=0, sum Phi(X) = -log(rho)
+  [PASS] P06: 4-qubit Markov chain: Phi(X)=0 identically for all 11 non-edge / |X|>=3 subsets
+  [PASS] P07: 2D l1-ball |B_r|=2r^2+2r+1; subsets containing x = 2^(2r(r+1)) >> 1D 2^(2r)
+  [PASS] P08: 2x2 toric code (GF2 exact): rank(S)=6, GSD=4, non-contractible strip I(A:C|B)=2*ln(2)
+  [PASS] P09: Exact rational ln(2) bracket: 693/1000 < 15757912/22733865 < ln(2) < 2458234657/3546482940 < 694/1000
+  [PASS] P10: Spectral-ratio blow-up verified m=4..20: ||Phi||^2/I > 116481771273126 at m=20
+  [PASS] P11: Exact Markov projection q(eta): chi2(q)=0 (exact 2-local Gibbs) and ||rho(eta)-q(eta)||_1 <= 8*eta^2 + 4*eta^3
+  [PASS] P12: Cell-product global-trace barrier at L=100: requires R > 1082682 >> L=100
+  [PASS] P13: 2D sequential Petz recovery at L=100, eps=1/10: buffer l=20=O(log(L/eps)) suffices (LHS=800000000 << RHS)
+  [PASS] P14: Exact partition functions: Z_tree(P_4)=1 identically, Z_cycle(C_4)=1+alpha^4 (626/625 at alpha=1/5)
+  [PASS] P15: 4-cycle marginals exact; log Z_cycle >= 1/626 > 0 per plaquette
+  [PASS] P16: 2D plaquette overlap: [log(rho_AB), log(rho_BC)] != 0 (6 prime-log pairs nonzero)
+  [PASS] P17: Regularization delta=eps/4 + Pinsker D<=eps^2/8 closes ||rho - sigma||_1 <= eps exactly
+  [PASS] P18: Quasilocality closure: weighted sum <= A*B*L^(a+b) (polynomial in L, independent of rho)
+------------------------------------------------------------------------
+ADVERSARIAL NEGATIVE CONTROLS:
+  [PASS] N01: Rejected: Z_A Z_C perturbation breaks Petz recovery while preserving AB, BC, B marginals
+  [PASS] N02: Rejected: [rho_AB x I_C, I_A x rho_BC] == 0 fails on 3-qubit exact-Markov witness
+  [PASS] N03: Rejected: [rho_AB x I_C, I_A x rho_BC] == 0 fails on 4-qubit entangled exact-Markov witness
+  [PASS] N04: Rejected: triangulated Lambda_4 has 2 triangles (girth 3), breaking triangle-free closure
+  [PASS] N05: Rejected: truncating Mobius expansion at |X|<=3 misses 4-body plaquette term (ln(1/10) != ln(1/40))
+  [PASS] N06: Rejected: non-contractible toric-code CMI == 0 fails (actual = 2*ln(2))
+  [PASS] N07: Rejected: uniform bound ||Phi||/sqrt(I) <= 10^6 falsified at eta=2^-20
+  [PASS] N08: Rejected: cell-product with R=L/2=50 fails Pinsker threshold eps^2/2 = 1/200
+  [PASS] N09: Rejected: Z_cycle(C_4) <= 1 fails at alpha=1/5 (actual = 626/625)
+  [PASS] N10: Rejected: Z_cycle(C_4) == 1 fails at alpha=1/10 (actual = 10001/10000)
+  [PASS] N11: Rejected: [log(rho_AB), log(rho_BC)] == 0 fails on 2D plaquette overlap
+  [PASS] N12: Rejected: D <= eps^2/2 after delta=eps/4 gives 3*eps/2 > eps (requires D <= eps^2/8)
+========================================================================
+SUMMARY: 18/18 positive certificates PASSED, 12/12 negative controls PASSED (elapsed: 197.130 ms)
