@@ -1,0 +1,81 @@
+[PASS] 5D coordinate planes C(5,2) = 10
+[PASS] L=4: link incidence is 8 (1x1) + 16 (2x2) = 24 faces/link
+[PASS] L=6: link incidence is 8 (1x1) + 16 (2x2) = 24 faces/link
+[PASS] L=8: link incidence is 8 (1x1) + 16 (2x2) = 24 faces/link
+[PASS] L=10: link incidence is 8 (1x1) + 16 (2x2) = 24 faces/link
+[PASS] Exact diameter-perimeter identity: diam(p)=2=|dp|/2, diam(q)=4=|dq|/2
+[PASS] r=2 cube in Z^5 has exactly 80 links
+[PASS] r=3 cube link count 5*(r-1)*r^4 = 810
+[PASS] r=4 cube link count 5*(r-1)*r^4 = 3840
+[PASS] r=5 cube link count 5*(r-1)*r^4 = 12500
+[PASS] exp_ub remainder constant: (1/120) * 1/(1 - 1/6) = 1/100
+[PASS] KP parameters satisfy 0 < alpha = 1/64 < delta = 1/16
+[PASS] KP exponents: 4(4a+d) = 1/2, 8(4a+d) = 1
+[PASS] exp_ub(1/2) = 1319/800 = 1319/800
+[PASS] exp_ub(1) = 1631/600
+[PASS] c1 = 8*exp_ub(1/2) = 1319/100
+[PASS] c2 = 16*exp_ub(1) = 3262/75
+[PASS] (exp_ub(1/100)-1)/(1/100) = 30150501253/30000000000 < 101/100
+[PASS] c1*(101/100) = 133219/10000 < 14
+[PASS] c2*(101/100) = 164731/3750 < 45
+[PASS] P_KP point (1/1792, 0, 0): KP lhs < 1/64 verified
+[PASS] P_KP point (-1/1792, 0, 0): KP lhs < 1/64 verified
+[PASS] P_KP point (0, 3/3584, 0): KP lhs < 1/64 verified
+[PASS] P_KP point (0, -3/3584, 0): KP lhs < 1/64 verified
+[PASS] P_KP point (0, 0, 1/5760): KP lhs < 1/64 verified
+[PASS] P_KP point (0, 0, -1/5760): KP lhs < 1/64 verified
+[PASS] P_KP point (1/6000, -1/5000, -1/20000): KP lhs < 1/64 verified
+[PASS] Uniform confinement constants: m >= 1/8, s = 3/32, K <= 3461956401/3355443200 < 11/10
+[PASS] Perimeter-area inequality R + T <= R*T + 1 verified for 1 <= R, T <= 20
+[PASS] Z_2 homology bound 4|Y_1| + 8|Y_2| >= 2(|Y_1| + 4|Y_2|) verified
+[PASS] Checkerboard involution on Lambda_4: every 1x1 plaquette -> -1, every 2x2 square -> +1
+[PASS] Checkerboard involution on Lambda_6: W_{R x T} -> (-1)^{R*T} for 1 <= R,T <= 3
+[PASS] Hyperplane flip on {x_1=0} (dir 0) on Lambda_6: all 2x2 squares invariant, W_{R x T} -> (-1)^R
+[PASS] L=4 (M=2): N_drop = 7680 = 40 L^4 - 40 L^3 < 40 L^4
+[PASS] L=4: finite-size decoupling error coeff 30 < 160/4
+[PASS] L=6 (M=3): N_drop = 43200 = 40 L^4 - 40 L^3 < 40 L^4
+[PASS] L=6: finite-size decoupling error coeff 200/9 < 160/6
+[PASS] L=8 (M=4): N_drop = 143360 = 40 L^4 - 40 L^3 < 40 L^4
+[PASS] L=8: finite-size decoupling error coeff 35/2 < 160/8
+[PASS] L=10 (M=5): N_drop = 360000 = 40 L^4 - 40 L^3 < 40 L^4
+[PASS] L=10: finite-size decoupling error coeff 72/5 < 160/10
+[PASS] L=20 (M=10): N_drop = 6080000 = 40 L^4 - 40 L^3 < 40 L^4
+[PASS] L=20: finite-size decoupling error coeff 38/5 < 160/20
+[PASS] x=-1: (1/3)Tr_a(U) = 1 in [-1/3, 1]
+[PASS] x=0: (1/3)Tr_a(U) = -1/3 in [-1/3, 1]
+[PASS] x=1: (1/3)Tr_a(U) = 1 in [-1/3, 1]
+[PASS] Adjoint trace range [-1/3, 1] attained at x=0 and x=+-1
+[PASS] L=4: site reflection has 0 crossing 1x1 plaquettes and all crossing 2x2 squares symmetric
+[PASS] L=6: site reflection has 0 crossing 1x1 plaquettes and all crossing 2x2 squares symmetric
+[PASS] b2=1/10 > 0 => c_{1/2}(b2) > 0
+[PASS] b2=1/2 > 0 => c_{1/2}(b2) > 0
+[PASS] b2=1 > 0 => c_{1/2}(b2) > 0
+[PASS] L=4: staggered abelian flux U^(theta_*) gives |F_p| = theta on all 1x1 and F_q = 0 on all 2x2
+[PASS] L=6: staggered abelian flux U^(theta_*) gives |F_p| = theta on all 1x1 and F_q = 0 on all 2x2
+[PASS] (bf=2, ba=-3): x_* = 1/4 in [-1, 1]
+[PASS] (bf=2, ba=-3): exact completion-of-square identity verified
+[PASS] (bf=-1, ba=-2): x_* = -3/16 in [-1, 1]
+[PASS] (bf=-1, ba=-2): exact completion-of-square identity verified
+[PASS] (bf=8/3, ba=-1): x_* = 1 in [-1, 1]
+[PASS] (bf=8/3, ba=-1): exact completion-of-square identity verified
+[PASS] 3*pi^3/8 < 3*(22/7)^3/8 = 3993/343 < 12
+[PASS] (5/2)^3 = 125/8 > 12 => log(12) < 3
+[PASS] Pinning constant 16 + (3/8)*3 = 137/8 < 18
+[PASS] Candidate point (2, 0, -11/50): 4/g^2 = -38/25 < 0
+[PASS] Exact rational witness at (2,0,-0.22), cos(theta)=9/10: e_ab = -4429/62500 < 0
+[PASS] Exact linear-instability threshold at (2,0,-11/50): omega(L=4)=6/25>0, omega(L=6)=-16/25<0
+[PASS] Exact global Lipschitz gradient box [-20, 0] x [-40/3, 0] x [-20, 0]
+[PASS] Mirror symmetry derivative midpoint at beta_f = 0: dp/db_f = -10
+[PASS-NEG] NC1: delta = alpha = 1/64 fails strict string-tension positivity
+[PASS-NEG] NC2: beta_f = 1/100 outside P_KP violates KP inequality
+[PASS-NEG] NC3: Wrong 2x2 incidence (8 instead of 16) fails double counting
+[PASS-NEG] NC4: Flipping dir-0 links on {x_0=0} gives +1 (not -1) on R=3 rectangle
+[PASS-NEG] NC5: Checkerboard sign map fails on odd L=5 (wrap plaquette gives +1, not -1)
+[PASS-NEG] NC6: Link reflection on Lambda_4 maps 2x2 square {0,1,2} to {0,1,3} (not invariant)
+[PASS-NEG] NC7: beta_2 = -1/10 gives c_{1/2}(beta_2) < 0 (site-RP fails)
+[PASS-NEG] NC8: Positive beta_a = +1 fails convexity of plaquette parabola
+[PASS-NEG] NC9: (bf=3, ba=-1) violates |bf| <= (8/3)|ba| (x_* = 9/8 > 1 unattainable)
+[PASS-NEG] NC10: (2, -1, 1) has 4/g^2 = 46/3 > 0 yet UV mode omega(pi,0) = -2/3 < 0 (unstable)
+
+SUMMARY: 68 positive checks passed, 10 negative controls passed.
+ALL_CHECKS_PASSED

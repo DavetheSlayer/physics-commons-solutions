@@ -1,0 +1,29 @@
+[PASS P1] Exact Kubo-Lehmann decomposition sigma = Upsilon/eta + sigma_auto = D/eta + sigma_reg verified across 4 rational eta values.
+[PASS P2] Exact f-sum rule (reg_weight + D = <K>/L^2), universal sandwich, and strict monotonicity of eta*sigma_eta verified.
+[PASS P3] Exact Matsubara-Kubo identity sigma_{L,omega_k} = (<K>/L^2 - Lambda_xx(i omega_k))/omega_k verified.
+[PASS P4] Exact real symmetry of H, K and skew-symmetry of Im(I) (forcing I_aa = 0 on all real eigenstates) verified on 3-site ring.
+[PASS P5] Exact Z_2 gauge invariance H(J) ~ H(-J) verified via exact trace invariants Tr(H^k) (k=1..5) on 2-site dimer.
+[PASS P6] Exact diamagnetic charge-gap bound E_0(N=q)-E_0(N=0) >= q^2/(2|V|) and 2-site dimer gap 1/2 >= 1/4 verified.
+[PASS P7] Exact winding-number compressibility identity chi = 1 - (4*pi^2*T/|V|)E[W^2] in [0,1] and small-T bound verified.
+[PASS P8] Exact Gaussian IBP (Stein's lemma) E[J g(J)] = J0 E[g(J)] + Delta^2 E[g'(J)] verified for degree-6 polynomials across 3 (J0,Delta) pairs.
+[PASS P9] Exact convexity positivity <K> >= 0 and upper bound <K>^2 <= J^2 (and E[J^2] = J0^2 + Delta^2) verified.
+[PASS P10] Exact half-flux (pi/L)-periodicity at J0=0 (Tr(H_PBC^3) = Tr(H_APBC^3)) and E[<C_e>]=0 verified over all 8 sign configs.
+[PASS P11] Exact Quantum-Classical Nishimori Gauge Identity (E[O]=-9/32 = E[<s0 s1>O]) and Nishimori identity (E[s]=E[s^2]=2/7) verified.
+[PASS P12] Exact Ginibre domination across all 16 plaquette sign configs, SAW bound, and R_Nish cone inequality verified.
+[PASS P13] Exact zero-leakage 3-state rational reduction (H U = U H_red, K U = U K_red, I U = U I_red) verified for J = 2, -10/9, -4.
+[PASS P14] Exact rational 3-ring certificates: J=2 (Ups=6/5, |I0-|^2=0) and J=-10/9 (Ups=-100/31<0, sig(1/2)=-18560/5611<0).
+[PASS P15] Exact J=-4 chiral crossing (D(0+)=144/121, T*(D-Ups)->144/11) and Griffiths AM-GM bound verified.
+[PASS N1] Dropping <K> falsified: breaks Kubo conductivity and f-sum rule.
+[PASS N2] Equating Upsilon = D falsified at J=-4 chiral level crossing (D - Upsilon = 144/(11T) > 0).
+[PASS N3] Pointwise stiffness positivity falsified at J=-10/9 (Upsilon = -100/31 < 0).
+[PASS N4] Order-of-limits inversion (eta->0 at fixed L=3) falsified: sigma_eta diverges to -infty.
+[PASS N5] Wrong Kubo commutator sign falsified: violates universal upper bound sigma_eta <= <K>/(eta L^2).
+[PASS N6] Flipped winding-number sign falsified: violates universal compressibility bound chi <= 1.
+[PASS N7] Forged stronger charge-gap bound q^2/|V| falsified against sharp uniform-phase bound q^2/(2|V|) (1/4 < 1/2 for M=2).
+[PASS N8] Dropping variance term Delta^2 E[g'(J)] in Gaussian IBP falsified.
+[PASS N9] Half-flux (pi/L)-periodicity at J0>0 falsified (E[Tr H_PBC^3]=303/16 != E[Tr H_APBC^3]=321/16).
+[PASS N10] Off-Nishimori identity falsified at r=5 != r_N=3 (E[s]=48/133 != E[s^2]=8082/17689).
+[PASS N11] Point (J0,Delta)=(1,1) outside R_Nish correctly rejected by 9 J0^2(J0^2+Delta^2) < Delta^4.
+[PASS N12] Dropping either compressibility or finite-upper-conductivity condition falsified against PC-90860 metallic definition.
+SUMMARY: 15/15 positive checks passed, 12/12 negative controls passed in 0.5376s.
+ALL_CHECKS_PASSED

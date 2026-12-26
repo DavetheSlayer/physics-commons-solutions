@@ -1,0 +1,31 @@
+=== PC-90869 PURE-RATIONAL VERIFICATION CERTIFICATE ===
+Positive checks: 14/14 PASSED
+  [PASS] P1: Exact GMP Lie algebra and lattice periodicity folding (256/256 pairs on M=2, H_2)
+  [PASS] P2: Exact commutativity [rho(Q1), rho(Q2)] = 0 and Bloch diagonalization
+  [PASS] P3: Exact LLL torus static structure factor sum rule sum_{q!=0} rho(q)rho(q)^dag = (N+1)n(N-n) on H_1, H_2, H_3
+  [PASS] P4: Exact C4 symmetry, half-cell sign-flip T_{M/2,M/2} H(v) T^{-1} = H(-v), and CM anticommutation on H_{N/2}
+  [PASS] P5: Exact antiunitary particle-hole identity on H_2 and H_1 <-> H_3 (E(3) - E(1) = 2*N*c0)
+  [PASS] P6: Exact Fock-space double-commutator identity for all 15 q!=0, q=0, and H_pot on H_2
+  [PASS] P7: Theorem 5 exact simultaneous diagonalization of H_int and H_pot at M=2 (Ea, Eb, Eb > Ea)
+  [PASS] P8: Theorem 5 exact M=2 F=0, A_2(psi_5)=0, A_2(psi_6)=v, Delta_2(v)<0, and exact tightness of Theorem 2 at v=0
+  [PASS] P9: Theorem 4 exact free-fermion C4-averaged Drude weight and zero-shell count for M = 2, 4, 6
+  [PASS] P10: Theorem 4 exact Q[sqrt(3)] free-fermion Drude weight for M = 12: (5/24 + sqrt(3)/9)*v
+  [PASS] P11: Exact nested-square zero-energy Fermi shell cardinality Z_M = 2M - 2 for even M = 4..30
+  [PASS] P12: Theorem 3 exact flux-shift conjugation T_{0,1} H(v; theta) T_{0,1}^{-1} = H(v; theta - 2*pi/M) for M=2, 4
+  [PASS] P13: Theorem 3 exact spectral-measure decomposition, monotonicity in eps, and concavity/susceptibility bound
+  [PASS] P14: Theorem 3 harmonic-periodicity vanishing orders (M-1 and M/2-1) and rational 4/pi^2 bracket
+Negative controls: 12/12 PASSED
+  [PASS] N1: Flipped GMP phase sign fails Weyl product identity
+  [PASS] N2: Omitting lattice folding sign at (2,1) flips sign of rho(q)rho(-q) (breaks positivity)
+  [PASS] N3: Wrong coefficient N instead of N+1 fails LLL static structure factor sum rule
+  [PASS] N4: Odd M = 3 breaks v -> -v spectrum symmetry of H_pot (max +4v != -min -2v)
+  [PASS] N5: Omitting 2*N*c_M zero-mode shift breaks exact PH relation between H_1 and H_3
+  [PASS] N6: Wrong coefficient 2 instead of 4 fails Fock-space double-commutator identity
+  [PASS] N7: Traceless hypothesis q not in (N*Z)^2 is necessary for N*I - 4*rho*rho^dag
+  [PASS] N8: Free-fermion Drude weight stays strictly bounded below by (3/8)*v (fails condition (b))
+  [PASS] N9: Naive Z_M = 2M overcounts nested-square Fermi shell by 2 for even M >= 4
+  [PASS] N10: Order M-1 in Theorem 3 is sharp (degree-M harmonic is 2*pi/M-periodic)
+  [PASS] N11: Order M/2-1 for CM doublets in Theorem 3 is sharp (degree-M/2 harmonic is 4*pi/M-periodic)
+  [PASS] N12: Non-decreasing weights flip Delta_2(v) > 0, proving radial decay is essential for Delta_2 < 0
+Elapsed: 0.6805s
+ALL_CHECKS_PASSED

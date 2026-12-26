@@ -1,0 +1,16 @@
+# Results Summary — PC-90875 (Non-Solvable Topological Order in Bounded Measurement Rounds)
+
+## Status
+- **Scope:** Rigorous partial progress on `PC-90875` (issue `#7240`).
+- **Open problems:** The **Main Task** ($\sup_{L \ge 2} R(L) = \infty$ for $G = A_5$), the **Milestone** ($k = 1$ impossibility at bounded $n$), and **Beyond** (doubled Fibonacci string-net and asymptotic growth of $R(L)$) remain **OPEN**.
+- **Verification:** `ALL_CHECKS_PASSED` — `verify_certificate.py` passes **12 exact positive checks** and rejects **10/10 negative controls** in `0.1982s` (pure Python 3 stdlib `fractions.Fraction`, zero floats, zero `math`, refuses `-O` with exit code `2`).
+
+## Summary of Proved Theorems
+
+| # | Theorem | Key Exact Result |
+|---|---|---|
+| 1 | Ground-State Uniqueness, Flat-Spectrum Bipartitions & Non-Abelian 4-Cycle Peter–Weyl Entanglement | Unique $+1$-eigenstate of all $L^2$ vertex and $(L-1)^2$ plaquette terms; flat Schmidt spectrum of rank $|G|^{b - c_A - c_B + 1}$ whenever $c_A = 1$ or $c_B = 1$ (exact Rényi TEE $\gamma_\alpha = \log_2 |G|$, disjoint-square factorization); on the 4-cycle bipartition of $V_2$, exact eigenvalues $(|G| d_\alpha^2)^{-1}$ of multiplicity $d_\alpha^4$, rank $\sum_\alpha d_\alpha^4$ ($A_5: 1044$, $D_4: 20$, $S_3: 18$), purity $|\operatorname{Irr}(G)|/|G|^2$ ($A_5: \frac{1}{720}$, $D_4: \frac{5}{64}$, $S_3: \frac{1}{12}$), flat iff $G$ is Abelian. |
+| 2 | Exact Zero-Round Linear Depth Lower Bound & Exponential-in-Area Fidelity Decay | For all $|G| \ge 2$ and arbitrary $q$, $k = 0$ exact preparation requires $d \ge \lceil(L-2)/3\rceil$ ($d \ge 1$ for $L=2$). For all even $|G|$ (including $A_5$), any depth-$D$ circuit satisfies $|\langle \psi_L(G), \chi | U | 0\rangle|^2 \le (961/1024)^{M(L,D)}$ with $M(L,D) = \lfloor(L+2D)/(8D+7)\rfloor^2$. |
+| 3 | Measurement-Entropy, Support-Size, Measured-Cell-Density & $k$-Round Randomness Lower Bounds | Exact $k=1$ identity $\langle \psi_L, \chi_m | U_2^{(m)} U_1 | 0\rangle = \sqrt{p(m)}$; $p(m) \le (961/1024)^{M(L,D)}$, $H(M) \ge H_\infty(M) \ge M(L,D)\log_2(1024/961)$, $|\operatorname{supp}(M)| \ge (1024/961)^{M(L,D)}$, $N_{\mathrm{meas}} \ge \frac{M(L,D)}{\log_2 q}\log_2(1024/961)$; general $k$-round telescoping bound $\sum_{r=1}^k \sqrt{1-\sqrt{p_r}} \ge \sqrt{1-(31/32)^{M(L,D)}}$. |
+| 4 | Representation-Theoretic & Symmetry-Obstruction Hierarchy ($D(A_5)$ vs. $D(S_3)$, $D(D_4)$) | $\mathcal{A}_{\mathrm{Ab}}(D(G)) \cong Z(G) \times (G/[G,G])^\wedge$ ($D(A_5)$: 22 anyons, 1 Abelian, $d_{\min}=3$, $\mathcal{D}^2=3600$; $D(S_3)$: 8/2; $D(D_4)$: 22/8); simplicity, perfection, Ore property ($60/60$ single commutators), and non-terminating derived series $A_5^{(r)}=A_5$; transversal-diagonal stabilizer & path-independent string-operator rigidity strictly separating $A_5$ (all trivial scalars) from $S_3$ and $D_4$. |
+| 5 | Explicit 1-Round Non-Abelian Edge-Subdivision Protocol & Unconditional $O(\log L)$ Upper Bound | Exact Peter–Weyl $\ell$-fold edge-subdivision isometry $V_\ell$ implemented deterministically in $k=1$ round, depth $\le 4+4$, and $q = |\operatorname{Irr}(G)|\cdot d_{\max}^2$ ($q = 125$ for $A_5$, independent of $\ell$); unconditional dyadic plaquette-refinement protocol proving $R_G(L) = O(\log L)$ in the `PC-90875` cell model without [4]. |

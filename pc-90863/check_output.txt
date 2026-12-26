@@ -1,0 +1,30 @@
+=== PC-90863 Pure-Rational Verification Certificate ===
+[PASS P1] Exact Vlasov-Poisson PDE scaling symmetry verified term-by-term
+[PASS P2] Gaussian initial-data scaling and physical-mass equivalence verified for 12 spectral indices
+[PASS P3] Linear-theory growing/decaying modes and general-(d, kappa) stable-clustering law verified
+[PASS P4] Universal lower bound 1/8 and exact rational slab counterexamples (< 1) verified
+[PASS P5] Exact rational doubling-inequality covering certificates (M=461 on (1/2)Z^3, M=365 on (5/9)Z^3) verified
+[PASS P6] Exact Young-Holder L^q interpolation and single-ball sharpness verified for q in [1, 2]
+[PASS P7] Exact Layzer-Irvine equation and dual Lyapunov identities verified
+[PASS P8] Exact self-similar virial ratio 8/(7+n), gravitational binding, and linear/virial limits verified
+[PASS P9] Kinetic-density L^(5/3) constant 3125/108 and warm-matter ceiling threshold n=-5/2 verified
+[PASS P10] Pair-conservation bijection and strict monotonicity verified across 12 spectral indices
+[PASS P11] Cosmological-law dictionary (h=1 Davis-Peebles, h=2/3 Smith et al., h=0 Ginat et al.) verified
+[PASS P12] Cesaro logarithmic integration, two-sided sandwich, and strict Jensen concavity verified
+[PASS P13] Fold-caustic (1/4), prompt-cusp (3/4), and 3D power-law cusp trichotomy verified
+[PASS P14] Linear-theory crossover at n=-2 and Ginat contraction map (fixed point -3, rate -1/4) verified
+[PASS P15] Exact Milestone 2 memory criterion and Conditional Reduction equivalences verified
+[PASS N1] Negative control: wrong spatial scaling exponent falsified
+[PASS N2] Negative control: wrong momentum scaling falsified
+[PASS N3] Negative control: false lower bound C_n(r) >= 1 falsified by 211/216 < 1
+[PASS N4] Negative control: oversized covering step 3/5 falsified (27/100 > 1/4)
+[PASS N5] Negative control: L-independent L^{5/3} bound falsified by sparse-clump scaling
+[PASS N6] Negative control: classical virial 2K+W=0 falsified for n=0 (8/7 != 1)
+[PASS N7] Negative control: sub-sharp kinetic constant 3124/108 falsified
+[PASS N8] Negative control: perturbed infall ratios h=2/3 and h=99/100 falsified
+[PASS N9] Negative control: warm-matter ceiling 3/5 falsified for n in (-5/2, 0]
+[PASS N10] Negative control: prompt cusp alpha=3/2 fails positive-exponent Milestone 3
+[PASS N11] Negative control: linear-theory slope 3+n falsified for all n != -2
+[PASS N12] Negative control: h_n = 2/(3+n) satisfies Milestone 3 (gamma=3/2) while falsifying Milestone 2
+Summary: 15/15 positive checks passed, 12/12 negative controls passed (74.68 ms)
+ALL_CHECKS_PASSED

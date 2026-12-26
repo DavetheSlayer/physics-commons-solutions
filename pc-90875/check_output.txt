@@ -1,0 +1,25 @@
+[PASS 01] Thm 1(a): Exact flatness and A_v^h stabilization on V_2 for S3, D4, and A5 (|flat| = |G|^3)
+[PASS 02] Thm 1(b): Exact flat-spectrum Schmidt rank |G|^{b - c_A - c_B + 1} for all 5 test bipartitions on V_3
+[PASS 03] Thm 1(c): Exact 4-cycle Peter-Weyl Schmidt rank sum(d_a^4) and purity |Irr(G)|/|G|^2 (Z2:2, S3:18, D4:20, A5:1044)
+[PASS 04] Thm 2(a): Zero-round light-cone and connected-buffer geometry verified for d = 0, 1, 2, 3 at L = 3d + 3
+[PASS 05] Thm 2(b): Packing square geometry (s = 6D + 7, stride = 8D + 7, gap = 2D + 1) verified for D = 0, 1, 2, 3
+[PASS 06] Thm 2(c): Exact A5 balanced-involution bijection cancellation and universal fidelity bound F_j <= 961/1024
+[PASS 07] Thm 3: Exact rational packing counts M(L, D), outcome-probability cap (961/1024)^M, and k-round telescoping positivity
+[PASS 08] Thm 4(a): Complete anyon census verified: D(A5) 22 anyons / 1 Abelian (d_min=3), D(S3) 8/2, D(D4) 22/8
+[PASS 09] Thm 4(b): Simplicity of A5 (no proper normal subgroup) and Ore property (60/60 single commutators) certified
+[PASS 10] Thm 4(c): Transversal diagonal stabilizer separation: non-trivial for S3 and D4, strictly trivial for A5
+[PASS 11] Thm 5(a): Exact Peter-Weyl l=2 subdivision isometry and Schur orthogonality verified over Q for D4
+[PASS 12] Thm 5(b): Exact 1-round q=125 (K * d_max^2) feedforward recovery for A5 and exact 2x2->3x3 refinement count verified
+[NC01 REJECTED] A5 has a proper non-trivial normal subgroup
+[NC02 REJECTED] D(A5) has a non-trivial Abelian anyon
+[NC03 REJECTED] 4-cycle bipartition of |psi_2(S3)> has rank 6 and purity 1/6
+[NC04 REJECTED] 4-cycle bipartition of |psi_2(D4)> has rank 8 and purity 1/8
+[NC05 REJECTED] D(A5) with one 3D irrep omitted satisfies sum d_a^2 = |A5|^2
+[NC06 REJECTED] 0-round depth-0 circuit prepares |psi_3(A5)>
+[NC07 REJECTED] k=1 protocol (D=1, L=15) has outcome probability 31/32
+[NC08 REJECTED] A5 admits a non-trivial 1D character / transversal diagonal stabilizer
+[NC09 REJECTED] Undersized packing square s = 6D + 3 satisfies Theorem 2(b) geometry at D = 1
+[NC10 REJECTED] Mis-normalized Peter-Weyl subdivision d_alpha^{-l/2} is isometric for D4 (l=2)
+
+SUMMARY: 12 positive checks passed, 10/10 negative controls rejected in 0.1982s
+ALL_CHECKS_PASSED

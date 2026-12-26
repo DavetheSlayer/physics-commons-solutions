@@ -1,0 +1,33 @@
+=== PC-90872 Pure-Rational Certificate Verifier ===
+  [PASS] P01_D4_equivariance
+  [PASS] P02_A_negation_conjugation
+  [PASS] P03_SO2_breaking_witness
+  [PASS] P04_exact_curl_identity
+  [PASS] P05_exact_divergence_eigenfunction_identity
+  [PASS] P06_Hodge_decomposition_and_3_5_law
+  [PASS] P07_reflection_coupling_lipschitz_and_threshold
+  [PASS] P08_high_T_resolvent_and_QL_bound
+  [PASS] P09_linearized_operator_normality
+  [PASS] P10_linearized_exact_rational_variances
+  [PASS] P11_quadratic_transverse_Burgers_term
+  [PASS] P12_T0_half_circle_and_strong_connectivity
+  [PASS] P13_T0_mean_angle_nonconservation
+  [PASS] P14_T0_winding_state_criterion
+  [PASS] P15_T0_cloaked_wall_dichotomy_and_jacobian
+  [PASS] P16_green_function_edge_bound
+  [PASS] P17_McBryan_Spencer_cosh_and_exponent
+  [PASS] P18_energy_balance_identity
+  [PASS-NEG] N01_wrong_D4_reflection_sign
+  [PASS-NEG] N02_wrong_curl_sign
+  [PASS-NEG] N03_A_gt_1_negative_coupling
+  [PASS-NEG] N04_wrong_Hodge_coefficient
+  [PASS-NEG] N05_wrong_entropy_prod_constant
+  [PASS-NEG] N06_below_high_T_threshold
+  [PASS-NEG] N07_non_normal_perturbation
+  [PASS-NEG] N08_wrong_L4_variance
+  [PASS-NEG] N09_cloaked_wall_at_A_lt_1
+  [PASS-NEG] N10_winding_state_nonzero_k_at_A_gt_0
+  [PASS-NEG] N11_McBryan_Spencer_cosh_violated_at_u_2
+  [PASS-NEG] N12_half_circle_violated_at_pi
+Summary: 18/18 positive checks passed, 12/12 negative controls passed (535 ms, pure rational Fraction arithmetic, zero floats).
+ALL_CHECKS_PASSED

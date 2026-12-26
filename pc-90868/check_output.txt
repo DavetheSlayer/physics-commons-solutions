@@ -1,0 +1,35 @@
+PC-90868 Pure-Rational Verification Certificate
+============================================================
+Positive checks passed: 15/15
+  [PASS] P01: BMS boost conformal identity and sharp p=4,5 bilateral distortion bounds
+  [PASS] P02: NP spin-weight commutator [eth'_NP, eth_NP] = s and l=2 annihilation
+  [PASS] P03: Exact 1/r Bondi-Sachs Bianchi reduction d_u Psi_0^1 = -eth'_NP(eth_NP Psi_0^0 + 4 sigma^0 Psi_1^0)
+  [PASS] P04: Exact 3D translation invariance of Bäckdahl-Geroch-Hansen NP tensor I_{ab} over Q[i]
+  [PASS] P05: Exact Kerr vanishing G_m = 0 for all subextremal (M,a) vs nonzero Brill-Lindquist G_0
+  [PASS] P06: Exact Kerr Bondi null-rotation purity (Psi_0^{0,Kerr} strictly pure l=2, eth_NP Psi_0^{0,Kerr} = 0)
+  [PASS] P07: Exact nonlinear Bondi-Sachs late-time cascade (critical u^{-1} at p=3, integrable u^{-2} at p=4)
+  [PASS] P08: Exact ln(u) obstruction eigenvalues Lambda_2=0, Lambda_3=-45, Lambda_4=-315, Lambda_5=-1260
+  [PASS] P09: Exact PDE verification L_l F_0^{(l)} = 0 for l=0..6
+  [PASS] P10: Exact time-derivative hierarchy F_k^{(l)} and radiative limits u^{-(l+1+k)}
+  [PASS] P11: Exact [r^{-(l+1)}] F_0^{(l)} = -5/4 (l=2), 35/16 (l=3), -63/16 (l=4) and [r^{-(l+1)}] F_k^{(l)} = 0 (k>=1)
+  [PASS] P12: Exact quadrupole interchange-of-limits extraction c_0 = -(4/5) [r^{-3}] Phi
+  [PASS] P13: Exact O(r^{-5})-sourced counterexample W(u,r) with [r^{-3}]W=0 yet lim_{r->inf} W = u^{-3}
+  [PASS] P14: Exact Teukolsky-Starobinsky positivity |C_{2,m}(0)|^2=576, |C_{3,m}(0)|^2=14400, |C_{4,m}(0)|^2=129600
+  [PASS] P15: Exact rational Gaunt integrals for l=2 x l=2 -> l=0 (16/15), l=2 (-32/105), l=3 (0), l=4 (16/315)
+Negative controls passed: 12/12
+  [PASS] N01: Luminal/superluminal boost v >= 1 rejected by BMS distortion bound
+  [PASS] N02: Wrong radial-angular sign (-2 instead of +2) breaks l=2 annihilation (-4 != 0)
+  [PASS] N03: Perturbed nonlinear coefficient c != 4 breaks exact total eth'_NP-divergence
+  [PASS] N04: Non-Kerr quadrupole perturbation produces nonzero NP tensor I_zz != 0
+  [PASS] N05: Perturbed quadrupole translation factor (1/2 vs 1/4) breaks NP translation invariance
+  [PASS] N06: Nonzero l=3 amplitude at p=3 produces nonzero ln(u) divergence (-45/7 != 0)
+  [PASS] N07: Slower-than-u^{-4} news (p=5/2) produces algebraic u^{1/2} divergence in Psi_0^1 for l >= 3
+  [PASS] N08: Perturbed profile (v-u)^2/(uv)^3 fails exact wave PDE L_2 phi = 0
+  [PASS] N09: Nonzero c_0 F_0^{(2)} perturbation violates [r^{-3}] Phi = 0 (-1/4 != 0)
+  [PASS] N10: Counterexample W(u,r) fails homogeneous wave PDE L_2 W = 0 (nonzero O(r^{-5}) source)
+  [PASS] N11: Sub-quadrupole mode l=1 has vanishing Teukolsky-Starobinsky constant |C_{1,m}(0)|^2 = 0
+  [PASS] N12: Axisymmetric even-parity l=2 x l=2 -> l=3 quadratic coupling vanishes identically
+============================================================
+Total checks: 15 positive, 12 negative
+Runtime: 33.14 ms
+ALL_CHECKS_PASSED

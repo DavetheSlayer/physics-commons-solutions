@@ -1,0 +1,33 @@
+[PASS #01] T1.1: Marshall-rotated P_b on 2 spins is rank-1 projection with entries in {0, 1/2}
+[PASS #02] T1.2: Marshall-rotated 6-spin column P_c = P_b1 P_b2 P_b3 is rank-1 projection with entries in {0, 1/8}
+[PASS #03] T1.3: 6-site (2x3) random J-Q3 ladder -H_tilde is entrywise >= 0 and irreducible in all sectors M=0,1,2,3
+[PASS #04] T1.4: Strict Lieb-Mattis tower on 6-site random J-Q3 ladder certified: E0(0)<-400803/65536<-143505/32768<E0(1)<-287007/65536<-190821/65536<E0(2)<-95409/32768<0=E0(3); E0(0) simple
+[PASS #05] T1.5: 2x2 square exact rational Marshall ground state psi_0 (E0=-3, simple, strictly positive amplitudes) certified
+[PASS #06] T1.6: Strict staggered correlations > 0, 0 < <P_b> < 1, m^2=1/2 > 3/16, unique Neel max S(pi,pi)=2, avg(corr^2) <= 3/4 m^2
+[PASS #07] T2.1: Exact 3-spin overlap P_12 P_23 P_12 = (1/4) P_12 (implying P_c P_c' P_c = (1/64) P_c and ||P_c + P_c'||_op = 9/8)
+[PASS #08] T2.2: Weighted 2-bond operator bound J1 P_12 + J2 P_23 <= (3/4 (J1+J2) + 1/4 |J1-J2|) I verified by Sylvester inertia
+[PASS #09] T2.3: Exact 5-spin star bound sum_{i=1}^4 P_{0i} <= (5/2) I (sharp: 5/2 is exact eigenvalue) certified
+[PASS #10] T2.4: Exact Irwin-Hall integral E[|v1+v2-v3-v4|] = 14/15 (adaptive J-gain = -7/80 lambda) and star-split = 5/4 + 15/32 lambda
+[PASS #11] T2.5: 4x4 exact VB enumeration: columnar Q-density=73/128, adaptive=107/256, crossover Q<(112/195)lambda, envelopes consistent
+[PASS #12] T3.1: Exact periodic-vs-open boundary-cut counts verified for L=4,6,8,10,12 (2L bonds, 6L-4 columns)
+[PASS #13] T3.2: Exact Unif[-1,1] variance = 1/3 (Efron-Stein bound Var(e_L) <= 2*lambda^2 / (3*L^2))
+[PASS #14] T3.3: Strict disorder decrease certified on 6-site J-Q3 ladder: (E0(v)+E0(-v))/2 < -6323193/1048576 < -788835/131072 < E0(0)
+[PASS #15] T4.1: Exact single-bond double commutator (1/2)[N_b^z, [-P_b, N_b^z]] = -2(S_0^x S_1^x + S_0^y S_1^y) certified on 4x4
+[PASS #16] T4.2: Exact 64x64 K_c minimal poly x(x+3)(x^2-3x-3)=0, Tr=0, Tr(K_c^2)=24, and (19/5)I - K_c > 0 certified
+[PASS #17] T4.3: Direct trade-off check on 2x2 square: DeltaE1 * m^2 = 1/2 <= 3/4
+[PASS #18] T5.1: Exact 64x64 -P_c''(0) minimal poly x(x+3/2)(x^2-3/2 x - 3/4)=0 and (19/10)I - (-P_c''(0)) > 0 certified (uniform & alternating)
+[PASS #19] T5.2: Diamagnetic inequality E_0(phi_0=pi) > -400803/65536 > E_0(0) certified on 6-site random J-Q3 ladder
+[PASS #20] T5.3: Diamagnetic inequality E_0(phi_0=arctan(4/3)) > -400803/65536 > E_0(0) certified via exact 40x40 real-symmetric representation
+[NC01 PASS] Negative bond J_4 = -1 breaks entrywise nonnegativity of -H_tilde
+[NC02 PASS] Zero-cut couplings J_2=J_4=0 break irreducibility of -H_tilde in S^z=0
+[NC03 PASS] Non-bipartite 3-site triangle has negative 3-cycle off-diagonal product and 2-fold degenerate ground state E0=-3/2
+[NC04 PASS] 5-spin star bound 5/2 is sharp: (249/100)I - sum P_{0i} has a strictly negative eigenvalue
+[NC05 PASS] Column-overlap norm 9/8 is sharp: (89/80)I - G_overlap has a strictly negative eigenvalue
+[NC06 PASS] Above threshold (lambda=1, Q=1 > 112/195), adaptive plaquette energy -1767/1280 > columnar -185/128
+[NC07 PASS] Ground-state energy E_0(v) is not convex: (E0(v)+E0(-v))/2 < E0(0) strictly
+[NC08 PASS] K_c bound (3+sqrt(21))/2 is strictly above 15/4: (15/4)I - K_c has a strictly negative eigenvalue
+[NC09 PASS] -P_c''(0) bound (3+sqrt(21))/4 is strictly above 15/8: (15/8)I - (-P_c''(0)) has a strictly negative eigenvalue
+[NC10 PASS] Frustrated bond J_4=-1 breaks diamagnetic minimum: E0(phi=pi) < -147257/65536 < -2 < E0(phi=0)
+
+SUMMARY: 20 positive checks passed, 10/10 negative controls passed in 0.656s
+ALL_CHECKS_PASSED

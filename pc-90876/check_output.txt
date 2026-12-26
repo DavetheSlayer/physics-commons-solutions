@@ -1,0 +1,21 @@
+=== PC-90876 EXACT RATIONAL VERIFICATION CERTIFICATE ===
+[PASS] T1.1: Disk site counts M_R for R=0..4 verified: {0: 1, 1: 5, 2: 13, 3: 29, 4: 49}
+[PASS] T1.2: Exact dimension identity dim_R(V_R) = (1/2)*C(4*M_R, 2*M_R) verified (R=0: 3, R=1: 92378).
+[PASS] T1.3: Explicit Fock-space T^2=(-1)^N and sector dimensions verified for M=1,2,3.
+[PASS] T1.4: Exact Kramers 1-RDM identity sigma_y G(-k)^T sigma_y = G(k) verified over Q(i).
+[PASS] T1.5: Open vacuum-insulator cone U_vac spectral-gap certificate verified (Delta = 5/4).
+[PASS] T2.1: Exact rational enclosures J(omega_sq,0) in (0.286, 0.287) and J(omega_1D) in (0.202, 0.203) verified.
+[PASS] T2.2: Exact Sobolev H^{1/2} Abel-summation vanishing inequality verified.
+[PASS] T2.3: Exact odd-reciprocal-square sum identity sum_{a odd} 1/a^2 = pi^2/4 bracketed.
+[PASS] T3.1: Exact singlet/triplet finite-rank bounds verified for Hubbard, NN, hexagonal [6], B_2, B_3.
+[PASS] T3.2: Exact Courant-Fischer / ker(K1) instability verified for repulsive ||K1||=4000 across all lambda > 0.
+[PASS] T3.3: Exact 2D Hubbard static Lindhard chi_0 >= 0 and d_{x^2-y^2} KL negativity verified on L=4, 6.
+[PASS] T4.1: Concave superdifferential characterization verified on Ising-Hubbard family.
+[PASS] T4.2: Exact time-reversal PDW conjugation identity C_Q(A; omega o Theta) = C_{-Q}(Theta(A); omega) verified.
+[PASS] T4.3: Milestone 1 FFLO separation witness verified (C_Q = 1/16 > 0, J = 1/(2*pi^2) in (0.050, 0.051)).
+[PASS] T5.1: Exact 2D Hubbard energy & 1/U double-occupancy bounds verified across L=4,6 and U=1/4,2,20.
+[PASS] T5.2: Exact harmonic lower bound H_{2^k} >= 1 + k/2 for logarithmic Cooper divergence verified.
+--- Running 10 Negative Controls (NC1-NC10) ---
+[PASS] All 10/10 negative controls verified.
+Summary: 89 positive checks + 10/10 negative controls passed in 0.0145s.
+ALL_CHECKS_PASSED

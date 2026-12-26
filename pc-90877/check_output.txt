@@ -1,0 +1,36 @@
+PC-90877 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE
+============================================================
+Positive checks passed: 17/17
+  [PASS] T1.1 Rayleigh-Ritz 2x2 spectrum & exact <cos phi> lower bound on 5 rational witnesses
+  [PASS] T1.2 Exact Schwinger-Dyson / harmonic-limit mobility & self-energy identity
+  [PASS] T1.3 Exact U(1) shift Ward identity (f-sum rule) series z*I_1(z) = (z^2/2)*(I_0(z)-I_2(z)) to deg 12
+  [PASS] T1.4 Exact second-order Gaussian IBP identity E[X^2 F] = (1/2K)E[F] + (1/4K^2)E[F''] for deg 2..9
+  [PASS] T2.1 Exact time-rescaling invariance to (alpha, gamma = E_J/E_C)
+  [PASS] T2.2 Exact Bessel-product factorization I_m(z)I_n(z) = sum (2z)^k/k! c_k(m+n)c_k(m-n) (49 pairs, deg 10, c_k>=0)
+  [PASS] T2.3 Exact duplicate-variable charge-covariance sum-of-squares identity Cov((a.q)^2,(b.q)^2) >= 0
+  [PASS] T2.4 Exact mobility comparison bound 1 - mu_-(a1) <= (a2/a1)(1 - mu_-(a2)) & monotonicity of a(1-mu)
+  [PASS] T3.1 Exact sum-of-squares proof of AM-GM minimum lambda(kappa) = (1+2s)/(1+s)^2 for K_{w_c}/K
+  [PASS] T3.2 Exact sum-of-squares proof of sharp finite-cutoff lower bound K_{w_c} >= K((1-u^2)alpha, E_C')
+  [PASS] T3.3 Exact same-alpha finite-cutoff sandwich K(alpha, E_C') <= K_{w_c} <= K(alpha, E_C) for w_c > w_R
+  [PASS] T3.4 Exact finite-mode bath renormalization E_{C,eff} < E_C and absence of |w| term
+  [PASS] T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and > 1
+  [PASS] T4.2 Exact SCHA variational differential identity & quadratic partial-fraction factorization
+  [PASS] T5.1 Exact unimodularity (det = 1) & prefix-sum inverse of discrete gradient lattice isomorphism (N=2..8)
+  [PASS] T5.2 Exact Parseval gradient identity |q_hat_n|^2 = 4sin^2(pi n/N)|m_hat_n|^2 & self-dual product (N=2,3,4,6)
+  [PASS] T5.3 Exact Poisson-summation mobility duality sum rule mu(alpha) + mu(1/alpha) = 1 => mu(1) = 1/2
+Negative controls passed: 12/12
+  [PASS] NC01 Perturbed U(1) Ward identity coefficient (+1/100) rejected
+  [PASS] NC02 Perturbed Rayleigh-Ritz off-diagonal (-E_J/sqrt(2) -> -E_J) rejected
+  [PASS] NC03 Perturbed Bessel-product coefficient c_2(0) rejected
+  [PASS] NC04 Non-ferromagnetic (anticorrelated) charge distribution violates Cov >= 0
+  [PASS] NC05 Inverted mobility comparison factor (alpha_1/alpha_2) rejected
+  [PASS] NC06 Inflated finite-cutoff AM-GM lower bound (+1/1000) fails at x_* = 1/sqrt(kappa)
+  [PASS] NC07 Perturbed sharp epsilon-bound coefficient fails at t_* = u/(1-u)
+  [PASS] NC08 Same-alpha (u=0) finite-cutoff bound fails when kappa > 1 (w_c < w_R)
+  [PASS] NC09 Finite-mode bath cannot increase effective charging energy (E_{C,eff} >= E_C fails)
+  [PASS] NC10 Sign-flipped SCHA differential identity rejected
+  [PASS] NC11 Non-periodic discrete gradient breaks charge neutrality sum(q) = 0
+  [PASS] NC12 Perturbed self-dual kernel prefactor (4pi -> 2pi) breaks self-duality
+------------------------------------------------------------
+Runtime: 0.0118s (exact int/Fraction arithmetic, zero floats, zero math imports)
+ALL_CHECKS_PASSED

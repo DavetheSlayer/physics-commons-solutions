@@ -1,0 +1,21 @@
+# Research and Verification Log: PC-90884
+
+## 1. Intake and RMPR 4.0.0-alpha.5 Startup
+- **Date:** 2026-12-25 (America/Chicago, UTC-6).
+- **Problem:** `PC-90884` (Issue `#7723`): *Does the Müller functional lower-bound the exact ground-state energy of every spin-$1/2$ Coulomb atom or molecule with $N \ge 3$ electrons?*
+- **RMPR Runtime:** `4.0.0-alpha.5` (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`), initialized and activated at `/workspace/yang-mills/rmpr4/pc90884` under `literature_enabled` owner defaults.
+
+## 2. Mathematical Exploration & Key Discoveries
+1. **Wigner–Yanase & Parallel-Sum Convexity (Theorem 1):** Rewrote the Fefferman–de la Llave ball-localized interaction $i^{\mathrm{M}}_P(\gamma)$ via the exact skew-information identity $\frac{1}{2}(\operatorname{tr}P\gamma)^2 - \frac{1}{2}\operatorname{tr}P\gamma + \frac{1}{4}\|[\gamma^{1/2}, P]\|_{\mathrm{HS}}^2$ and proved concavity of $\operatorname{tr}(P A^{1/2} P A^{1/2})$ from scratch via the parallel-sum integral representation $X^{1/2}Y^{1/2} = \frac{2}{\pi}\int_0^\infty (t X^{-1} + t^{-1} Y^{-1})^{-1} \frac{dt}{t}$. Found the exact 3D Coulomb opposite-spin midpoint witness proving convexity failure of $\mathcal{E}^{(p)}$ for every $p > 1/2$ with defect $(1 - 2^{1-2p})D(|f|^2, |f|^2) > 0$.
+2. **Closed-Form $N=3$ Borland–Dennis Obstruction & 2-Site Hubbard (Theorem 2):**
+   - Initial probes on 2-triple states and symmetric GHZ-like $(0,1,2)+(3,4,5)$ states yielded $\Delta_P \ge 0$ (because $N_P^2$ has no cross term between triples differing in 3 orbitals, and frozen-core 2-triple states reduce to $N=2$).
+   - Numerical descent on $\bigwedge^3 \mathbb{C}^6$ immediately revealed a symmetric spectrum $(1-2b^2, 1-2b^2, 1-2b^2, 2b^2, 2b^2, 2b^2)$, leading directly to the exact closed-form Borland–Dennis family $\Psi_b = \sqrt{1-3b^2}|0,1,2\rangle - b|0,4,5\rangle + b|1,3,5\rangle - b|2,3,4\rangle$ with $\Delta_P(\Psi_b) = \frac{3b}{4}(2b - 2\sqrt{1-3b^2} + \sqrt{2(1-2b^2)}) < 0$ for small $b > 0$, certified over $\mathbb{Q}$ at $(b, c_0) = (\frac{5}{38}, \frac{37}{38})$.
+   - Solved the 2-site spin-$1/2$ Hubbard model at $N=3$ in closed form for both $E_0 = U - |t|$ and $E^{\mathrm{M}}$ (with interior Pythagorean witness $t = \frac{7}{4}, U = 24, x_* = \frac{21}{100}, E^{\mathrm{M}} = \frac{69}{4} < \frac{89}{4} = E_0$).
+3. **Infinite-Rank Non-Attainment, Sub-HF Bound, and Virial Identities (Theorem 3):** Proved that the $\sqrt{\varepsilon}$ cross-exchange derivative diverges to $-\infty$ at any finite-rank $\gamma_0 \in \mathcal{D}_N$, yielding $E^{\mathrm{M}} < E^{\mathrm{HF}}$ unconditionally, together with molecular scaling and atomic virial identities.
+4. **Sharp Hydrogenic Bound & Unconditional Proved Regime of `PC-90884` (Theorem 4):** Replaced Hardy's inequality by the sharp hydrogenic bound $\int |f|^2/|\mathbf{x}-\mathbf{y}| \le \|f\|_{L^2}\|\nabla f\|_{L^2}$ to obtain $X(\gamma^{1/2}) \le \sqrt{N T(\gamma)/2}$ and the exact FLSS floor $T - X \ge -N/8$. Combined this with a disjoint-support delocalized-cloud sequence approximating $\phi_{5/16}$ to prove $E^{\mathrm{M}}(N; 0) \le -\frac{25}{512}N$, the HVZ excess-charge inequality, and the unconditional Pauli-certified regime $Z_{\mathrm{tot}}^2 \le \frac{25 N}{256 S_N}$.
+5. **Spin-Multiplicity & Kernel Sharpness (Theorem 5):** Certified $q_* \in (4.88, 4.89)$ via $\log 2 = 2\sum_{k=0}^\infty \frac{1}{(2k+1)3^{2k+1}}$, constructed the $N=2$ negative-definite kernel counterexample $H = -(A_1 A_2 + B_1 B_2)$ with $E^{\mathrm{M}} \ge -\frac{9}{8} > -2 = E_0$, and gave a 3-line proof of the Borland–Dennis ensemble-vs.-pure gap for $\operatorname{diag}(1,1,\frac{1}{2},\frac{1}{2},0,0)$.
+
+## 3. Exact Rational Verification & Hygiene
+- Built standalone pure-rational verifier `verify_certificate.py` (`fractions.Fraction`, zero floats, zero `math` imports, `time.perf_counter_ns`, `-O` guard exiting code `2`).
+- Fixed `NC03` negative-weight point so all `13` positive checks and `12/12` negative controls pass (`0.012629s`, `ALL_CHECKS_PASSED`, exit code `0`).
+- Removed temporary `_scratch/` directory and verified zero literal tabs and zero stripped LaTeX backslashes across all deliverable Markdown files.

@@ -1,0 +1,30 @@
+[PASS P1] Single-particle magnetic-translation basis Tr(T_q^dag T_q') = N*delta_{q,q'} and tracelessness (N=2,4)
+[PASS P2] Exact GMP Lie algebra [A_{q1}, A_{q2}] = 2i sin(pi*(q1 x q2)/N) A_{q1+q2} over Q(zeta_8) (N=2,4)
+[PASS P3] Schur-lemma irreducibility: commutant of {A_{(1,0)}, A_{(0,1)}} has exact dimension 1 (N=2,4)
+[PASS P4] Exact Bare Casimir Identity sum'_{q0} A_q^dag A_q = N^2(N+1)/4 * I_D (N=2,4)
+[PASS P5] Exact Bilayer Operator Sum Rule & Commutator-Defect Identity verified on general W (N=2,4)
+[PASS P6] Exact Exchange + Capacitive Sum-of-Squares Decomposition verified identically (N=2,4)
+[PASS P7] Lieb reflection positivity E(|W|) < E(W) on indefinite W and strict negativity S_{12}(q) < 0 for W > 0 (N=2,4)
+[PASS P8] Zero-momentum maximality <X(M)^dag X(M)> <= <X^dag X> and exact U(N) Haar average = N/4 (N=2,4)
+[PASS P9] Entanglement-Coherence Law <X^dag X> <= (N/2)||W||_1^2 with sharp equality on Slater determinants (N=2,4)
+[PASS P10] Exact Finite-Torus Pauli Sum Rule: 2-body antisymmetrized kernel vanishes identically for any even weight (N=2,4,6)
+[PASS P11] Exact N=2 closed-form diagonalization in Pauli basis: E0 = 2*dV10 + dV11, gap = 2(V10(d)+V11(d)), <X^dag X> = 2
+[PASS P12] Exact N=4 D4-orbit projector algebra: all 5 orbit eigenvalues and traces match exact integers
+[PASS P13] Exact N=4 2x2 ground-state equation H_tilde(W4) = E0*W4, d=0 zero-mode I_6, and closed-form <X^dag X> verified
+[PASS P14] Exact (1,1,1) variational energy E_111 = N^2/(4(N-1))*sum dV and bounds E0 <= E_111, E_exch <= E_111 (N=2,4)
+[PASS P15] Exact Jacobi/GMP commutator propagation identity and HS norm bound verified (N=2,4)
+[NEG-CTRL N1] Wrong-sign coupling v_12 < 0 falsifies Lieb ground state: E(sigma_y) < E(I)
+[NEG-CTRL N2] Reducible commuting subalgebra (n0=0) yields commutant dim = 6 > 1 (uniqueness fails)
+[NEG-CTRL N3] Indefinite W = sigma_z/sqrt(2) falsifies zero-momentum maximality: <X(sigma_z)^dag X(sigma_z)> = 2 > 0 = <X^dag X>
+[NEG-CTRL N4] Indefinite W = sigma_z/sqrt(2) gives S_{12}(0,1) = +1/2 > 0, falsifying S_{12} < 0 without W > 0
+[NEG-CTRL N5] Indefinite S=0 singlet W = sigma_z/sqrt(2) gives <X^dag X> = 0 < 1/2 = N/4, proving W >= 0 is necessary
+[NEG-CTRL N6] Asymmetric weight f(x) != f(-x) breaks Pauli 2-body cancellation (c_{1,2;0,3} != c_{2,1;0,3})
+[NEG-CTRL N7] Including q0=(0,0) breaks Bare Casimir Identity (gives 4*I instead of 3*I for N=2)
+[NEG-CTRL N8] Anisotropic V(1,0) != V(0,1) breaks invariance of span{P4, P2} under H_tilde_4
+[NEG-CTRL N9] Slater determinant W=|0,1><0,1| gives <X^dag X> = 2 > 1 = (N/4)||W||_1^2, proving N/2 constant is sharp
+[NEG-CTRL N10] Halperin (1,1,1) state W = I_6/sqrt(6) fails to be an eigenstate of H_tilde_4(d) for d > 0
+[NEG-CTRL N11] Unphysical V_d > V_0 (Delta V < 0) yields E_cap < 0 and E_0 < 0, falsifying non-negativity
+[NEG-CTRL N12] Flipped magnetic phase exp(-i*pi*mn/N) breaks GMP commutator [A_{(1,0)}, A_{(0,1)}]
+
+SUMMARY: 15/15 positive checks passed, 12/12 negative controls passed in 21927 ms.
+ALL_CHECKS_PASSED

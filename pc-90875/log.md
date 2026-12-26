@@ -1,0 +1,12 @@
+# Research & Verification Log — PC-90875
+
+- **2026-12-25 (RMPR 4.0.0-alpha.5 session):**
+  1. Read `/workspace/yang-mills/rmpr4/pc-90875_problem.md` in full, including all definitions, orientation conventions, literature baselines [1]–[10], Main Task, Milestone, and checker criteria.
+  2. Initialized RMPR4-alpha (`4.0.0-alpha.5`) workspace at `/workspace/yang-mills/rmpr4/pc90875/`.
+  3. Probed $A_5, S_3, D_4, \mathbb{Z}_2$ exact group structures and arbitrary-bipartition entanglement spectra of $|\psi_L(G)\rangle$. Discovered and caught non-Abelian interleaving on 4-cycle bipartitions ($c_A = c_B = 2, \beta_1 = 1$), leading to the exact Peter–Weyl 4-cycle Schmidt theorem (Theorem 1(c): rank $\sum_\alpha d_\alpha^4$, purity $|\operatorname{Irr}(G)|/|G|^2$, flat iff $G$ is Abelian).
+  4. Derived the exact deformable Wilson-path + boundary-conjugated gauge-shift proof of the $k=0$ linear depth lower bound $d \ge \lceil(L-2)/3\rceil$ (Theorem 2(a)) and the local ground-state projector $\Pi_j^{\mathrm{loc}}$ square-packing proof of the universal exponential-in-area fidelity bound $(961/1024)^{M(L,D)}$ (Theorem 2(b)), which handles arbitrary entangled workspace states $|\chi\rangle_{\mathrm{work}}$ without Uhlmann purification.
+  5. Caught corner-isolation bug for $v_1 = (2,2)$ at $D = 0, s = 7$ during exact grid-geometry verification; shifted $v_1 = (1,1)$ and verified exact geometry for $D = 0, 1, 2, 3$ at $s = 6D + 7$, stride $8D + 7$.
+  6. Derived the exact $k=1$ amplitude identity $\langle \psi_L, \chi_m | U_2^{(m)} U_1 | 0\rangle = \sqrt{p(m)}$, min-entropy/support/measured-cell-density lower bounds, and general $k$-round telescoping randomness lower bound (Theorem 3).
+  7. Proved the exact invertible-anyon isomorphism, $D(A_5)$ vs. $D(S_3)$ vs. $D(D_4)$ census, simplicity/Ore/derived-series obstructions, and transversal-diagonal stabilizer & path-independent string-operator rigidity theorem (Theorem 4).
+  8. Proved the exact Peter–Weyl $\ell$-fold edge-subdivision isometry with explicit 1-round $q = K \cdot d_{\max}^2$ ($q = 125$ for $A_5$, correcting initial $K \cdot d_{\max}$ to account for the full $d_{\max}^2$ Bell-measurement outcomes) protocol and unconditional dyadic $O(\log L)$ upper bound (Theorem 5).
+  9. Verified all 12 exact positive checks and 10/10 negative controls in `verify_certificate.py` (`python3 -I -B verify_certificate.py > check_output.txt`: `ALL_CHECKS_PASSED` in `0.1982s`; `python3 -O -I -B verify_certificate.py` exits `2`).

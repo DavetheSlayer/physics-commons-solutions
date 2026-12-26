@@ -1,0 +1,30 @@
+=== PC-90884 EXACT PURE-RATIONAL VERIFICATION ===
+Positive checks: 13
+  [PASS] T1.1_wigner_yanase_identity: i^M_P=-199/31250, ||[S,P]||_HS^2=178/625
+  [PASS] T1.2_parallel_sum_concavity: parallel-sum midpoint concavity margin=3825/15808
+  [PASS] T1.3_exponent_p_convexity_sharpness: defect(p=1/2)=0, defect(p=1)=5/32, defect(p=3/2)=15/64
+  [PASS] T1.4_exponent_p_n2_bound_sharpness: q_int=457/625, m(1/2)=457/625, m(1)=418849/390625 > q_int, m(3/2)=292318993/244140625 > q_int
+  [PASS] T2.1_n2_per_state_positivity: N=2 q_int=1/10, m_int=1679/31250, gap=723/15625 >= 0
+  [PASS] T2.2_n3_borland_dennis_obstruction: b=5/38, c0=37/38, q_int=843/1444, rhs^2 - lhs^2=73575/8340544 > 0 => Delta_P(Psi_b) < 0
+  [PASS] T2.3_hubbard_2site_n3_exact: t=7/4, U=24, x_*=21/100, E^M=69/4, E_0=89/4, gap=5
+  [PASS] T3.1_sub_hf_perturbation_and_virial: delta_E=-1/50, lam_*=27/16, E_*=-729/256=-T_*
+  [PASS] T4.1_hydrogenic_and_free_space: D_1s=5/16, e_free=-25/512 in (-1/8, 0)
+  [PASS] T4.2_pauli_certified_regime: S_3=9/4 (Z^2<=25/192), S_110=10 (Z^2<=275/256 > 1)
+  [PASS] T5.1_spin_multiplicity_threshold: q_* in (23938759845/4897117466, 28726511814/5876540759) subset (488/100, 489/100)
+  [PASS] T5.2_non_pd_kernel_counterexample: E_0<=-2, E^M>=-9/8, violation>=7/8
+  [PASS] T5.3_borland_dennis_polytope_gap: ens BD defect=1/2 > 0, pure Psi_b satisfies all BD constraints
+Negative controls: 12/12
+  [PASS] NC01_wy_coeff_perturbation: PASS (identity fails when 1/4 -> 1/2)
+  [PASS] NC02_non_projection_P: PASS (WY identity fails when P^2 != P)
+  [PASS] NC03_parallel_sum_negative_weights: PASS (concavity reverses to strict convexity when u, v < 0)
+  [PASS] NC04_p_below_half_convex: PASS (p < 1/2 has 2^{1-2p} > 1, no violation)
+  [PASS] NC05_seiringer_wrong_signs: PASS (all-plus signs fail to give Delta_P < 0)
+  [PASS] NC06_rank1_projection_pauli: PASS (rank-1 P has q_int=0 >= m_int)
+  [PASS] NC07_hubbard_boundary_clamp: PASS (U < 8 sqrt(2) t exceeds x=1/4 boundary)
+  [PASS] NC08_virial_nonoptimal_lambda: PASS (2T != W away from lambda_*)
+  [PASS] NC09_free_space_not_minus_one_eighth: PASS (-25/512 > -1/8, bounds strictly separated)
+  [PASS] NC10_neutral_Li_outside_regime: PASS (N=3, Z=3 outside Pauli-certified regime, stays OPEN)
+  [PASS] NC11_spin_multiplicity_q5_reversal: PASS (q=5 reverses sign while q=4 preserves it)
+  [PASS] NC12_positive_definite_sign_restores_bound: PASS (+(A1A2+B1B2) has E^M <= E_0 = -2)
+Elapsed: 0.006930s
+ALL_CHECKS_PASSED

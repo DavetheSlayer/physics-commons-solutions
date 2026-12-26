@@ -1,0 +1,20 @@
+=== PC-90858 3D Noncompact Staggered QED_3 Verification Certificate ===
+Model: Exact PC-90858 lattice staggered Dirac operator D_theta & noncompact Gaussian + holonomy measure
+[PASS] Suite 1 (Theorem 1: Spectral invariants, plaquette-moment identity & envelopes): 21 exact checks
+[PASS] Suite 2 (Theorem 2: Link-reflection positivity & Lieb 3D flux-phase maximum):    25 exact checks
+[PASS] Suite 3 (Theorem 3: Hodge decomposition, dim=2(V-1) & Virial Schwinger-Dyson):   10 exact checks
+[PASS] Suite 4 (Theorem 4: Strong-coupling exp(-5/(32*beta)) decay & monomer-dimer):    10 exact checks
+[PASS] Suite 5 (Theorem 5: Free-field holonomy tiling & Watson-integral bounds):        6 exact checks
+[CAUGHT] NC1: Flipping a single staggered sign eta_3 breaks Tr((-D^2)^2) plaquette identity
+[CAUGHT] NC2: Omitting the L=4 Polyakov term breaks Theorem 1(b) on L=4
+[CAUGHT] NC3: Using cut1=+1 instead of cut1=-1 on L=6 breaks PSD of tilde_B (-1/2 entry)
+[CAUGHT] NC4: Dropping the pi-shift on reflected z-links breaks C_+ == A_+ in Theorem 2
+[CAUGHT] NC5: Periodic h=(0,0,0) strictly undershoots global max det(m+D_{pi/4}) on L=4
+[CAUGHT] NC6: Miscounting dim(ker d)^perp as 2V instead of 2(V-1) breaks Virial identity
+[CAUGHT] NC7: Without h-averaging, constant harmonic character n=(1,0,0) has P_perp n = 0 and does not decay
+[CAUGHT] NC8: Non-divergence-free single link has ||P_perp n||^2 = 63/64 < 15/4
+[CAUGHT] NC9: Symmetric hopping flips monomer-dimer weight from +1/4 to -1/4
+[CAUGHT] NC10: Finite-volume m->0+ limit vanishes (P'_MD(0)/P_MD(0) = 0), confirming non-commuting limits
+[PASS] Negative controls: 10/10 caught
+Summary: 72 exact positive checks + 10 negative controls passed in 3.5624s
+ALL_CHECKS_PASSED

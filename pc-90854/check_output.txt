@@ -1,0 +1,35 @@
+=== PC-90854 PURE-RATIONAL VERIFICATION CERTIFICATE ===
+Positive checks: 16 | Negative controls: 12
+
+[PASS] P01_SU2_SCHUR_WEYL_DIMENSIONS: Schur-Weyl sum sum_S (2S+1) f^{lambda(S)} == 2^N verified for N in {2,3,4,9,16}
+[PASS] P02_VIRIAL_SCALING_AND_CONCAVITY: Exact concavity of r_s^2 E(r_s) and strict decrease of r_s E(r_s) verified
+[PASS] P03_ZEEMAN_TWO_SIDED_BOUND: Two-sided Zeeman magnetization bound and h < 2*delta saturation exclusion verified
+[PASS] P04_3D_BALL_Z_EXPECTATION: Exact polynomial integration E[|Z_1 - Z_2|] == 18/35 verified
+[PASS] P05_3D_BALL_SELF_ENERGY_AND_OPTIMAL_ETA: 3D ball self-energy == 6/5, eta_*^2 == 7/6, c_LB^2 == 216/175, eta_* < a <= L*a/2 verified
+[PASS] P06_DISJOINT_DISK_TRIAL_INTEGRALS: Disjoint-disk trial state: norm == 1, T == 3/rho^2, <r^2> == rho^2/4, E[|X-Y|^2] == rho^2/2
+[PASS] P07_LATTICE_SUM_AND_C_WC_BOUND: Certified S_3 in (79/10, 12), C_WC < 17/5, and r_* < 105 in pure rational arithmetic
+[PASS] P08_HARTREE_FOCK_EXACT_INTEGRAL_AND_NOGO: Exact HF I_2 == 16*pi/3, r_s^HF in (2, 2.02), and Mean-Field No-Go certified
+[PASS] P09_SPIN_HALF_PERMUTATION_IDENTITIES: Exact 8x8 identities P_ij == 1/2 + 2 S_i.S_j and 2 - P_123 - P_132 == sum(1-P_e) verified
+[PASS] P10_TRIANGLE_SUM_EXACT_REDUCTION: Exact 16x16 triangle-sum identity and 5-dim S=2 ground-state eigenspace verified
+[PASS] P11_UNIVERSAL_NCYCLE_DOMINATION: Universal n-cycle domination 0 <= 2I - P_C - P_C^{-1} <= (2(n-1)^2/n) sum(I-P_e) verified for n=3,4,6
+[PASS] P12_MULTIRING_STABILITY_CERTIFICATE: Exact 64x64 multi-ring stability H - E_FM >= (161/60) sum(I-P_e) with 7-dim S=3 ground space verified
+[PASS] P13_EISENSTEIN_MULTIPLICITY_FORMULA: Exact Eisenstein multiplicity M(L) verified by brute-force enumeration for all L in 2..25
+[PASS] P14_ROTATED_LATTICE_EXACT_INDEX: Rotated commensurate triangular lattices at L=7 (u=3+5w) and L=14 (u=6+10w) verified
+[PASS] P15_TRANSLATION_VS_ROWSLIDE_PARITY: Exact permutation parity sgn(T_global) == +1 and sgn(T_row) == (-1)^{L-1} verified for L=2..10
+[PASS] P16_CONDITIONAL_REDUCTION_SANDWICH: Exact 16x16 Theorem 6 spectral gap (0, 12, 18) and gap domination 12 > 2||R|| + N*eps verified
+
+[PASS] N01_N2_TRIPLET_CANNOT_BEAT_SINGLET: Confirmed N=2 triplet fails to beat singlet (E_S1 = 1 > E_S0 = 1/4)
+[PASS] N02_TWO_CYCLE_ALONE_IS_ANTIFERROMAGNETIC: Confirmed 2-cycle alone (J_2=1, J_3=0) is NOT ferromagnetic (H - E_FM not PSD)
+[PASS] N03_CRITICAL_LINE_2J3_EQ_J2_NO_GAP: Confirmed critical line 2 J_3 == J_2 collapses to 0 (full 16-fold degeneracy, zero gap)
+[PASS] N04_STRONG_4CYCLE_DESTROYS_FM: Confirmed strong 4-cycle (J_4 = 2, J_3 = 1) destroys ferromagnetism (H - E_FM not PSD)
+[PASS] N05_TIGHTNESS_BELOW_NCYCLE_CONSTANT: Confirmed naive 4-cycle domination constant 1/2 fails PSD on (C^2)^4
+[PASS] N06_EXCLUDED_L7_L14_NONUNIQUE_LATTICE: Confirmed L=7 and L=14 fail lattice uniqueness (M(7) == M(14) == 3 > 1)
+[PASS] N07_EVEN_L_ROWSLIDE_IS_ODD_ANTIFERROMAGNETIC: Confirmed single-row slide at even L in {2,4,6,8} has odd sign -1 (antiferromagnetic)
+[PASS] N08_SMEARING_RADIUS_TOO_LARGE_VIOLATES_BALL_DISJOINTNESS: Confirmed eta == a at L=2 violates strict harmonic ball admissibility 2*eta < L*a
+[PASS] N09_HARTREE_FOCK_FAILS_LOW_DENSITY_BOUND: Confirmed at r_s = 400 that polarized Hartree-Fock strictly exceeds Wigner-crystal upper bound
+[PASS] N10_HF_NO_GO_GAIN_SMALLER_THAN_CORRELATION_DEFICIT: Confirmed HF polarization gain is strictly smaller than O(1/r_s) correlation deficit
+[PASS] N11_ZEEMAN_WEAK_FIELD_EXCLUDES_SATURATION_WHEN_DELTA_POS: Confirmed for h < 2*delta that fully polarized state cannot minimize H_h
+[PASS] N12_RESIDUAL_TOO_LARGE_BREAKS_GAP_DOMINATION: Confirmed violating gap domination (2||R|| = 14 > gap = 12) allows S < N/2 to beat S = N/2
+
+SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed in 1.5871s (pure rational arithmetic, zero floats).
+ALL_CHECKS_PASSED

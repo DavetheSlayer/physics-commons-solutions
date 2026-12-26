@@ -1,0 +1,21 @@
+=== PC-90864 2D Quantum Rotor Superfluid-Insulator Verification Certificate ===
+Model: Exact PC-90864 Hamiltonian H = (U/2) sum n_x^2 - sum_{<x,y>} cos(theta_x - theta_y)
+[PASS] Suite 1 (Theorem 1: Spectral representation, f-sum rule, M_2<=4U & envelopes): 28 exact checks
+[PASS] Suite 2 (Theorem 2: Reflection positivity, O(N) commutator & U_c > 9/2):        9 exact checks
+       Certified rational bounds: I_2 <= 9334/10000 (< 94/100), U_c >= 4/I_2^2 >= 45920/10000 (> 9/2)
+[PASS] Suite 3 (Theorem 3: Rivasseau Lemma, 1-site telescoping & U_c <= 8):            14 exact checks
+[PASS] Suite 4 (Theorem 4: Symmetries C/R_1, Milestone 1 J_E & winding stiffness):     7 exact checks
+[PASS] Suite 5 (Theorem 5: Non-metallicity criteria, <n_x^2><=4/U & energy bracket):   9 exact checks
+[CAUGHT] NC1: Dropping diamagnetic <K> term makes sigma_{L,eta} strictly negative (-1/5 < 0)
+[CAUGHT] NC2: Wrong factor 2U instead of U breaks exact second-moment commutator identity [J,[H_0,J]]
+[CAUGHT] NC3: Omitting the [0, h_fine]^2 corner singularity cell loses a strictly positive integral term
+[CAUGHT] NC4: Replacing (n_x + n_{x+1}) by (n_x - n_{x+1}) breaks J_E = (i/2) sum (x_1-y_1)[h_y,h_x]
+[CAUGHT] NC5: Violating m_1 > 0 in Rivasseau's Lemma (2-cycle, m=[0,0]) gives |N(G)|=2 > 0=|K(M_1,G)|
+[CAUGHT] NC6: Replacing factor 1/2 by 1 fails the exact Bessel-ratio limit lim_{x->0} I_1(x)/(x I_0(x)) = 1/2
+[CAUGHT] NC7: Exact trace overlaps Tr(J H) = 0 and Tr(J Q) = 0 confirm absence of trivial Mazur bound
+[CAUGHT] NC8: At U = 8, T = 0, contraction factor r = 8/U = 1 fails strict contraction r < 1
+[CAUGHT] NC9: Superfluid stiffness Upsilon = 1/5 gives sigma >= 20 > C = 10 at eta = 1/100 (non-metallic)
+[CAUGHT] NC10: Gapped T=0 insulator (Delta = 2) gives sigma <= 1/40 < c = 1/10 at eta = 1/10 (non-metallic)
+[PASS] Negative controls: 10/10 caught
+Summary: 67 exact positive checks + 10 negative controls passed in 0.2030s
+ALL_CHECKS_PASSED

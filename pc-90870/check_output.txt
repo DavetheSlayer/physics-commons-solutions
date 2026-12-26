@@ -1,0 +1,33 @@
+=== PC-90870 PURE-RATIONAL VERIFICATION CERTIFICATE ===
+Positive checks: 15 passed
+  [PASS] P01: Exact E_0(N)=N(N^2-1)/24 and rod-to-sheet Hamiltonian isomorphism (N=2..20)
+  [PASS] P02: A_{N-1} Cartan inverse, gap-energy equivalence, Weyl reflection symplecticity (N=3..6)
+  [PASS] P03: Exact Clausius virial jump Delta V = v_i - v_{i+1} and zero-jump Delta V_y = 0
+  [PASS] P04: Exact zero-jump virial, Clausius impulse rate, and (1/3, 1/2) partition on gamma_{3,(4/5,3/5)}
+  [PASS] P05: Exact bipartite periodic orbit closure & gap positivity for N=3,4,5,6,7,8,12
+  [PASS] P06: Exact symplecticity M^T Omega M = Omega & flow/energy eigenvectors for N=3..8,12
+  [PASS] P07: Exact N=3 half-period Floquet trace = cos(tau) - 3/2 across 5 Pythagorean triples
+  [PASS] P08: Exact N=3 3rd-order Darboux Poincare jet & area preservation det(DH)=1 mod deg 3
+  [PASS] P09: Exact N=3 Birkhoff twist c21/lam = -(3833/168480)*i*sqrt(39) (certifies KAM non-ergodicity)
+  [PASS] P10: Sturm-sequence proof of strict linear ellipticity of gamma_{N,tau} for N=3,4,5,6,7,8
+  [PASS] P11: Sturm-sequence proof of Krein-collision instability at N=12 (5 < 10 roots in [-2,2])
+  [PASS] P12: Exact 1D rearrangement-CDF-to-W1 inequality verified (including ties & out-of-support)
+  [PASS] P13: Exact polytrope kurtosis limits 15/7 and 64/(3*pi^2) in (2.1, 2.2) < 3 & parabolic virial
+  [PASS] P14: Exact thermal-state contracted-coordinate cancellation & Tonks excess-pressure identity
+  [PASS] P15: High/low-energy sharpness & exact trace -129/130 at Pythagorean triple (33/65, 56/65)
+Negative controls: 12 passed
+  [PASS] N01: Rejected wrong ground-state energy N^3/24 (missing -N/24 term)
+  [PASS] N02: Rejected wrong-sign repulsive sheet interaction (-U_lin)
+  [PASS] N03: Rejected wrong-sign Weyl reflection (breaks kinetic energy conservation)
+  [PASS] N04: Rejected naive harmonic virial I_bar = K_bar (strictly violated by collision impulses)
+  [PASS] N05: Rejected super-critical angle cos(tau)=3/10 < 1/2 (gives negative impact speeds)
+  [PASS] N06: Rejected saltation-free monodromy (violates flow eigenvector invariance)
+  [PASS] N07: Rejected non-symplectic quadratic perturbation (caught by both det(DH) and Re(c21/lam))
+  [PASS] N08: Rejected order-3 resonant angle cos(alpha)=-1/2 (1 - lam^3 = 0 singular denominator)
+  [PASS] N09: Rejected false ellipticity claim at N=12 (Sturm detects Krein instability)
+  [PASS] N10: Rejected false instability claim at N=8 (Sturm confirms all 6 roots in (-2,2))
+  [PASS] N11: Rejected halved constant M/2 in 1D CDF-to-W1 inequality (1/4 > 5/32 counterexample)
+  [PASS] N12: Rejected thermal Gaussian kurtosis on polytrope f_{*,eta} (gap 3 - 15/7 = 6/7 > 4/5)
+Total checks: 27 (15 positive, 12 negative)
+Elapsed: 2.273s
+ALL_CHECKS_PASSED

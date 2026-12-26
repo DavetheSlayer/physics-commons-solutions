@@ -1,0 +1,21 @@
+# Research and Verification Log — PC-90879
+
+## 1. RMPR 4 Startup & Runtime Binding Receipt
+- **Problem:** Physics Commons `PC-90879` (issue `#7242`), unforced conservative 3D Gross–Pitaevskii equation on $\mathbb{T}^3$ in the joint semiclassical and low-Mach limit ($\mathrm{Ma} = \varepsilon \to 0$).
+- **Project workspace:** `/workspace/yang-mills/rmpr4/pc90879/`
+- **Bound RMPR runtime:** `4.0.0-alpha.5` (manifest sha256 `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`)
+- **Effective source policy:** `literature_enabled` (standing owner defaults); `rmpr.public-strategies` available (17 cards); `learned-bank` unavailable (not touched); TheoremSearch permitted under standing policy (not needed for this self-contained analytic derivation).
+
+## 2. Mathematical Development & Verification Trajectory
+1. **Problem intake:** Read `/workspace/yang-mills/rmpr4/pc-90879_problem.md` in full, fixing the exact GPE normalization ($\kappa = 2\pi\varepsilon$, $c = 1/\varepsilon$, $\xi = \varepsilon^2/\sqrt{2}$, $\omega_B(k) = (|k|/\varepsilon)\sqrt{1 + \tfrac{1}{2}\xi^2|k|^2}$), four-part energy decomposition $(E_{\mathrm{kin}}^i, E_{\mathrm{kin}}^c, E_{\mathrm{q}}, E_{\mathrm{int}})$, admissible family conditions ($M = (2\pi)^3$, $\mathbf{P} = 0$, strong $L^2$ convergence, well-preparedness), Main Task, and Milestone.
+2. **Theorem 1 (Stress tensor & DMV Euler limit):** Derived exact local conservation laws $\partial_t\rho + \nabla\cdot\mathbf{j} = 0$ and $\partial_t j_a + \sum_b \partial_b\Sigma_{ab} = 0$, verified the tensor Lagrange identity and exact annihilation of both pressure and Korteweg double-derivative terms against divergence-free test fields, and proved the DMV 3D Euler limit with exact defect-measure split $\tfrac{1}{2}\operatorname{tr}(\mathcal{R}) + \mu_{\mathrm{int}} = \mu_{\mathrm{osc}}^i + \mu_{\mathrm{non\text{-}flow}}$.
+3. **Theorem 2 (Quantitative modulated-energy stability):** Derived the exact local time-derivative identity for $\widetilde{\mathcal{H}}_\varepsilon(t)$ with symmetric strain contraction $D\mathbf{w}$ and exact $O(\varepsilon^2)$ dynamical error via Young's inequality, plus the exact zero-error planar shear witness $\mathbf{w}(x) = (0, 0, A_0\sin x_1)$.
+4. **Theorem 3 (Zero-set geometric obstructions):** Proved the topological non-vanishing obstruction $\inf_{\mathbb{T}^3}|\psi_k^0| = O(\varepsilon_k\sqrt{E_{\mathrm{int}}}) = o(\varepsilon_k)$ via $S^1$ phase lifting, combined it with the exact Modica–Mortola / Bogomol'nyi bound $E_{\mathrm{q}} + E_{\mathrm{int}} \ge \tfrac{8\pi^2}{3}(1-m)^2(2+m)$ to unconditionally rule out all 1D-modulus states, and verified exact codimension-2 vortex-core scaling ($\mathrm{Ma}_{\mathrm{loc}} = \sqrt{2}$, $E_{\mathrm{q,core}}/L = \tfrac{\pi}{2}\varepsilon^2$, $E_{\mathrm{int,core}}/L = \tfrac{\pi}{12}\varepsilon^2$).
+5. **Theorem 4 (Bogoliubov linearization & Galilean covariance):** Verified exact Bogoliubov dispersion, kinetic–potential equipartition, crossover wavenumber $|k_*| = 2/\varepsilon^2$, exact Galilean covariance on $\mathbb{T}^3$ for $\mathbf{V} \in \varepsilon\mathbb{Z}^3$, asymptotic Galilean invariance of zero-mean Leray flow energy, and dilution counterexample without zero-mean removal.
+6. **Theorem 5 (Milestone diagonal reduction & three-way concentration):** Proved the quantitative diagonal reduction separating the Milestone from the Main Task, and established the three-way small-scale concentration necessary condition with the exact universal healing-length wavenumber bound $k_{\mathrm{eff}}(|\psi|-1)^2 \ge \varepsilon^{-4}(E_{\mathrm{q}}/E_{\mathrm{int}}) = (2\xi^2)^{-1}(E_{\mathrm{q}}/E_{\mathrm{int}})$.
+7. **Exact pure-rational verification:** Implemented `verify_certificate.py` using only `fractions.Fraction`, `sys`, and `time` (zero floats, zero `math` imports), with 16 positive checks and 12 negative controls.
+
+## 3. Verification Commands & Outcomes
+- `python3 -I -B verify_certificate.py > check_output.txt`: **exit code 0**, 16 positive checks passed, 12 negative controls passed, runtime **12 ms**, printed `ALL_CHECKS_PASSED`.
+- `python3 -O -I -B verify_certificate.py`: **exit code 2** (`__debug__` guard active).
+- Hygiene audit: zero `_scratch/` or `__pycache__/` directories, zero literal tabs, zero stripped LaTeX backslashes across all Markdown deliverables.

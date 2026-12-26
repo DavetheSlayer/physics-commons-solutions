@@ -1,0 +1,30 @@
+[PASS P01] Thm1(a) extremal-decomposition variance identity: mean=0, q_f=Var_rho(F_f)=1/5
+[PASS P02] Thm1(d) Dobrushin incidence graph of H: 14 distinct neighbors: 2 of mult 3 at (0,0,+-1), 12 of mult 1; total incidence = 18
+[PASS P03] Thm1(d) high-temperature Dobrushin glass-free certificate: at beta=1/18, alpha(beta) <= 386974934/388283893 < 1 (margin 1308959/388283893)
+[PASS P04] Thm2(a,c) irreducibility and multiplicative independence in F_2[z]: z, 1+z, 1+z+z^2 are pairwise-distinct irreducibles; verified all 342 nonzero (a,b,c) in [-3,3]^3
+[PASS P05] Thm2/3 exact G_syz geometry: deg_u=20 (10u+10v), deg_v=16 (10u+6v), Delta_syz=20, max_Linf_step=2
+[PASS P06] Thm2(a,b) & Thm3(a) exhaustive 2x2x3 verification: 4095/4095 configs passed; min_cost(|E|=1)=7, min_cost(|E|=2)=8, multi-contour=17
+[PASS P07] Thm2(b) Sierpinski-gasket isoperimetry stress test: |E|=9, |u|=3, |v|=22 >= 3*|X(E)|=12
+[PASS P08] Thm3(b) exact rational exponential lower bounds: e^{11/2} > 240 and e^6 > 400 certified via degree-30 Taylor partial sums
+[PASS P09] Thm3(b) Kotecky-Preiss convergence at beta >= 3: rho <= 1/3, KP_LHS <= 7/38880 < a = 1/4
+[PASS P10] Thm3(c) Peierls magnetization and glass freezing q_{sigma_0}: S_peierls=11201/2500000, m_* >= 1238799/1250000 > 99/100, q_{sigma_0} >= 1534622962401/1562500000000 > 9801/10000
+[PASS P11] Thm3(d) cluster-expansion correlation decay prefactor: S_{1/3}=25529/116640 < 1/4, exponential decay rate = 1/8
+[PASS P12] Thm4(a) exact finite-volume GKS-I & Ginibre inequality: verified |<sigma_A>_{eta}| <= <sigma_A>_+ for all 16 observables x 16 boundary sign configs
+[PASS P13] Thm4(b) variational pinning bound for all h > 0 at beta >= 3: m_* <= mu(sigma_0) <= 1 => q_{sigma_0}(mu) <= 1 - m_*^2 = 27877037599/1562500000000 < 1/50
+[PASS P14] Thm4(c) high-field Dobrushin uniqueness certificate: for h >= 7*beta + 4/3, alpha(beta, h) < 14 / e^{8/3} < 2308827980411565886829837531250/2373461326586974199222779932743 < 1
+[PASS P15] Thm5(a) variational face-selection pressure gap: for lambda=1/1000, M_+=99/100, pressure gap >= 99/100000 > 0 excludes all states with -A_Psi < M_+
+[PASS P16] Thm5(b) monotone-infimum upper-semicontinuity check: verified strict decrease of finite-R DLR variances and infimum bound
+[PASS NC01] NC01 non-coprime polynomials break syzygy-to-E bijection: f1=(1+x^-1)(1+z^-1), g1=(1+y^-1)(1+z^-1): g1*u=f1*v holds for |u|=2, no finite E exists
+[PASS NC02] NC02 truncated f* drops minimum defect cost below 7: removing z^-1 from f* gives single-spin cost 6 < 7
+[PASS NC03] NC03 reducible g-polynomial breaks multiplicative independence & mixing: (1+z)^2 = 1+z^2 => shift (2,-1,0) fixes every character, violating (G2)
+[PASS NC04] NC04 global spin-flip is NOT a symmetry of H: all-minus has f-term = -1 (violated) while g-term = +1; all-minus is NOT in K
+[PASS NC05] NC05 FKG lattice condition fails for 3-spin term of H: at sigma_2=-1: (-H)(++)+(-H)(--)=-2 < 2=(-H)(+-)+(-H)(-+)
+[PASS NC06] NC06 Kotecky-Preiss criterion fails at beta = 1: rho(beta=1) > 566231040/31855013 > 1
+[PASS NC07] NC07 Dobrushin high-temperature bound fails at beta = 1/10: alpha(1/10) > 9002/5143 > 1
+[PASS NC08] NC08 high-field Dobrushin bound fails at h = 7*beta: zero field margin gives 14 * e^0 = 14 > 1
+[PASS NC09] NC09 finite-extremal mixture violates (G2): 2-state mixture has lim mu(sigma_0 sigma_x) = 16/25 != 0 = mu(sigma_0)^2
+[PASS NC10] NC10 positive field h > 0 creates strict variational deficit for mu_glass: at h=1/100, beta>=3: mu_glass pressure deficit >= 1238799/125000000 > 0
+------------------------------------------------------------------------
+SUMMARY: 16 positive checks passed, 10/10 negative controls passed.
+ELAPSED_SEC: 0.8391
+ALL_CHECKS_PASSED

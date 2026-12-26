@@ -1,0 +1,19 @@
+[PASS P1] Theorem 1: Exact D^N_{ij}(0) = 2 K_N delta_{ij} and (K_N, G_N) for N=1,2,3 (xi=1)
+[PASS P2] Theorem 1: Exact Fourier-verified identity (L_{u_c}^2 + L_{u_s}^2) B = (a . grad)^2 B (zero harmonics)
+[PASS P3] Theorem 1: Exact global L^2 quadratic-variation cancellation (-2 eta |q|^2 + 2/3 G_N) for N=1,2
+[PASS P4] Theorem 1: Exact high-resistivity anti-dynamo thresholds G_N/3 = 2, 97/18, 149/15 (N=1,2,3, xi=1)
+[PASS P5] Theorem 2: Exact solenoidality and PSD preservation of Fourier Kazantsev jump operator J_k
+[PASS P6] Theorem 2: Exact incompressibility div_j kappa_{ij} = 0 for all sampled xi in [0, 2]
+[PASS P7] Theorem 2: Exact radial Kazantsev ODE coefficients A=1, B=4+xi, C=xi(xi+3) from 3D tensor PDE
+[PASS P8] Theorem 2: Exact Kazantsev potential c(xi)+1/4 = -(3/4)(xi-1)(xi+3), Kolmogorov c(4/3)=-4/3, nu^2=13/12
+[PASS P9] Theorem 2: Exact rational test-function certificate E_0(4/3) > 0 (p(9/10)=-24/25, margin=71/100 > 10/16)
+[PASS P10] Theorem 3: Exact d-dim Batchelor-Kraichnan gamma_p = ((d-1)/2)p(p+d), lambda_1/(gamma_2/2) = d/(d+2)
+[PASS P11] Theorem 3: Exact d=3 separation witness nu = G_N/4 gives gamma_2 = G_N/6 > 0 while lambda_1 = -G_N/20 < 0
+[PASS P12] Theorem 3: Exact Rogachevskii-Kleeorin product-ansatz convexity & negative-Lyapunov dichotomy
+[PASS P13] Theorem 4: Exact 2D-flow Zel'dovich decoupling (B_3 pure passive scalar advection, zero stretching)
+[PASS P14] Theorem 4: Exact O_h cubic-symmetry tensor invariants 3 I_4 + 6 I_{22} = G_N & anisotropy defects (N=1,2,3)
+[PASS P15] Theorem 5: Exact 8-orbit (all 116 modes) Loewner certificate (K_{1,0} C)(m) >= (3/20) C(m) > 0
+[PASS P16] Theorem 5: Exact N=1 mean-energy dynamo bracket 1/120 <= eta_c^(2)(1) <= 2 (verified at eta=1/240)
+[PASS N1-N12] All 12/12 negative controls failed as required under perturbation
+SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed (98.741 ms)
+ALL_CHECKS_PASSED

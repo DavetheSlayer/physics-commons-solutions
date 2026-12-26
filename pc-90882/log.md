@@ -1,0 +1,13 @@
+# Research and Verification Log — PC-90882
+
+- **2026-12-25 (UTC-6):**
+  - Read `/workspace/yang-mills/rmpr4/pc-90882_problem.md` (issue `#7307`: *Bretherton's law for monotone bubbles*) in full, including all PDE definitions, monotone profile class, Bretherton–Landau–Levich ODE constants $\kappa, \beta$, Milestones 1–2, Beyond Items 1–2, and references [1]–[6].
+  - Initialized RMPR 4 (`4.0.0-alpha.5`, manifest `daafd06f...`) project at `/workspace/yang-mills/rmpr4/pc90882`.
+  - Derived and proved **Theorem 1** (exact geometric first integral $-r\sin\theta = \int_0^s K r r'\,d\tau$, mandatory factor-of-2 curvature drop, universal total capillary force $-2\pi(1-h_\infty)$, exact Stokes slab momentum and viscous-dissipation identities with unit-slab $Z_-$ averaging, and direct PDE proof of static $\mathrm{Ca}=0$ non-existence).
+  - Derived and proved **Theorem 2** (exact unstable-manifold exponential series $H(x) = 1 + \sum_{n\ge 1} c_n e^{nx}$ and elementary real-variable algebraic majorant $W_* = 1/8, z_* = 295/4096 > 1/14$, global monotonicity, uniqueness up to translation, and exact far-field asymptotics).
+  - Designed and executed **Theorem 3** (pure-rational degree-26 initial enclosure at $e^{x_0} = 1/32$, 296-step degree-6 interval Taylor integration over $L = 70$ with exact Lagrange remainder and outward rounding to denominator $2^{60}$, pure-integer Newton square root, and exact perfect-square tail bounds certifying $\kappa \in (0.643029, 0.643052)$, $2\kappa \in (1.286058, 1.286104)$, $Q_\infty \in (1.86438, 1.86481)$, $\beta \in (2.89927, 2.90003)$).
+  - Derived and proved **Theorem 4** (explicit global-convexity domain $Ma \ge 9/4$, inflection obstruction, exact two-sided jump and ratio bounds for global convex necks $H_2(\cdot; M, a)$, and sub-unit $0 < M \le 1/4$ negative-jump sign-reversal theorem).
+  - Derived and proved **Theorem 5** (Poincaré–Miranda global existence and forward invariance of the cone $\mathcal{K}_6 = \{Q \ge 4, Q/A \ge 6\}$ for the Beyond Item 2 convex-neck recursion, unconditional divergence, exact asymptotic law $\lim_{N\to\infty} Q_N / N^{2/3} = (3\pi/\sqrt{2})^{2/3}$, and existence of $c_\alpha = \lim_{N\to\infty} A_N / N^{1/3} \in (0, \infty)$).
+  - Built `verify_certificate.py` (pure Python 3 stdlib `fractions.Fraction`, `sys`, `time`; zero floats; zero `math`; refuses `-O` with exit code `2`).
+  - Executed `python3 -I -B verify_certificate.py > check_output.txt`: `ALL_CHECKS_PASSED` (**12 positive checks + 10/10 negative controls in `0.7986s`**). Verified `python3 -O -I -B verify_certificate.py` exits with code `2`.
+  - Audited `proof.md`, `RESULTS.md`, `log.md`, `issue_draft.md`, and workspace cleanliness.

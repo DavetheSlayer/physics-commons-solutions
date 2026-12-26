@@ -1,0 +1,19 @@
+# Results Summary — PC-90881 (Issue #7306)
+
+**Problem:** *Bulk–edge correspondence for interacting Chern insulators with a unique bulk ground state* (`PC-90881`, issue `#7306`).  
+**Status:** Rigorous partial progress (5 complete, self-contained theorems; **Main Task** and **Milestones 1–3** remain **OPEN**).
+
+## Proved Theorems
+
+| Theorem | Scope | Key Exact Result / Certificate |
+|---|---|---|
+| **Theorem 1** | General interacting `PC-90881` model (arbitrary $w$, arbitrary edges, no gap needed) | Exact open-boundary lattice continuity $i[H_L-\mu N_L, n_x] = -(\nabla_1^- j_{1,x} + \nabla_2^- j_{2,x})$; exact Ward–Kubo identity with diamagnetic term $(1-e^{-ip})\langle T^{\le a_1}_{1,0}\rangle$; uniform-in-$(L,\beta,p)$ exponential Lieb–Robinson $a$-decoupling; non-perturbative reversed-limit collapse $\lim_{a\to\infty}\limsup_{L\to\infty, p_L\to 0}\sup_\beta |G^a_{\beta,L}(\eta,p_L)| = 0$. |
+| **Theorem 2** | Exact $M=1$ cubic-edge model of `PC-90881` | Parts 1 & 2 ($\Delta_0 = \frac{21}{16}$, $\sigma_{12}=0$); exact Weierstrass factorization $P(t) = -\frac{3947458816}{42180533641}(t-1)^3(t - \frac{8290673}{15419761})$ with triple root $k_0 = \frac{\pi}{2}$ ($\kappa = \frac{2^{15}}{59^4} = \frac{32768}{12117361}$) and unique simple root $k_1$ ($E'(k_1) = -\frac{137438953472}{147268782652385}$); exact rational truncated current tail $c(a_1) = \frac{69}{512}(\frac{5}{64})^{a_1}$; rigorous proof of $p^{-2}$ divergence in [2, Eq. (3.17)] order, $\beta^{2/3}$ divergence in fixed-$a_1$ static Středa, and convergence to $0$ in Milestone 1 and tied $a_1 = \lceil \eta^{-1/2}\rceil$. |
+| **Theorem 3** | Exact $M=3$ flat-edge-band model of `PC-90881` | Exact bulk identity $H_{Ac} = \frac12 e^{ik_1} H_{AB}$ and $\det H_{\mathrm{b}}(k) = -|H_{AB}|^2(\frac72+2\cos k_2-\frac12\cos k_1) \le -\frac{1}{16}$; certified bulk gap $|E_j(k)| > \frac{1}{12}$ (exact $E=\frac18$ at $(0,\pi)$); Parts 1 & 2 and $\sigma_{12}(L)=0$; exact flat $A$-only band $E_1\equiv 0$ and scalar Jacobi reduction $F(k)=0$ with certified roots $k_F^- \in (-\frac{13}{20},-\frac{31}{50})$, $k_F^+ \in (\frac{51}{20},\frac{13}{5})$; exact telescoping monomial tail $\langle\psi_2(k_F), j^{\le a_1}_1\psi_1(k_F-p)\rangle \ne 0$ proving the $\ln(1/\eta)$ resonance divergence at fixed $a_1$ and its $O((\frac34)^{a_1}\ln(1/\eta))$ suppression under $a_1 = \lceil\eta^{-1/2}\rceil$. |
+| **Theorem 4** | Exact $M=2$ Qi–Wu–Zhang model ($w=0, \mu=0, m\notin\{0,\pm 2\}$) | Parts 1 & 2 with $\Delta_0(m) = \min(|m|,|m-2|,|m+2|)$ and $2\pi\sigma_{12}^{\mathrm{bulk}} = \operatorname{sgn}(m)\mathbf{1}_{0<|m|<2}$; exact closed-form chiral edge mode $\psi_{x_2}(k_1) = \sqrt{1-\lambda^2}\lambda^{x_2}\chi_+$ ($\lambda = m-\cos k_1$, $E_{\mathrm{edge}} = +\sin k_1$); rigorous proof of both Milestone 1 and the tied-limit Task ($a_1 = \lceil \eta^{-1/2}\rceil$, $p \to 0$ last). |
+| **Theorem 5** | Milestone 3 interacting QWZ model $H_L(m,\lambda)$ ($\mu=0$) | Exact unitary PH symmetry $\mathcal{C}: a^+_x\mapsto \sigma_x a^-_x$ (all $L$: $\langle n_x\rangle = 1$, $\langle j^{\le a_1}_{1,0}\rangle = 0$) and $\mathcal{C}_{R_1}$ (even $L$: $\sigma_{12}(L;-m,\lambda) = -\sigma_{12}(L;m,\lambda)$); exact strong-coupling checkerboard CDW brackets $-2\lambda-(|m|+2) \le e_0 \le -2\lambda$, correlator $\le -1 + \frac{|m|+2}{2\lambda}$, single occupancy $\le \frac{|m|+2}{2\lambda}$; exact atomic-limit Parts 1 & 2 phase boundary $|\lambda| < \frac{|m|}{2}$ (gap $\Delta_0 \ge |m|-2|\lambda|$) with 3-fold crossing at $\lambda = \frac{|m|}{2}$ and 2-fold CDW degeneracy for $\lambda > \frac{|m|}{2}$. |
+
+## Verification
+- Command: `python3 -I -B verify_certificate.py > check_output.txt`
+- Outcome: `ALL_CHECKS_PASSED` — **17 exact positive checks + 10/10 negative controls** in exact `fractions.Fraction` arithmetic (zero floats, zero `math`), runtime `0.0487s`.
+- Safety check: `python3 -O -I -B verify_certificate.py` exits with code `2`.

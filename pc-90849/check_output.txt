@@ -1,0 +1,31 @@
+=== PC-90849 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===
+[PASS P01] Exact 2-site operator identity K_b^2 = n_x+n_y+2(D_x^dag D_y+h.c.)-4 S_x.S_y-n_x n_y
+[PASS P02] Exact double commutator [P, [K_b, P^dag]] = -2 K_b on full 16-dim Fock space
+[PASS P03] Exact on-site SU(2) pseudospin commutator [P^dag, P] = N - V*I (V=2)
+[PASS P04] Exact Yang ODLRO upper bound 2*I - P^dag P >= 0 certified (inertia=(0, 2, 14))
+[PASS P05] Exact polar-factor trace inequality certified: |Tr(A^T B)|=9 <= (9+9)/2=9
+[PASS P06] Exact irreducibility on 3-site L-corner: commutant_dim = 1 for k=1 and k=2
+[PASS P07] Exact irreducibility on C4 ring away from half-filling: commutant_dim = 1 for k=1, 3
+[PASS P08] Exact half-filling so(2,2) Hodge-star splitting on C4 (k=2): commutant_dim = 2
+[PASS P09] Exact h=0 free-fermion projector identity sum_{x,y} P(x,y)^2 = Tr(P) = 1, S_3(h=0) = 1/9
+[PASS P10] Exact Nambu-Banks-Casher determinant identity certified: det = 58148420401/390625 > 0
+[PASS P11] Exact rational cold-spot convergence bound int_0^inf du/(1+u^(4/3)) <= 4 certified
+[PASS P12] Full 36x36 L-corner Rayleigh-Ritz: E_hi < -5.36002, ||r||^2/||v||^2 < 10^-10
+[PASS P13] Full 36x36 LDL^T ground-state lower bound E0 > -5.36003 certified (inertia=(0, 0, 36))
+[PASS P14] Full 36x36 LDL^T uniqueness & gap certified: E1 > -4.5, gap > 0.86 (inertia=(1, 0, 35))
+[PASS P15] Exact Davis-Kahan pair enhancement certified: S_3(h=1) >= 0.115016 > 115/1000 > 1/9 = S_3(h=0)
+[PASS P16] Exact rational strict positive definiteness W_{psi0}(tau) > 0 certified for all 4 tau in {+1,-1}^2
+[PASS N01] Negative control: flipped sign on S_x.S_y in K_b^2 identity rejected
+[PASS N02] Negative control: wrong sign +2 K_b in [P,[K_b,P^dag]] rejected
+[PASS N03] Negative control: naive trace bound |Tr(A^T B)|=3 <= Tr(|A||B|)=9/5 FAILS as expected
+[PASS N04] Negative control: over-tightened Yang bound 3/2*I - P^dag P fails PSD (inertia=(2, 0, 14))
+[PASS N05] Negative control: half-filling C4 (k=2) has commutant_dim=2 != 1 (Hodge-star degeneracy)
+[PASS N06] Negative control: at h=0 L-corner loses uniqueness (inertia at -4.16 is (2, 0, 34), >=2 states below)
+[PASS N07] Negative control: false E_lo = -5.36 > E0 rejected by LDL^T (inertia=(1, 0, 35))
+[PASS N08] Negative control: false E1_lo = -4.0 > E1 rejected by LDL^T (inertia=(2, 0, 34))
+[PASS N09] Negative control: wrong Nambu sign (+j, +j) breaks det(M M^T + j^2 I) identity
+[PASS N10] Negative control: breaking spin-identical hopping yields negative fermion weight det(M_up)det(M_dn) = -1 < 0
+[PASS N11] Negative control: non-projector P^2 != P breaks Tr(P^2) = Tr(P) identity
+[PASS N12] Negative control: quasiparticle exponent p=1 gives 1-p=0 (diverges) vs cold-spot p=3/4 (1-p=1/4 > 0)
+=== SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed in 0.1170s ===
+ALL_CHECKS_PASSED

@@ -1,0 +1,29 @@
+Running 14 positive checks and 12 negative controls (pure Fraction arithmetic)...
+PASS P01: Legendre P_l'(1)=l(l+1)/2, W_{l-1}(1)=H_l, Christoffel identity (l=0..12)
+PASS P02: Elementary Laplace Legendre lower bound verified in exact rational arithmetic
+PASS P03: Exact even-spin identities S_K, T_K=S_K(S_K-1), U_K=(2/3)S_K(S_K-1)(2S_K-3) (K=1..30)
+PASS P04: Exact black-disc slope bound T >= S(S-1) (equality on sharp discs, strict otherwise)
+PASS P05: Exact cubic envelope f_K'(c)=3(c-(2S_K-1))^2 >= 0 and junction continuity (K=1..30)
+PASS P06: Exact discrete even-spin MacDowell-Martin bound E*(T+S) > (8/9)*S^3 on 11 profiles
+PASS P07: Exact Karplus-Mandelstam boundary b1(s)=16s/(s-4), K=0, intersection (20,20)
+PASS P08: Exact Mahoux-Martin boundary b2(s), cosh(6 alpha) identity, inverse t_*(s)=4+32/(sqrt(s)-6)
+PASS P09: Exact Heine even-spin identity sum_{l even} (2l+1) Q_l(z) = z/(z^2-1) certified
+PASS P10: Strict monotonicity of Q_{l+2}(z)/Q_l(z) and R_{l0}(z) certified for l0=2,4,6
+PASS P11: Goebel-Martin bound (rho>=0) and Negative-Spectral-Mass Cancellation Law (sign-changing rho)
+PASS P12: Exact elastic unitarity 1/a^* - 1/a = 2i certified over Q(i)
+PASS P13: Exact Froissart constant pi(n-1)^2/2, B_max=(n-1)^2/16, elastic saturation 8c^2/(9 pi (n-1)^2)
+PASS P14: Exact crossing symmetry forces a_l(s) = 0 for odd l = 1, 3, 5 and non-zero for l = 0, 2
+PASS N01: Negative control — odd-spin inclusion breaks T_K = S_K(S_K - 1)
+PASS N02: Negative control — beta=1/2 violates cubic envelope (f=-67/8 < 0 at c=2)
+PASS N03: Negative control — inflated constant 9/10 > 8/9 falsified at K=20
+PASS N04: Negative control — violating Im a_0 <= 1 breaks black-disc bound T >= S(S-1)
+PASS N05: Negative control — t < b1(s) gives K(s; t, 4, 4) < 0 (zero elastic support)
+PASS N06: Negative control — t > b2(s) gives K(s; t, b1(s), 4) > 0 (positivity not forced)
+PASS N07: Negative control — broken crossing yields non-zero odd partial wave a_1(s)
+PASS N08: Negative control — inelastic a = i/2 gives Im(1/a^* - 1/a) = 4 != 2
+PASS N09: Negative control — |a_j| >= M > 1 forces |1/a_j^* - 1/a_j| <= 2/M < 2 (Gribov contradiction)
+PASS N10: Negative control — sign-changing rho strictly violates positive-rho Goebel-Martin bound
+PASS N11: Negative control — wrong Christoffel constant H_{l-1} != H_l rejected
+PASS N12: Negative control — naive P_l(cosh eta) >= exp(l*eta) falsified for l=2,4,6,8
+SUMMARY: 14/14 positive checks PASSED, 12/12 negative controls PASSED.
+ALL_CHECKS_PASSED

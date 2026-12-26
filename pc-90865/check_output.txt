@@ -1,0 +1,30 @@
+[PASS P1] Ne=2 (N=4, dim=6) full symmetry algebra <T1,T2,I,R,Theta> exact over Q(zeta_8)
+[PASS P2] Ne=4 (N=8, dim=70) symmetry algebra and exact det(F_8) = +i certified over Q(zeta_16)
+[PASS P3] Exact GMP commutator, Hermiticity, Theta-oddness, and Inv-covariance on Ne=2,4
+[PASS P4] Exact character formula Tr(T1^{2r} T2^{2s}) = (-1)^d C(2d,d) & sector dims for Ne=2..12
+[PASS P5] Exact quaternionic Kramers doubling K2 = T2*Theta, K2^2 = -I on Gamma=(1,1) (Ne=4)
+[PASS P6] Exact Automatic-(S) diagonal vanishing <v|B_X|v> = 0 on minimal TRIM irreps (k=1..5)
+[PASS P7] Exact Theta-odd trace vanishing Tr_G(B_X) = 0 on Theta-invariant subspaces (Ne=2,4)
+[PASS P8] Exact discrete symplectic Fierz identity Ahat(m',n') = -A(m',n') on Ne=2 (all 16) & Ne=4
+[PASS P9] Exact even-pseudopotential collapse (W_hat = +W => H = c*I) verified on Ne=2,4
+[PASS P10] Exact p=3 chiral Milestone-2 collapse: H3_chiral lies identically in 2-body span (Ne=4)
+[PASS P11] Exact p=5 (and general odd p=2r+1) normal-ordered Theta-cancellation certified
+[PASS P12] Exact closed-form Ne=2 spectrum E_M, E_XY and gap formula certified over Q(zeta_8)
+[PASS P13] Exact Milestone 1 Laguerre polynomial expansion & L^2(e^{-x}dx) orthogonality
+[PASS P14] Exact momentum-gap pigeonhole bounds & ||rho(q)||_op <= Ne sparsity bound certified
+[PASS N1] Falsified wrong sign T1 T2 = +T2 T1 on Ne=2,4
+[PASS N2] Falsified Theta^2 = +I at odd Ne=1,3 (actual Theta^2 = -I)
+[PASS N3] Falsified wrong sign Inv*Theta = +Theta*Inv on Ne=2,4
+[PASS N4] Falsified real/wrong-parity phase in R*Theta = det(F)*Theta*R
+[PASS N5] Falsified wrong sign Ahat = +A in discrete symplectic Fierz identity
+[PASS N6] Falsified collapse for odd-pseudopotential W_hat = -W (E_M=12 != E_XY=4)
+[PASS N7] Falsified 2-body collapse for Theta-breaking 3-body interaction on Ne=4
+[PASS N8] Falsified odd-body cancellation at p=4 ((-1)^16 = +1 => k>=4 sharp threshold)
+[PASS N9] Falsified Automatic-(S) in 4D Gamma=(1,1) sector (explicit <psi|B_X|psi> != 0 on Ne=4)
+[PASS N10] Falsified X=Y degeneracy without C4 symmetry (E_X=0 != E_Y=4)
+[PASS N11] Falsified wrong sign (dropping (-1)^k) in Condition (S) observable B_X
+[PASS N12] Falsified character formula without (-1)^d sign (gives 3 != 0 for Gamma at Ne=2)
+========================================================================
+SUMMARY: 14/14 positive checks PASSED, 12/12 negative controls PASSED
+Elapsed: 2343.03 ms (pure exact arithmetic over Q and Q(zeta_16), zero floats)
+ALL_CHECKS_PASSED

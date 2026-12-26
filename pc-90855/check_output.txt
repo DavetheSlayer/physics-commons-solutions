@@ -1,0 +1,31 @@
+[PASS +01] Thm 1: Elementary periodic 2D Ladyzhenskaya constant C_L = 7/9
+[PASS +02] Thm 1: Exact Elsasser energy & cross-helicity decomposition
+[PASS +03] Thm 1/5: Orszag-Tang exact invariants (E=3pi^2, ||a0||^2=5/2 pi^2, H=7pi^2, ceiling=7/12)
+[PASS +04] Thm 1/5: Orszag-Tang exact avg(a0^4) = 99/128 and H_c(0) = 0
+[PASS +05] Thm 1/5: N=5 peaked-a0 witness strictly beats Poincare floor (31329/112 > 12100/49 > 25pi^2)
+[PASS +06] Thm 2: Exact 2D cellular Taylor-MHD pressure balance (b0.nabla)b0 = nabla(|b0|^2/2 + Lambda a0^2/2)
+[PASS +07] Thm 3: Elementary lattice sum S_4 <= 359/48 < 8 => ||f||_inf <= (1/2)||Delta f||_2
+[PASS +08] Thm 3: Exact H^1 inequality constant 7*sqrt(3)/48 < 49/192 < 1/3
+[PASS +09] Thm 3: Exact uniform-in-eta H^3 constant C_3 = 15 (2+sqrt(7)<5, 10*sqrt(2)<15)
+[PASS +10] Thm 3/4: Exact Elsasser-to-(u,b) strain determinant identity and Cauchy-Schwarz bound
+[PASS +11] Thm 4/5: Exact pointwise saturation Q^2 = 4 |S^u|^2 |S^b|^2 (= 16)
+[PASS +12] Thm 4: Exact sum-of-squares identity certifying Elsasser strain factor (1 + 1/sqrt(2))
+[PASS +13] Thm 5: Exact triad conservation dE = dHc = dHa = 0 on p=(1,0), q=(1,2), r=(-2,-2)
+[PASS +14] Thm 5: Pure hydrodynamic triad (A=0) conserves enstrophy identically (dH = 0)
+[PASS +15] Thm 5: Exact MHD triad breaks 2D enstrophy barrier with dH = 450/7 > 0
+[PASS +16] Thm 3/6: Exact Orszag-Tang H^3 energy Z_OT(0) = 73 pi^2 (avg_Z = 73/4)
+[PASS -01] Neg 01: Poincare floor (25pi^2 < 12100/49) is strictly weaker than Ladyzhenskaya floor (31329/112) on N=5 witness
+[PASS -02] Neg 02: Orszag-Tang cannot lose 3/5 of its energy in time eta^{-eps} (3/5 > 7/12)
+[PASS -03] Neg 03: Ladyzhenskaya floor does NOT beat Poincare on low-mode Orszag-Tang (891/560 < 45/2 < 5/2 pi^2)
+[PASS -04] Neg 04: Multi-shell a0 = cos(x1)+cos(2x2) has nonzero curl((b0.nabla)b0) (breaks Taylor-MHD balance)
+[PASS -05] Neg 05: Opposite-sign pressure potential (|b0|^2/2 - Lambda a0^2/2) FAILS to balance (b0.nabla)b0
+[PASS -06] Neg 06: 2D MHD does NOT conserve H = (||omega||^2+||j||^2)/2 (triad witness has dH != 0)
+[PASS -07] Neg 07: Pure-Elsasser triad (c = d) has zero nonlinear transfer and zero stretching (dH = 0)
+[PASS -08] Neg 08: No equilateral/single-shell triad p+q+r=0 exists in Z^2\{0} (3 L^2 != (2 p x q)^2 mod 4)
+[PASS -09] Neg 09: Elementary Fubini Ladyzhenskaya bound cannot yield C_L <= 1/2 (lower bound 41/64 > 1/2)
+[PASS -10] Neg 10: Sub-threshold strain integral (theta = 1/2 < 1 - eps = 3/4) forces D_eta = O(eta^{1/4}) -> 0
+[PASS -11] Neg 11: Non-monotone E+ violates |Hc(T)-Hc(0)| <= D_eta(T) (3/2 > 1/2)
+[PASS -12] Neg 12: Collinear strain tensors S^u = S^b yield Q = 0 (strictly below 2|S^u||S^b| = 4)
+
+SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed (0.0014s)
+ALL_CHECKS_PASSED

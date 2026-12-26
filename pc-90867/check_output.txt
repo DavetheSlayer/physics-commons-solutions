@@ -1,0 +1,30 @@
+[PASS 01] P1_stabilizer_counts_commutation_row_spanning :: d=2..7 exact
+[PASS 02] P2_even_odd_phase_parity_dichotomy :: d=2,3,4 at (5,1),(3,1)
+[PASS 03] P3_pi_over_4_reflection_symmetry :: d=2,3,4 pointwise amplitude & P equality
+[PASS 04] P4_f2_symplectic_endpoint_original :: d=2..7 algebra; d=2,3,4 exact P(d,pi/4)=1/2
+[PASS 05] P5_f2_symplectic_endpoint_swapped :: d=2,4,6 radical r; d=2,4 exact P^swap=1
+[PASS 06] P6_walsh_hadamard_fourier_identities :: d=2,3 all 4 Fourier transforms exact
+[PASS 07] P7_trivial_decoder_closed_form :: d=2,3,4 exact Delta_hat(0) = cos(2th)^(d-2m) cos(4th)^m
+[PASS 08] P8_parseval_renyi2_sandwich :: d=2,3 Parseval exact; d=2,3,4 sandwich exact
+[PASS 09] P9_complex_ising_partition_identity :: d=2 all (s,mu), d=3 8 (s,mu) exact Q[i]
+[PASS 10] P10_coherent_cylinder_resummation_bound :: d=2,3 exact; d=3 at (20,1) cyl^2=8803216207092000433962124247009427161128960000/71878450634013803909461991539447558708248487201<1/2
+[PASS 11] P11_phase_blind_ising_bound_and_nogo :: d=2,3 exact Z0,Z1; d=2..6 disjoint bulk Z-faces
+[PASS 12] P12_near_pi_over_4_universal_ceiling :: d=2,3,4 at (3,1),(5,1) exact rational
+[PASS 13] P13_d2_exact_closed_form_and_inc_equality :: all 5 Pythagorean angles exact
+[PASS 14] P14_non_monotonicity_and_coh_inc_crossover :: d=2,3,4 exact rational chains
+[PASS 15] P15_optimal_cptp_recovery_and_coherent_info :: d=2,3,4 singular values & 4q(1-q)=r^2 exact
+[NEG  01] N1_even_d_leaks_ZL_info :: d=2 s=00: p(0|0bar)=2401/390625 != p(0|1bar)=1
+[NEG  02] N2_odd_d_pauli_strictly_suboptimal_vs_cptp :: d=3: P=3153868864857/3814697265625 < 1
+[NEG  03] N3_swapped_orientation_not_half :: d=2 swap: P(pi/4)=1 != 1/2
+[NEG  04] N4_even_d_B_not_full_rank :: d=2,4,6 rank(B) < |F_Z|
+[NEG  05] N5_trivial_decoder_below_half_above_pi_over_8 :: d=3 (5,1): Delta_hat(0)=-28441/4826809 < 0
+[NEG  06] N6_not_monotone_in_theta :: d=3: tan(theta) 28/45 > 5/12 yet P increases
+[NEG  07] N7_not_monotone_in_d :: at (5,1): P(3) < P(2)
+[NEG  08] N8_coherent_not_always_worse_than_incoherent :: d=3 (3,1): P_coh > P_inc
+[NEG  09] N9_coherent_not_always_better_than_incoherent :: d=3 (5,1): P_coh < P_inc
+[NEG  10] N10_phase_blind_norm_exceeds_one :: d=2 (3,1): sum B^2 = 722401/390625 > 1
+[NEG  11] N11_phase_dropped_fourier_polymer_fails :: d=3: true=-3689/15625 != wrong=7/25
+[NEG  12] N12_naive_cos2theta_d_fails :: d=3 (5,1): naive=1685159/4826809 != exact=-28441/4826809
+
+SUMMARY: 15/15 positive checks passed, 12/12 negative controls passed in 0.3169s
+ALL_CHECKS_PASSED

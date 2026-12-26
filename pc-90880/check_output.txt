@@ -1,0 +1,81 @@
+=== PC-90880 Exact Pure-Rational Certificate Verifier ===
+
+[Theorem 1] Haar-averaging intertwiner on M_2(C) and disjoint reps:
+  [PASS] T1.1 U orthogonal
+  [PASS] T1.2 Haar average intertwines equivalent reps [T_eq=[[Fraction(9, 25), Fraction(-12, 25)], [Fraction(12, 25), Fraction(9, 25)]]]
+  [PASS] T1.3 T_eq invertible for close equivalent reps [det=9/25]
+  [PASS] T1.4 Haar average vanishes for disjoint reps
+  [PASS] T1.5 Disjoint reps satisfy sup ||sigma_1(u)-sigma_2(u)|| >= 1 (here = 2) [max_norm_sq=4]
+
+[Theorem 2] Exact volumetric packing & Holevo-Fano bounds:
+  [PASS] T2.1 Trace-norm radius N=2 [R=1]
+  [PASS] T2.1 Trace-norm radius N=4 [R=3/2]
+  [PASS] T2.1 Trace-norm radius N=8 [R=7/4]
+  [PASS] T2.1 Trace-norm radius N=16 [R=15/8]
+  [PASS] T2.2 Volumetric bound r=2, delta=2 [bound=8 < 27]
+  [PASS] T2.2 Volumetric bound r=2, delta=1 [bound=27 < 125]
+  [PASS] T2.2 Volumetric bound r=4, delta=2 [bound=30517578125/32768 < 14348907]
+  [PASS] T2.3 Orthogonal Holevo bound d=2, |F|=2 [K_max=4]
+  [PASS] T2.3 Orthogonal Holevo bound d=2, |F|=4 [K_max=16]
+  [PASS] T2.3 Orthogonal Holevo bound d=3, |F|=2 [K_max=9]
+
+[Theorem 3] Uniform ball-distance local agreement E_unif(omega):
+  [PASS] T3.1 Half-plane ball exhaustion e=(1,0) [x=(2000,0), |pts|=4]
+  [PASS] T3.1 Half-plane ball exhaustion e=(0,1) [x=(0,2000), |pts|=4]
+  [PASS] T3.1 Half-plane ball exhaustion e=(3/5,4/5) [x=(1200,1600), |pts|=4]
+  [PASS] T3.1 Half-plane ball exhaustion e=(5/13,12/13) [x=(769,1846), |pts|=4]
+  [PASS] T3.2 Wide-cone half-plane margin gamma=1/2 [L(R)=11/2]
+  [PASS] T3.2 Wide-cone half-plane margin gamma=3/5 [L(R)=36/5]
+  [PASS] T3.2 Wide-cone half-plane margin gamma=4/5 [L(R)=53/5]
+  [PASS] T3.3 4-quadrant exact disjoint partition L=3 [checked 248 exterior sites]
+  [PASS] T3.3 4-quadrant exact disjoint partition L=5 [checked 644 exterior sites]
+  [PASS] T3.4 FDQC distance-scaling inequality
+  [PASS] T3.5 #6843 diverges against E_unif at N=4 [ratios=[Fraction(7203, 1000), Fraction(60453363, 1000000), Fraction(593778666963, 1000000000)]]
+
+[Theorem 4] Finite-group quantum doubles D(G) & fusion rings:
+  [PASS] T4.1 D(Z_2) exact p', p_ab, Burnside [|G|=2, p'=4, p_ab=4, comm3/|G|=4, ref_bnd=4]
+  [PASS] T4.2 D(Z_2) abelian equality p'=|G|^2
+  [PASS] T4.1 D(Z_3) exact p', p_ab, Burnside [|G|=3, p'=9, p_ab=9, comm3/|G|=9, ref_bnd=9]
+  [PASS] T4.2 D(Z_3) abelian equality p'=|G|^2
+  [PASS] T4.1 D(Z_4) exact p', p_ab, Burnside [|G|=4, p'=16, p_ab=16, comm3/|G|=16, ref_bnd=16]
+  [PASS] T4.2 D(Z_4) abelian equality p'=|G|^2
+  [PASS] T4.1 D(S_3) exact p', p_ab, Burnside [|G|=6, p'=8, p_ab=2, comm3/|G|=8, ref_bnd=10]
+  [PASS] T4.2 D(S_3) non-abelian gap p' <= (11/32)|G|^2 [p'=8 <= 99/8]
+  [PASS] T4.1 D(D_4) exact p', p_ab, Burnside [|G|=8, p'=22, p_ab=8, comm3/|G|=22, ref_bnd=22]
+  [PASS] T4.2 D(D_4) non-abelian gap p' <= (11/32)|G|^2 [p'=22 <= 22]
+  [PASS] T4.1 D(Q_8) exact p', p_ab, Burnside [|G|=8, p'=22, p_ab=8, comm3/|G|=22, ref_bnd=22]
+  [PASS] T4.2 D(Q_8) non-abelian gap p' <= (11/32)|G|^2 [p'=22 <= 22]
+  [PASS] T4.1 D(D_5) exact p', p_ab, Burnside [|G|=10, p'=16, p_ab=2, comm3/|G|=16, ref_bnd=26]
+  [PASS] T4.2 D(D_5) non-abelian gap p' <= (11/32)|G|^2 [p'=16 <= 275/8]
+  [PASS] T4.1 D(A_4) exact p', p_ab, Burnside [|G|=12, p'=14, p_ab=3, comm3/|G|=14, ref_bnd=38]
+  [PASS] T4.2 D(A_4) non-abelian gap p' <= (11/32)|G|^2 [p'=14 <= 99/2]
+  [PASS] T4.1 D(D_4 x Z_2) exact p', p_ab, Burnside [|G|=16, p'=88, p_ab=32, comm3/|G|=88, ref_bnd=88]
+  [PASS] T4.2 D(D_4 x Z_2) non-abelian gap p' <= (11/32)|G|^2 [p'=88 <= 88]
+  [PASS] T4.3 Sharp equality p'=(11/32)|G|^2 for D_4 [p'=22, [G:Z(G)]=4]
+  [PASS] T4.3 Sharp equality p'=(11/32)|G|^2 for Q_8 [p'=22, [G:Z(G)]=4]
+  [PASS] T4.3 Sharp equality p'=(11/32)|G|^2 for D_4 x Z_2 [p'=88, [G:Z(G)]=4]
+  [PASS] T4.4 Ising MTC fusion & sharp Jones-Naaijkens bound [D^2=4, p_ab=2, bound=3=p']
+  [PASS] T4.5 Fibonacci MTC fusion & d_tau^2 > 5/2 > 2 [p(3/2)=-1/4 < 0 => phi > 3/2 => d_tau^2 = 1+phi > 5/2]
+
+[Theorem 5] Pure-cut cone geometry & Z_p toric-code homology:
+  [PASS] T5.1 2D decoupled-chain cone partition S_- subset Lambda_+^c, S_+ subset Lambda_-^c
+  [PASS] T5.2 3D stack-of-layers cone partition S_- subset Lambda_+^c, S_+ subset Lambda_-^c
+  [PASS] T5.3 Z_2 toric code on 3x3 torus [rkX=8, rkZ=8, k=2, GSD=4=p^2]
+  [PASS] T5.3 Z_2 toric code on 4x4 torus [rkX=15, rkZ=15, k=2, GSD=4=p^2]
+  [PASS] T5.3 Z_3 toric code on 3x3 torus [rkX=8, rkZ=8, k=2, GSD=9=p^2]
+  [PASS] T5.3 Z_3 toric code on 4x4 torus [rkX=15, rkZ=15, k=2, GSD=9=p^2]
+
+[Negative Controls] Verifying 10 false claims are caught:
+  [NEG-OK] N1 Disjoint reps have ||T_disj - I|| < 1 [||T_disj - I||_F^2 = 2]
+  [NEG-OK] N2 Abelian Z_2 satisfies p' <= (11/32)|G|^2 [4 vs 11/8]
+  [NEG-OK] N3 Strict inequality p' < (11/32)|G|^2 for D_4 [22 vs 22]
+  [NEG-OK] N4 comm2/|S_3| equals p'(D(S_3)) [comm2/|G|=3 != 8]
+  [NEG-OK] N5 Narrow cone complement lies in H_{-e2, 1} [witness=(11, 0) in Lambda_+^c \ B_R but -y2=0 <= 1]
+  [NEG-OK] N6 {|y1| > L} covers Z^2 \ B_{2L}(0) [witness=(0, 7)]
+  [NEG-OK] N7 #6843 satisfies E_unif(omega) at N=4 with C_4 <= 10 [ratio(b=1000)=593778666963/1000000000 > 10]
+  [NEG-OK] N8 Fibonacci d_tau^2 - d_tau - 1 = 0 has a rational root
+  [NEG-OK] N9 Integral bound floor((D^2+3p_ab)/4) holds for Ising MTC [p'=3 > floor(10/4)=2]
+  [NEG-OK] N10 Z_2 toric code has GSD = 1 [GSD=4 != 1]
+
+SUMMARY: 55 positive checks passed, 10/10 negative controls passed (0.0097s).
+ALL_CHECKS_PASSED

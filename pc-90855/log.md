@@ -1,0 +1,31 @@
+# Research Log — PC-90855 (2D Resistive MHD Fast Energy Loss)
+
+## 2026-12-25 (America/Chicago)
+
+1. **RMPR4-alpha Initialization**
+   - Loaded `rmpr4-alpha` skill and verified runtime identity: `4.0.0-alpha.5` (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`).
+   - Initialized project in `/workspace/yang-mills/rmpr4/pc90855` via `activate.py --project /workspace/yang-mills/rmpr4/pc90855 init`.
+   - Read complete problem statement `/workspace/yang-mills/rmpr4/pc-90855_problem.md`.
+
+2. **Literature & Reference Inspection**
+   - Directly inspected bibliographic records / abstracts for all cited sources:
+     - Sermange & Temam (1983), *Commun. Pure Appl. Math.* **36**, 635–664 (OpenAlex DOI `10.1002/cpa.3160360506`).
+     - Sulem, Frisch, Pouquet, Meneguzzi (1985), *J. Plasma Phys.* **33**, 191–198 (Crossref DOI `10.1017/S0022377800002439`).
+     - Loureiro & Uzdensky (2016), `arXiv:1507.07756` (arXiv abstract).
+     - Hosking & Schekochihin (2021), `arXiv:2012.01393` (arXiv abstract).
+     - García Morillo & Alexakis (2025), `arXiv:2406.08951` (arXiv abstract).
+     - Ciampa & Lucà (2025), `arXiv:2510.06801` (arXiv abstract).
+     - Masmoudi & Zhao (2026), `arXiv:2612.10426` (arXiv abstract).
+
+3. **Mathematical Derivations & Sign Audits**
+   - Derived exact Elsässer energy and cross-helicity laws and proved elementary periodic 2D Ladyzhenskaya inequality with $C_L = 7/9$ (using $\pi > 3$, $\sqrt{2} < 3/2$).
+   - Proved Dual Unconditional Magnetic-Energy Floor; computed exact Orszag--Tang ceiling $7/12 \approx 0.5833$ (matching the problem statement's finite-$\eta$ numerical table $0.624 \to 0.593$ approaching $7/12$ from above) and constructed $N=5$ peaked-$a_0$ witness ($31329/112 > 12100/49 > 25\pi^2$) strictly beating Remark 3's Poincaré floor.
+   - Derived proportional single-shell cellular Taylor--MHD exact solutions $u = \alpha b$ ($\alpha \in \mathbb{R}$, $-\Delta a_0 = \Lambda a_0$); audited and verified the exact $+\frac{\Lambda}{2}a_0^2$ sign in the pressure potential via symbolic Fourier convolution.
+   - Derived exact $H^1$ identity $\frac{d}{dt}H + \eta K = -\int Q(z^-, z^+) j\,dx$, global $H^1$ inequality with $C_1 = 1/3$, elementary lattice-sum bound $S_4 \le 359/48 < 8 \implies \|f\|_{L^\infty} \le \frac{1}{2}\|\Delta f\|_{L^2}$, and uniform-in-$\eta$ $\dot{H}^3$ bound with $C_3 = 15$ (proving Milestone 3 unconditionally on $[0, T_3)$).
+   - Derived the Simultaneous Four-Field Strain-Rate Logarithmic Blow-Up Barrier ($S^u, S^b, S^+, S^-$) with exact threshold coefficient $1 - \varepsilon$ in front of $\ln(1/\eta)$.
+   - Derived exact cosine-subspace single-triad conservation laws and explicit rational stretching witness ($\dot{H} = 450/7 > 0$).
+
+4. **Pure-Rational Verification**
+   - Authored `verify_certificate.py` with 16 positive checks, 12 negative controls, zero floats, and `-O` guard.
+   - Fixed escape sequence in Neg 08 string literal so stderr is completely empty on normal run.
+   - Captured `check_output.txt`: `16/16` positive checks passed, `12/12` negative controls passed (`0.0014s`), `ALL_CHECKS_PASSED`; `python3 -O -I -B verify_certificate.py` exited with code `2`.

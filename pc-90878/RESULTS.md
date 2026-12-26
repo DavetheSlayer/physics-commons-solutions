@@ -1,0 +1,17 @@
+# Results Summary — PC-90878 (Magnetic Impurities in a Weakly Disordered 3D Metal)
+
+## Status
+- **Problem:** `PC-90878` (Physics Commons `#7225`): *Do magnetic impurities in a weakly disordered metal always keep a static moment?*
+- **Classification:** Rigorous unconditional partial-progress package (5 theorems + pure-rational verification certificate). The full Task and Milestones 1–2 remain **OPEN**.
+
+## Proved Theorems
+1. **Theorem 1 ($SU(2)$-Duhamel Representation & Sharp Rational Falk–Bruch Bound):** Exact spectral representation $m_L(\beta; v, \eta) = 3(S_0^z, S_0^z)_{\beta, H} \in [0, 3/4]$, exact Kondo double-commutator identity $c_0(\beta; v, \eta) = -\frac{2}{3} J \langle \mathbf{S}_0 \cdot \mathbf{s}_0 \rangle_{\beta, H} \ge 0$ with strict antiferromagnetic sign $\langle \mathbf{S}_0 \cdot \mathbf{s}_0 \rangle_{\beta, H} \le 0$, and sharp bound $m_L(\beta; v, \eta) \ge \frac{3/4}{1 + \beta c_0} \ge \frac{3/4}{1 + \frac{1}{2} \beta J \langle n_0(2 - n_0) \rangle}$, achieving exact asymptotic equality on the $2$-spin Kondo singlet.
+2. **Theorem 2 (Uniform-in-$L$ Many-Body Tunneling Bound, Free-Spin Window, and Bare Falk–Bruch No-Go):** For any high-potential $3$D $\ell^1$-ball $B_R$ ($W v_x - \mu \ge V > 6 + \frac{3}{4} J$, $\gamma = \frac{6}{V - 3J/4} < 1$), proves $\langle n_0 \rangle_{\beta, H} \le 4 \gamma^{2R+2} + \frac{2}{\beta(V - 3J/4)(1 - \gamma)^2}$ uniformly in $L > 2R$, $\eta$, and $v|_{\Lambda_L \setminus B_R}$, yielding a uniform-in-$L$ exponentially long free-spin thermal window $0 < \beta \le \frac{1}{2J} \gamma^{-(2R+2)}$. Corollary 2(c) proves that bare Falk–Bruch on $S_0^z$ in rare balls has a uniformly finite Gaussian ceiling as $\beta \to \infty$, rigorously confirming the heuristic obstruction in the problem statement.
+3. **Theorem 3 (Derived RKKY Kernel, Positivity, Bipartite Sign Law, and Rare-Ball Decay):** Derives $\chi_{xy}(\beta; v) = 2(s_x^z, s_y^z)_{\beta, H_0(v)} = -\frac{1}{\beta} \sum_{\omega_n} G(x, y; i\omega_n)^2$ directly from $H$; proves real symmetric positive semidefiniteness for all $(v, \beta)$; proves the exact bipartite unfrustrated sign law $(-1)^{|x|-|y|} \chi_{xy}(\beta; 0) \ge 0$ at $W = 0, \mu = 0$ ($L$ even); and proves the Combes–Thomas exponential suppression $\sum_{y \notin B_R} |\chi_{0y}(\beta; v)| \le \frac{\beta}{4}(4(R+1)^2 + 2)(6/V)^{2R+2}$.
+4. **Theorem 4 (Ground-State Multiplet Formula & Sublattice-Imbalance Scaling):** Proves $m_L(\infty; v, \eta) = \alpha_0^2 S(S+1)$ for irreducible spin-$S$ multiplets (giving $m_N(\infty) = \frac{1}{4} + \frac{1}{2N} \to \frac{1}{4}$ for a symmetric $N$-spin ferromagnet and $0$ for any singlet), and proves $\mathbb{E}[(N_A - N_B)^2 \mid \eta_0 = 1] = (1 - c)(1 + (L^3 - 2)c)$, showing bipartite sublattice imbalance scales as $O(L^{-3/2})$ per impurity and vanishes as $L \to \infty$.
+5. **Theorem 5 (Exact Rational Finite-Cluster Realizations):** Exact rational certificates on the $2$-spin singlet, $6$-site bipartite ring $C_6$ ($\chi_{0,x} = [43, -17, 1, -11, 1, -17]/432$ at $\mu = 0$ vs. frustrated $\chi_{0,2} = -13/432$ at $\mu = 3/2$), non-bipartite triangle $C_3$ ($\chi_{0,1} = -1/27$), and $4$-site rare-ball chain.
+
+## Verification
+- Command: `python3 -I -B verify_certificate.py > check_output.txt`
+- Result: `ALL_CHECKS_PASSED` (`14/14` positive checks, `12/12` negative controls, pure `fractions.Fraction` arithmetic, zero floats, zero `math` imports, elapsed `0.097s`).
+- Optimized-mode guard: `python3 -O -I -B verify_certificate.py` exits with code `2`.

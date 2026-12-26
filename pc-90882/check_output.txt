@@ -1,0 +1,25 @@
+[PASS +01] T1_flux_dissipation_curvature_static: Exact identities verified for h_inf in {1/10, 1/5, 1/3, 1/2}
+[PASS +02] T1_hemisphere_first_integral: Exact identity -r sin(theta) = int K r dr verified on hemisphere
+[PASS +03] T2_f_peak_4_over_27: f(y)=(y-1)/y^3 attains exact maximum 4/27 at y=3/2
+[PASS +04] T2_series_recurrence_26: Exact c_1..c_26 satisfy (1+u)^3 u''' = u (c_2=-3/7, c_3=30/91)
+[PASS +05] T2_algebraic_majorant: z_* = 295/4096 > 1/14, |c_n| <= w_n <= (1/8) z_*^{-n} verified for n=1..26
+[PASS +06] T3_initial_enclosure: At e^x0=1/32: H in [1.030841, 1.030841], H''>0, Q>0
+[PASS +07] T3_certified_kappa_beta: 296 steps (L=70): kappa in [0.64302982, 0.64305147], 2*kappa in [1.28605964, 1.28610294], Q_inf in [1.86438595, 1.86480397], beta in [2.89927950, 2.90002720]
+[PASS +08] T4a_global_convexity_9_over_4: (9/4)^3 = 729/64 > (27/32)*(22/7)^2 > (27/32)*pi^2
+[PASS +09] T4d_subunit_negative_jump: (2+5/2)*(22/7)/4 = 99/28 < 4 and (27*(1/4)^{5/2})^2 = 729/1024 < 1
+[PASS +10] T5a_cone_K6_invariance: lambda=4/5 bound < 1/5, A_+/A_- < 10/7, 4(M-1)^2*(7/10) = 40.432 > 36
+[PASS +11] T5b_asymptotic_ratio_identity: (1-3/(4M))/(1-1/(2M)) = 1 - 1/(4M-2) verified exactly
+[PASS +12] T4_T5_dalzell_pi_upper_bound: Polynomial identity proves int_0^1 x^4(1-x)^4/(1+x^2) dx = 22/7 - pi > 0
+[PASS NC-01] NC1_cmc_fails_curvature_drop: Constant K = 1/R fails mandatory average 2/R by factor 2
+[PASS NC-02] NC2_static_Ca0_fails_energy: Static Ca=0 energy balance 0 = -R rejected for R = 4/5
+[PASS NC-03] NC3_corrupted_c2_rejected: c_2 = -1/2 fails 7 c_2 + 3 = 0 (exact c_2 = -3/7)
+[PASS NC-04] NC4_overclaimed_radius_rejected: z_bad = 1/10 violates majorant fixed-point inequality at W_* = 1/8
+[PASS NC-05] NC5_uncertified_tighter_kappa_rejected: kappa_lo < 0.64304 correctly does not overclaim tighter bound
+[PASS NC-06] NC6_wrong_2kappa_rejected: 2*kappa = 1.30 rejected outside [1.286058, 1.286104]
+[PASS NC-07] NC7_wrong_beta_rejected: beta = 2.89 rejected outside [2.89927, 2.90003]
+[PASS NC-08] NC8_subthreshold_neck_rejected: Ma = 1 fails (Ma)^3 > (27/32) pi^2 global-convexity criterion
+[PASS NC-09] NC9_subunit_M_quarter_positive_jump_rejected: M = 1/4 gives negative jump coefficient 128/27 > 4
+[PASS NC-10] NC10_smaller_cone_gamma3_rejected: gamma = 3 gives LHS = 5.4880 <= 9 = gamma^2
+------------------------------------------------------------------------
+SUMMARY: 12 positive checks passed, 10/10 negative controls passed in 0.7986s
+ALL_CHECKS_PASSED

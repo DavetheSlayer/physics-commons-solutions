@@ -1,0 +1,18 @@
+# PC-90876 Results Summary
+
+**Problem:** Physics Commons `PC-90876` (Issue `#7214`, *Is a metal ever the final state?*).  
+**Status:** Partial result — 5 rigorous theorems proved for the exact `PC-90876` model space $\mathcal{V}_R$, Fermi-surface functional $\mathcal{J}(\omega)$, Milestone 1 space $\mathcal{V}'_R$, and Milestone 2 (2D repulsive Hubbard model).
+
+| Theorem | Core Rigorous Result | Key Exact Constants / Formulas | Verifier Checks |
+|---|---|---|---|
+| **Theorem 1** | Exact real dimension of $\mathcal{V}_R$ vs. $\mathcal{V}'_R$; non-perturbative Kramers 1-RDM identity $\sigma_y G(-k)^T \sigma_y = G(k)$; exact $R=0$ exclusion; non-empty open vacuum/filled insulator cones $\mathcal{U}_{\mathrm{vac}}(R), \mathcal{U}_{\mathrm{full}}(R) \subset \mathcal{V}_R$. | $\dim_{\mathbb{R}}\mathcal{V}_R = \frac{1}{2}\binom{4M_R}{2M_R}$ ($R=0: 3$; $R=1: 92{,}378$; $R=2: 247{,}959{,}266{,}474{,}052$); $M_0=1, M_1=5, M_2=13$. | `T1.1`–`T1.5`, `NC1`–`NC3` |
+| **Theorem 2** | Universal Sobolev $H^{1/2}(\mathbb{T}^2)$ vanishing theorem ($\mathcal{J}=0$ for gapped, Dirac/nodal $d$-wave, and 1D Luttinger states); exact closed-form evaluation of $\mathcal{J}(\omega)$ for half-filled square-lattice and decoupled 1D free-fermion normal metals. | $\mathcal{J}(\omega_{\mathrm{sq},0}) = \frac{2\sqrt{2}}{\pi^2} \in (0.286, 0.287)$; $\mathcal{J}(\omega_{\mathrm{1D},\mu}) = \frac{2}{\pi^2} \in (0.202, 0.203)$. | `T2.1`–`T2.3`, `NC4`–`NC5` |
+| **Theorem 3** | Exact finite-rank bounds for range-$R$ first-order pairing kernels; Courant–Fischer / Weyl-interlacing instability criterion (formalizing *"What mixing can and cannot do"*); exact rational certification of second-order Kohn–Luttinger $d_{x^2-y^2}$ negativity for the 2D Hubbard model. | $\operatorname{rank}(K_1^{\mathrm{singlet}}) \le (M_{\mathrm{eff}}+1)/2$ ($1$ Hubbard, $3$ NN, $7$ hexagonal [6]); $L=6, \mu=-1/2$: $\langle\Delta_d, K_2\Delta_d\rangle = -3/2$ ($e=\pm 1$), $-206/45$ ($e=0$). | `T3.1`–`T3.3`, `NC6`–`NC7` |
+| **Theorem 4** | Exact concave superdifferential $\partial e_0(h) = \{\omega|_{\mathcal{V}_R} : \omega \in \mathcal{G}_{\mathrm{TI}}(h)\}$; C*-algebraic no-condensate theorem for unique ground states; exact $\Theta$-conjugation PDW identity; explicit Milestone 1 FFLO separation witness without $\Theta$. | $C_Q(A; \omega\circ\Theta) = C_{-Q}(\Theta(A); \omega)$; Milestone 1 FFLO witness: $C_Q = \frac{1}{16} > 0$, $\mathcal{J}(\bar\omega_{\mathrm{FFLO}}) = \frac{1}{2\pi^2} \in (0.050, 0.051) > 0$. | `T4.1`–`T4.3`, `NC8`, `NC10` |
+| **Theorem 5** | Exact non-perturbative two-sided energy and $1/U$ double-occupancy bounds for the 2D repulsive Hubbard model (Milestone 2); logarithmic Cooper susceptibility divergence and exact non-asymptotic BCS-over-HF bound; explicit frustration-free $\Theta$-breaking non-metallic loci in $\mathcal{V}_1$. | $e_0(0,\mu) \le e_0(U,\mu) \le \min(e_0(0,\mu)+\frac{U}{4}\rho_0^2, \frac{1}{2}e_0(0,\mu)) < 0$; $0 \le D(U,\mu) \le \min(\frac{1}{4}\rho_0^2, \frac{|e_0(0,\mu)|}{2U})$. | `T5.1`–`T5.2`, `NC9` |
+
+## Verification Summary
+
+- **Verifier:** `verify_certificate.py` (pure Python 3 standard library: `fractions.Fraction`, `sys`, `time`; zero floats; zero `math` module; refuses `-O` with exit code `2`).
+- **Result:** `ALL_CHECKS_PASSED` — **89 exact positive checks + 10/10 negative controls** passed in `0.0145s`.
+- **Open problems explicitly preserved:** The main Task (empty vs. nonempty interior of normal metals in $\mathcal{V}_R$), Milestone 1 (nonempty interior of condensate-free normal metals in $\mathcal{V}'_R$), and Milestone 2 (non-perturbative weak-coupling instability of the 2D repulsive Hubbard model for all $U \in (0, U_0(\mu))$ and $\mu \in (-4, 0)$) remain open.
