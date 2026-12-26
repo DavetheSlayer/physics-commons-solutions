@@ -1,0 +1,36 @@
+=== PC-90844 EXACT RATIONAL VERIFICATION CERTIFICATE ===
+
+--- Positive Certificate Suite (16 checks) ---
+[PASS P01] K_5 incidence dets (+/-1,0) give tau=125, Z=1140, E[s0^2]=4/5, sum_{f!=e} E[s_e s_f]=-4/5
+[PASS P02] K_{4,4} bipartite sign-gauge dets (+/-1,0) give tau=4096, Z=57600
+[PASS P03] Degree law deg in {1,2,3} and exact NN identity verified on all 1140 + 57600 + 163944 configs
+[PASS P04] Exact Cbar(1) identity: K_5=-47/285, K_{4,4}=-41/240, T_{3,3}=-10169/61479 (all < 0)
+[PASS P05] Universal cut-perimeter bound verified on all 30x1140 K_5 pairs (tightness hit) & all 163944 T_{3,3} slabs/boxes
+[PASS P06] Exact rational T_{3,3} Parseval bound: S_3^{++}(2pi/3,0)=1322/2277, LHS=10576/6831 <= 18
+[PASS P07] Nematic obstruction witnesses valid on L=4,6,8,10 with N_L=(1-1/L)^2: [(4, '9/16'), (6, '25/36'), (8, '49/64'), (10, '81/100')]
+[PASS P08] Universal hole-pair positivity P(H={e,f})>0 verified for all 45 + 120 + 153 edge pairs
+[PASS P09] Lexicographic Lyapunov family: 64/64 exhaustive on G_4 (+T1<->T2=128 distinct) and 4 patterns each on G_6, G_8
+[PASS P10] Exact Kirchhoff tau(G_4)=42467328; tau_le3/tau: K_5=120/125, K_{4,4}=3600/4096, T_{3,3}=9936/11664; 0.693 < ln2 < 4G/pi < 1.167
+[PASS P11] Toroidal Z_2-duality on T_{3,3} (163944 configs): b1(T*)={0:60192, 1:97200, 2:6552}, E* - T* always (c=1, b1=2)
+[PASS P12] Toroidal Z_2-duality verified on all 64 G_4 Lyapunov configs: b1 in [0], E* - T1* always (c=1, b1=2)
+[PASS P13] G_4 UST projection K_4^2=K_4, Tr=15, diag=15/32, Cov_UST(r=1)=-289/2304, Cov_UST(r=2)=-121/2304
+[PASS P14] Single-UST Cov=-4K^2 <= 0 matches exact enum on K_5, K_{4,4}, T_{3,3}; 2-tree has positive corrs +6/95, +1/60, +47/6831, +103/1863
+[PASS P15] Strict hole-hole repulsion P_adj < P_disj certified on K_5 (2/95 < 7/285), K_{4,4} (3/400 < 2/225), T_{3,3} (38/6831 < 47/6831)
+[PASS P16] Exact Z_3^2 2x2 Parseval norm^2=277011500/139987683 matches real/Fourier; H_16=2436559/720720 > 3 (k=2 moment witness)
+
+--- Adversarial Negative-Control Suite (12 checks) ---
+[PASS N01] Non-disjoint spanning-tree pair caught and rejected
+[PASS N02] 15-edge subgraph with cycle and disconnected vertex rejected
+[PASS N03] Degree-4 vertex (star in K_5) forces tau(G - T1) = 0
+[PASS N04] Falsified NN identity (omitting hole-adjacency term) refuted on K_5
+[PASS N05] Falsified cut-perimeter bound (omitting |H cap E(A)|) refuted on K_5
+[PASS N06] Falsified diagonal swap at (0,0) creates row-0 cycle and fails tree check on G_4
+[PASS N07] Falsified swap direction (e_R <-> e_D at (0,2)) breaks T2 on G_4
+[PASS N08] Falsified pairwise negative-correlation claim refuted on K_5, K_{4,4}, and T_{3,3}
+[PASS N09] Falsified b1(T*)=0 claim refuted on T_{3,3} (97200 configs with b1=1, 6552 with b1=2)
+[PASS N10] Falsified naive bound Z <= tau refuted on K_5 (1140>125), K_{4,4} (57600>4096), T_{3,3} (163944>11664)
+[PASS N11] Falsified Milestone-from-perimeter claim refuted by nematic witness (s_e*s_f=+1 at distance 8 on G_8)
+[PASS N12] Falsified uniform hole-pair distribution refuted (K_5 adj=2/95 != 1/45)
+
+SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed in 28.345s
+ALL_CHECKS_PASSED
