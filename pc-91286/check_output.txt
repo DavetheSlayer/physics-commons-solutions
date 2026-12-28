@@ -1,0 +1,30 @@
+PC-91286 EXACT ZERO-FLOAT VERIFICATION CERTIFICATE
+===================================================
+[BASELINE] 1/Gamma        in [8.49018701, 8.49018702]
+[BASELINE] 2/Gamma        in [16.98037403, 16.98037404]
+[BASELINE] Lambda         in [0.9707731117, 0.9707731118]
+[BASELINE] 1/b_* (prop.)  in [33.71259722, 33.71259723]
+[BASELINE] d_* (proposer) in [0.0010969278, 0.0010969279]
+
+--- Theorem 1: Scaled-Block Double-Average Upper Bound ---
+[THM 1] W_4 (221222) J= 4 d= 6 M= 1024 capped= 2 bar_Psi in [0.8871254, 0.8877986] C_ub in [33.39765, 33.61050]
+[THM 1] W_16         J=16 d=69 M= 6000 capped=29 bar_Psi in [0.6095642, 0.6124855] C_ub in [32.32252, 32.63774]
+[THM 1] W_20         J=20 d=97 M=14000 capped=47 bar_Psi in [0.5360188, 0.5382681] C_ub in [32.07256, 32.28939]
+
+--- Theorem 2: Sharp Prefix-Memory Lower Bound ---
+[THM 2] S(2)          in [4.53236014, 4.53236015]
+[THM 2] d(4/5, 2)     in [0.0396484650, 0.0396484651]  (ratio vs d_*: [36.1450, 36.1451]x)
+[THM 2] d(4/5, 4)     in [0.0792967224, 0.0792967225]  (ratio vs d_*: [72.2898, 72.2899]x)
+[THM 2] slope ratio   in [36.1450, 36.1451]x
+
+--- Theorem 3: Spherical-Function Optimality & 2/Gamma Floor ---
+[THM 3] Verified Psi(T) > sqrt(T) on 19 strict grid points and 2/Gamma in [16.98037403, 16.98037404]
+
+--- Theorem 4: Real-Axis H^2 Barrier & J=4 Cancellation Law ---
+[THM 4] Verified H^2 barrier inequality (j=1..100) and J=4 cancellation ||A_4-1||_2^2 = 325/6561 < 487/6561
+
+--- Adversarial Negative Controls ---
+[NEG]   All 6/6 adversarial negative controls properly rejected.
+
+SUMMARY: 246/246 exact checks PASSED; 6/6 adversarial negative controls PASSED.
+VERDICT: ALL CERTIFIED BOUNDS VERIFIED (ZERO FLOATS).
