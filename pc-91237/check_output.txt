@@ -1,0 +1,19 @@
+PC-91237 Exact Zero-Float Verification Certificate (96-bit dyadic intervals)
+==========================================================================
+[T1] pi           in [3.14159265, 3.14159266]
+[T1] Gamma(1/6)   in [5.56631600, 5.56631601]
+[T1] Gamma(2/3)   in [1.35411793, 1.35411794]
+[T1] K(0)         in [4.83864256, 4.83864257]
+[T1] L_K          in [4.38616457, 4.38616458] < 439/100
+[T2] Delta K < 0 certified on (0, 21/10]: max upper bound = [-0.014304, -0.014303]
+[T2] Small-pupil rim-only theorem certified for ALL 0 < L <= 21/20 = 1.05
+[T2] First zero of Delta K bracketed in [2.12, 2.13]: [-0.001863, -0.001862] to [0.009584, 0.009585]
+[T3] C0 = (50/81)*C2 in [2.16873526, 2.16873527]
+[T3] Monotone upper bound on d^(7/3)*K(d) for all d >= 23: [-0.126225, -0.126224] < 0
+[T3] Universal gap-width bound certified: EVERY gap has width < 46 for ALL L > 0
+[T4] First zero of K(d) bracketed in [2.93, 2.94]: [0.000156, 0.000157] to [-0.008919, -0.008918]
+[T4] K(d) < 0 certified on [3, 5.5] (90 exact Lipschitz cells)
+[T4] Second positive lobe certified: K(6.4) in [0.087193, 0.087194] > 0
+==========================================================================
+SUMMARY: 141/141 exact checks PASSED, 6/6 adversarial negative controls PASSED.
+VERDICT: ALL CERTIFIED CHECKS PASSED (zero-float 96-bit dyadic arithmetic).
