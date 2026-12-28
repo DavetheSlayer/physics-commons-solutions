@@ -1,0 +1,34 @@
+PC-91219 Standalone Exact Rational Certificate Verifier
+============================================================
+[PASS] Cross-check: sym vs raw irreducible bridges match at N=10 (17 entries)
+[PASS] Cross-check: sym vs raw memory H=6 match at x=3 (U=466363/100000)
+[PASS] Enumerated N<=20 irreducible bridges from scratch: 65 entries, 1051501 walks
+[PASS] Built Sym H=8 (1087 states, 2961 edges) and Sym H=10 (8135 states, 22053 edges)
+
+--- Theorem 2: Improved Conditional Disconnection ---
+[PASS] R(27/10) > 4346111/1000000 (renewal > 1), R(729/100) <= 9094131/1000000 (14 iters)
+[PASS] R(3) <= 4663117/1000000 (18 iters), R(9) > 2166467/200000 (renewal > 1)
+[PASS] Certified mu <= 6607/2500 => T(log(27/10)) > 20023/49743 > T(log(3)) (improves 2.6413)
+[PASS] Fixed location t = 48/119 certified for 6593/2500 <= mu <= 26389/10000
+
+--- Theorem 3A: Unconditional High-Field Monotonicity Tail ---
+[PASS] Analytic tail lemma: T(g; nu) strictly increasing on [log(48), inf) for all nu >= 12/5
+[PASS] Elementary tail (mu >= 1+sqrt(2)): T(g) strictly increasing on [log(19/2), inf) (34 cells)
+[PASS] Jensen tail (mu > 21/8): T(g) strictly increasing on [log(5), inf) (7 + 40 cells); R(5) <= 6.7473
+
+--- Theorem 3B: Inflection Barrier & No-Go Theorem ---
+[PASS] Inflection ceiling (nu >= 5289/2000): T(g_k; nu) < T(g_{k+1}; nu) strictly across 7-point dip grid
+[PASS] Continuum No-Go (nu >= 2662343/1000000): T(g; nu) strictly increasing on [log(14/5), inf) (79 + 40 cells)
+
+--- Theorem 4: Tightened Unconditional Onset at t = 7/16 ---
+[PASS] t = 7/16 unique onset on a >= 4: x_* in (59.3, 64.6), a_* in (61.1, 66.6) (improves (58, 67))
+
+--- Adversarial Negative Controls ---
+[PASS] Negative control 1: inflated lower bound R(27/10) > 4.34620 rejected
+[PASS] Negative control 2: depressed upper bound R(29/10) <= 4.55750 rejected
+[PASS] Negative control 3: above-threshold mu = 2.6435 rejected by Theorem 2
+[PASS] Negative control 4: monotonicity at nu = 2.638 on dip [27/10, 29/10] rejected
+[PASS] Negative control 5: invalid pulling fraction t = 1/2 rejected
+
+============================================================
+ALL POSITIVE CERTIFICATES AND 5/5 NEGATIVE CONTROLS PASSED.
