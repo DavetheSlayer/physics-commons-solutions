@@ -1,0 +1,17 @@
+=== PC-91258 Exact Rational Certificate Verifier (zero floats) ===
+Certified pi in [3.141592653589, 3.141592653589]
+Certified pi/2 in [1.570796326794, 1.570796326794]
+[Theorem 1] Exact support-function duality, curvature rigidity, flat-extremum elimination, and 3rd-order symmetry...
+  Theorem 1 verified (222 checks so far).
+[Theorem 2] Exact a=1 collapse identities and complete near-threshold (a -> 1^-) exclusion...
+  Theorem 2 verified (396 checks so far).
+[Theorem 3] Exact small-eccentricity (b/a -> 0) identities and 2-step bounds...
+  Theorem 3 verified (437 checks so far).
+[Theorem 4] Pure-Python exact rational finite-amplitude exclusion certificates (zero floats)...
+    Certified Near-threshold Box 1: a in [19/20, 4751/5000], b in [3/4, 3751/5000], sum(d)=8/5 (1.600000 > pi/2), 2 steps, 1x1 sub-boxes, 331 leaves.
+    Certified Upper-intermediate Box 2: a in [4/5, 1601/2000], b in [9/20, 901/2000], sum(d)=81/50 (1.620000 > pi/2), 2 steps, 1x1 sub-boxes, 142 leaves.
+    Certified Mid-field Box 3: a in [3/5, 1201/2000], b in [1/4, 501/2000], sum(d)=8/5 (1.600000 > pi/2), 2 steps, 1x1 sub-boxes, 105 leaves.
+  Theorem 4 verified (459 checks so far).
+[Negative Controls] Running adversarial checks...
+  All 10 adversarial negative controls passed.
+=== ALL PASSED: 459/459 exact rational checks + 10/10 negative controls ===
