@@ -1,0 +1,42 @@
+==============================================================================
+PC-91218 EXACT RATIONAL VERIFIER (100% pure Python int/Fraction, zero floats)
+==============================================================================
+[PASS P01] 4 qutrit MUBs verified exactly over Q(omega): rank-1 PVM & pairwise overlap 1/3
+[PASS P02] All 81 MUB sum operators T_a classified over Q: 9x(2,2,0) & 72x(L_MUB,1,1/L_MUB) with L_MUB=(3+sqrt(5))/2
+[PASS P03] Exact Q(omega, sqrt(5)) 72-outcome MUB parent POVM verified: eta_g(MUB) = (3 + sqrt(5))/8, zero dual gap
+[PASS P04] Exact mu_{4,3}(z) = z^3 - 4z^2 + 4z - 8/9 verified; mu_{4,3}(4*81/125) > 0 proves 81/125 > (1 + cos(pi/9))/3 over Q
+[PASS P05] Exact rational ordering verified: (5+sqrt(7))/12 < 161641/250000 < (1+cos(pi/9))/3 < 81/125 < (3+sqrt(5))/8
+[PASS P06] Exact rational gap closure verified: 81/125 closes > 62% of the analytic gap [(5+sqrt(7))/12, (3+sqrt(5))/8]
+[PASS P07] N=53 exact integer S4/S3 irrep equivariance & SPD K_rho verified (5 S4 blocks, 3 S3 blocks)
+[PASS P08] N=53 all 5 S4-irrep blocks B4_rho exact rational LDL^T SPD (min pivot > 0)
+[PASS P09] N=53 all 3 S3-irrep blocks B3_sigma exact rational LDL^T SPD (min pivot > 0)
+[PASS P10] N=53 pure word-by-word normalization E[F_53] == (1/3) I_3 verified identically across all 157 word keys
+[PASS P11] N=53 pure word-by-word marginal E_{1,2,3}[F_53 - H_53 | Q_0] == (161641/250000) Q_0 verified identically across all 257 word keys
+[PASS P12] N=77 exact integer S4/S3 irrep equivariance & SPD K_rho verified (5 S4 blocks, 3 S3 blocks)
+[PASS P13] N=77 all 5 S4-irrep blocks B4_rho exact rational LDL^T SPD (m = 6, 2, 6, 11, 8)
+[PASS P14] N=77 all 3 S3-irrep blocks B3_sigma exact rational LDL^T SPD (m = 17, 10, 25)
+[PASS P15] All 100 exact CH(A,B,C) and det(G_0123) identities verified identically == 0 on rational d=3 rank-1 projections
+[PASS P16] Reconstructed all 15 S4-symmetrized norm and 82 S3-symmetrized marginal CH+det4 identities from first principles
+[PASS P17] N=77 exact normalization E[F_77] - sum_j lam_n_j Z^norm_j == (1/3) I_3 verified identically across all 733 monomials
+[PASS P18] N=77 exact marginal E_{1,2,3}[F_77 - H_77 | Q_0] - sum_j lam_m_j Z^marg_j == (81/125) Q_0 verified identically across all 1013 monomials
+[PASS P19] Direct exact Q evaluation on 4 rational qutrit PVMs (81 tuples): E[F_77] == (1/3) I_3 & E[F_77-H_77|Q_{0|0}] == (81/125) Q_{0|0}
+[PASS P20] Rank-1 spectral splitting & Caratheodory extremal outcome bound (d^2 = 9) structural check verified
+[NEG-PASS N01] Corrupted B4_77[0] diagonal (-1) rejected by exact rational LDL^T
+[NEG-PASS N02] Corrupted B3_77[2] off-diagonal (+1) rejected by exact rational LDL^T
+[NEG-PASS N03] Over-claimed N=77 bound eta = 81/125 + 10^-6 rejected by exact marginal check
+[NEG-PASS N04] Corrupted N=77 normalization target (1/3 + 10^-3) rejected by exact norm check
+[NEG-PASS N05] Corrupted norm CH+det4 multiplier lam_n[0] (+10^-3) rejected by exact norm check
+[NEG-PASS N06] Corrupted marginal CH+det4 multiplier lam_m[0] (+10^-3) rejected by exact marginal check
+[NEG-PASS N07] Dropping d=3 CH+det4 identities from N=77 rejected (confirms genuine d=3 dependence)
+[NEG-PASS N08] 3x3 Cayley-Hamilton CH(Q_0,Q_1,Q_2) fails on d=4 projections (confirms d=3 specificity)
+[NEG-PASS N09] 4x4 Gram determinant det(G_0123) equals I_4 != 0 on d=4 orthonormal projections
+[NEG-PASS N10] Over-claimed N=53 bound eta = 161641/250000 + 10^-6 rejected by exact marginal check
+[NEG-PASS N11] Impossible lower bound eta = 66/100 > (3+sqrt(5))/8 rejected by exact MUB upper bound
+[NEG-PASS N12] False barrier-breaking claim for N=53 bound 161641/250000 rejected by exact mu_{4,3}(4q) < 0
+------------------------------------------------------------------------------
+SUMMARY: 20/20 positive certificates PASSED, 12/12 adversarial negative controls PASSED
+PROVED (dimension-free, N=53): chi_4^g(3) >= 161641/250000 = 0.646564
+PROVED (d=3 CH+det4,    N=77): H_4^g(3)   >= 81/125 = 0.648 > (1 + cos(pi/9))/3
+PROVED (MUB benchmark):        H_4^g(3)   <= (3 + sqrt(5))/8
+Elapsed: 6.92s | Exact arithmetic: 100% int/Fraction (zero floats)
+==============================================================================
