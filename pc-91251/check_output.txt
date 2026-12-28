@@ -1,0 +1,6 @@
+PC-91251 Exact Rational Certificate Verification
+================================================
+Positive exact rational checks passed: 254/254
+Adversarial negative controls rejected: 10/10
+Elapsed time: 16 ms (pure int/Fraction, zero floats)
+VERDICT: ALL CHECKS PASSED
