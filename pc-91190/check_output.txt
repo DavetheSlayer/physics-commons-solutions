@@ -1,0 +1,43 @@
+========================================================================
+PC-91190 Pure-Rational Certificate Verifier (Zero Floating-Point Mode)
+========================================================================
+[PASS P01] Machin pi enclosure: pi in [3.141592653589, 3.141592653590], pi/2 < 8/5
+[PASS P02] Exact Legendre orthogonality & tridiagonal Z recurrence over Q[z] (0 <= j,k <= 12)
+[PASS P03] Exact 2*pi-periodicity: T_j = j(j+1)/2 in Z>=0 and T_{j+1} - T_j = j+1 (0 <= j <= 100)
+[PASS P04] Exact 1-kick identity Q_1(A,t) = cos(t/2)*C_1(2A*sin(t/2)) verified at 3 rational tuples
+[PASS P05] Certified 1-kick lower bound: C_1(17729/10000) in [0.749005, 0.749105] > 749/1000
+[PASS P06] Certified 1-kick tail bound (b >= 13): |C_1(b)| <= [0.735156, 0.735157] < 3/4
+[PASS P07] Certified 1-kick global bound (b in [0,13]): 110 adaptive boxes, max UB in [0.749986, 0.749987] < 3/4
+[PASS P08] Exact 1-kick O(h^2) stationary coefficient: kappa_1(b_1*) = -(1/8)*C_1(b_1*) < -93/1000 < 0
+[PASS P09] Exact Z_2 x Z_2 symmetries verified at (1, 2, 1/2, 1/3): F_Q in [0.732733, 0.732734]
+[PASS P10] Exact half-revival corner vanishing: 0 in F_Q(1, 2, s, t) for all (s, t) in {0, pi}^2
+[PASS P11] Exact s=pi anti-unitary parity P(U_pi K_A 1) = conj(U_pi K_A 1) & spatial evenness
+[PASS P12] Exact sharp t-RMS ceiling: sup mean_t |F_Q|^2 = 1/6 (< (41/100)^2), Markov(|F_Q|>=9/10) <= 50/243
+[PASS P13] Exact Legendre spectral threshold: 968/1000 < x_max(9) < 9682/10000 and x_max(10) > 9739/10000
+[PASS P14] Exact Wallis product (< 8/5 for n<=40) & Poisson integral identity (0 <= n <= 15)
+[PASS P15] Unconditional small-impulse no-go (|A|+|B| <= 7/2, all s,t>=0): |F_Q| <= [0.971816, 0.971817] < 9719/10000
+[PASS P16] Certified 2-kick classical lower bound: C in [0.972578, 0.972748] > 9725/10000 > small-impulse UB
+[PASS P17] Certified hybrid/diagonal classical lower bound: C_diag in [0.971782, 0.971948] > 9717/10000
+[PASS P18] Certified infinite-dim 2-kick quantum witness (1, 10, 8/5, 13/100): F_Q in [0.95859318, 0.95859329] > 9585/10000 (L2 err < 10^-7)
+[PASS P19] Unitarity check on quantum witness: ||psi_approx||^2 in [0.99999999, 1.00000001]
+[PASS P20] Exact hierarchy verified: 749/1000 < C_1 < 3/4 < 9585/10000 < x_max(9) < 9682/10000 < 9719/10000 < 9725/10000 < C < 9739/10000 < x_max(10)
+------------------------------------------------------------------------
+Adversarial Negative Controls (all 14 must detect violation & reject)
+------------------------------------------------------------------------
+[PASS N01] Rejected false claim x_max(9) > 9725/10000
+[PASS N02] Rejected false claim x_max(10) < 9739/10000 (P_10(9739/10000) < 0)
+[PASS N03] Rejected false claim C_1 >= 3/4
+[PASS N04] Rejected false claim C_1 <= 749/1000
+[PASS N05] Rejected false 1-kick identity without cos(t/2) factor
+[PASS N06] Rejected false 1-kick identity with unscaled argument A*t
+[PASS N07] Rejected false pi-periodicity claim U_pi = I (fails at j=1,2)
+[PASS N08] Rejected false parity sign F_Q(-A,-B,s,t) = +F_Q(A,B,s,t)
+[PASS N09] Rejected false s=pi claim that U_pi K_A 1 is purely real
+[PASS N10] Rejected false t-RMS upper bound 1/8 (violated by (phi_0+phi_1)/sqrt(2) giving 1/6)
+[PASS N11] Rejected false small-impulse bound at R=18/5 (UB = [0.972888, 0.972889] >= 9725/10000)
+[PASS N12] Rejected false claim that quantum witness (1, 10, 8/5, 13/100) exceeds C
+[PASS N13] Rejected false claim kappa_1(b_1*) > 0
+[PASS N14] Rejected corrupted tridiagonal Z recurrence with swapped coefficients
+========================================================================
+SUMMARY: 20/20 positive + 14/14 negative = 34/34 PASSED (0 floats, 1299 ms)
+========================================================================
