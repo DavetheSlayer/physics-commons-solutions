@@ -1,0 +1,42 @@
+=== PC-91210 Exact Certificate Verification (Pure Python, Zero Floats) ===
+Precision: 2^-128 fixed-point outward-rounded integer intervals
+Certified pi            = [3.1415926535, 3.1415926536]
+Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
+
+[Theorem 1] Self-contained non-binding lower bound H(t,s) >= T(t,s)
+  PASS: 432*mu^2 - 104*mu + 3 >= 0 certified at mu = 1/30 and mu = 67/2000.
+  PASS: All (t,s) with 2*t*s >= 59*(t+s) (including all t >= 59, s >= t) satisfy H(t,s) >= T(t,s).
+
+[Theorem 2] Antidiagonal binding region t + s <= 18/5 (C-symmetric witnesses)
+  PASS D1 (t=1.30): certified b = t+s in [2, 3] (Q_hi(b_lo)<0, Q_hi(b_hi)<0)
+  PASS D2 (t=1.75): certified b = t+s in [3, 18/5] (Q_hi(b_lo)<0, Q_hi(b_hi)<0)
+  PASS: Union of C-symmetric intervals covers ALL b = t+s in [2, 18/5].
+
+[Theorem 3] Infinite-strip binding 1 <= t <= 6/5, all s >= t
+  PASS 3-body trimer at t0=6/5: E3 < -63/250 < -1/4, M2 < 92, tail certified for ALL s >= 32.
+  PASS V1 (t0=6/5): certified s in [12/5, 17/5]
+  PASS V2 (t0=6/5): certified s in [17/5, 51/10]
+  PASS V3 (t0=6/5): certified s in [51/10, 15/2]
+  PASS V4 (t0=6/5): certified s in [15/2, 11]
+  PASS V5 (t0=6/5): certified s in [11, 16]
+  PASS V6 (t0=6/5): certified s in [16, 25]
+  PASS V7 (t0=6/5): certified s in [25, 32]
+  PASS: Overlapping chain covers [12/5, 32] -> overlaps tail [32, inf).
+  PASS: By One-Cut Theorem, ALL (t,s) with 1 <= t <= 6/5 and s >= t are strictly bound!
+
+[Theorem 4] Exact Feynman-Hellmann / Global Transport positive check
+  PASS: Global Transport Lemma verified on exact rational witness.
+
+[Adversarial Negative Controls] (10 corrupted/invalid cases, all MUST fail)
+  NEG-01 PASS (rejected): mu_R = 17/500 exceeds (13 - sqrt(88))/108.
+  NEG-02 PASS (rejected): (t,s) = (58,58) has mu_R = 2/59 > (13 - sqrt(88))/108.
+  NEG-03 PASS (rejected): non-SPD matrix in D1 caught by Sylvester minors.
+  NEG-04 PASS (rejected): D2 fails quadratic binding test at b = 4.
+  NEG-05 PASS (rejected): sign-flipped coefficient vector in D1 fails at b = 3.
+  NEG-06 PASS (rejected): V7 fails quadratic binding test at s = 50.
+  NEG-07 PASS (rejected): non-overlapping chain [12/5, 3] U [17/5, 51/10] caught.
+  NEG-08 PASS (rejected): trimer tail inequality fails at s = 25.
+  NEG-09 PASS (rejected): trimer witness at t = 3/2 fails E3 < -1/4.
+  NEG-10 PASS (rejected): Global Transport Lemma rejects p4^2 = 1/10 < 1/6.
+
+=== ALL CHECKS PASSED: 27 positive + 10 adversarial negative controls in 0.38s ===
