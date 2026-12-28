@@ -1,0 +1,23 @@
+[PASS] Constants (pi, sqrt(3), sqrt(2)): 3 checks
+[PASS] Theorem 1 (1D-stripe & extreme-Bravais elimination): 9 checks
+       C_1D in [0.798446, 0.844997] (point hi at beta=2.45: 0.842073)
+[PASS] Theorem 2 (Triangular enclosure, local Hessian & C_sq < C_tri): 14 checks
+       C_tri in [0.8611323, 0.8611584], s* in [7.7812, 8.0000]
+       S_AA(7.9) <= -0.006748, S_xx(7.9) = S_yy(7.9) <= -0.059131
+       C_sq  in [0.858641, 0.859295] < C_tri (gap >= 0.001836)
+[PASS] Theorem 3 (Universal site-splitting cusp constant): 2 checks
+       kappa_tri in [0.186997, 0.190982]
+[PASS] Theorem 4 (Uniform supercell mass-modulation rigidity, all M >= 2): 9 checks
+       Z_min >= 0.454168 > 0.450000, sup_eta M(eta) <= -0.035566 < 0
+[PASS] Theorem 5 (Multi-site subadditivity barrier, threshold sqrt(2)): 11 checks
+       Certified Brillouin-zone D=1 dominance fraction >= 0.5260 (101/192)
+[PASS] Adversarial negative controls: 8/8 rejected
+       NC1_false_C_tri_above_0.8612: REJECTED
+       NC2_false_C_sq_ge_C_tri: REJECTED
+       NC3_false_C_1D_le_diffuse: REJECTED
+       NC4_false_C_1D_ge_0.845: REJECTED
+       NC5_false_subadditivity_above_sqrt2: REJECTED
+       NC6_false_Sxx_nonnegative: REJECTED
+       NC7_false_mass_mod_nonnegative: REJECTED
+       NC8_tampered_D6_orbit_count: REJECTED
+ALL CHECKS PASSED: 48/48 positive exact rational checks + 8/8 negative controls (120871 ms, zero floats).
