@@ -1,0 +1,38 @@
+[A] Theorem 3 witness spectra (Z[omega_n] exact, n=2..40, all primes p|n): 1410 checks
+[B] Theorem 3 characterization J!=empty <=> prime condition (n=2..20), 0/1 cone brute force (n<=12): 3226 checks
+  n= 2  spectral classes=        1  surviving=        0  survivors=[]
+  n= 3  spectral classes=        1  surviving=        0  survivors=[]
+  n= 4  spectral classes=        3  surviving=        1  survivors=[[2]]
+  n= 5  spectral classes=        3  surviving=        2  survivors=[[1, 4], [2, 3]]
+  n= 6  spectral classes=        7  surviving=        4  survivors=[[1, 5], [2, 4], [3], [2, 3, 4]]
+  n= 7  spectral classes=        7  surviving=        6
+  n= 8  spectral classes=       15  surviving=       11
+  n= 9  spectral classes=       15  surviving=       13
+  n=10  spectral classes=       31  surviving=       26
+  n=11  spectral classes=       31  surviving=       30
+  n=12  spectral classes=       63  surviving=       53
+  n=13  spectral classes=       63  surviving=       62
+  n=14  spectral classes=      127  surviving=      118
+  n=15  spectral classes=      127  surviving=      122
+  n=16  spectral classes=      255  surviving=      239
+  n=17  spectral classes=      255  surviving=      254
+  n=18  spectral classes=      511  surviving=      489
+  n=19  spectral classes=      511  surviving=      510
+  n=20  spectral classes=     1023  surviving=      989
+  n=21  spectral classes=     1023  surviving=     1014
+  n=22  spectral classes=     2047  surviving=     2014
+  n=23  spectral classes=     2047  surviving=     2046
+  n=24  spectral classes=     4095  surviving=     4019
+  n=25  spectral classes=     4095  surviving=     4091
+  n=26  spectral classes=     8191  surviving=     8126
+  n=27  spectral classes=     8191  surviving=     8175
+  n=28  spectral classes=    16383  surviving=    16253
+  n=29  spectral classes=    16383  surviving=    16382
+  n=30  spectral classes=    32767  surviving=    32606
+[C] census n=2..30 with exact consistency checks: 13 checks
+[D] exact rational identities (momentum, angular momentum, energy, Lagrange-Jacobi, isotropy): 270 checks
+[E] character sums sum_i omega^{(l+m)i} = n[n | l+m] (n=2..24): 18676 checks
+[F] extreme-body sign certificates on random exact configurations: 98 checks
+[N] adversarial negative controls: 10
+TOTAL exact checks: 23692 ; negative controls detected: 10/10
+VERDICT: PASS (PC-91263 Theorems 1-4 exact certificates)
