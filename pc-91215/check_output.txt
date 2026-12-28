@@ -1,0 +1,13 @@
+=== PC-91215 Exact & Interval Certificate Verifier ===
+[Thm 1] T <= 7/5: ok=True | {'T_max': 1.4, 'rho': 0.3, 'step1_ok': True, 'step1_margin_hi': -0.00033501, 'step2_ok': True, 'F_p2_up_hi': -0.0089573}
+[Thm 3 LB] ok=True | 2*sigma >= 223/400 = 0.557500 (193 eqs exact, min_piv R0=2.284e-04, R1=2.309e-04)
+[Thm 3 UB] ok=True | 2*sigma <= [0.56401519, 0.56401519] <= 1411/2500 = 0.5644
+[Thm 4] ok=True | Feasible (mean_sq=6399429514/6400000000 < 1), L(q_8) in [5.09987207, 5.09987207], deficit in [0.55698218, 0.55698218] < 223/400
+--- Adversarial Negative Controls ---
+[Neg 1 PASS] T = 2.00 rejected as expected (F''_up_hi=0.91368009)
+[Neg 2 PASS] Corrupted SOS entry rejected: Polynomial mismatch in M00 at (1, 0, 1): 252276969 != 252276968
+[Neg 3 PASS] Non-PSD R0 rejected: R0 failed exact LDL^T at pivot 13 (val=-3.089e-02)
+[Neg 4 PASS] Bogus bound 224/400 rejected: Target bound mismatch: 223/400 != 224/400
+[Neg 5 PASS] Over-budget q_8 rejected: Budget violated: 6401203514 / 6400000000 > 1
+[Neg 6 PASS] Balanced square wave at T=8 rejected: Undershoot NOT certified: deficit in [0.68753854, 0.68753854] vs 223/400
+=== ALL CHECKS AND NEGATIVE CONTROLS PASSED in 4.638s ===
