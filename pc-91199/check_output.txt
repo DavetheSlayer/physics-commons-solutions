@@ -1,0 +1,42 @@
+PC-91199 Exact Rational Certificate Verifier (pure Python int/Fraction)
+========================================================================
+  [PASS] POS-01: Verify exact equivalence of physical conductivities on [0,16/21,17/21,1] and stretched L_a.
+  [PASS] POS-02: Verify Z_3 cyclic symmetry of SLOPES and universal off-diagonal contrast rho_max/rho_min = 64.
+  [PASS] POS-03: Verify Phi_a at H=(3,0), D=(0,3), and (1,2) matches thresholds (84, 84, 21).
+  [PASS] POS-04: Verify R_11, R_12, R_21 subset S_-, R_23, R_33 subset S_+, and R_22 subset S_- U S_+.
+  [PASS] POS-05: Verify all knot lines except (11/4, 3) x {1} lie inside S_- U S_+.
+  [PASS] POS-06: Verify exact decomposition of R_13 into S_-, S_+, and open triangle W_13 of area 63/128.
+  [PASS] POS-07: Verify exact decomposition of R_32 into S_-, S_+, and open quad W_32 of area 59/128.
+  [PASS] POS-08: Verify T_31 = {(u,v) in (2,3]x(0,1] : 4u+v > 12} has area 1/8 and total mixed fraction is 23/192.
+  [PASS] POS-09: Verify two-valued step potential Z in {(1,4), (0,0)} on all pairs of extreme points of S_- and S_+.
+  [PASS] POS-10: Verify near H=(3,0) in R_31, material C is the unique maximizer of rho_a, and C's corridor excludes R_12, R_13, R_23.
+  [PASS] POS-11: Verify near D=(0,3) in R_13, A and B maximize rho_a while C is strict min; no direct H-D rod can be tight.
+  [PASS] POS-12: Verify exact R_a^- corridors (d_1 E_1 < 0) for all three materials.
+  [PASS] POS-13: Verify exact 2-rod series network H -(C)-> (1,2) -(A)-> D attains R = 4.
+  [PASS] POS-14: Verify exact 6-rod rational bridge exceeding 4.49 with exact Kirchhoff balances at all 3 free vertices.
+  [PASS] POS-15: Verify exact harmonic adjoint interpolation on a subdivided rod: phi(X_t) = (1-t)phi(X_0) + t phi(X_1).
+  [PASS] POS-16: Verify exact first-order sensitivity d(I_+ - R I_-)/deps = (U_b(P)-U_b(Q)).(Phi(P)-Phi(Q)) on a knot-free 2-rod network.
+  [PASS] POS-17: Verify exact algebraic elimination in Generalized Forbidden Triangle (Theorem 3B) for any apex W.
+  [PASS] POS-18: Verify exact factor-8 current-ratio law |r_max / r_min| = 8 for ALL 6 off-diagonal rectangles.
+  [PASS] POS-19: Verify exact Kirchhoff decoupling J^-_min = J^-_max = 0 whenever r_min != r_max.
+  [PASS] POS-20: Verify that in every off-diagonal rectangle, M_a(X) = 0 and M_c(X) <= 0 for all c implies DZ(X) = 0.
+  [PASS] POS-21: Verify exact quadratic expansion forcing zeta = DZ(X) xi when Z is differentiable at X.
+  [PASS] POS-22: Verify exact rational ordering 4 < R_6 < 4.505700091365 < R_* <= 2376764509277/526300000000 < 4.51598805.
+------------------------------------------------------------------------
+  [PASS] NEG-01: Adversarial: a point in W_13 CANNOT be assigned Z=(1,4) or Z=(0,0) without violating (2).
+  [PASS] NEG-02: Adversarial: a point in W_32 CANNOT be assigned Z=(1,4) or Z=(0,0) without violating (2).
+  [PASS] NEG-03: Adversarial: a point in T_31 CANNOT be assigned Z=(1,4) or Z=(0,0) without violating (2).
+  [PASS] NEG-04: Adversarial: claiming s = 39/10 < 4 with step potential Z in {(1, 39/10), (0, 0)} fails on H-(C)-(1,2).
+  [PASS] NEG-05: Adversarial: material A or B incident to H=(3,0) with d1*E1 > 0 violates Section 11 in R_31.
+  [PASS] NEG-06: Adversarial: material C incident to D=(0,3) with d1*E1 > 0 violates Section 11 in R_13.
+  [PASS] NEG-07: Adversarial: a C-rod from H=(3,0) to an interior point of R_13 violates Section 11 inside R_13.
+  [PASS] NEG-08: Adversarial: claiming |r_max / r_min| = 7 instead of 8 violates det(M_a) = 0.
+  [PASS] NEG-09: Adversarial: nonzero net transfer J^-_min = 1 at a differentiable vertex violates Kirchhoff balance.
+  [PASS] NEG-10: Adversarial: perturbing one rod weight in the 6-rod bridge breaks exact Kirchhoff balance.
+  [PASS] NEG-11: Adversarial: if v0 and v1 are collinear (s0 == s1), det(v0, v1) == 0 so Theorem 3B does not force Z0 = Z(W).
+  [PASS] NEG-12: Adversarial: a dual gradient with Fu > 0 or det(M_a) < 0 fails the negative-semidefinite condition.
+  [PASS] NEG-13: Adversarial: claiming the mixed zone occupies <= 10% of [0,3]^2 is caught (actual is 23/192 > 1/10).
+  [PASS] NEG-14: Adversarial: if zeta != DZ(X) xi along a tight rod at a differentiable point, (2) is violated for small eps.
+========================================================================
+SUMMARY: 22/22 positive certificates passed, 14/14 adversarial negative controls passed (36/36 total).
+Exact arithmetic only: YES (int + fractions.Fraction, zero floats). Runtime: 6 ms.
