@@ -1,0 +1,45 @@
+PC-91189 Pure-Python Exact Rational Certificate Verifier
+============================================================
+Positive certificates (24):
+  [PASS] P01_scaling_exponents: t3=t4=V^(17/7), V-exponents=0 for both terms
+  [PASS] P02_subcase_A2ii_and_large_s_exponents: 5-blocker V^(-6/7)->0, large-s exp(-c V^(15/7))->0, Talbot gap V^(3/7)
+  [PASS] P03_exact_dh_max: exact max|d_phi h| = eps/2 via (eps - k*u)^2/4 >= 0
+  [PASS] P04_exact_d2h_monotonicity: exact d2h in [-eps(2+eps)/(2(1+eps)), eps(2+eps)/2]
+  [PASS] P05_exact_dtheta_p_norm: exact max|d_theta p_theta| = eps*(1+eps/2) at psi=pi/2
+  [PASS] P06_exact_radius_of_curvature: exact rho = (1+eps)^2 / (2*(1+k*cos^2)^(3/2)) in [1/(2(1+eps)), (1+eps)^2/2]
+  [PASS] P07_exact_4blocker_jacobian_factorization: exact 8x8 det == prod(T_i)*|det4| = 1306689028029/55250000000000
+  [PASS] P08_sharp_4blocker_jacobian_bound: sharp global max J_4 = 4 (det(M^T M)=16), ref J_4 = 2304/625
+  [PASS] P09_proposer_reference_3blocker: ref 3-blocker: w=(2/7,5/14,5/14), kappa=1/10, J3 in (2.5662,2.5663), K3 in (5.74030,5.74032)
+  [PASS] P10_proposer_reference_4blocker: ref 4-blocker: J4=2304/625, pi*K4=625/54, K4 in (3.68414,3.68415)
+  [PASS] P11_double_cone_rate_lower_bound: universal double-cone R >= (4/3)*s^3/eps (s<=pi*eps/4) and >= (pi/3)*s^2 (s>pi*eps/4)
+  [PASS] P12_complex_cubic_curvature_identity: exact sum w_k z_k^2 = -e2 and kappa = |n1+n2+n3|/2 < 1/2 across 25 rational triples
+  [PASS] P13_complex_shift_vector_identity: exact -2i*conj(q) = e1 - conj(e3), n_k.q + b_k = 0, |q| <= 1/2 + kappa < 1
+  [PASS] P14_polynomial_recurrence_bound: exact polynomial recurrence verified for n=2..10 with |A_n|,|B_n|,|C_n| <= 2^(n-2)
+  [PASS] P15_fourier_binomial_shift_bounds: r < eps, |binom(1/2,j)| <= 1/(2j), and |a'| <= 3*eps, |a''| <= 12*eps for eps <= 1/8
+  [PASS] P16_3blocker_universal_rate_bound: universal K_3 >= 16*sqrt(6)/(5*pi) > 249/100; finite-eps coeff > 24/10 for eps<=1/8
+  [PASS] P17_isosceles_K3_family: isosceles sum w_i cos(2a_i) = 2c-1; K_3(4/5) < 4.185 < 5.740 < K_3(2/5)
+  [PASS] P18_global_integrability_bounds: global bounds: J3*K3^(-2/5) < 2 on Omega_3 and J4*K4^(-1/3) <= 48^(1/3) < 37/10 on Omega_4
+  [PASS] P19_3blocker_exact_matrix_determinant_lemma: exact 6x6 D_3 == J3*prod(T_i)*|1+sum(u_i/T_i*dtheta_i)| = 6890828077/2640625000
+  [PASS] P20_6D_centroid_polar_jacobian: 2D centroid-polar Jacobian = 3 exactly, R_max^4 <= 5625/256, C_vol < 1302
+  [PASS] P21_subcase_A1_A2i_feasibility_margin: Subcase A1 (49/8 < 9) and A2(i) (7/28 = 1/4) exact feasibility margins certified
+  [PASS] P22_large_s_disjoint_packing_bound: s > eps/16 => R(O) >= eps^2/3072, disjoint count <= 3072*V/eps^2
+  [PASS] P23_kkt_no_2blocker_maximum: antipodal 2-blocker has dh_2 == dh_1 and perp shift strictly increases clearance
+  [PASS] P24_conditional_reduction_constants: exact Gamma(7/5) and Gamma(4/3) exponents match lam^(1/5)*z^(-2/5) and lam^(4/3)*z^(-1/3)
+
+Adversarial negative controls (14):
+  [PASS] N01_corrupted_dh_bound: caught corrupted |dh| <= 0.49*eps
+  [PASS] N02_corrupted_d2h_bound: caught corrupted d2h <= eps
+  [PASS] N03_corrupted_dtheta_p_bound: caught corrupted |d_theta p| <= eps
+  [PASS] N04_corrupted_hadamard_J4: caught corrupted J_4 <= 3.9
+  [PASS] N05_talbot_extrapolation_mismatch: caught Talbot eps*V^3 = V^(20/7) != V^(17/7)
+  [PASS] N06_equal_gap_scaling_mismatch: caught naive equal-gap comparison s=eps != V^(-1)
+  [PASS] N07_equilateral_vanishing_kappa: caught false claim kappa > 0 globally (equilateral has kappa=0)
+  [PASS] N08_missing_contact_3blocker: caught deleting 3rd contact breaks positive spanning
+  [PASS] N09_missing_contact_4blocker: caught deleting 4th contact yields unbounded ray d=(0,3/5,-1)
+  [PASS] N10_corrupted_shift_bound: caught corrupted |q| <= 1/2 (c=4/5 has |q|=4/5)
+  [PASS] N11_corrupted_K4_lower_bound: caught corrupted K_4 >= 4 (ref K_4 < 3.69)
+  [PASS] N12_corrupted_K3_lower_bound: caught corrupted K_3 >= 5 (isosceles c=4/5 has K_3 < 4.19)
+  [PASS] N13_corrupted_6D_jacobian: caught corrupted 6D centroid-polar Jacobian (exact 3, not 1 or 9)
+  [PASS] N14_corrupted_r_vs_eps: caught corrupted r >= eps (exact r < eps)
+============================================================
+SUMMARY: 24/24 positive + 14/14 negative = 38/38 PASSED in 7.08 ms (zero floats)
