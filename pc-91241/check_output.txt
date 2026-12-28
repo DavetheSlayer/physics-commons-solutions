@@ -1,0 +1,26 @@
+=== PC-91241 Exact Pure-Python Rational Verifier ===
+[PASS] Theorem 1: Pure-rational certified enclosures (zero floats, zero flint):
+       c^2 in [34568598686037/10000000000000, 17284299343019/5000000000000]
+       alpha in (0.6284810424520, 0.6284810424522)
+       kappa in (0.4784299343018, 0.4784299343019)
+       alpha*kappa/3 in (0.1002280479, 0.1002280480)
+[PASS] Theorem 2: Exact SL(2, R) unitary equivalence & 2-plate hyperbolic law of cosines
+[PASS] Theorem 3: Exact 3-plate two-scale obstruction families (thin-bridge & near-orthogonal)
+       bridge witness (1/2)tr(M^T M) < 3/2 (exact num/den bits: 644)
+       cancel witness M[1,1] == 0, (1/2)tr(M^T M) < 3/2, 2y ratio = 99/10100 > 1/103
+[PASS] Theorem 4 (MAIN): Cluster-Bridging Inverse-Square Lower Bound constants & algebra
+       C4_exact < 35, y0 = 8, Y0 = 16, 72*log(3) < 80
+       2x2 contraction lemma (15/64), midpoint identity, delta0 = mu/32, q0 = mu^2/128, M = ceil(11520/mu)
+       benchmark (eta=1/2, mu=1/2): K=7, M=23040, beta=1/12902400, c_eta_mu > 0 (exact positive Fraction)
+       benchmark (eta=1/4, mu=1/2): K=13, M=23040, beta=1/23961600, c_eta_mu > 0 (exact positive Fraction)
+       benchmark (eta=1/2, mu=1/4): K=8, M=46080, beta=1/58982400, c_eta_mu > 0 (exact positive Fraction)
+[PASS] Theorem 5: Exact finite-(3, 3) unequal-thickness improvement over ALL equal-thickness stacks
+       E_equal*(3, 3) > 4/10 (certified > 40002/100000)
+       E_unequal(3, 3) < 366/1000 (certified < 36564/100000)
+[PASS-NC] NC-1: corrupted c^2 bracket (both above root) -> REJECTED as expected
+[PASS-NC] NC-2: corrupted SL(2, R) rotation sign -> REJECTED as expected
+[PASS-NC] NC-3: corrupted 3-plate bridge trace coefficient -> REJECTED as expected
+[PASS-NC] NC-4: corrupted cluster threshold delta0 = mu/2 (too large) -> REJECTED as expected
+[PASS-NC] NC-5: corrupted lower-scale q0 = mu^2/8 (induction fails) -> REJECTED as expected
+[PASS-NC] NC-6: corrupted equal-thickness claim E_eq < 0.366 -> REJECTED as expected
+=== ALL 5 THEOREMS + 6/6 NEGATIVE CONTROLS PASSED (524 ms) ===
