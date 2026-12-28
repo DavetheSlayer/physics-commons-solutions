@@ -1,0 +1,44 @@
+========================================================================
+PC-91201 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE
+========================================================================
+Positive certificates passed: 22/22
+  [PASS] P01: Walsh-Hadamard orthogonality W W^T = I_4 and exact momentum form P = -(1/2) sum d+_{K+Q} d_K
+  [PASS] P02: D4 group relations on 4-site plaquette and exact parities T_x P T_x = -P, T_y P T_y = +P
+  [PASS] P03: Exact D4 invariance of 16x16 h and exact parities of P, P' across all 4 dopings (0.15, 0.18, 0.21, 0.26)
+  [PASS] P04: Exact Z2xZ2 character formula for dim H_{nu,nd,K} verified against brute-force counts for all 16-orbital sectors
+  [PASS] P05: Exact 16x16 double commutator [[P, h], P] = -(1/4) h_hyb verified for all 4 dopings
+  [PASS] P06: Exact 16x16 double commutator [[P', h], P'] = (9/8) sum (e_{K+Q,l}-e_{Kl}) n_{Kl} + sum ((3/4)V_{K+Q,l}-(13/16)V_{Kl}) hyb_{Kl} verified for all 4 dopings
+  [PASS] P07: Exact parametric [[P_alpha, h], P_alpha] identity verified for alpha in {0, 1, 3/2, 5/3}
+  [PASS] P08: Exact 64x64 many-body (nu=1, nd=1) identities [P, H_U]=0, [P', H_U]=0, [[P, H], P] = -(1/4) H_hyb
+  [PASS] P09: Exact U=0 rational-eigenvalue 8-orbital benchmark: D_m^(0)=B_m^(0), R_m^(0)=1, M1(P)=-(1/4)<H_hyb>, Stieltjes verified
+  [PASS] P10: Exact V=0 atomic-limit identities for B_m, M1(B), and static <P^2> = Var(n_site) verified for multiple rational (x,y,U)
+  [PASS] P11: Exact non-perturbative high-frequency vertex identity M1(B) - M1(P) = -U sum_i Cov(n_{i,up}, n_{i,dn}) and 0 < R_infty < 1
+  [PASS] P12: Exact certified rational operator-norm bound M1(P) <= 95653/20000 < 4783/1000 eV for 16-orbital p=0.15
+  [PASS] P13: Exact rational brackets for nu_1(200 K) in (0.108288, 0.108289) eV and universal bounds B_1 < 9.235, B_2 < 4.618, D_1 < 36.939 eV^-1
+  [PASS] P14: Exact operator norms ||P||_op = 2 and ||P'||_op = 2 + 3L (= 11 for L=3)
+  [PASS] P15: All 9 Stieltjes triples in small_0.15_1.json (T=200, 400, 800 K; D, B, D') certified in exact Fraction arithmetic
+  [PASS] P16: All 6 Stieltjes triples and static F_0 lower bounds for 16-orbital T=0 baselines (p=0.15, 0.26) certified
+  [PASS] P17: Sharpness of Stieltjes concavity bound and F_0 >= 3 F_1 F_2 / (4 F_2 - F_1) proved exact on single-pole spectra
+  [PASS] P18: Exact algebraic Cauchy-Schwarz identity for concavity of 1/F(s) and s*F(s) verified
+  [PASS] P19: Exact D4 bubble symmetry reduction to 3 independent Green functions {G_(0,0), G_(pi,0), G_(pi,pi)} verified
+  [PASS] P20: Exact quadratic cross-sector identity and sharp truncation bound |B_m - B_m^S| <= (2*eta - eta^2)/nu_m < 2*eta/nu_m
+  [PASS] P21: Exact linear sector-truncation bound |D_m - D_m^S| <= 4*eta/nu_m and |D'_m - D'^S_m| <= (2+3L)^2 * eta/nu_m
+  [PASS] P22: Exact Conditional Reduction Theorem quantitative tail-error and |R_1 - 0.305| <> 0.03 decision-propagation checks
+Adversarial negative controls caught: 14/14
+  [CATCH] N01: Caught corrupted sign +1/4 in [[P, h], P] = -(1/4) h_hyb
+  [CATCH] N02: Caught corrupted bath coefficient in [[P', h], P']
+  [CATCH] N03: Caught corrupted hybridization coefficient in [[P', h], P']
+  [CATCH] N04: Caught broken sigma_d symmetry when e_{(pi,0)} != e_{(0,pi)}
+  [CATCH] N05: Caught naive equal-4-way momentum split for even-even sector (10,10)
+  [CATCH] N06: Caught false claim [P, h] = 0 when V_{Kl} != 0
+  [CATCH] N07: Caught false overclaim R_infty = 1 at U > 0
+  [CATCH] N08: Caught false claim D'_m^(0) = B_m^(0) at U = 0 on explicit rational-eigenvalue pair
+  [CATCH] N09: Caught non-monotone Stieltjes triple F_2 > F_1
+  [CATCH] N10: Caught Stieltjes violation F_2 <= F_1 / 4
+  [CATCH] N11: Caught 1/F(s) concavity violation F_2 > 8 F_1 F_3 / (5 F_3 + 3 F_1)
+  [CATCH] N12: Caught s*F(s) concavity violation F_2 < (5 F_1 + 27 F_3)/32
+  [CATCH] N13: Caught naive linear sector-averaging of B_m (explicit 2-sector counterexample: linear avg 0 vs true GC > 0)
+  [CATCH] N14: Caught over-tight operator-norm bound 4.78 eV < (1/2) sum_K ||V_K||_2 for p=0.15
+------------------------------------------------------------------------
+TOTAL: 36/36 checks passed in 167.2 ms (100% int/Fraction, zero floats)
+========================================================================
