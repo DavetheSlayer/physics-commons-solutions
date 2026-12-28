@@ -1,0 +1,114 @@
+
+--- Self-Audit: Zero Float Literals or References ---
+[PASS] AST self-audit: zero floating-point literals or references
+
+--- Theorem 1: Sharp Second-Call Antisymmetric Response Bound ---
+[PASS] T1: S_2 projector dims (6, 3)
+[PASS] T1: A^3_{1,1} projector dims (1, 8)
+[PASS] T1: Projector idempotence
+[PASS] T1: Exact W_2 coefficients (1/3, -1/3, 1/12, 1/6)
+[PASS] T1: LP dual feasibility on (0, *)
+[PASS] T1: LP dual feasibility on (adj, *)
+[PASS] T1: Exact sharp bound min a_2 = 2/3 (a_1 + a_2 >= 5/3, n >= 17/3)
+[PASS] T1: Primal 2-slot comb attains a_2 = 2/3
+[PASS] T1: 1-prep-call branch sharp bound a_2 >= 7/8 (remaining budget <= 1/8)
+[PASS] T1 [NEG]: Claimed a_2 = 3/5 < 2/3 rejected by LP dual
+
+--- Theorem 2: Exact Sequential Transposition Certificates (n=1, 2, 3) ---
+[PASS] n=1: U^((0, 0, 0)) orthogonal
+[PASS] n=1: U^((1, 0, -1)) orthogonal
+[PASS] n=1: Primal C in A_comb
+[PASS] n=1: Primal C >= 0
+[PASS] n=1: Primal value = 2/9
+[PASS] n=1: Dual Y in L_comb^perp
+[PASS] n=1: Dual Y - Omega >= 0 on ((0, 0, 0), (0, 0, 0))
+[PASS] n=1: Dual Y - Omega >= 0 on ((0, 0, 0), (1, 0, -1))
+[PASS] n=1: Dual Y - Omega >= 0 on ((1, 0, -1), (0, 0, 0))
+[PASS] n=1: Dual Y - Omega >= 0 on ((1, 0, -1), (1, 0, -1))
+[PASS] n=1: Dual value = 2/9 => F*_{1,3} = 2/9
+[PASS] n=2: U^((1, 0, 0)) orthogonal
+[PASS] n=2: S_R[0] U^((1, 0, 0)) = U^((1, 0, 0)) S_L[0]
+[PASS] n=2: U^((1, 1, -1)) orthogonal
+[PASS] n=2: S_R[0] U^((1, 1, -1)) = U^((1, 1, -1)) S_L[0]
+[PASS] n=2: U^((2, 0, -1)) orthogonal
+[PASS] n=2: S_R[0] U^((2, 0, -1)) = U^((2, 0, -1)) S_L[0]
+[PASS] n=2: Primal C in A_comb
+[PASS] n=2: Primal C >= 0 on ((1, 0, 0), (1, 0, 0))
+[PASS] n=2: Primal C >= 0 on ((1, 0, 0), (1, 1, -1))
+[PASS] n=2: Primal C >= 0 on ((1, 0, 0), (2, 0, -1))
+[PASS] n=2: Primal C >= 0 on ((1, 1, -1), (1, 0, 0))
+[PASS] n=2: Primal C >= 0 on ((1, 1, -1), (1, 1, -1))
+[PASS] n=2: Primal C >= 0 on ((1, 1, -1), (2, 0, -1))
+[PASS] n=2: Primal C >= 0 on ((2, 0, -1), (1, 0, 0))
+[PASS] n=2: Primal C >= 0 on ((2, 0, -1), (1, 1, -1))
+[PASS] n=2: Primal C >= 0 on ((2, 0, -1), (2, 0, -1))
+[PASS] n=2: Primal value = 11/27
+[PASS] n=2: Dual Y in L_comb^perp (exact)
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 0, 0), (1, 0, 0))
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 0, 0), (1, 1, -1))
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 0, 0), (2, 0, -1))
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 1, -1), (1, 0, 0))
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 1, -1), (1, 1, -1))
+[PASS] n=2: Dual Y - Omega >= 0 on ((1, 1, -1), (2, 0, -1))
+[PASS] n=2: Dual Y - Omega >= 0 on ((2, 0, -1), (1, 0, 0))
+[PASS] n=2: Dual Y - Omega >= 0 on ((2, 0, -1), (1, 1, -1))
+[PASS] n=2: Dual Y - Omega >= 0 on ((2, 0, -1), (2, 0, -1))
+[PASS] n=2: Dual value = 11/27 => EXACT F*_{2,3} = 11/27
+[PASS] n=2 [NEG]: Dual shifted below 11/27 rejected by exact LDL^T
+[PASS] n=2 [NEG]: Non-orthogonal dual rejected by P_{L_comb}
+[PASS] n=3: U^((1, 1, 0)) orthogonal
+[PASS] n=3: S_R[0] U^((1, 1, 0)) = U^((1, 1, 0)) S_L[0]
+[PASS] n=3: S_R[1] U^((1, 1, 0)) = U^((1, 1, 0)) S_L[1]
+[PASS] n=3: U^((2, 0, 0)) orthogonal
+[PASS] n=3: S_R[0] U^((2, 0, 0)) = U^((2, 0, 0)) S_L[0]
+[PASS] n=3: S_R[1] U^((2, 0, 0)) = U^((2, 0, 0)) S_L[1]
+[PASS] n=3: U^((2, 1, -1)) orthogonal
+[PASS] n=3: S_R[0] U^((2, 1, -1)) = U^((2, 1, -1)) S_L[0]
+[PASS] n=3: S_R[1] U^((2, 1, -1)) = U^((2, 1, -1)) S_L[1]
+[PASS] n=3: U^((3, 0, -1)) orthogonal
+[PASS] n=3: S_R[0] U^((3, 0, -1)) = U^((3, 0, -1)) S_L[0]
+[PASS] n=3: S_R[1] U^((3, 0, -1)) = U^((3, 0, -1)) S_L[1]
+[PASS] n=3: Projected dual Y3_perp in L_comb^perp (exact)
+[PASS] n=3 [NEG]: Unshifted rounded dual rejected by exact LDL^T
+[PASS] n=3: Shifted dual Y3 in L_comb^perp (exact)
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((1, 1, 0), (1, 1, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((1, 1, 0), (2, 0, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((1, 1, 0), (2, 1, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((1, 1, 0), (3, 0, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 0, 0), (1, 1, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 0, 0), (2, 0, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 0, 0), (2, 1, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 0, 0), (3, 0, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 1, -1), (1, 1, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 1, -1), (2, 0, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 1, -1), (2, 1, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((2, 1, -1), (3, 0, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((3, 0, -1), (1, 1, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((3, 0, -1), (2, 0, 0))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((3, 0, -1), (2, 1, -1))
+[PASS] n=3: Exact LDL^T confirms Y3 - Omega > 0 on ((3, 0, -1), (3, 0, -1))
+[PASS] n=3: Certified exact rational upper bound F*_{3,3} <= 5082161/8100000 < 628/1000 < 1
+
+--- Theorem 3: Exact Parallel Transposition Fidelity & n=6 Impossibility ---
+[PASS] T3: n=1 branching degree <= 3 and strict boundary deficit at (1,0,0)
+[PASS] T3: n=2 branching degree <= 3 and strict boundary deficit at (2,0,0)
+[PASS] T3: n=3 branching degree <= 3 and strict boundary deficit at (3,0,0)
+[PASS] T3: n=4 branching degree <= 3 and strict boundary deficit at (4,0,0)
+[PASS] T3: n=5 branching degree <= 3 and strict boundary deficit at (5,0,0)
+[PASS] T3: n=6 branching degree <= 3 and strict boundary deficit at (6,0,0)
+[PASS] T3: n=6 charpoly matches at x=0
+[PASS] T3: n=6 charpoly matches at x=1
+[PASS] T3: n=6 charpoly matches at x=2
+[PASS] T3: n=6 charpoly matches at x=3
+[PASS] T3: n=6 charpoly matches at x=4
+[PASS] T3: n=6 charpoly matches at x=5
+[PASS] T3: n=6 charpoly matches at x=6
+[PASS] T3: n=6 charpoly matches at x=7
+[PASS] T3: Perron-Frobenius vector v > 0
+[PASS] T3: Collatz-Wielandt UB lambda_max(G6) <= 3915/683 <= 576/100 => F*_par(6,3) <= 64/100 < 1
+[PASS] T3: Collatz-Wielandt LB lambda_max(G6) >= 1433/250 >= 570/100
+[PASS] T3: Exact (4 + sqrt(3))/9 < 64/100
+[PASS] T3 [NEG]: Bogus bound F*_par(6,3) <= 63/100 rejected by Collatz-Wielandt LB
+[PASS] T3: n=7 branching degree <= 3 and strict boundary deficit at (7,0,0)
+
+ALL 104 EXACT CHECKS PASSED.
