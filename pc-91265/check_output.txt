@@ -1,0 +1,29 @@
+PC-91265 exact verifier: three-qubit Ising chain CNOT(1->3)
+Section A: support-flow block structure of ad(H_c), H_c = (pi J/2) L0-generator
+  Section A checks: 27
+Section B: Lyapunov inequality (phi(a)+phi(b))^2 (1-a^2-b^2) <= 2
+  sampled exact rational points: 1850 (equality points on a+b=1: 47)
+  F(1) = pi/(2 sqrt 2); 2 F(1) = pi/sqrt 2
+  Section B checks: 3752
+Section C: lower bound J T_min >= 2F(1)/(pi) = 1/sqrt(2)
+  1/sqrt(2) in [0.707106781186, 0.707106781187]
+  fraction of the bracket [1/2, sqrt(3/2)] closed: in [0.285, 0.286]
+  Section C checks: 5
+Section D: sharpness of the three-block relaxation (pi/(sqrt2 c) attained)
+  Section D checks: 4
+Section E: exact check of the known sqrt(3/2) protocol (upper bound)
+  Section E checks: 6
+Adversarial negative controls
+  negative control rejected as expected: Lyapunov weight scaled by 101/100 violates the inequality at a=b=1/2
+  negative control rejected as expected: claimed constant 0.71 exceeds the certified 1/sqrt(2)
+  negative control rejected as expected: direct Z1Z3 coupling breaks the no-{1}<->N3 block structure
+  negative control rejected as expected: capacity claim ||L0_{1,M}|| <= 1 is false
+  negative control rejected as expected: protocol with sqrt(4/3) X2 does not give a multiple of identity
+  negative control rejected as expected: sign-flipped identity +(1-a-b)^2 is rejected
+  negative control rejected as expected: CNOT(3->1) keeps X1 on support {1}: hypothesis of Theorem C fails for the wrong gate
+  negative control rejected as expected: I + M (wrong propagator) does not reach e3
+SUMMARY
+  exact theorem checks passed: 3794
+  adversarial negative controls rejected: 8/8
+  certified: 1/sqrt(2) <= J T_min <= sqrt(3/2)
+VERDICT: PASS
