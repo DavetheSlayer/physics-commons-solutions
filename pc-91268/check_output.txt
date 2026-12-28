@@ -1,0 +1,19 @@
+PC-91268 Exact Rational & 96-bit Dyadic-Interval Verification
+  pi        in [3.1415926535, 3.1415926536]
+  zeta(3/2) in [2.6123753486, 2.6123753487]
+[Group 1] Theorem 1 (fGn(3/4) ordering & spectral floor):
+  f_min = 3 sqrt(2) / (4 pi^3) in [0.0342079180, 0.0342079181]
+[Group 2] Theorem 2 (Exact arch energies & refinement monotonicity):
+  E_iso = 4/(5 pi)             in [0.2546479089, 0.2546479090]
+  E_per = 4 zeta(3/2)/(3 pi^2) in [0.3529186165, 0.3529186166]
+  E_per / E_iso                in [1.3859081665, 1.3859081666]
+[Group 3] Theorem 3 (Sharp upper bound constant Lambda*):
+  Lambda* = (5 zeta(3/2)/(3 pi^2))^(2/5) in [0.7208316255, 0.7208316256]
+[Group 4] Theorem 4 (Explicit lower bound, negative covariance & bridge barrier):
+  Var(C_[0,1]) = (sqrt(2)-1)/4 in [0.1035533905, 0.1035533906]
+  c_low                        in [0.0881125525, 0.0881125526]
+  Lambda* / c_low              in [8.1808051742, 8.1808051743]
+  N=8 neg-tent coeff (v=4/8)   in [-0.0202314689, -0.0202314688]
+  N=8 witness Z_8^br           in [-1.9312828673, -1.9312828672]
+[Group 5] Adversarial negative controls passed: 7/7 (+ 1 -O fail-closed guard)
+ALL CHECKS PASSED: 221 exact theorem checks + 7 runtime negative controls (+ 1 -O guard).
