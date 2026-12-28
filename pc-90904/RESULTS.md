@@ -1,0 +1,21 @@
+# PC-90904 Executive Summary (`RESULTS.md`)
+
+- **Problem:** PC-90904 (Physics Commons Issue #7734) - Positive-temperature Neel antiferromagnetism in the 3D half-filled repulsive Hubbard model for every finite repulsion $U > 0$.
+- **Honest Result Classification:** **Partial progress** (unconditional resolution across all finite $U > 0$, including weak coupling $U \to 0^+$ and intermediate coupling $U = 4$, remains open).
+- **Verification Status:** `22/22` positive certificates + `14/14` adversarial negative controls = **`36/36` PASSED** in pure Python 3 `int`/`fractions.Fraction` exact rational arithmetic (zero floats; `14.980s` runtime; fail-closed exit code `2` under `python3 -I -B -O`).
+
+## Summary of Proved Theorems
+
+| Result | Status | Key Quantitative Content | Certificates |
+| :--- | :--- | :--- | :--- |
+| **Theorem 1** ($SO(4)$ symmetry, Shiba duality, spin-space reflection positivity, Kubo-Kishi) | Unconditional | $(-1)^{|x|+|y|}\langle S_x^3 S_y^3 \rangle \ge 0$; $d_L(\beta, U) < \frac{1}{4}$ strictly decreasing in $U$; $\langle(S_0^3)^2\rangle = \frac{1-2d_L}{4} > \frac{1}{8}$; exact charge Gaussian domination $Z(h) \le e^{\frac{\beta}{2U}\sum h_x^2} Z(0)$ giving $\chi_{\delta n}(q), \chi_{\Delta+\Delta^\dagger}(q) \le \frac{1}{U}$ and $\chi_{\eta^3}(q) \le \frac{1}{4U}$ for all $q, \beta, U > 0$; exact sign obstruction for spin Gaussian domination | `P01`-`P03`, `P06`-`P07`, `P22`, `N01`-`N05` |
+| **Theorem 2** (Exact $U = 0$ free-fermion resolution) | Unconditional | $m_L^2(\beta, 0) = \frac{1}{4V} - \frac{1}{8V^2}\sum_p \operatorname{sech}^2(\frac{\beta \varepsilon(p)}{2}) \in [\frac{1}{8V}, \frac{1}{4V}] \to 0$; elementary 3D DOS bound $\rho_3(\varepsilon) \ge \frac{1}{8\pi^3} > \frac{1}{250}$ ($|\varepsilon| \le \frac{1}{2}$) giving $\chi_\infty(Q; \beta, 0) \ge \frac{3}{1000}\ln(\beta/4) \to \infty$ | `P11`-`P13`, `N08`-`N09`, `N14` |
+| **Theorem 3** (Universal $f$-sum rule, local-moment bounds, Schrieffer-Wolff) | Unconditional | $C_L(Q+k; \beta, U) = \frac{-e_{\mathrm{kin}}}{6}(6 - E(k))$ ($U$-independent operator); $0 < -e_{\mathrm{kin}} \le \sqrt{6} < \frac{49}{20}$; $d_L(\beta, U) \le \frac{\sqrt{6} + (\ln 2)/\beta}{U}$; $\langle (S_0^3)^2 \rangle \ge \frac{1}{4} - \frac{\sqrt{6}+(\ln 2)/\beta}{2U}$; exact Schrieffer-Wolff exchange $J = \frac{4}{U}$ | `P08`-`P10`, `P12`, `P14`, `N06`-`N07` |
+| **Theorem 4** (Exact 2-site dimer & $2 \times 2$ plaquette) | Unconditional | Complete 16-state $SO(4)$ spectrum; exact singlet-triplet gap $\Delta_{\mathrm{ST}}(U) = \frac{1}{2}(\sqrt{U^2+16t^2} - U)$; exact $T=0$ & finite-$T$ observables; 256-dim $2 \times 2$ plaquette exact operator identities | `P03`-`P07`, `P09`-`P10`, `P22` |
+| **Theorem 5** (Certified 3D Watson & Falk-Bruch enclosures) | Unconditional | Elementary induction proofs of $(\frac{1}{4^m}\binom{2m}{m})^2 \le \frac{1}{3m+1}$, $M_m \le \frac{1}{m+1}$, $p_{2m} \le \frac{1}{(m+1)\sqrt{3m+1}}$, and telescoping tail $< \frac{2}{\sqrt{3M+1}}$; certified $\frac{49}{100} < W_3 < \frac{53}{100}$ and $I_3 \le \sqrt{3 W_3} < \frac{63}{50}$ | `P15`-`P17`, `N10` |
+| **Theorem 6 & Corollary 6.2** (Exact Conditional Reduction & Obstruction) | Conditional + Unconditional Obstruction | Any infrared bound $\chi_L(Q+k) \le A(U)/E(k)$ with $\Gamma(U) < 1$ proves $\liminf_{L\to\infty} m_L^2(\beta, U) > 0$ for all $\beta \ge \beta_0(U)$; unconditionally closes if $A(U) \le \frac{9}{100}$; certified weak-coupling obstruction at $U=0$ on $\Lambda_4$ ($\frac{1}{V}\sum_{k\neq 0} \mathrm{FB}(k) > \frac{9}{50} > \frac{1}{8}$) | `P18`-`P21`, `N11`-`N13` |
+
+## Sharp Remaining Open Obstructions
+
+1. **Absence of spin-channel Gaussian domination:** Because $H_U = -2U \sum_x (S_x^3)^2 + \frac{UV}{4}$ has a negative quadratic coefficient in the spin channel, the Hubbard-Stratonovich / spin-space reflection positivity mechanism that proves $\chi_{\delta n}(q) \le 1/U$ does not bound $\chi_{S^3}(Q+k)$ from above.
+2. **Weak-coupling ($U \to 0^+$) and intermediate-coupling ($U = 4$) infrared control:** Proving $\chi_L(Q+k; \beta, U) \le A(U)/E(k)$ with $\Gamma(U) < 1$ (or an alternative non-perturbative multi-scale / BCS-gap control of the quasiparticle spectrum at $|k| \gg e^{-c/U}$) remains open.

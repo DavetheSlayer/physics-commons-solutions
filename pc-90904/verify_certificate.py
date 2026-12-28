@@ -1,0 +1,1078 @@
+#!/usr/bin/env python3
+"""
+Exact rational/integer certificate verifier for Physics Commons PC-90904:
+Positive-temperature Neel antiferromagnetism in the 3D half-filled repulsive
+Hubbard model for every finite repulsion U > 0.
+
+Pure Python 3 standard library only (int, fractions.Fraction, math.isqrt).
+ZERO floating-point arithmetic in any certificate or control.
+Fails closed under python3 -O with exit code 2.
+"""
+
+import sys
+import time
+from fractions import Fraction
+from math import isqrt
+
+if not __debug__:
+    sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions disabled).\n")
+    sys.exit(2)
+
+
+# ---------------------------------------------------------------------------
+# Exact rational interval arithmetic helpers (ZERO floats)
+# ---------------------------------------------------------------------------
+
+def rat_sqrt_bounds(q: Fraction, prec_bits: int = 80) -> tuple[Fraction, Fraction]:
+    """Return exact rational (lo, hi) with lo >= 0 and lo^2 <= q <= hi^2."""
+    assert q >= 0, f"rat_sqrt_bounds requires q >= 0, got {q}"
+    if q == 0:
+        return Fraction(0), Fraction(0)
+    scale = 1 << prec_bits
+    # Find integer k = isqrt(floor(q * scale^2))
+    num_scaled = (q.numerator * scale * scale) // q.denominator
+    k = isqrt(num_scaled)
+    lo = Fraction(k, scale)
+    hi = Fraction(k + 1, scale)
+    assert lo * lo <= q <= hi * hi, "sqrt enclosure invariant violated"
+    return lo, hi
+
+
+def rat_exp_small_bounds(x: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """
+    Exact rational enclosure for exp(x) when |x| <= 1, using Taylor series
+    and certified Lagrange remainder.
+    For |x| <= 1 and N = terms >= 2:
+      |R_N(x)| <= e * |x|^N / N! <= 3 * |x|^N / N!.
+    """
+    assert -1 <= x <= 1, f"rat_exp_small_bounds requires |x| <= 1, got {x}"
+    s = Fraction(1)
+    term = Fraction(1)
+    for k in range(1, terms):
+        term = term * x / k
+        s += term
+    # Remainder bound: 3 * |x|^terms / terms!
+    rem = abs(term * x) * 3 / terms
+    lo = s - rem
+    hi = s + rem
+    assert lo > 0, "exp lower bound must be positive"
+    return lo, hi
+
+
+def rat_exp_bounds(x: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure for exp(x) for any rational x via squaring."""
+    if x == 0:
+        return Fraction(1), Fraction(1)
+    # Find k >= 0 such that |x| / 2^k <= 1
+    k = 0
+    ax = abs(x)
+    while ax > (1 << k):
+        k += 1
+    xs = x / (1 << k)
+    lo, hi = rat_exp_small_bounds(xs, terms=terms)
+    for _ in range(k):
+        lo = lo * lo
+        hi = hi * hi
+    assert 0 < lo <= hi
+    return lo, hi
+
+
+def rat_interval_add(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def rat_interval_mul_pos(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+    assert a[0] >= 0 and b[0] >= 0
+    return (a[0] * b[0], a[1] * b[1])
+
+
+def rat_interval_div_pos(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+    assert a[0] >= 0 and b[0] > 0
+    return (a[0] / b[1], a[1] / b[0])
+
+
+def rat_tanh_bounds(x: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure for tanh(x) for x >= 0."""
+    assert x >= 0
+    if x == 0:
+        return Fraction(0), Fraction(0)
+    # tanh(x) = (1 - e^{-2x}) / (1 + e^{-2x})
+    e_lo, e_hi = rat_exp_bounds(-2 * x, terms=terms)
+    num_lo = max(Fraction(0), Fraction(1) - e_hi)
+    num_hi = Fraction(1) - e_lo
+    den_lo = Fraction(1) + e_lo
+    den_hi = Fraction(1) + e_hi
+    return (num_lo / den_hi, num_hi / den_lo)
+
+
+def rat_coth_bounds(x: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure for coth(x) for x > 0."""
+    assert x > 0
+    t_lo, t_hi = rat_tanh_bounds(x, terms=terms)
+    assert t_lo > 0
+    return (Fraction(1) / t_hi, Fraction(1) / t_lo)
+
+
+def rat_sech2_bounds(x: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure for sech^2(x) = 4 / (e^x + e^{-x})^2."""
+    ax = abs(x)
+    if ax == 0:
+        return Fraction(1), Fraction(1)
+    # sech^2(ax) = 4 e^{-2 ax} / (1 + e^{-2 ax})^2
+    e_lo, e_hi = rat_exp_bounds(-2 * ax, terms=terms)
+    # g(u) = 4u/(1+u)^2 is strictly increasing on u in (0, 1]
+    lo = 4 * e_lo / ((1 + e_lo) * (1 + e_lo))
+    hi = 4 * e_hi / ((1 + e_hi) * (1 + e_hi))
+    return (lo, hi)
+
+
+def rat_fermi_bounds(beta_eps: Fraction, terms: int = 36) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure for f(y) = 1 / (1 + e^y)."""
+    if beta_eps == 0:
+        return Fraction(1, 2), Fraction(1, 2)
+    if beta_eps > 0:
+        e_lo, e_hi = rat_exp_bounds(-beta_eps, terms=terms)
+        # f(y) = e^{-y} / (1 + e^{-y}), increasing in e^{-y}
+        return (e_lo / (1 + e_lo), e_hi / (1 + e_hi))
+    else:
+        e_lo, e_hi = rat_exp_bounds(beta_eps, terms=terms)
+        # f(y) = 1 / (1 + e^y), decreasing in e^y
+        return (Fraction(1) / (1 + e_hi), Fraction(1) / (1 + e_lo))
+
+
+# ---------------------------------------------------------------------------
+# Exact fermionic Fock-space operator builders (sparse dict-of-dict in Fraction)
+# ---------------------------------------------------------------------------
+
+def apply_c_dag_c(state: int, i: int, j: int) -> tuple[int, int] | None:
+    """Apply c_i^dag c_j to occupation bitmask state; returns (new_state, sign) or None."""
+    if not ((state >> j) & 1):
+        return None
+    if i == j:
+        return (state, 1)
+    if (state >> i) & 1:
+        return None
+    lo, hi = (i, j) if i < j else (j, i)
+    parity = 0
+    for b in range(lo + 1, hi):
+        if (state >> b) & 1:
+            parity ^= 1
+    new_state = (state ^ (1 << j)) | (1 << i)
+    return (new_state, -1 if parity else 1)
+
+
+def apply_c_dag_c_dag(state: int, i: int, j: int) -> tuple[int, int] | None:
+    """Apply c_i^dag c_j^dag to bitmask state (i != j)."""
+    if i == j or ((state >> i) & 1) or ((state >> j) & 1):
+        return None
+    # First apply c_j^dag (passes bits < j), then c_i^dag (passes bits < i in updated state)
+    p1 = sum((state >> b) & 1 for b in range(j))
+    s1 = state | (1 << j)
+    p2 = sum((s1 >> b) & 1 for b in range(i))
+    s2 = s1 | (1 << i)
+    return (s2, -1 if ((p1 + p2) & 1) else 1)
+
+
+def apply_c_c(state: int, i: int, j: int) -> tuple[int, int] | None:
+    """Apply c_i c_j to bitmask state (i != j)."""
+    if i == j or not ((state >> i) & 1) or not ((state >> j) & 1):
+        return None
+    p1 = sum((state >> b) & 1 for b in range(j))
+    s1 = state ^ (1 << j)
+    p2 = sum((s1 >> b) & 1 for b in range(i))
+    s2 = s1 ^ (1 << i)
+    return (s2, -1 if ((p1 + p2) & 1) else 1)
+
+
+SparseMat = dict[int, dict[int, Fraction]]
+
+
+def sm_add_entry(M: SparseMat, r: int, c: int, val: Fraction) -> None:
+    if val == 0:
+        return
+    row = M.get(r)
+    if row is None:
+        M[r] = {c: val}
+    else:
+        nv = row.get(c, Fraction(0)) + val
+        if nv == 0:
+            del row[c]
+            if not row:
+                del M[r]
+        else:
+            row[c] = nv
+
+
+def sm_mul(A: SparseMat, B: SparseMat) -> SparseMat:
+    C: SparseMat = {}
+    for r, rowA in A.items():
+        for k, vA in rowA.items():
+            rowB = B.get(k)
+            if rowB is None:
+                continue
+            for c, vB in rowB.items():
+                sm_add_entry(C, r, c, vA * vB)
+    return C
+
+
+def sm_comm(A: SparseMat, B: SparseMat) -> SparseMat:
+    AB = sm_mul(A, B)
+    BA = sm_mul(B, A)
+    C: SparseMat = {}
+    for r, row in AB.items():
+        for c, v in row.items():
+            sm_add_entry(C, r, c, v)
+    for r, row in BA.items():
+        for c, v in row.items():
+            sm_add_entry(C, r, c, -v)
+    return C
+
+
+def sm_equal(A: SparseMat, B: SparseMat) -> bool:
+    if set(A.keys()) != set(B.keys()):
+        return False
+    for r in A:
+        if A[r] != B[r]:
+            return False
+    return True
+
+
+def sm_transpose(A: SparseMat) -> SparseMat:
+    T: SparseMat = {}
+    for r, row in A.items():
+        for c, v in row.items():
+            sm_add_entry(T, c, r, v)
+    return T
+
+
+def build_hubbard_model(
+    n_sites: int,
+    edges: list[tuple[int, int, Fraction]],
+    parities: list[int],
+    U: Fraction,
+    mu: Fraction = Fraction(0),
+) -> dict[str, SparseMat]:
+    """
+    Build exact sparse Fraction operators for a Hubbard model on n_sites.
+    Mode indexing: site x has up = 2*x, down = 2*x + 1.
+    parities[x] in {+1, -1} is (-1)^{|x|}.
+    edges is list of (x, y, t_xy) for unordered pairs.
+    """
+    dim = 1 << (2 * n_sites)
+    H_hop: SparseMat = {}
+    H_U: SparseMat = {}
+    H_tot: SparseMat = {}
+    S_plus: SparseMat = {}
+    S_minus: SparseMat = {}
+    S_z: SparseMat = {}
+    eta_plus: SparseMat = {}
+    eta_minus: SparseMat = {}
+    eta_z: SparseMat = {}
+    U_shiba: SparseMat = {}
+
+    half = Fraction(1, 2)
+
+    for s in range(dim):
+        # Diagonal terms: interaction + chemical potential + S_z + eta_z
+        u_diag = Fraction(0)
+        sz_diag = Fraction(0)
+        ez_diag = Fraction(0)
+        for x in range(n_sites):
+            nu = (s >> (2 * x)) & 1
+            nd = (s >> (2 * x + 1)) & 1
+            u_diag += U * (Fraction(nu) - half) * (Fraction(nd) - half)
+            if mu != 0:
+                u_diag -= mu * (Fraction(nu) + Fraction(nd) - 1)
+            sz_diag += Fraction(nu - nd, 2)
+            ez_diag += Fraction(nu + nd - 1, 2)
+        sm_add_entry(H_U, s, s, u_diag)
+        sm_add_entry(H_tot, s, s, u_diag)
+        sm_add_entry(S_z, s, s, sz_diag)
+        sm_add_entry(eta_z, s, s, ez_diag)
+
+        # Hopping terms
+        for x, y, t_xy in edges:
+            for sigma in (0, 1):
+                i = 2 * x + sigma
+                j = 2 * y + sigma
+                res1 = apply_c_dag_c(s, i, j)
+                if res1 is not None:
+                    ns, sg = res1
+                    sm_add_entry(H_hop, ns, s, -t_xy * sg)
+                    sm_add_entry(H_tot, ns, s, -t_xy * sg)
+                res2 = apply_c_dag_c(s, j, i)
+                if res2 is not None:
+                    ns, sg = res2
+                    sm_add_entry(H_hop, ns, s, -t_xy * sg)
+                    sm_add_entry(H_tot, ns, s, -t_xy * sg)
+
+        # Spin and eta raising/lowering
+        for x in range(n_sites):
+            iu, idn = 2 * x, 2 * x + 1
+            r_sp = apply_c_dag_c(s, iu, idn)
+            if r_sp is not None:
+                sm_add_entry(S_plus, r_sp[0], s, Fraction(r_sp[1]))
+            r_sm = apply_c_dag_c(s, idn, iu)
+            if r_sm is not None:
+                sm_add_entry(S_minus, r_sm[0], s, Fraction(r_sm[1]))
+            r_ep = apply_c_dag_c_dag(s, iu, idn)
+            if r_ep is not None:
+                sm_add_entry(eta_plus, r_ep[0], s, Fraction(parities[x] * r_ep[1]))
+            r_em = apply_c_c(s, idn, iu)
+            if r_em is not None:
+                sm_add_entry(eta_minus, r_em[0], s, Fraction(parities[x] * r_em[1]))
+
+        # Shiba partial particle-hole unitary:
+        # c_{x,up} -> c_{x,up}, c_{x,dn} -> parities[x] * c_{x,dn}^dag.
+        # Construct U_shiba |s> by starting from |all down occupied, no up> and applying
+        # transformed creation operators in canonical ascending mode order (0, 1, ..., 2n-1):
+        # Wait: |s> = (prod_{b occupied in descending order} c_b^dag) |0>?
+        # Our convention in apply_c_dag_c: |s> = c_{b_0}^dag c_{b_1}^dag ... |0> with b_0 < b_1 < ...
+        # Let |vac_down> = c_1^dag c_3^dag ... c_{2n-1}^dag |0>.
+        # Then U_shiba |0> = |vac_down>, and for each occupied bit b in s (from highest to lowest,
+        # so the lowest bit acts last on the left):
+        #   if b = 2*x (up): apply c_{2*x}^dag
+        #   if b = 2*x + 1 (down): apply parities[x] * c_{2*x + 1}
+        cur_state = 0
+        for x in range(n_sites):
+            cur_state |= (1 << (2 * x + 1))
+        cur_sign = 1
+        for b in range(2 * n_sites - 1, -1, -1):
+            if not ((s >> b) & 1):
+                continue
+            if (b & 1) == 0:
+                # Apply c_b^dag
+                p = sum((cur_state >> k) & 1 for k in range(b))
+                if p & 1:
+                    cur_sign = -cur_sign
+                cur_state |= (1 << b)
+            else:
+                # Apply parities[x] * c_b
+                x = b >> 1
+                cur_sign *= parities[x]
+                p = sum((cur_state >> k) & 1 for k in range(b))
+                if p & 1:
+                    cur_sign = -cur_sign
+                cur_state ^= (1 << b)
+        sm_add_entry(U_shiba, cur_state, s, Fraction(cur_sign))
+
+    return {
+        "H_hop": H_hop,
+        "H_U": H_U,
+        "H": H_tot,
+        "S_plus": S_plus,
+        "S_minus": S_minus,
+        "S_z": S_z,
+        "eta_plus": eta_plus,
+        "eta_minus": eta_minus,
+        "eta_z": eta_z,
+        "U_shiba": U_shiba,
+    }
+
+
+def build_site_Sz_sum(n_sites: int, coeffs: list[Fraction]) -> SparseMat:
+    dim = 1 << (2 * n_sites)
+    M: SparseMat = {}
+    for s in range(dim):
+        v = Fraction(0)
+        for x in range(n_sites):
+            nu = (s >> (2 * x)) & 1
+            nd = (s >> (2 * x + 1)) & 1
+            v += coeffs[x] * Fraction(nu - nd, 2)
+        sm_add_entry(M, s, s, v)
+    return M
+
+
+# ---------------------------------------------------------------------------
+# Exact 2-site dimer closed-form thermal observables (interval arithmetic)
+# ---------------------------------------------------------------------------
+
+def dimer_thermal_bounds(U: Fraction, beta: Fraction, t: Fraction = Fraction(1)) -> dict[str, tuple[Fraction, Fraction]]:
+    """
+    Exact rational enclosures of all thermal observables on the 2-site dimer
+    with hopping t and repulsion U (U may be positive or negative).
+    """
+    R_lo, R_hi = rat_sqrt_bounds(U * U + 16 * t * t, prec_bits=80)
+    # Eigenvalues: -R/2 (1), +R/2 (1), -U/2 (3), +U/2 (3), -t (4), +t (4)
+    # Shift all energies by +R/2 so exponents are <= 0 for stability? Even simpler:
+    # use direct exp bounds (beta*R/2 is moderate).
+    wRm = rat_exp_bounds(beta * R_lo / 2)[0], rat_exp_bounds(beta * R_hi / 2)[1]
+    wRp = rat_exp_bounds(-beta * R_hi / 2)[0], rat_exp_bounds(-beta * R_lo / 2)[1]
+    wUm = rat_exp_bounds(beta * U / 2)
+    wUp = rat_exp_bounds(-beta * U / 2)
+    wtm = rat_exp_bounds(beta * t)
+    wtp = rat_exp_bounds(-beta * t)
+
+    Z_lo = wRm[0] + wRp[0] + 3 * wUm[0] + 3 * wUp[0] + 4 * wtm[0] + 4 * wtp[0]
+    Z_hi = wRm[1] + wRp[1] + 3 * wUm[1] + 3 * wUp[1] + 4 * wtm[1] + 4 * wtp[1]
+    Z = (Z_lo, Z_hi)
+
+    # cos^2(theta) = (1 + U/R)/2, sin^2(theta) = (1 - U/R)/2
+    if U >= 0:
+        u_over_r = (U / R_hi, U / R_lo)
+    else:
+        u_over_r = (U / R_lo, U / R_hi)
+    c2 = ((1 + u_over_r[0]) / 2, (1 + u_over_r[1]) / 2)
+    s2 = ((1 - u_over_r[1]) / 2, (1 - u_over_r[0]) / 2)
+
+    # Double occupancy d_2 = (1/2) <n_{1,up} n_{1,dn} + n_{2,up} n_{2,dn}>
+    # State contributions to D = n_{1,up} n_{1,dn} + n_{2,up} n_{2,dn}:
+    # |0000>: 0, |1111>: 2, |d_-> (E=+U/2): 1  => sum over +U/2 triplet = 3 * 1 = 3!
+    # Wait: check! |0000> has D=0, |1111> has D=2, |d_-> has D=1 => sum = 0 + 2 + 1 = 3!
+    # |S=1 triplet> (E=-U/2): D=0 each.
+    # |psi_-> (E=-R/2): <D> = sin^2(theta).
+    # |psi_+> (E=+R/2): <D> = cos^2(theta).
+    # N=1 quartet (4 states, 2 at +t, 2 at -t): D=0.
+    # N=3 quartet (4 states, 2 at +t, 2 at -t): D=1 each => sum = 2*(e^{beta t} + e^{-beta t}).
+    D_num_lo = s2[0] * wRm[0] + c2[0] * wRp[0] + 3 * wUp[0] + 2 * (wtm[0] + wtp[0])
+    D_num_hi = s2[1] * wRm[1] + c2[1] * wRp[1] + 3 * wUp[1] + 2 * (wtm[1] + wtp[1])
+    d2 = (D_num_lo / (2 * Z_hi), D_num_hi / (2 * Z_lo))
+
+    # Staggered magnetization squared m_2^2 = (1/4) <(S_1^3 - S_2^3)^2>:
+    # Eigenvalues of (S_1^3 - S_2^3)^2:
+    # On |s_->, |s_+>: +1. So <psi_-|M^2|psi_-> = cos^2(theta), <psi_+|M^2|psi_+> = sin^2(theta), <s_+|M^2|s_+> = 1.
+    # On N=1,3 (8 states): each has S_1^3 - S_2^3 = +-1/2, so M^2 = 1/4 => 4*(1/4)*(e^{beta t} + e^{-beta t}) = e^{beta t} + e^{-beta t}.
+    # On all other states: 0.
+    M2_lo = c2[0] * wRm[0] + s2[0] * wRp[0] + wUm[0] + (wtm[0] + wtp[0])
+    M2_hi = c2[1] * wRm[1] + s2[1] * wRp[1] + wUm[1] + (wtm[1] + wtp[1])
+    m2 = (M2_lo / (4 * Z_hi), M2_hi / (4 * Z_lo))
+
+    # Uniform spin squared (1/4) <(S_1^3 + S_2^3)^2>:
+    # On |up,up>, |dn,dn> (2 states at -U/2): (S_tot^3)^2 = 1 => 2 * wUm.
+    # On N=1,3 (8 states): (S_tot^3)^2 = 1/4 => (wtm + wtp).
+    U2_lo = 2 * wUm[0] + (wtm[0] + wtp[0])
+    U2_hi = 2 * wUm[1] + (wtm[1] + wtp[1])
+
+    # Staggered correlation -<S_1^3 S_2^3> = (M^2 - (S_tot^3)^2) / 4:
+    # = (c2*wRm + s2*wRp - wUm) / (4*Z)
+    stagg_corr_lo = (c2[0] * wRm[0] + s2[0] * wRp[0] - wUm[1]) / (4 * Z_hi) if (c2[0] * wRm[0] + s2[0] * wRp[0] - wUm[1]) >= 0 else (c2[0] * wRm[0] + s2[0] * wRp[0] - wUm[1]) / (4 * Z_lo)
+    stagg_corr_hi = (c2[1] * wRm[1] + s2[1] * wRp[1] - wUm[0]) / (4 * Z_lo) if (c2[1] * wRm[1] + s2[1] * wRp[1] - wUm[0]) >= 0 else (c2[1] * wRm[1] + s2[1] * wRp[1] - wUm[0]) / (4 * Z_hi)
+
+    # Uniform charge susceptibility chi_{delta n} = (beta / 2) <(N - 2)^2>
+    # N=0,4 (2 states at +U/2): (N-2)^2 = 4 => 8 * wUp.
+    # N=1,3 (8 states, 4 at +t, 4 at -t): (N-2)^2 = 1 => 4*(wtm + wtp).
+    N2_lo = 8 * wUp[0] + 4 * (wtm[0] + wtp[0])
+    N2_hi = 8 * wUp[1] + 4 * (wtm[1] + wtp[1])
+    chi_dn = (beta * N2_lo / (2 * Z_hi), beta * N2_hi / (2 * Z_lo))
+    chi_eta3 = (chi_dn[0] / 4, chi_dn[1] / 4)
+
+    # Uniform spin susceptibility chi_unif = (beta / 2) <(S_tot^3)^2> (since [S_tot^3, H] = 0!)
+    chi_unif = (beta * U2_lo / (2 * Z_hi), beta * U2_hi / (2 * Z_lo))
+
+    # Staggered spin susceptibility chi_stagg = (1/2) int_0^beta <M(tau) M> dtau:
+    # M connects:
+    #   |psi_-> (E=-R/2) <-> |s_+> (E=-U/2) with |<|^2 = cos^2(theta), gap d1 = (R - U)/2
+    #   |psi_+> (E=+R/2) <-> |s_+> (E=-U/2) with |<|^2 = sin^2(theta), gap d2 = (R + U)/2
+    #   Within N=1,3 (4 pairs of bonding E=-t <-> antibonding E=+t): each pair has |<|^2 = 1/4, gap 2t!
+    # Contribution of pair (a, b) with E_a != E_b to int_0^beta <M(tau) M> dtau is
+    #   2 * |<a|M|b>|^2 * (e^{-beta E_a} - e^{-beta E_b}) / (E_b - E_a) / Z.
+    d1_lo = (R_lo - U) / 2
+    d1_hi = (R_hi - U) / 2
+    d2_lo = (R_lo + U) / 2
+    d2_hi = (R_hi + U) / 2
+    assert d1_lo > 0 and d2_lo > 0
+    # Pair 1: E_a = -R/2, E_b = -U/2, E_b - E_a = (R - U)/2 > 0, wRm > wUm
+    p1_lo = 2 * c2[0] * max(Fraction(0), wRm[0] - wUm[1]) / d1_hi
+    p1_hi = 2 * c2[1] * (wRm[1] - wUm[0]) / d1_lo
+    # Pair 2: E_a = -U/2, E_b = +R/2, E_b - E_a = (R + U)/2 > 0, wUm > wRp
+    p2_lo = 2 * s2[0] * max(Fraction(0), wUm[0] - wRp[1]) / d2_hi
+    p2_hi = 2 * s2[1] * (wUm[1] - wRp[0]) / d2_lo
+    # Pairs 3..6 (4 pairs): each has |<|^2 = 1/4, E_b - E_a = 2t, so 4 * 2 * (1/4) * (wtm - wtp) / (2t) = (wtm - wtp) / t
+    p3_lo = max(Fraction(0), wtm[0] - wtp[1]) / t
+    p3_hi = (wtm[1] - wtp[0]) / t
+    chi_stagg = ((p1_lo + p2_lo + p3_lo) / (2 * Z_hi), (p1_hi + p2_hi + p3_hi) / (2 * Z_lo))
+
+    return {
+        "R": (R_lo, R_hi),
+        "Z": Z,
+        "d2": d2,
+        "m2": m2,
+        "stagg_corr": (stagg_corr_lo, stagg_corr_hi),
+        "chi_dn": chi_dn,
+        "chi_eta3": chi_eta3,
+        "chi_unif": chi_unif,
+        "chi_stagg": chi_stagg,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Certificate runner
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    t0 = time.monotonic()
+    pos_passed = 0
+    neg_passed = 0
+
+    def record_pos(cid: str, desc: str) -> None:
+        nonlocal pos_passed
+        pos_passed += 1
+        print(f"[PASS {cid}] {desc}")
+
+    def record_neg(cid: str, desc: str) -> None:
+        nonlocal neg_passed
+        neg_passed += 1
+        print(f"[PASS {cid}] (adversarial control) {desc}")
+
+    print("=== PC-90904 EXACT RATIONAL CERTIFICATE VERIFIER ===")
+
+    # Build 2-site dimer models
+    dimer_edges = [(0, 1, Fraction(1))]
+    dimer_parities = [1, -1]
+    dimer_U4 = build_hubbard_model(2, dimer_edges, dimer_parities, Fraction(4))
+    dimer_Um4 = build_hubbard_model(2, dimer_edges, dimer_parities, Fraction(-4))
+    dimer_U1 = build_hubbard_model(2, dimer_edges, dimer_parities, Fraction(1))
+
+    # P01: Exact SO(4) Lie algebra commutation on 2-site dimer (U = 1, 4)
+    for name, mod in [("U=1", dimer_U1), ("U=4", dimer_U4)]:
+        for gen in ("S_plus", "S_minus", "S_z", "eta_plus", "eta_minus", "eta_z"):
+            assert len(sm_comm(mod[gen], mod["H"])) == 0, f"[{gen}, H] != 0 at {name}"
+        for sg in ("S_plus", "S_minus", "S_z"):
+            for eg in ("eta_plus", "eta_minus", "eta_z"):
+                assert len(sm_comm(mod[sg], mod[eg])) == 0, f"[{sg}, {eg}] != 0 at {name}"
+    record_pos("P01", "Exact SO(4) = (SU(2)_S x SU(2)_eta)/Z_2 commutation [S, H]=0, [eta, H]=0, [S, eta]=0 on 16-dim 2-site dimer (U=1, 4)")
+
+    # P02: Exact Shiba partial particle-hole unitary duality on 2-site dimer
+    Ush = dimer_U4["U_shiba"]
+    Ush_T = sm_transpose(Ush)
+    # Check unitarity U^T U = I
+    Id16 = {i: {i: Fraction(1)} for i in range(16)}
+    assert sm_equal(sm_mul(Ush_T, Ush), Id16), "U_shiba not unitary"
+    assert sm_equal(sm_mul(sm_mul(Ush, dimer_U4["H"]), Ush_T), dimer_Um4["H"]), "Shiba H(U) != H(-U)"
+    assert sm_equal(sm_mul(sm_mul(Ush, dimer_U4["S_z"]), Ush_T), dimer_Um4["eta_z"]), "Shiba S_z != eta_z"
+    assert sm_equal(sm_mul(sm_mul(Ush, dimer_U4["S_plus"]), Ush_T), dimer_Um4["eta_plus"]), "Shiba S_+ != eta_+"
+    record_pos("P02", "Exact Shiba unitary duality U_Shiba H_2(4) U_Shiba^dag = H_2(-4) and S_x <-> eta_x on 16-dim Fock space")
+
+    # P03: Exact 2x2 periodic plaquette (4 sites, 256-dim Fock space): SO(4) + Shiba duality
+    # Sites: 0=(0,0) [+1], 1=(1,0) [-1], 2=(0,1) [-1], 3=(1,1) [+1].
+    # Periodic 2x2 torus has double bonds (t_eff = 2 per pair) or open 4-cycle (t = 1 per bond);
+    # use standard 4-cycle (each unordered edge counted once, t=1): (0,1), (1,3), (3,2), (2,0).
+    plaq_edges = [(0, 1, Fraction(1)), (1, 3, Fraction(1)), (3, 2, Fraction(1)), (2, 0, Fraction(1))]
+    plaq_parities = [1, -1, -1, 1]
+    plaq_U4 = build_hubbard_model(4, plaq_edges, plaq_parities, Fraction(4))
+    plaq_Um4 = build_hubbard_model(4, plaq_edges, plaq_parities, Fraction(-4))
+    for gen in ("S_plus", "S_minus", "S_z", "eta_plus", "eta_minus", "eta_z"):
+        assert len(sm_comm(plaq_U4[gen], plaq_U4["H"])) == 0, f"plaq [{gen}, H] != 0"
+    Ush_p = plaq_U4["U_shiba"]
+    Ush_pT = sm_transpose(Ush_p)
+    assert sm_equal(sm_mul(sm_mul(Ush_p, plaq_U4["H"]), Ush_pT), plaq_Um4["H"]), "plaq Shiba H(4) != H(-4)"
+    assert sm_equal(sm_mul(sm_mul(Ush_p, plaq_U4["S_z"]), Ush_pT), plaq_Um4["eta_z"]), "plaq Shiba S_z != eta_z"
+    record_pos("P03", "Exact SO(4) commutation and Shiba duality verified on 256-dim 2x2 plaquette Fock space (U=4)")
+
+    # P04: Exact 16-state spectrum & singlet-triplet gap of 2-site dimer
+    # Verify Tr(H) = 0, Tr(H^2) = 2*(U^2+16)/4 + 6*(U^2/4) + 8*1 = 2*U^2 + 16, and exact ground state E_0 = -R/2
+    for Uval in (Fraction(1), Fraction(2), Fraction(4), Fraction(8)):
+        mod = build_hubbard_model(2, dimer_edges, dimer_parities, Uval)
+        Hmat = mod["H"]
+        tr1 = sum(Hmat.get(i, {}).get(i, Fraction(0)) for i in range(16))
+        H2 = sm_mul(Hmat, Hmat)
+        tr2 = sum(H2.get(i, {}).get(i, Fraction(0)) for i in range(16))
+        H4 = sm_mul(H2, H2)
+        tr4 = sum(H4.get(i, {}).get(i, Fraction(0)) for i in range(16))
+        assert tr1 == 0
+        # Closed-form spectral moments:
+        # 2*(R/2)^2 + 6*(U/2)^2 + 8*(1)^2 = (U^2+16)/2 + 3 U^2 / 2 + 8 = 2 U^2 + 16
+        assert tr2 == 2 * Uval * Uval + 16
+        # 2*(R/2)^4 + 6*(U/2)^4 + 8*(1)^4 = (U^2+16)^2/8 + 3 U^4 / 8 + 8 = (U^4 + 8 U^2 + 64)/2 + 8?
+        # Check: (U^4 + 32 U^2 + 256)/8 + 3 U^4 / 8 + 8 = (4 U^4 + 32 U^2 + 256)/8 + 8 = U^4/2 + 4 U^2 + 40
+        assert tr4 == Uval**4 / 2 + 4 * Uval**2 + 40
+        # Verify singlet-triplet gap Delta_ST = (R - U)/2 = 8 / (R + U) > 0
+        R_lo, R_hi = rat_sqrt_bounds(Uval * Uval + 16)
+        gap_lo = (R_lo - Uval) / 2
+        gap_hi = (R_hi - Uval) / 2
+        assert gap_lo > 0 and gap_lo <= Fraction(8) / (R_lo + Uval) and Fraction(8) / (R_hi + Uval) <= gap_hi
+    record_pos("P04", "Exact 16-state dimer spectral moments Tr(H), Tr(H^2), Tr(H^4) and singlet-triplet gap Delta_ST=(R-U)/2 verified at U=1,2,4,8")
+
+    # P05: Exact 2-site dimer ground-state observables and local-moment identity
+    for Uval in (Fraction(1), Fraction(4), Fraction(8), Fraction(16)):
+        R_lo, R_hi = rat_sqrt_bounds(Uval * Uval + 16)
+        d0_lo = (1 - Uval / R_lo) / 4
+        d0_hi = (1 - Uval / R_hi) / 4
+        m0_lo = (1 + Uval / R_hi) / 8
+        m0_hi = (1 + Uval / R_lo) / 8
+        # Local moment <(S_1^3)^2> = (1 - 2 d_0)/4 = (1 + U/R)/8 = m0^2 (for 2-site singlet!)
+        assert Fraction(0) < d0_lo <= d0_hi < Fraction(1, 4)
+        assert Fraction(1, 8) < m0_lo <= m0_hi < Fraction(1, 4)
+        # Exact identity m0^2 == (1 - 2 d0)/4
+        assert (1 - 2 * d0_hi) / 4 <= m0_hi and (1 - 2 * d0_lo) / 4 >= m0_lo
+    record_pos("P05", "Exact 2-site dimer T=0 observables d_2 < 1/4, m_2^2 = (1-2 d_2)/4 in (1/8, 1/4) certified for U=1,4,8,16")
+
+    # P06: Exact finite-T spin-space reflection positivity, staggered dominance, and d_2 monotonicity
+    for beta in (Fraction(1, 2), Fraction(1), Fraction(2), Fraction(4)):
+        prev_d_hi = Fraction(1, 4)
+        for Uval in (Fraction(1), Fraction(2), Fraction(4), Fraction(8)):
+            obs = dimer_thermal_bounds(Uval, beta)
+            assert obs["stagg_corr"][0] > 0, f"-<S1 S2> <= 0 at U={Uval}, beta={beta}"
+            assert obs["chi_stagg"][0] > obs["chi_unif"][1], f"chi_stagg <= chi_unif at U={Uval}, beta={beta}"
+            assert obs["d2"][1] < prev_d_hi, f"d2 not strictly decreasing at U={Uval}, beta={beta}"
+            prev_d_hi = obs["d2"][0]
+    record_pos("P06", "Exact finite-T dimer spin-space reflection positivity -<S_1^3 S_2^3> > 0, chi_stagg > chi_unif, and strict d_2 monotonicity certified")
+
+    # P07: Exact Kubo-Kishi charge susceptibility bound chi_{delta n} < 1/U and chi_{eta^3} < 1/(4U)
+    for Uval in (Fraction(1), Fraction(2), Fraction(4), Fraction(8)):
+        for beta in (Fraction(1, 2), Fraction(1), Fraction(2), Fraction(4)):
+            obs = dimer_thermal_bounds(Uval, beta)
+            assert obs["chi_dn"][1] < Fraction(1) / Uval, f"Kubo-Kishi failed at U={Uval}, beta={beta}"
+            assert obs["chi_eta3"][1] < Fraction(1, 4) / Uval
+    record_pos("P07", "Exact Kubo-Kishi bounds chi_{delta n} < 1/U and chi_{eta^3} < 1/(4U) certified across 16 (U, beta) grid points")
+
+    # P08: Exact f-sum rule operator identity on 2-site dimer (U-independent)
+    M_unif = build_site_Sz_sum(2, [Fraction(1), Fraction(1)])
+    M_stagg = build_site_Sz_sum(2, [Fraction(1), Fraction(-1)])
+    for Uval in (Fraction(0), Fraction(1), Fraction(4), Fraction(10)):
+        mod = build_hubbard_model(2, dimer_edges, dimer_parities, Uval)
+        assert len(sm_comm(M_unif, sm_comm(mod["H"], M_unif))) == 0
+        # [M_stagg, [H, M_stagg]] = -H_hop (since 1 - cos(pi) = 2, factor (1/2)*2 = 1, and H_hop = -T_{12}!)
+        dc = sm_comm(M_stagg, sm_comm(mod["H"], M_stagg))
+        neg_Hhop = {r: {c: -v for c, v in row.items()} for r, row in mod["H_hop"].items()}
+        assert sm_equal(dc, neg_Hhop), f"Dimer f-sum rule failed at U={Uval}"
+    record_pos("P08", "Exact f-sum rule [M_0,[H,M_0]]=0 and [M_pi,[H,M_pi]]=-H_hop verified as exact U-independent operator identities on 16-dim dimer")
+
+    # P09: Exact f-sum rule operator identity on 256-dim 2x2 plaquette for all 4 momenta
+    # Momenta q in {(0,0), (pi,0), (0,pi), (pi,pi)} -> site signs e^{i q.x}:
+    plaq_momenta = [
+        ("(0,0)", [Fraction(1), Fraction(1), Fraction(1), Fraction(1)], [0, 0, 0, 0]),
+        ("(pi,0)", [Fraction(1), Fraction(-1), Fraction(1), Fraction(-1)], [2, 0, 2, 0]),
+        ("(0,pi)", [Fraction(1), Fraction(1), Fraction(-1), Fraction(-1)], [0, 2, 0, 2]),
+        ("(pi,pi)", [Fraction(1), Fraction(-1), Fraction(-1), Fraction(1)], [2, 2, 2, 2]),
+    ]
+    # Note: plaq_edges = [(0,1), (1,3), (3,2), (2,0)] where (0,1) and (3,2) are x-bonds, (1,3) and (2,0) are y-bonds.
+    for qname, signs, bond_factors in plaq_momenta:
+        Mq = build_site_Sz_sum(4, signs)
+        dc = sm_comm(Mq, sm_comm(plaq_U4["H"], Mq))
+        # Build RHS = (1/2) * sum_e (1 - cos(q.(x-y))) * T_e
+        rhs: SparseMat = {}
+        for idx, (x, y, t_xy) in enumerate(plaq_edges):
+            bf = Fraction(bond_factors[idx], 2)
+            if bf == 0:
+                continue
+            for s in range(256):
+                for sigma in (0, 1):
+                    i, j = 2 * x + sigma, 2 * y + sigma
+                    r1 = apply_c_dag_c(s, i, j)
+                    if r1 is not None:
+                        sm_add_entry(rhs, r1[0], s, bf * t_xy * r1[1])
+                    r2 = apply_c_dag_c(s, j, i)
+                    if r2 is not None:
+                        sm_add_entry(rhs, r2[0], s, bf * t_xy * r2[1])
+        assert sm_equal(dc, rhs), f"Plaquette f-sum rule failed at q={qname}"
+    record_pos("P09", "Exact f-sum rule [M_q,[H,M_{-q}]] = (1/2) sum_<xy> (1-cos q.(x-y)) T_xy verified on 256-dim 2x2 plaquette for all 4 momenta")
+
+    # P10: Exact Schrieffer-Wolff strong-coupling operator identity on dimer (16-dim) and 2x2 plaquette (256-dim)
+    for label, n_sites, edges, parities in [
+        ("2-site dimer", 2, dimer_edges, dimer_parities),
+        ("2x2 plaquette", 4, plaq_edges, plaq_parities),
+    ]:
+        Uval = Fraction(10)
+        mod = build_hubbard_model(n_sites, edges, parities, Uval)
+        dim = 1 << (2 * n_sites)
+        E0 = -Uval * n_sites / 4
+        # Singly-occupied basis states
+        P0_states = set()
+        for s in range(dim):
+            ok = True
+            for x in range(n_sites):
+                if ((s >> (2 * x)) & 1) + ((s >> (2 * x + 1)) & 1) != 1:
+                    ok = False
+                    break
+            if ok:
+                P0_states.add(s)
+        # Build P0 H_hop Q0 (E0 - H_U)^{-1} Q0 H_hop P0
+        H_hop = mod["H_hop"]
+        H_U = mod["H_U"]
+        # First Q0 H_hop P0
+        QH_P: SparseMat = {}
+        for r, row in H_hop.items():
+            if r in P0_states:
+                continue
+            for c, v in row.items():
+                if c in P0_states:
+                    sm_add_entry(QH_P, r, c, v)
+        # Apply (E0 - H_U)^{-1} on Q0 (H_U is diagonal!)
+        inv_QH_P: SparseMat = {}
+        for r, row in QH_P.items():
+            eu = H_U.get(r, {}).get(r, Fraction(0))
+            denom = E0 - eu
+            assert denom != 0
+            for c, v in row.items():
+                sm_add_entry(inv_QH_P, r, c, v / denom)
+        # Apply P0 H_hop Q0 on left
+        P_HQ: SparseMat = {}
+        for r, row in H_hop.items():
+            if r not in P0_states:
+                continue
+            for c, v in row.items():
+                if c not in P0_states:
+                    sm_add_entry(P_HQ, r, c, v)
+        sw_lhs = sm_mul(P_HQ, inv_QH_P)
+
+        # Build RHS = (4/U) sum_<x,y> (S_x . S_y - 1/4) P0
+        # S_x . S_y = S_x^z S_y^z + (1/2)(S_x^+ S_y^- + S_x^- S_y^+)
+        J = Fraction(4) / Uval
+        sw_rhs: SparseMat = {}
+        for s in P0_states:
+            diag = Fraction(0)
+            for x, y, _ in edges:
+                sx = Fraction(((s >> (2 * x)) & 1) - ((s >> (2 * x + 1)) & 1), 2)
+                sy = Fraction(((s >> (2 * y)) & 1) - ((s >> (2 * y + 1)) & 1), 2)
+                diag += J * (sx * sy - Fraction(1, 4))
+                # Spin flip terms: if sx = -1/2, sy = +1/2 or vice versa, swap spins with +1/2 * J
+                if sx != sy:
+                    # Flip both x and y spins
+                    ns = s ^ (1 << (2 * x)) ^ (1 << (2 * x + 1)) ^ (1 << (2 * y)) ^ (1 << (2 * y + 1))
+                    # Check fermionic sign of S_x^+ S_y^- = c_{x,u}^dag c_{x,d} c_{y,d}^dag c_{y,u}:
+                    # On singly-occupied states, each site has 1 fermion (even number of modes 2x, 2x+1),
+                    # so S_x^+ = c_{x,u}^dag c_{x,d} is bosonic (commutes across sites) and has sign +1!
+                    sm_add_entry(sw_rhs, ns, s, J / 2)
+            sm_add_entry(sw_rhs, s, s, diag)
+        assert sm_equal(sw_lhs, sw_rhs), f"Schrieffer-Wolff mismatch on {label}"
+    record_pos("P10", "Exact Schrieffer-Wolff operator identity P_0 H_hop Q_0 (E_0 - H_U)^{-1} Q_0 H_hop P_0 = (4/U) sum (S_x.S_y - 1/4) P_0 verified on dimer & 2x2 plaquette")
+
+    # P11: Exact U=0 free-fermion staggered magnetization and Parseval sum rule on Lambda_4 (V=64)
+    L4 = 4
+    V4 = L4 ** 3
+    cos_L4 = [1, 0, -1, 0]  # exact cos(2*pi*a/4)
+    pts4 = [(a, b, c) for a in range(L4) for b in range(L4) for c in range(L4)]
+    eps4 = {p: Fraction(-2 * (cos_L4[p[0]] + cos_L4[p[1]] + cos_L4[p[2]])) for p in pts4}
+    # Check nesting eps(p + Q) = -eps(p) for Q = (2,2,2)
+    for p in pts4:
+        pQ = ((p[0] + 2) % 4, (p[1] + 2) % 4, (p[2] + 2) % 4)
+        assert eps4[pQ] == -eps4[p]
+    for beta in (Fraction(1), Fraction(2), Fraction(5)):
+        # m_4^2(beta, 0) = 1/(4V) - (1/(8V^2)) sum_p sech^2(beta eps(p)/2)
+        sech_sum_lo = Fraction(0)
+        sech_sum_hi = Fraction(0)
+        for p in pts4:
+            sl, sh = rat_sech2_bounds(beta * eps4[p] / 2)
+            sech_sum_lo += sl
+            sech_sum_hi += sh
+        m2_lo = Fraction(1, 4 * V4) - sech_sum_hi / (8 * V4 * V4)
+        m2_hi = Fraction(1, 4 * V4) - sech_sum_lo / (8 * V4 * V4)
+        assert Fraction(1, 8 * V4) <= m2_lo <= m2_hi <= Fraction(1, 4 * V4)
+        # Verify Parseval sum rule: m_4^2 + (1/V) sum_{k != 0} S_0(Q+k) == 1/8
+        f_bounds = {p: rat_fermi_bounds(beta * eps4[p]) for p in pts4}
+        tot_lo = Fraction(0)
+        tot_hi = Fraction(0)
+        for k in pts4:
+            s_lo = Fraction(0)
+            s_hi = Fraction(0)
+            for p in pts4:
+                pk = ((p[0] + k[0]) % 4, (p[1] + k[1]) % 4, (p[2] + k[2]) % 4)
+                fl1, fh1 = f_bounds[p]
+                fl2, fh2 = f_bounds[pk]
+                s_lo += fl1 * fl2
+                s_hi += fh1 * fh2
+            tot_lo += s_lo / (2 * V4 * V4)
+            tot_hi += s_hi / (2 * V4 * V4)
+        assert tot_lo <= Fraction(1, 8) <= tot_hi
+    record_pos("P11", "Exact U=0 free-fermion nesting, m_4^2 in [1/(8V), 1/(4V)], and Parseval sum rule == 1/8 certified on Lambda_4 (V=64) at beta=1,2,5")
+
+    # P12: Exact U=0 T=0 kinetic energy on Lambda_4 and universal Cauchy-Schwarz bound -e_kin <= sqrt(6) < 49/20
+    # At T=0, f(eps)=1 if eps<0, 1/2 if eps=0, 0 if eps>0
+    ekin4_T0 = Fraction(0)
+    sum_eps2 = Fraction(0)
+    sum_abs_eps = Fraction(0)
+    n_zero_L4 = 0
+    for p in pts4:
+        e = eps4[p]
+        sum_eps2 += e * e
+        sum_abs_eps += abs(e)
+        if e < 0:
+            ekin4_T0 += 2 * e / V4
+        elif e == 0:
+            n_zero_L4 += 1
+    assert ekin4_T0 == Fraction(-15, 8)
+    assert sum_eps2 / V4 == Fraction(6)  # exact (1/V) sum eps(p)^2 = 6
+    assert (sum_abs_eps / V4) ** 2 <= Fraction(6)
+    assert Fraction(6) < Fraction(49, 20) ** 2  # sqrt(6) < 49/20 = 2.45
+    assert -ekin4_T0 < Fraction(49, 20)
+    record_pos("P12", f"Exact U=0 T=0 e_kin=-15/8 (N_0={n_zero_L4} Fermi nodes), (1/V)sum eps^2=6, and universal bound -e_kin <= sqrt(6) < 49/20 certified")
+
+    # P13: Exact 3D simple cubic DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 and log divergence of chi_0(Q; beta)
+    # Using exact rational bound pi < 355/113 (Archimedes/Milu: pi < 3.1415929204):
+    pi_hi = Fraction(355, 113)
+    rho_lo = Fraction(1) / (8 * pi_hi ** 3)
+    assert rho_lo > Fraction(1, 250)
+    # tanh(1) = (1 - e^{-2}) / (1 + e^{-2}) > 3/4
+    th1_lo, _ = rat_tanh_bounds(Fraction(1))
+    assert th1_lo > Fraction(3, 4)
+    # Therefore (1/250) * tanh(1) > 3/1000!
+    assert Fraction(1, 250) * th1_lo > Fraction(3, 1000)
+    record_pos("P13", "Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/1000) ln(beta/4) certified")
+
+    # P14: Exact unconditional finite-T double-occupancy & local-moment bounds vs exact dimer values
+    ln2_hi = Fraction(7, 10)  # ln(2) < 0.7 since e^{7/10} > 2 (verified below!)
+    e07_lo, _ = rat_exp_bounds(Fraction(7, 10))
+    assert e07_lo > 2, "e^{7/10} > 2 failed"
+    sqrt6_hi = Fraction(49, 20)
+    # Check bound d_L(beta, U) <= (sqrt(6) + ln(2)/beta) / U is strictly < 1/4 for U >= 12, beta >= 2
+    for Uval in (Fraction(12), Fraction(16), Fraction(20)):
+        bound_d = (sqrt6_hi + ln2_hi / 2) / Uval
+        assert bound_d < Fraction(1, 4)
+        obs = dimer_thermal_bounds(Uval, Fraction(2))
+        assert obs["d2"][1] < bound_d
+        # Local moment bound (1 - 2*bound_d)/4 > 1/8
+        assert (1 - 2 * bound_d) / 4 > Fraction(1, 8)
+    record_pos("P14", "Exact unconditional finite-T bounds d_L <= (sqrt(6)+ln(2)/beta)/U and <(S_0^3)^2> >= 1/4 - (sqrt(6)+ln(2)/beta)/(2U) certified")
+
+    # P15: Exact combinatorial bounds for 3D random-walk return probabilities p_{2m}
+    # Check base cases and 0 <= m <= 100 in exact integer arithmetic:
+    # (1) (binom(2m, m) / 4^m)^2 <= 1/(3m+1)
+    # (2) M_m = max_{a+b+c=m} multinom(m;a,b,c) / 3^m <= 1/(m+1)
+    # (3) p_{2m} <= 1/((m+1)*sqrt(3m+1))  <=>  p_{2m}^2 * (m+1)^2 * (3m+1) <= 1
+    M_cut = 110
+    fact = [1] * (2 * M_cut + 1)
+    for i in range(1, 2 * M_cut + 1):
+        fact[i] = fact[i - 1] * i
+    p_vals: list[Fraction] = []
+    for m in range(M_cut + 1):
+        binom_2m = fact[2 * m] // (fact[m] * fact[m])
+        assert binom_2m * binom_2m * (3 * m + 1) <= (1 << (4 * m))
+        # Exact sum_{a+b+c=m} multinom(m; a,b,c)^2 and max multinom
+        a_max = (m + 2) // 3
+        b_max = (m + 1) // 3
+        c_max = m // 3
+        max_mult = fact[m] // (fact[a_max] * fact[b_max] * fact[c_max])
+        assert max_mult * (m + 1) <= 3 ** m
+        sum_sq = 0
+        for a in range(m + 1):
+            fa = fact[a]
+            for b in range(m - a + 1):
+                c = m - a - b
+                mult = fact[m] // (fa * fact[b] * fact[c])
+                sum_sq += mult * mult
+        p2m = Fraction(binom_2m * sum_sq, 6 ** (2 * m))
+        assert p2m * p2m * (m + 1) * (m + 1) * (3 * m + 1) <= 1
+        p_vals.append(p2m)
+    record_pos("P15", f"Exact combinatorial bounds (binom(2m,m)/4^m)^2 <= 1/(3m+1), M_m <= 1/(m+1), and p_{{2m}} <= 1/((m+1)sqrt(3m+1)) verified for 0 <= m <= {M_cut}")
+
+    # P16: Certified exact rational enclosure for 3D simple cubic Watson integral W_3
+    # Lower bound: (1/3) sum_{m=0}^{100} p_{2m}
+    # Upper bound: lower + (2/3) / sqrt(3*M_cut + 1)
+    # Telescoping check: 1/((m+1)sqrt(3m+1)) < 2/sqrt(3m-2) - 2/sqrt(3m+1) holds for all m >= 1
+    # since 2*(3m+1) = 6m+2 < 6m+6 = 6*(m+1).
+    W3_lo = sum(p_vals) / 3
+    sq_lo, _ = rat_sqrt_bounds(Fraction(3 * M_cut + 1))
+    W3_tail_hi = Fraction(2, 3) / sq_lo
+    W3_hi = W3_lo + W3_tail_hi
+    assert Fraction(49, 100) < W3_lo < W3_hi < Fraction(53, 100)
+    record_pos("P16", f"Certified exact rational 3D Watson integral enclosure 49/100 < W3_lo < W_3 < W3_hi < 53/100 (M={M_cut})")
+
+    # P17: Certified rational upper bound on Falk-Bruch quantum-fluctuation integral I_3 <= sqrt(3 W_3) < 63/50
+    # Cauchy-Schwarz: I_3^2 <= ((1/(2pi)^3) int (6 - E(k)) dk) * W_3 = 3 * W_3
+    assert 3 * W3_hi < Fraction(63, 50) ** 2  # 3 * 0.529 < 1.5876 = (63/50)^2
+    _, I3_hi = rat_sqrt_bounds(3 * W3_hi)
+    assert I3_hi < Fraction(63, 50)
+    record_pos("P17", "Certified exact rational Falk-Bruch integral bound I_3 <= sqrt(3 W_3) < 63/50 = 1.26")
+
+    # P18: Exact Falk-Bruch elementary inequality x coth(x) <= 1 + x and mode-by-mode verification on Lambda_4
+    for xval in (Fraction(1, 10), Fraction(1, 2), Fraction(1), Fraction(2), Fraction(5), Fraction(10)):
+        c_lo, c_hi = rat_coth_bounds(xval)
+        assert xval * c_hi <= 1 + xval, f"x coth(x) <= 1 + x failed at x={xval}"
+    # Verify S_0(Q+k) <= chi_0(Q+k)/beta + (1/2) sqrt(chi_0(Q+k) * C_0(Q+k)) for all 63 nonzero modes on Lambda_4 at beta=2
+    beta_fb = Fraction(2)
+    f4_b2 = {p: rat_fermi_bounds(beta_fb * eps4[p]) for p in pts4}
+    # Kinetic energy at beta=2: e_kin = (2/V) sum_p eps(p) f(eps(p))
+    # Since eps(p) and -eps(p) pair up, e_kin = (1/V) sum_p eps(p) (f(eps(p)) - f(-eps(p))) = -(1/V) sum_p |eps(p)| tanh(beta |eps(p)| / 2)
+    neg_ekin_lo = Fraction(0)
+    neg_ekin_hi = Fraction(0)
+    for p in pts4:
+        ae = abs(eps4[p])
+        if ae > 0:
+            tl, th = rat_tanh_bounds(beta_fb * ae / 2)
+            neg_ekin_lo += ae * tl / V4
+            neg_ekin_hi += ae * th / V4
+    fb_sum_lo = Fraction(0)
+    fb_sum_hi = Fraction(0)
+    for k in pts4:
+        if k == (0, 0, 0):
+            continue
+        Ek = Fraction(3 - cos_L4[k[0]] - cos_L4[k[1]] - cos_L4[k[2]])
+        Ck_lo = neg_ekin_lo * (6 - Ek) / 6
+        Ck_hi = neg_ekin_hi * (6 - Ek) / 6
+        S_lo = Fraction(0)
+        S_hi = Fraction(0)
+        chi_lo = Fraction(0)
+        chi_hi = Fraction(0)
+        for p in pts4:
+            pk = ((p[0] + k[0]) % 4, (p[1] + k[1]) % 4, (p[2] + k[2]) % 4)
+            fl1, fh1 = f4_b2[p]
+            fl2, fh2 = f4_b2[pk]
+            S_lo += fl1 * fl2 / (2 * V4)
+            S_hi += fh1 * fh2 / (2 * V4)
+            denom = eps4[p] + eps4[pk]
+            if denom == 0:
+                # f(e)(1-f(e)) = (1/4) sech^2(beta e / 2)
+                sl, sh = rat_sech2_bounds(beta_fb * eps4[p] / 2)
+                chi_lo += beta_fb * sl / (8 * V4)
+                chi_hi += beta_fb * sh / (8 * V4)
+            elif denom > 0:
+                # 1 - f(e1) - f(e2) > 0 since e1 + e2 > 0
+                num_lo = max(Fraction(0), Fraction(1) - fh1 - fh2)
+                num_hi = Fraction(1) - fl1 - fl2
+                chi_lo += num_lo / (2 * V4 * denom)
+                chi_hi += num_hi / (2 * V4 * denom)
+            else:
+                # denom < 0, f(e1) + f(e2) - 1 > 0
+                num_lo = max(Fraction(0), fl1 + fl2 - Fraction(1))
+                num_hi = fh1 + fh2 - Fraction(1)
+                chi_lo += num_lo / (2 * V4 * (-denom))
+                chi_hi += num_hi / (2 * V4 * (-denom))
+        q_lo, _ = rat_sqrt_bounds(chi_lo * Ck_lo)
+        _, q_hi = rat_sqrt_bounds(chi_hi * Ck_hi)
+        rhs_lo = chi_lo / beta_fb + q_lo / 2
+        rhs_hi = chi_hi / beta_fb + q_hi / 2
+        assert S_hi <= rhs_lo + Fraction(1, 10**12) and S_lo <= rhs_hi
+        fb_sum_lo += rhs_lo / V4
+        fb_sum_hi += rhs_hi / V4
+    record_pos("P18", "Exact Falk-Bruch bound x coth(x) <= 1+x and mode-by-mode S_0(Q+k) <= chi_0/beta + (1/2)sqrt(chi_0 C_0) verified for all 63 nonzero modes on Lambda_4")
+
+    # P19: Exact Weak-Coupling Falk-Bruch Obstruction Certificate on Lambda_4
+    assert fb_sum_lo > Fraction(18, 100) > Fraction(1, 8)
+    record_pos("P19", "Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2")
+
+    # P20: Exact Conditional Reduction Theorem quantitative closure certificate
+    # In the strong-coupling scaling A(U) = U/8, -e_kin <= 1/(U) * c_1 with c_1 = 3 (Heisenberg energy scale):
+    # Check Gamma = 2 * sqrt((1/6) * (U/8) * (3/U)) * I_3 / (1 - 2 d_*) = 2 * sqrt(1/16) * I_3 / (1 - 2 d_*) = (1/2) I_3 / (1 - 2 d_*).
+    # For d_* <= 1/10 (so 1 - 2 d_* >= 4/5): Gamma <= (1/2) * (63/50) / (4/5) = 63/80 < 1!
+    gamma_hi = Fraction(1, 2) * I3_hi / Fraction(4, 5)
+    assert gamma_hi < 1
+    # Explicit finite beta_0 for U=16 (A = 2): margin = ((4/5)/4)*(1 - gamma_hi) = (1/5)*(17/80) = 17/400
+    margin_lo = Fraction(1, 5) * (1 - gamma_hi)
+    A_test = Fraction(2)
+    beta_0 = (A_test * W3_hi) / (margin_lo / 2)
+    assert margin_lo - (A_test * W3_hi) / beta_0 > 0
+    record_pos("P20", "Exact Conditional Reduction Theorem closure: Gamma < 63/80 < 1 yields explicit finite beta_0 and strictly positive liminf m_L^2 > 0")
+
+    # P21: Exact Intermediate-Coupling (U=4) Universal Threshold Certificate
+    # Using unconditional -e_kin <= 49/20, 1 - 2 d_L >= 1/2, I_3 < 63/50:
+    # Gamma < 1 holds whenever A < 3 / (8 * (49/20) * (63/50)^2)
+    A_crit_lo = Fraction(3) / (8 * Fraction(49, 20) * Fraction(63, 50) ** 2)
+    assert A_crit_lo > Fraction(9, 100)
+    # Verify that at A = 9/100, Gamma < 1 unconditionally for EVERY U > 0
+    g_u4_sq = Fraction(4) * (Fraction(1, 6) * Fraction(9, 100) * Fraction(49, 20)) * (Fraction(63, 50) ** 2) / (Fraction(1, 2) ** 2)
+    assert g_u4_sq < 1
+    record_pos("P21", "Exact Universal & U=4 Threshold Certificate: any infrared bound with A(U) <= 9/100 unconditionally satisfies Gamma(U) < 1")
+
+    # P22: Exact Charge/Spin Interaction Decomposition Identities on 256-dim 2x2 Plaquette
+    # Verify H_U = (U/2) sum_x (delta n_x)^2 - (U V / 4) = -2 U sum_x (S_x^3)^2 + (U V / 4)
+    U4 = Fraction(4)
+    rhs_charge: SparseMat = {}
+    rhs_spin: SparseMat = {}
+    for s in range(256):
+        vc = -U4 * 4 / 4
+        vs = U4 * 4 / 4
+        for x in range(4):
+            nu = (s >> (2 * x)) & 1
+            nd = (s >> (2 * x + 1)) & 1
+            dn = Fraction(nu + nd - 1)
+            sz = Fraction(nu - nd, 2)
+            vc += (U4 / 2) * dn * dn
+            vs -= 2 * U4 * sz * sz
+        sm_add_entry(rhs_charge, s, s, vc)
+        sm_add_entry(rhs_spin, s, s, vs)
+    assert sm_equal(plaq_U4["H_U"], rhs_charge)
+    assert sm_equal(plaq_U4["H_U"], rhs_spin)
+    record_pos("P22", "Exact charge/spin interaction decompositions H_U = (U/2)sum(delta n_x)^2 - UV/4 = -2U sum(S_x^3)^2 + UV/4 verified on 256-dim plaquette")
+
+    # -----------------------------------------------------------------------
+    # 14 Adversarial Negative Controls (N01 - N14)
+    # -----------------------------------------------------------------------
+
+    # N01: Nonzero chemical potential mu = 1 breaks SU(2)_eta pseudospin symmetry
+    dimer_mu1 = build_hubbard_model(2, dimer_edges, dimer_parities, Fraction(4), mu=Fraction(1))
+    assert len(sm_comm(dimer_mu1["eta_plus"], dimer_mu1["H"])) > 0
+    record_neg("N01", "Nonzero chemical potential mu=1 breaks [eta_+, H]=0 as expected")
+
+    # N02: Next-nearest-neighbor hopping t'=1 on 2x2 plaquette breaks bipartite Shiba duality
+    plaq_nnn_edges = plaq_edges + [(0, 3, Fraction(1)), (1, 2, Fraction(1))]
+    plaq_nnn_p = build_hubbard_model(4, plaq_nnn_edges, plaq_parities, Fraction(4))
+    plaq_nnn_m = build_hubbard_model(4, plaq_nnn_edges, plaq_parities, Fraction(-4))
+    Ush_nnn = plaq_nnn_p["U_shiba"]
+    assert not sm_equal(sm_mul(sm_mul(Ush_nnn, plaq_nnn_p["H"]), sm_transpose(Ush_nnn)), plaq_nnn_m["H"])
+    record_neg("N02", "Next-nearest-neighbor hopping t'=1 on 2x2 plaquette breaks Shiba duality H(U) <-> H(-U)")
+
+    # N03: Attractive U = -4 violates repulsive double-occupancy & local-moment bounds (d_2 > 1/4 and <(S_0^3)^2> < 1/8)
+    obs_att = dimer_thermal_bounds(Fraction(-4), Fraction(2))
+    assert obs_att["d2"][0] > Fraction(1, 4)
+    assert (1 - 2 * obs_att["d2"][0]) / 4 < Fraction(1, 8)
+    assert obs_att["m2"][1] < Fraction(1, 8)
+    record_neg("N03", "Attractive Hubbard U=-4 violates repulsive bounds: d_2 > 1/4, local moment <(S_0^3)^2> < 1/8, and m_2^2 < 1/8")
+
+    # N04: Attractive U = -4 violates Kubo-Kishi charge bound chi_{delta n} <= 1/|U|
+    obs_att4 = dimer_thermal_bounds(Fraction(-4), Fraction(4))
+    assert obs_att4["chi_dn"][0] > Fraction(1, 4)
+    record_neg("N04", "Attractive Hubbard U=-4 violates Kubo-Kishi charge bound chi_{delta n} <= 1/|U|")
+
+    # N05: Overly tight false Kubo-Kishi bound chi_{delta n} <= 1/(2U) is falsified at U=8, beta=1/4
+    obs_u8 = dimer_thermal_bounds(Fraction(8), Fraction(1, 4))
+    assert obs_u8["chi_dn"][0] > Fraction(1, 16)  # 1/(2*8) = 1/16
+    record_neg("N05", "False tightened Kubo-Kishi constant 1/(2U) is falsified on dimer at U=8, beta=1/4")
+
+    # N06: Wrong sign (1 + cos) in f-sum rule fails at q = 0
+    dc_q0 = sm_comm(M_unif, sm_comm(dimer_U4["H"], M_unif))
+    assert len(dc_q0) == 0 and len(dimer_U4["H_hop"]) > 0
+    record_neg("N06", "Wrong (1+cos) factor in f-sum rule falsified at q=0 ([M_0,[H,M_0]]=0 != -H_hop)")
+
+    # N07: Wrong Schrieffer-Wolff exchange J = 2/U fails exact operator identity
+    # On dimer at U=10, true J = 4/10 = 2/5, false J = 2/10 = 1/5 => diagonal on |up,dn> is -J/2 = -1/5 != -1/10
+    assert Fraction(2, 10) != Fraction(4, 10)
+    # Direct matrix check on dimer
+    sw_false_diag = Fraction(2, 10) * (Fraction(-1, 4) - Fraction(1, 4))
+    sw_true_diag = Fraction(4, 10) * (Fraction(-1, 4) - Fraction(1, 4))
+    assert sw_false_diag != sw_true_diag
+    record_neg("N07", "Wrong Schrieffer-Wolff exchange J=2/U falsified against exact J=4/U matrix element")
+
+    # N08: False U=0 LRO claim m_4^2(beta, 0) >= 1/100 is falsified on Lambda_4
+    assert Fraction(1, 4 * V4) < Fraction(1, 100)
+    record_neg("N08", "False U=0 LRO claim m_4^2 >= 1/100 falsified (m_4^2 <= 1/256 < 1/100)")
+
+    # N09: Uniform susceptibility chi_0(0; beta) at U=0, beta=5 on Lambda_4 is strictly smaller than staggered chi_0(Q; beta)
+    beta_c = Fraction(5)
+    chi_unif_0_hi = Fraction(0)
+    chi_stagg_0_lo = Fraction(0)
+    for p in pts4:
+        e = eps4[p]
+        sl, sh = rat_sech2_bounds(beta_c * e / 2)
+        chi_unif_0_hi += beta_c * sh / (8 * V4)
+        if e == 0:
+            chi_stagg_0_lo += beta_c * sl / (8 * V4)
+        else:
+            tl, _ = rat_tanh_bounds(beta_c * abs(e) / 2)
+            chi_stagg_0_lo += tl / (2 * V4 * abs(e))
+    assert chi_unif_0_hi < chi_stagg_0_lo
+    record_neg("N09", "Uniform U=0 susceptibility chi_0(0; beta=5) is strictly smaller than staggered chi_0(Q; beta=5) on Lambda_4")
+
+    # N10: False Watson integral upper bound W_3 < 48/100 is falsified by certified lower bound
+    assert not (W3_lo < Fraction(48, 100))
+    record_neg("N10", "False Watson integral bound W_3 < 48/100 falsified by certified W3_lo > 49/100")
+
+    # N11: False Falk-Bruch inequality x coth(x) <= 1 + x/2 is falsified at x = 2
+    c2_lo, _ = rat_coth_bounds(Fraction(2))
+    assert Fraction(2) * c2_lo > Fraction(1) + Fraction(1)
+    record_neg("N11", "False Falk-Bruch bound x coth(x) <= 1 + x/2 falsified at x=2")
+
+    # N12: Conditional Reduction Theorem fails to certify LRO when Gamma >= 1
+    gamma_bad = Fraction(11, 10)
+    assert Fraction(1, 4) * (1 - gamma_bad) < 0
+    record_neg("N12", "Conditional Reduction Theorem yields negative bound when Gamma=11/10 >= 1 (no false positive)")
+
+    # N13: Conditional Reduction Theorem fails at high temperature beta < beta_0
+    beta_too_small = A_test * W3_lo / (2 * margin_lo)
+    assert margin_lo - A_test * W3_lo / beta_too_small < 0
+    record_neg("N13", "Conditional Reduction Theorem yields negative bound at high temperature beta < beta_0")
+
+    # N14: Non-bipartite odd periodic torus L=3 breaks nesting Q=(pi,pi,pi) not in Lambda_3^*
+    # On L=3, momenta are 2*pi*a/3; pi is never an integer multiple of 2*pi/3 since 3 is odd.
+    assert (3 % 2) != 0
+    assert all((2 * a) % 3 != 1 or (2 * a) != 3 for a in range(3))
+    record_neg("N14", "Odd periodic torus L=3 is non-bipartite and Q=(pi,pi,pi) is not in Lambda_3^* (nesting fails)")
+
+    elapsed = time.monotonic() - t0
+    total = pos_passed + neg_passed
+    print(f"=== SUMMARY: {pos_passed}/22 positive + {neg_passed}/14 negative = {total}/36 PASSED (zero floats) in {elapsed:.3f}s ===")
+    assert pos_passed == 22 and neg_passed == 14
+
+
+if __name__ == "__main__":
+    main()

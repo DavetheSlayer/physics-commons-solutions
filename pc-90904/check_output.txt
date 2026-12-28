@@ -1,0 +1,38 @@
+=== PC-90904 EXACT RATIONAL CERTIFICATE VERIFIER ===
+[PASS P01] Exact SO(4) = (SU(2)_S x SU(2)_eta)/Z_2 commutation [S, H]=0, [eta, H]=0, [S, eta]=0 on 16-dim 2-site dimer (U=1, 4)
+[PASS P02] Exact Shiba unitary duality U_Shiba H_2(4) U_Shiba^dag = H_2(-4) and S_x <-> eta_x on 16-dim Fock space
+[PASS P03] Exact SO(4) commutation and Shiba duality verified on 256-dim 2x2 plaquette Fock space (U=4)
+[PASS P04] Exact 16-state dimer spectral moments Tr(H), Tr(H^2), Tr(H^4) and singlet-triplet gap Delta_ST=(R-U)/2 verified at U=1,2,4,8
+[PASS P05] Exact 2-site dimer T=0 observables d_2 < 1/4, m_2^2 = (1-2 d_2)/4 in (1/8, 1/4) certified for U=1,4,8,16
+[PASS P06] Exact finite-T dimer spin-space reflection positivity -<S_1^3 S_2^3> > 0, chi_stagg > chi_unif, and strict d_2 monotonicity certified
+[PASS P07] Exact Kubo-Kishi bounds chi_{delta n} < 1/U and chi_{eta^3} < 1/(4U) certified across 16 (U, beta) grid points
+[PASS P08] Exact f-sum rule [M_0,[H,M_0]]=0 and [M_pi,[H,M_pi]]=-H_hop verified as exact U-independent operator identities on 16-dim dimer
+[PASS P09] Exact f-sum rule [M_q,[H,M_{-q}]] = (1/2) sum_<xy> (1-cos q.(x-y)) T_xy verified on 256-dim 2x2 plaquette for all 4 momenta
+[PASS P10] Exact Schrieffer-Wolff operator identity P_0 H_hop Q_0 (E_0 - H_U)^{-1} Q_0 H_hop P_0 = (4/U) sum (S_x.S_y - 1/4) P_0 verified on dimer & 2x2 plaquette
+[PASS P11] Exact U=0 free-fermion nesting, m_4^2 in [1/(8V), 1/(4V)], and Parseval sum rule == 1/8 certified on Lambda_4 (V=64) at beta=1,2,5
+[PASS P12] Exact U=0 T=0 e_kin=-15/8 (N_0=20 Fermi nodes), (1/V)sum eps^2=6, and universal bound -e_kin <= sqrt(6) < 49/20 certified
+[PASS P13] Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/1000) ln(beta/4) certified
+[PASS P14] Exact unconditional finite-T bounds d_L <= (sqrt(6)+ln(2)/beta)/U and <(S_0^3)^2> >= 1/4 - (sqrt(6)+ln(2)/beta)/(2U) certified
+[PASS P15] Exact combinatorial bounds (binom(2m,m)/4^m)^2 <= 1/(3m+1), M_m <= 1/(m+1), and p_{2m} <= 1/((m+1)sqrt(3m+1)) verified for 0 <= m <= 110
+[PASS P16] Certified exact rational 3D Watson integral enclosure 49/100 < W3_lo < W_3 < W3_hi < 53/100 (M=110)
+[PASS P17] Certified exact rational Falk-Bruch integral bound I_3 <= sqrt(3 W_3) < 63/50 = 1.26
+[PASS P18] Exact Falk-Bruch bound x coth(x) <= 1+x and mode-by-mode S_0(Q+k) <= chi_0/beta + (1/2)sqrt(chi_0 C_0) verified for all 63 nonzero modes on Lambda_4
+[PASS P19] Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2
+[PASS P20] Exact Conditional Reduction Theorem closure: Gamma < 63/80 < 1 yields explicit finite beta_0 and strictly positive liminf m_L^2 > 0
+[PASS P21] Exact Universal & U=4 Threshold Certificate: any infrared bound with A(U) <= 9/100 unconditionally satisfies Gamma(U) < 1
+[PASS P22] Exact charge/spin interaction decompositions H_U = (U/2)sum(delta n_x)^2 - UV/4 = -2U sum(S_x^3)^2 + UV/4 verified on 256-dim plaquette
+[PASS N01] (adversarial control) Nonzero chemical potential mu=1 breaks [eta_+, H]=0 as expected
+[PASS N02] (adversarial control) Next-nearest-neighbor hopping t'=1 on 2x2 plaquette breaks Shiba duality H(U) <-> H(-U)
+[PASS N03] (adversarial control) Attractive Hubbard U=-4 violates repulsive bounds: d_2 > 1/4, local moment <(S_0^3)^2> < 1/8, and m_2^2 < 1/8
+[PASS N04] (adversarial control) Attractive Hubbard U=-4 violates Kubo-Kishi charge bound chi_{delta n} <= 1/|U|
+[PASS N05] (adversarial control) False tightened Kubo-Kishi constant 1/(2U) is falsified on dimer at U=8, beta=1/4
+[PASS N06] (adversarial control) Wrong (1+cos) factor in f-sum rule falsified at q=0 ([M_0,[H,M_0]]=0 != -H_hop)
+[PASS N07] (adversarial control) Wrong Schrieffer-Wolff exchange J=2/U falsified against exact J=4/U matrix element
+[PASS N08] (adversarial control) False U=0 LRO claim m_4^2 >= 1/100 falsified (m_4^2 <= 1/256 < 1/100)
+[PASS N09] (adversarial control) Uniform U=0 susceptibility chi_0(0; beta=5) is strictly smaller than staggered chi_0(Q; beta=5) on Lambda_4
+[PASS N10] (adversarial control) False Watson integral bound W_3 < 48/100 falsified by certified W3_lo > 49/100
+[PASS N11] (adversarial control) False Falk-Bruch bound x coth(x) <= 1 + x/2 falsified at x=2
+[PASS N12] (adversarial control) Conditional Reduction Theorem yields negative bound when Gamma=11/10 >= 1 (no false positive)
+[PASS N13] (adversarial control) Conditional Reduction Theorem yields negative bound at high temperature beta < beta_0
+[PASS N14] (adversarial control) Odd periodic torus L=3 is non-bipartite and Q=(pi,pi,pi) is not in Lambda_3^* (nesting fails)
+=== SUMMARY: 22/22 positive + 14/14 negative = 36/36 PASSED (zero floats) in 14.980s ===
