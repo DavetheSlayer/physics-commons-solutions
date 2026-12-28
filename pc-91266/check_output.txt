@@ -1,0 +1,45 @@
+PC-91266 exact certificate (total-hopping budget near an ideal Chern band)
+==========================================================================
+[A] constants
+  [A1] 3.14159265358979 < pi < 3.14159265358980  OK
+  [A2] cosh(1.7627471740390860) < 3 < cosh(1.7627471740390861) => a = arcosh 3 enclosed  OK
+  [A3] C0 = a^2/(2 pi) in [0.4945385895, 0.4945385895]  OK
+  [A4] K* = a^2/(12 pi) = C0/6 in [0.0824230982, 0.0824230982]  OK
+  [A5] proposers' constant 2a^2/(9 pi^3) in [0.02226988, 0.02226988]  OK
+  [A6] K*/(2a^2/(9 pi^3)) = 3 pi^2/8 in [3.70110, 3.70110] > 3.7  OK
+[C] block suprema S_N^2 and block merits Psi_N = N^2 / S_N^2
+  [C2] N=2: 1.4492 <= S_N^2 <= 1.4495 (pieces=7436); Psi_N >= 2.75957; constant a^2 Psi_N/(12 pi^2) >= 0.072400  OK
+  [C4] N=4: 5.2015 <= S_N^2 <= 5.2030 (pieces=14132); Psi_N >= 3.07514; constant a^2 Psi_N/(12 pi^2) >= 0.080679  OK
+  [C8] N=8: 20.4712 <= S_N^2 <= 20.4755 (pieces=28178); Psi_N >= 3.12568; constant a^2 Psi_N/(12 pi^2) >= 0.082005  OK
+  [C16] N=16: 81.5847 <= S_N^2 <= 81.6010 (pieces=48484); Psi_N >= 3.13721; constant a^2 Psi_N/(12 pi^2) >= 0.082308  OK
+  [C32] N=32: 326.0462 <= S_N^2 <= 326.1100 (pieces=53172); Psi_N >= 3.14004; constant a^2 Psi_N/(12 pi^2) >= 0.082382  OK
+[D] pair constant (sharp J0 increment)
+  [D1] tan u = 2u has a root u* in [1.165561, 1.165562]  OK
+  [D2] g*^2 = 8u*/(1+4u*^2) in [1.4492220, 1.4492228]  OK
+  [D3] pair constant a^2(1+4u*^2)/(24 pi^2 u*) >= 0.072400 (> 3 x 0.02227)  OK
+  [D4] sharp increment constant squared (2/pi) g*^2 < 0.9228 (proposers: 3)  OK
+[E] Hankel coefficients for nu = 0 and the scaled Riemann integral
+  [E1] a1 = -1/8, a2 = 9/128, a3 = -75/1024; |a1|+|a2|+|a3| = 275/1024 <= 1/3  OK
+  [E2] int (A - 2C t^(-1/2))_+ t^(-2) dt = A^3/(12 C^2) verified exactly on 64 (A,C) pairs  OK
+  [E3] Psi_2 = 4/g*^2 = (1+4u*^2)/(2u*) identity  OK
+  [E4] 2 pi^2 < 20: regime II/III bounds (2 pi N, N) are dominated for every N >= 20  OK
+[F] sanity: |J0(x) - sqrt(2/(pi x)) cos(x - pi/4)| <= sqrt(2/(pi x)) (1/(8x) + 9/(128x^2) + 75/(1024x^3))
+  [F] x=4: |error| <= 0.000729 <= bound 0.014676  OK
+  [F] x=6: |error| <= 0.006152 <= bound 0.007532  OK
+  [F] x=10: |error| <= 0.000825 <= bound 0.003349  OK
+  [F] x=15: |error| <= 0.001712 <= bound 0.001785  OK
+  [F] x=20: |error| <= 0.000368 <= bound 0.001148  OK
+Adversarial negative controls (each must be rejected):
+  [N1] claim S_2^2 <= 1.4490 (true sup = 1.44922...) : rejected  OK
+  [N2] claim Psi_64 >= pi + 0.001 (block barrier Psi <= pi) : rejected  OK
+  [N3] claim odd block N=3 has finite S_3 (|B(pi+s)|^2/s blows up as s -> 0) : rejected  OK
+  [N4] claim u = 1.17 solves tan u = 2u : rejected  OK
+  [N5] tampered Hankel coefficient a2 = 9/64 : rejected  OK
+  [N6] claim lower constant a^2/(12 pi) > 0.0825 : rejected  OK
+  [N7] claim 2a^2/(9 pi^3) >= C0/6 : rejected  OK
+  [N8] claim regime-II bound is dominated at N = 16 : rejected  OK
+  [N9] claim S_8^2 <= 20.46 (true sup = 20.4712...) : rejected  OK
+  [N10] claim Hankel remainder <= sqrt(2/(pi x))(1/(16x)+...) at x = 6 : rejected  OK
+--------------------------------------------------------------------------
+TOTAL exact checks: 126 (including 10 adversarial negative controls)
+ALL CHECKS PASSED
