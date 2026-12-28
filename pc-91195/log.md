@@ -1,0 +1,16 @@
+# RMPR4-Alpha Research & Verification Log — PC-91195
+
+- **Runtime:** `rmpr4-alpha` (`4.0.0-alpha.5`), working state in `/workspace/yang-mills/rmpr4/pc91195_work/`.
+- **Target:** Physics Commons PC-91195 (Issue #10319).
+- **Stage 1 (Problem intake & structural decomposition):**
+  - Read full specification in `/workspace/yang-mills/rmpr4/pc-91195_problem.md`.
+  - Identified exact local $\mathbb{Z}_2^N$ bond-reversal gauge symmetry, unit-Jacobian $(R, b)$ metric $\|\nabla_r f\|_2^2 = \frac{1}{2}\|\nabla_R f\|_2^2 + 2\|\nabla_b f\|_2^2$, exact CG marginal $\mathrm{LSI}(2\rho_0/m^2)$ contraction, averaged $R$-independent fiber LSI splitting, and unconstrained repulsive $k$-point correlation and bond-tail domination via the exact 3D pair integral $I_v$ (Theorem 1).
+- **Stage 2 (Pair-potential gadget engineering & exact rational certification):**
+  - Proved the exact unconditional cage-repulsion identity $\min_c \|x - r_{j,c}\|_2^2 = \|x - R_j\|_2^2 + \frac{1}{4}\|b_j\|_2^2 - |(x - R_j)\cdot b_j|$.
+  - Engineered and verified two complementary rational gadget families in $\mathcal{V}_{\mathrm{rat}}(r_c, B_2)$: (a) a zero-$U_{\mathrm{cc}}$ unified Spin-Confiner / FM / Field / Hard-Core family at $r_c = 3, \ell = 1$ with exact Pythagorean witnesses $u_\pm = (\frac{119}{169}, \pm\frac{120}{169}, 0)$, and (b) a compact shared-cage 2D slab at $r_c = 1, d = \frac{3}{2}, z_c = \frac{7}{10}$ with uniform cone-to-cone FM separation (Theorem 2).
+- **Stage 3 (Adversarial audit & sharpening of Theorem 3):**
+  - Caught two subtle continuous-space Peierls pitfalls during self-audit: (i) shared-cage collar energy on rim spins if bad spins' cages are replaced, and (ii) intra-block cage-cage energy $U_{\mathrm{cc}}$ competition when 4 non-shared cages sit in the same polar cap.
+  - Resolved both cleanly and honestly: proved unconditional $U_{\mathrm{cc}} \equiv 0$ exponential fiber collapse in $c_4$ on a positive-measure open neighborhood of $R_{\mathrm{DW}}$ (Theorem 3a-3b) and exact $M$-scaling 2D Peierls collapse at fixed $c_4 \ge 2000$ on the fixed-cage spin fiber (Theorem 3c), with zero unproved steps.
+- **Stage 4 (Cryptographic separations & standalone zero-float verification):**
+  - Proved the continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation against uniform-in-$N$ equilibrium LSI via exact Schur-test bound $C_{\mathrm{Schur}} = \frac{11251}{50}$, and worst-case $\mathsf{OWF}$-hardness of conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS with exact ratio $E_{\mathrm{HC}}(+,+)/E_F(-) > 11.5$ (Theorem 4).
+  - Wrote `verify_certificate.py` (pure `int`/`Fraction`, zero floats, fail-closed under `-O`). Verified `python3 -I -B` exits `0` (**94** positive checks + **7** negative controls = **101/101**) and `python3 -I -B -O` exits `2`.

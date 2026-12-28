@@ -1,0 +1,22 @@
+# PC-91195 Results Summary (Certified Partial Progress)
+
+## Verdict
+**Partial progress** on Physics Commons **PC-91195** (Issue #10319: *Assuming one-way functions exist, does diffusive $O(1/m^2)$ equilibrium log-Sobolev ergodicity imply polynomial-time Boltzmann-consistent backmapping for 3D diatomic fluids?*).
+
+## Proved Theorems & Exact Rational Certificates
+
+| Theorem | Core Mathematical Result | Key Exact Rational Certificate(s) |
+| :--- | :--- | :--- |
+| **Theorem 1** | Local $\mathbb{Z}_2^N$ bond-reversal gauge invariance; exact CG marginal $\mathrm{LSI}(2\rho_0/m^2)$ contraction and averaged $R$-independent fiber LSI splitting; exact 3D pair integral $I_v$ and unconstrained repulsive $k$-point correlation bound $\rho^{(k)} \le (\rho e^{4\rho I_v})^k$ and bond-tail domination $p_{\pi_N}(b_1) \le e^{4\rho I_v} p_{\mathrm{bond}}(b_1)$. | $M_0 M_0^\top = \frac{1}{2}$, $B_0 B_0^\top = 2$; $I_v = 4\pi r_c^3(\frac{128}{3465}c_4 + \frac{256}{9009}c_5 + \frac{1024}{45045}c_6)$ |
+| **Theorem 2** | Exact unconditional cage-repulsion identity $\min_{c}\,\|x - r_{j,c}\|_2^2 = \|x - R_j\|_2^2 + \frac{1}{4}\|b_j\|_2^2 - |(x - R_j)\cdot b_j|$; unified exact rational Spin-Confiner, FM-edge, Field-cage, and Hard-Core (MIS) gadget family in $\mathcal{V}_{\mathrm{rat}}(r_c, B_2)$ at $r_c = 3$ (with identically zero mutual cage energy $U_{\mathrm{cc}} \equiv 0$) and compact shared-cage 2D slab at $r_c = 1, d = \frac{3}{2}, z_c = \frac{7}{10}$. | $u_+ = (\frac{119}{169}, \frac{120}{169}, 0)$; $r_c = 3$ sep$^2 = \frac{160801}{10000}$; $r_c = 1$ FM bounds $\frac{141411505433}{200000000000} < 1 < \frac{250768966969}{250000000000}$ |
+| **Theorem 3** | Unconditional $U_{\mathrm{cc}} \equiv 0$ 4-molecule double-well conditional fiber spectral-gap and LSI collapse $\rho_{\mathrm{fiber}}(R_{\mathrm{DW}}) \le \lambda_{\mathrm{fiber}}(R_{\mathrm{DW}}) \le C(\kappa) e^{-\min(c_4\Delta_{\mathrm{DW}}, \frac{39601}{400000000}\kappa)}$ on a positive-$p_{R,N}$-measure open ball; exact $M$-scaling 2D Peierls collapse $O(M^2 e^{-c_0 M})$ on the fixed-cage spin fiber. | $\Delta_{\mathrm{DW}} = \frac{132224264252161}{6887475360000000000000000}$; $\Delta_{\mathrm{FM},1} > \frac{1}{1000}$ ($c_4 = 2000 \implies c_4\Delta_{\mathrm{FM},1} > 2 > \ln 3$) |
+| **Theorem 4** | Exact continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation against **uniform-in-$N$** equilibrium $\mathrm{LSI}(\rho_*)$ on $(\mathbb{T}_m^3)^N \times (\mathbb{R}^3)^N$ with the exact CG map $M(r) = R$; worst-case $\mathsf{OWF}$-hardness of conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS. | $C_{\mathrm{Schur}} = \frac{11251}{50}$ ($d_{\mathrm{in}}=d_{\mathrm{out}}=5, L_g=\frac{3}{2}, \sigma=\frac{1}{10}$); $E_{\mathrm{HC}}(+,+)/E_F(-) = \frac{222760990594140625}{19281877051469922} > 11.5$ |
+
+## Exact Verification Summary
+- Verifier: `verify_certificate.py` (pure Python stdlib `int`/`fractions.Fraction`, **0 floating-point operations**).
+- `python3 -I -B verify_certificate.py`: exit code `0`, **94/94** positive exact rational checks passed + **7/7** adversarial negative controls passed (**101/101** total).
+- `python3 -I -B -O verify_certificate.py`: fails closed with exit code `2`.
+
+## Remaining Open Questions
+1. **Translation-invariant equilibrium separation vs. positive algorithm:** Theorem 4(1) proves that equilibrium $\mathrm{LSI}$ alone (even uniform $\Omega(1)$!) does not imply polynomial-time backmapping under $\mathsf{NC}^0$-$\mathsf{OWF}$, while Theorem 4(2) rules out worst-case $\tilde R$ backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ under $\mathsf{OWF}$. Resolving PC-91195 in full requires either (a) proving that translation-invariant pair-potential equilibrium $\mathrm{LSI}(\rho_0/m^2)$ forces average-case conditional fiber tractability (ruling out quenched glassy fibers on $\ge 3/4$ of $R \sim p_{R,N_m}$), or (b) embedding a one-way function inside the *translation-invariant* pair-potential equilibrium distribution $\pi_N$ while simultaneously establishing uniform-in-$m$ $\mathrm{LSI}(\rho_0/m^2)$ on the unconstrained torus.
+2. **Unpinned-cage $M$-scaling Peierls barrier:** Theorem 3(1)-(2) gives an unconditional $U_{\mathrm{cc}} \equiv 0$ exponential barrier in $c_4$ for all molecules unpinned, while Theorem 3(3) gives an $M$-scaling barrier at fixed $c_4$ on the fixed-cage spin fiber. Removing the cage pinning in the $M$-scaling 2D Peierls bound (without shared-cage collar loss or intra-block $U_{\mathrm{cc}}$ competition) remains an interesting geometric subproblem.

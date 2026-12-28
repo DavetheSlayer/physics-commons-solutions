@@ -1,0 +1,18 @@
+========================================================================
+PC-91195 EXACT RATIONAL CERTIFICATE VERIFIER: ALL CHECKS PASSED
+========================================================================
+Positive exact rational checks passed : 94
+Adversarial negative controls passed  : 7
+Total checks passed                   : 101
+Floating-point operations used        : 0 (pure int / fractions.Fraction)
+------------------------------------------------------------------------
+Key exact rational certificates:
+  T1 pair integral coeffs (j=4,5,6)   : 128/3465, 256/9009, 1024/45045
+  T2 rc=3 cage sep^2 threshold        : 160801/10000
+  T2 rc=3 u_+ witness                 : (Fraction(119, 169), Fraction(120, 169), Fraction(0, 1))
+  T2 rc=1 zc=7/10 FM opp ub / same lb : 141411505433/200000000000 < 1 < 250768966969/250000000000
+  T3a rc=3 double-well Delta_DW       : 132224264252161/6887475360000000000000000
+  T3c rc=1 Peierls Delta_FM1          : 11782823052957935350276523219587045258865121/1600000000000000000000000000000000000000000000
+  T4a NC^0 Schur constant C_schur     : 11251/50
+  T4b MIS ratio E_HC(+,+)/E_F(-)      : 222760990594140625/19281877051469922
+========================================================================
