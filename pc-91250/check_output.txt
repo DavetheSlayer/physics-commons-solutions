@@ -1,0 +1,15 @@
+=== PC-91250 Exact Pure-Integer Verifier (Exact Integer Arithmetic, P=80 Dyadic Intervals) ===
+[Theorem 1] PASS (348 exact checks)
+  Universal n=3 a priori bound (delta=1/16384): R_lb^3/delta in [4.706115, 4.706116] > 8/sqrt(3) in [4.618802, 4.618803]
+  Sharpened n=3 a priori bound (delta=1/2048) : R_lb^3/delta in [2.829993, 2.829994] > S_ub in [2.805882, 2.805883]
+[Theorem 2] PASS (96 exact checks across n=3,4,5,6 uniform & U-shaped configs)
+[Theorem 3] PASS (827 exact checks: 568 1D global exclusion intervals + 256 2D contraction cells)
+  Unique symmetric n=3 root t* = d_1* = d_3* in [0.341734697400, 0.341734697401]
+  Center weight d_2* = 1 - 2*t*              in [0.316530605198, 0.316530605199]
+  Pole b* = b_3* = -b_1*                     in [0.698138921632, 0.698138921633]
+  Zeros c_-*, c_+*                           in [0.334938052356, 0.334938052357], [1.172695380302, 1.172695380303]
+  Exponents alpha_-*, alpha_+*               in [0.148537315408, 0.148537315409], [0.351462684591, 0.351462684592]
+  Lengths R_1* = R_3* > R_2*                 in [0.829090934463, 0.829090934464] > [0.808185480294, 0.808185480295]
+  Full-simplex contraction on B* (R*=1/256)  : ||3M||_osc <= [0.888273, 0.888274] < 1
+[Negative Controls] PASS (8/8 adversarial falsifications rejected)
+=== ALL VERIFIED: 1271/1271 exact checks passed, 8/8 negative controls passed ===
