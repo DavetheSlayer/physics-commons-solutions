@@ -1,0 +1,14 @@
+PC-91271 Exact Rational-Interval Certificate Verifier
+============================================================
+[PASS] Theorem 1a: Exact Frullani/telescoping identities => kappa_0 = 5/9
+[PASS] Theorem 1b: R(t) < 5/9 certified on (0,1/2] ([0.387131, 0.387132]), [1/2,15] (max <= [0.000000, 0.544477]), [15,inf)
+[PASS] Theorem 1c: R_{w1}(t) < 5/6 certified on (0,1/2] ([0.821134, 0.821135]), [1/2,15] (max <= [0.000000, 0.745552]), [15,inf) (kappa_1^inv <= [0.000000, 0.696907], R_inv <= [0.027090, 0.723997])
+[PASS] Theorem 1d: 1 - (5/9)f <= Z_0(f) <= 1 - (5/9)f + (25/81)f^2; 1 - Z_0(f) >= (20/81)f
+[PASS] Theorem 2: Uniform-in-f large-opacity P_a > P_0 certified for all f in (0,1], p in (0,1]
+       Explicit thresholds: p=1 => a >= 660; p=1/2 => a >= 960; general p => a >= (228/p)(2*18^p/(15p) + 97/100)
+[PASS] Theorem 3a: 0 < p < 1, all a > 0 => P_a > P_0 for 0 < f <= (1/64) 4^-p (2^p-1) cos(pi p/2) (box >= [0.040803, 0.040804])
+[PASS] Theorem 3b: p = 1, all a >= 1 => P_a > P_0 for 0 < f <= 1/3000 (24*m_1 >= [0.0007265, 0.0007266])
+[PASS] Theorem 4: Exact adjoint indicial transition at f_crit = 5/32; 2x2 Volterra barrier Z_a=8/15 < Z_0=16/25
+[PASS] Adversarial negative controls: 8/8 passed
+============================================================
+ALL CHECKS PASSED: 354 theorem checks + 8 negative controls = 362 total
