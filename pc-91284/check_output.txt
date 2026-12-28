@@ -1,0 +1,34 @@
+PC-91284 EXACT CERTIFICATE VERIFIER (ZERO-FP, 128-BIT DYADIC INTERVALS)
+=======================================================================
+Theorem 1 (Euler identity, midpoint bound, concavity):   363 exact checks PASSED
+Theorem 2 (Middle & outer reversal exact identities):    174 exact checks PASSED
+Theorem 3 (Sharpened -3/2 deficit bound & quadrature):   170 exact checks PASSED
+Theorem 4 (Plateau < 13/32, (9/4)^(1/3), clusters):      73 exact checks PASSED
+Adversarial negative controls:                           8/8 PASSED
+Total exact checks passed:                               780
+
+Key Exact Constants & 128-bit Enclosures:
+  Universal deficit shortfall bound:  3/2 = 1.5 (Zhang-Cui: 107/48; gain: 35/48)
+  Exact n_r slack budget:             3/2 - 21/16 = 3/16 (Zhang-Cui: 11/12)
+  Expanded deficit plateau bound:     delta < 13/32 (Zhang-Cui: delta < 1/24; 39/4x wider)
+  Sharpened reversal constant:        (9/4)^(1/3) in [1.3103706971, 1.3103706972]
+  Previous reversal constant:         11^(1/3)    in [2.2239800905, 2.2239800906]
+
+128-bit Enclosures of 6*2^(1/3)*n_r^(2/3) - d_r (limit 21/16 = 1.3125):
+  r=   2: [1.3932201261, 1.3932201262]
+  r=   4: [1.3576058139, 1.3576058140]
+  r=  10: [1.3318545389, 1.3318545390]
+  r= 100: [1.3145213500, 1.3145213501]
+  r=1000: [1.3127030256, 1.3127030257]
+
+Verified Explicit Barlow Cluster Certificates:
+  T_2       : n=  201, contacts=   948, deficit= 258, internal_reversals=0
+  T_2^twin  : n=  201, contacts=   948, deficit= 258, internal_reversals=1
+  T_4       : n= 1289, contacts=  6840, deficit= 894, internal_reversals=0
+  T_4^twin  : n= 1289, contacts=  6840, deficit= 894, internal_reversals=1
+  T_6       : n= 4033, contacts= 22284, deficit=1914, internal_reversals=0
+  T_6^twin  : n= 4033, contacts= 22284, deficit=1914, internal_reversals=1
+  K2_4      : n= 1285, contacts=  6816, deficit= 894, internal_reversals=3
+  K2_6      : n= 4029, contacts= 22260, deficit=1914, internal_reversals=3
+
+VERDICT: ALL CHECKS PASSED
