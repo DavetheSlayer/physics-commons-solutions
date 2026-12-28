@@ -1,0 +1,7 @@
+[PASS] Theorem 1 (Known-Endpoints Peeling + Convex-Hull Vertices): 18 exact checks
+[PASS] Theorem 2 (Unique x-Endpoint Peeling): 6 exact checks
+[PASS] Theorem 3 (Complete Three-Level Uniqueness + 96-bit Concavity): 464 exact checks
+[PASS] Theorem 4 (Complete 10-Crossing Theorem m <= 5 + Exact Census): 1304 exact checks
+[PASS] Theorem 5 (1D-vs-2D Barrier Witness + UFD Obstructions): 16 exact checks
+[PASS] Adversarial Negative Controls: 10/10 rejected/verified
+ALL CHECKS PASSED: 1808 theorem checks + 10 adversarial negative controls = 1818 exact checks (exact rational/algebraic)
