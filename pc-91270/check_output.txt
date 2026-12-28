@@ -1,0 +1,14 @@
+========================================================================
+PC-91270 Exact Rational Verification Certificate
+========================================================================
+[PASS] Section 1: 3-qubit Pauli decomposition (dim S1=9, S2=27, S=36, T=27).
+[PASS] Section 2: Theorem 1 (pure-state & basis weight identities, alpha=6, d=1 rigidity).
+[PASS] Section 3: Theorem 2 (M_min^stab=9, 135 stabilizer census, 186 K8 covers, M_min^prod=7, ceiling 33).
+[PASS] Section 4: Theorem 3 (fixed-cut biseparable<=34, 5+1<=35, decoupled<=33, full hybrid<=35).
+[PASS] Section 5: Theorem 4 (delta>=3/25, ||X||_F^2>=45, 6-MUB witness, 7-basis exact ||X||_F^2=84).
+[PASS] Section 6: All 15 adversarial negative controls behaved as expected.
+------------------------------------------------------------------------
+SUMMARY: 1832 exact theorem checks PASSED, 15 adversarial negative controls PASSED.
+7-basis feed-forward exact reconstruction norm^2: S1=9, S2=75, total=84
+VERDICT: ALL CHECKS PASSED (EXACT RATIONAL ARITHMETIC)
+========================================================================
