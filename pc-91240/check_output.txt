@@ -1,0 +1,29 @@
+========================================================================
+PC-91240 EXACT RATIONAL CERTIFICATE VERIFIER (PURE INT/FRACTION STDLIB)
+========================================================================
+[PASS] Theorem 5 (Weyl-Heisenberg MUB Benchmark over Q(omega)):
+       9 degenerate S_x (det=0, lmax=2), 18 irreducible (det=1/3, lmax=1+r)
+       F_MUB = 2, Zero-Sum = 0
+       p_MUB in [0.697146231688, 0.697146231711]
+[PASS] Theorem 1 (Unconditional General-POVM Upper Bound, zero projectivity):
+       8 exact 4x4 PSD matrices (LDL^T), 40 nonnegative remainders, 7 identities
+       p <= 629160673/900000000 = 0.699067414444
+       (FMT Corollary 1 = 0.718233764909; closes 90.9% of gap to p_MUB)
+[PASS] Theorem 4 (Elimination of Non-(1,1,1) Projective Types):
+       Type (2,1,0): p <= 156002191/225000000 = 0.693343071111 < p_MUB
+       Type (3,0,0): p <= 287/450 = 0.637777777777 < p_MUB
+[PASS] Theorem 2 (Zero-Sampling Level-4 N=511 Lower Bound on F(P, Q, R)):
+       13 exact positive-weight SOS vectors + 184/1015 symbolic Type I rels
+       0 / 398 orbit mismatches -> F(P, Q, R) >= 769/500 = 1.538000
+[PASS] Theorem 3 (Exact Rational Projective Upper Bound):
+       4 exact PSD matrices (10x10 + three 6x6), 28 nonnegative remainders
+       p <= 56577444049273/81000000000000 = 0.698486963571
+       Strictly beats UTP ceiling (0.69888279) AND FMT Table 1 best (0.69853)!
+[PASS] Adversarial Negative Controls (4/4 corrupted certificates rejected):
+       Control 1 rejected as expected: S polynomial mismatch at monomial (0, 0, 0, 3)
+       Control 2 rejected as expected: Orbit identity mismatch on 1 / 398 orbits
+       Control 3 rejected as expected: SOS weight 0 is not strictly positive (-537299121809415021664280464771259479013732343949382838772637/851853756481356955162520693055072278371862486993772814161218750000)
+       Control 4 rejected as expected: Q0 failed exact PSD check
+========================================================================
+ALL CHECKS PASSED (EXACT PURE-STDLIB INT/FRACTION ARITHMETIC)
+========================================================================
