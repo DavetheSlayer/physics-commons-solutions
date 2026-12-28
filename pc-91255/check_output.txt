@@ -1,0 +1,66 @@
+=== PC-91255 Exact Rational-Interval Certificate Verifier (Zero Floats) ===
+Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only)
+
+[Section 1] Theorem 1: Exact Geometry, Force Balance, and Virial Identity
+  [PASS 01] IVT bracket for m in [36559151/50000000, 73118303/100000000]: Fm_lo=[0.0000000299, 0.0000000301], Fm_hi=[-0.0000000223, -0.0000000222]
+  [PASS 02] IVT bracket for h in [21090681/25000000, 42181363/50000000]: Fh_lo=[0.0000000457, 0.0000000481], Fh_hi=[-0.0000000457, -0.0000000433]
+  [PASS 03] m in (2/3, 1): m=[0.731183019, 0.731183031]
+  [PASS 04] h in (0, 1): h=[0.843627239, 0.843627261]
+  [PASS 05] Clasp horizontal tension F0 = 2(1 - h/R^2) = [1.32536525, 1.32536532] > 1.325
+  [PASS 06] Exact virial identity B(Gamma) = lam*L: B=[15.2750042, 15.2750074], lam*L=[15.2750030, 15.2750086], diff=[-0.000004314, 0.000004332]
+  [PASS 07] Total length L = [16.51830118, 16.51830651]
+  [PASS 08] C^2 matching at P0: kT(b)=[-0.96162996, -0.96162988], kH(-pi/4)=[-0.96162994, -0.96162989], -k0=[-0.96162993, -0.96162990]
+  [PASS 09] Exact teardrop endpoint slope kT'(b) = -1: [-1.000000052, -0.999999948]
+  [PASS 10] Exact jump [k'] = 1 - h/R^2 = F0/2: [0.66268257, 0.66268271]
+  [PASS 11] Teardrop constant force F_T=(2,0) at u=1/5*b
+  [PASS 12] Heart constant force F_H=(2h/R^2,0) at sample 1/5
+  [PASS 13] Teardrop constant force F_T=(2,0) at u=1/2*b
+  [PASS 14] Heart constant force F_H=(2h/R^2,0) at sample 1/2
+  [PASS 15] Teardrop constant force F_T=(2,0) at u=4/5*b
+  [PASS 16] Heart constant force F_H=(2h/R^2,0) at sample 4/5
+  [PASS 17] 1D IVT bracket for crossing uH*: G_lo=[-0.00000446, -0.00000177], G_hi=[0.00000382, 0.00000651]
+  [PASS 18] Crossing P_R = ([0.4916619, 0.4918304], [-1.3064024, -1.3063869]), cT=[1.739294, 1.739699], cH=[0.496802, 0.497057]
+
+[Section 2] Theorem 2: Unclamped Vertical Second Variation on H^2(R/LZ)
+  [PASS 19] A_vert Neumann-Dirichlet Z_T(lT) = [-4.4701266, -4.4701141] < 0 (index 1, nondegenerate)
+  [PASS 20] A_vert Neumann-Dirichlet Z_H(lH) = [-0.6429957, -0.6429526] < 0 (index 1, nondegenerate)
+  [PASS 21] Even vertical crossing response S_T + S_H = [-2.1598828, -2.1305880] < -2 (S_T=[0.837380, 0.841257], S_H=[-2.997264, -2.971845])
+  [PASS 22] Green identity int_0^lT u_T = k0: diff=[-0.00000319, 0.00000319]
+  [PASS 23] Green identity int_0^lT p_T = -xR: diff=[-0.00489942, 0.00489900]
+  [PASS 24] Green identity int_0^lH u_H = -(R^2/h)*k0: diff=[-0.0001226, 0.0001226]
+  [PASS 25] Green identity int_0^lH p_H = +(R^2/h)*xR: diff=[-0.0248334, 0.0248300]
+  [PASS 26] Odd unclamped vertical slope stiffness K_slope = [1.7901983, 1.9560946] > 1.79 > 0 (full curve 2*K_slope = [3.5803967, 3.9121891])
+  [PASS 27] Odd P0-separation witness z(s1) = -z(s2) = [1.539986, 1.542679] != 0 (exact C^1 + crossing tie)
+  [PASS 28] Odd unclamped P0-separation negative witness Q(f_*) = [-3.627802, -3.603063] < -1 < 0 (proves index = 1)
+
+[Section 3] Theorem 3: Full In-Plane Stability and Clasp Geometric Stiffness
+  [PASS 29] Even in-plane boundary stiffness F0/(2*k0) = [0.68912438, 0.68912443] > 0.689 > 0
+  [PASS 30] Odd in-plane g_T > 0 on (0, lT]: min=[0.067734, 0.137364], g_T(lT)=[3.6977092, 3.6977152]
+  [PASS 31] Odd in-plane g_H > 0 on (0, lH]: min=[0.261746, 0.569111], g_H(lH)=[3.9950831, 3.9951077]
+  [PASS 32] Wronskian W(k_T, g_T) = 2*sqrt(m): diff=[-0.00000471, 0.00000472]
+  [PASS 33] Wronskian W(k_H, g_H) = -2*sqrt(1-h)/R: diff=[-0.00000984, 0.00000983]
+  [PASS 34] Odd in-plane boundary stiffness gT'/gT + gH'/gH = [0.33834163, 0.33834777] > 0.338 > 0
+  [PASS 35] Exact sliding-P0 cancellation Q_plane(k+k0) + F0*k0 = 0: Q=[-1.2745165, -1.2745052], F0*k0=[1.2745108, 1.2745110], sum=[-0.00000557, 0.00000566]
+
+[Section 4] Theorem 4: Clasp-Induced Compressive Contact Force Identity
+  [PASS 36] Clasp force identity <w, u_rel>_Q = 4*k0*w_T'(lT): lhs=[3.8465038, 3.8465355], 4*k0=[3.8465196, 3.8465198]
+  [PASS 37] Strict compressive sign <w, u_rel>_Q = [3.8465038, 3.8465355] > 3.84 > 0
+
+[Section 5] Theorem 5: Explicit No-Uniform-Neighborhood Competitor Witness
+  [PASS 38] Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = [-3.8913275, -3.8913222] < -3.89 < 0
+  [PASS 39] Simultaneous strict opening with c=4: Delta_R=[1.039244, 1.040828] > 1, Delta_L=[-6.828694, -6.827111] < -1
+
+[Section 6] Adversarial Negative Controls
+  [NC-PASS 01] Rejected: Excessive margin S_T + S_H < -2.20
+  [NC-PASS 02] Rejected: Wrong sign K_slope < 0
+  [NC-PASS 03] Rejected: Excessive margin odd in-plane stiffness > 0.35
+  [NC-PASS 04] Rejected: Invalid m-bracket [0.74, 0.75] has IVT sign change
+  [NC-PASS 05] Rejected: Invalid h-bracket [0.85, 0.86] has IVT sign change
+  [NC-PASS 06] Rejected: Wrong sign in clasp force identity <w, u_rel>_Q = -4*k0
+  [NC-PASS 07] Rejected: Wrong sign in sliding-P0 cancellation Q_plane(k+k0) - F0*k0 = 0
+  [NC-PASS 08] Rejected: Insufficient opening parameter c = 1 opens P_R
+
+=========================================================================
+SUMMARY: 39/39 exact checks PASSED, 8/8 negative controls PASSED.
+Zero floats used. All enclosures verified by pure-integer dyadic interval arithmetic.
+=========================================================================
