@@ -1,0 +1,29 @@
+=== PC-91245 Exact Zero-Float Certificate Verifier ===
+[Theorem 1] Universal admittance identities, bounds, and Parseval constants
+  pi          = [3.1415926535, 3.1415926536]
+  S0          = [0.7511255444, 0.7511255445]
+  ell         = [1.6951088324, 1.6951088325]
+  ||q_tilde|| = [0.3855889214, 0.3855889215]
+  ||q^(>=2)|| = [0.1538792265, 0.1538792266]
+[Theorem 2] Universal inverse-positivity L^infty enclosure for all B >= 4
+  B =  4: M_lin <= [0.16899373, 0.16899374], S0/4 = [0.18778138, 0.18778139], U_inf <= [0.32868311, 0.32868312]
+  B = 10: M_lin <= [0.07164471, 0.07164472], U_inf <= [0.08502200, 0.08502201]
+[Theorem 3] Unconditional high-inertia exclusion J < J_0(B) for ALL B >= 10 and ALL A > 0
+  Bounded cover [10, 15]: 11/11 cells CERTIFIED (alpha = 9/20)
+    max Regime-1 ratio (rhs/lhs) = [0.980579, 0.980580] < 1
+    max Regime-2 ratio (err/lin) = [0.599978, 0.599979] < 1
+  Unbounded tail [15, +infty): CERTIFIED (alpha = 3/5)
+    Regime-1 ratio (rhs/lhs)     = [0.975120, 0.975121] < 1
+    Regime-2 ratio (err/lin)     = [0.574264, 0.574265] < 1
+[Theorem 4] Universal all-B lower bound on J_0(B) and large-loss exclusion
+  B = 1/20: J0(B) >= [0.00202108, 0.00202109], excluded for A > [539.6153, 539.6154]
+  B = 1/ 5: J0(B) >= [0.00561946, 0.00561947], excluded for A > [194.0771, 194.0772]
+  B = 1/ 2: J0(B) >= [0.00974060, 0.00974061], excluded for A > [111.9653, 111.9654]
+  B = 1/ 1: J0(B) >= [0.01350400, 0.01350401], excluded for A > [80.7619, 80.7620]
+  B = 5/ 4: J0(B) >= [0.01470423, 0.01470424], excluded for A > [74.1697, 74.1698]
+  B = 4/ 1: J0(B) >= [0.01866951, 0.01866952], excluded for A > [58.4166, 58.4167]
+  B = 10/ 1: J0(B) >= [0.01652101, 0.01652102], excluded for A > [66.0135, 66.0136]
+  Universal numerator 2*sqrt(2)*||q_tilde||_L2 = [1.0906101644, 1.0906101645] < 11/10
+[Negative Controls] Verifying 8 adversarial false claims fail closed
+  All 8/8 adversarial negative controls properly rejected.
+=== SUMMARY: 179 exact checks PASSED, 8 negative controls PASSED ===
