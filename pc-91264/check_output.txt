@@ -1,0 +1,20 @@
+PC-91264 exact verifier (Partial progress)
+Block A (moving-plane mirror combinatorics, N<=12): 234 checks PASS
+Block B (multipole remainder, Legendre bound, mean value): 4773 checks PASS
+Block C (certified lattice sums and constants): 108 checks PASS
+  finite sum K=200 in [10.9258490993, 10.9258490994] (lower rounded down, upper rounded up)
+  tail bound K=200 <= 0.0315993673
+  U(1/4) = (a^5/3) S <= 0.0035668778 < 1/280
+Negative controls:
+  NEG plane lam=0 strictly-closer property                       rejected
+  NEG plane lam=-3/2 mirror stays in array                       rejected
+  NEG wrong mirror lam+i1                                        rejected
+  NEG remainder bound with s^3/(1-s)                             rejected
+  NEG claim U(1/4) < 1/300                                       rejected
+  NEG tail bound with pi in place of 2 pi                        rejected
+  NEG a = 1/2 disjointness                                       rejected
+  NEG single-drop lifetime a^2/3                                 rejected
+Negative controls rejected: 8/8
+Positive exact checks: 5115
+Total exact checks: 5123
+VERDICT: PASS
