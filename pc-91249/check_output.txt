@@ -1,0 +1,41 @@
+PC-91249 Exact Rational Certificate Verifier (pure Python, zero floats)
+=======================================================================
+
+[Section A] Theorem 1: Global Soft-Floor & Rigid-End Analytic Lower Bounds
+  [PASS] Exact factorization F - f(u) = (2u-1)^2(u+4)/(27(1+u)^3) on 21 rational nodes
+  [PASS] I_A > 1.0830 > 1 (exact rational Riemann lower bound)
+  [PASS] I_B = 1 - pi/4 > 1 - (22/7)/4 = 3/14 > 4/27 = F
+  [PASS] Rigid-end analytic floor (pi/(8 sqrt(2)))^(2/3) > 21/50
+
+[Section B] Theorem 2: Complex-Sector Holomorphy Identities & Margins
+  [PASS] Fold expansion F - f(1/2+h) = (16/81)h^2 - (256/729)h^3 + O(h^4) & c3*F/(2a^2) = 2/3
+  [PASS] Slow-manifold identity w_*(u) = (1+u)/(1-2u), v_*/w_* = f'(u) on 10 nodes
+  [PASS] Outgoing bath sector margin: cos(pi/6)*F > (866/1000)*(4/27) > 12/125 + 3/100
+  [PASS] Cauchy-Nagumo convolution bounds verified for n = 3..30
+
+[Section C] Theorem 3: Continuous Strict Log-Convexity on (0, 1/16]
+  [PASS] mu in [    0,  1/64] (119 steps): Phi=[0.008706, 0.023224] > 0, g'=[0.000000, 0.000703] < 1/2
+  [PASS] mu in [ 1/64,  1/32] (121 steps): Phi=[0.003707, 0.028023] > 0, g'=[0.000504, 0.001404] < 1/2
+  [PASS] mu in [ 1/32, 5/128] (122 steps): Phi=[0.009279, 0.022329] > 0, g'=[0.001143, 0.001577] < 1/2
+  [PASS] mu in [5/128,  3/64] (123 steps): Phi=[0.008016, 0.023494] > 0, g'=[0.001426, 0.001889] < 1/2
+  [PASS] mu in [ 3/64, 7/128] (124 steps): Phi=[0.006686, 0.024726] > 0, g'=[0.001707, 0.002201] < 1/2
+  [PASS] mu in [7/128,  1/16] (125 steps): Phi=[0.005370, 0.025946] > 0, g'=[0.001988, 0.002511] < 1/2
+
+[Section D] Theorem 3(b)-(c): Pointwise Rigid-End & Crossover Certification
+  [PASS] mu=  0 (121 steps): G=[0.643001, 0.643088], G'=[0.024860, 0.025013], G''=[-0.005294, -0.004870], Phi=[0.015985, 0.016086], g''=[0.000000, 0.000000]
+  [PASS] mu=1/8 (132 steps): G=[0.646073, 0.646166], G'=[0.024236, 0.024418], G''=[-0.005119, -0.004234], Phi=[0.015170, 0.015363], g''=[0.004541, 0.004601]
+  [PASS] mu=1/4 (140 steps): G=[0.648904, 0.649340], G'=[0.022841, 0.024691], G''=[-0.013123, 0.004529], Phi=[0.012539, 0.016638], g''=[0.007434, 0.009878]
+
+[Section E] Adversarial Negative Controls (8/8 must be rejected)
+  [REJECTED] NC1: Invalid interval lo > hi rejected
+  [REJECTED] NC2: Zero-straddling inversion rejected
+  [REJECTED] NC3: Empty interval intersection rejected
+  [REJECTED] NC4: False threshold I_A > 2 rejected
+  [REJECTED] NC5: False threshold I_B > 1/4 rejected
+  [REJECTED] NC6: Outgoing bath angle margin at alpha = pi/4 rejected
+  [REJECTED] NC7: False reversal claim Phi(0) <= 0 rejected
+  [REJECTED] NC8: False concavity claim g''(log(1/8)) <= 0 rejected
+
+=======================================================================
+ALL CHECKS PASSED: 183 positive checks + 8/8 negative controls rejected
+Elapsed: 2.812 s (zero floats in verification logic)
