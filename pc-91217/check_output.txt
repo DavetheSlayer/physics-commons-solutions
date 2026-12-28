@@ -1,0 +1,34 @@
+=== PART 1: Unconditional Upper Bound (Theorems 1 & 2) ===
+  [OK] n_A=0 (m=1): u=9/4 recovers exact ancilla-free constant c_0 <= 9
+  [OK] n_A=1 (m=2): exact algebraic bound (57 + 40*sqrt(2))/9 in [630936347/50000000, 252374539/20000000)
+  [OK] n_A=1 (m=2): pure-rational u=1883883/1000000 certifies c_1 <= [12.61872694, 12.61872695)
+  [OK] Terminal dominance: u/2 = 1883883/2000000 > 1/2, so Var(A_1) <= Tr(A_1^2)/2 <= (u/2)*Tr(A_1^2)
+  [OK] Exact rational 3-step matrix check: Theorem 1 recurrence, Tr(A^2) identity, and Lyapunov PSD step all hold identically.
+
+=== PART 2: Improved 6-Block Diffusive Lower Bound (Theorem 3) ===
+  [OK] 6-block diffusive (b_0=1/1000), Taylor order=190, b_*=59399491/3000000 (< 20), tail < 1e-25
+  [OK] Odd-parity q(0) in [0.0000106740, 0.0000106741), dq/du in [0.01067394, 0.01067395)
+  [OK] Certified limiting parity FI per call: [10.67397112, 10.67397113)  (proves c_1 >= 10.67397112)
+
+=== PART 3: Exact 7-Dim Parity-Decoupled b_0 -> 0+ Limit (Theorem 4) ===
+  [OK] Exact zero-leakage parity decoupling verified across all 6 blocks.
+  [OK] 7-dim Taylor order=160, b_*=1986673/120000, tail < 1e-25
+  [OK] Certified lim_{b0->0+} parity FI = 2*q''(0) in [10.67411325, 10.67411326)
+
+=== PART 4: Exact Rational Finite-N Witness (N = 180) ===
+  [OK] N=180 (6 blocks x 30 calls), odd-parity q(0) in [0.00103423, 0.00103424), dq/dtheta in [1.38637622, 1.38637623)
+  [OK] Exact rational parity FI per call in [10.33521599, 10.33521600) (> 10.25)
+
+=== PART 5: Adversarial Negative Controls ===
+  [NEG-CTRL OK] non-unitary gate: rejected (gate fails unitarity)
+  [NEG-CTRL OK] Lyapunov u = 1 (non-concave): rejected (Lyapunov parameter u must satisfy u > 1)
+  [NEG-CTRL OK] Lyapunov u = 4/5 < 1: rejected (Lyapunov parameter u must satisfy u > 1)
+  [NEG-CTRL OK] zero-bias singular Bernoulli FI: rejected (singular Bernoulli readout cannot certify regular FI)
+  [NEG-CTRL OK] Q-subspace leakage into slow P-subspace: rejected (slow P-subspace is not invariant)
+
+=== SUMMARY ===
+Certified interval for c_1: lower in [10.67397112, 10.67397113), upper in [12.61872694, 12.61872695) (pure-rational verified)
+Exact algebraic upper bound: (57 + 40*sqrt(2))/9 in [12.61872694, 12.61872695)
+Certified lower bound:       c_1 >= 10.67397112 (6-block diffusive, b_0=1/1000)
+Prior gap [10.33307446, 18] reduced by >74.6% (width 7.6669 -> 1.9448).
+ALL CHECKS PASSED in 43.61 s (pure Python stdlib, zero floats in certification).
