@@ -1,0 +1,28 @@
+# Research Log for PC-91259
+
+## 1. Initialization and Problem Intake
+- Verified RMPR 4.0.0-alpha.5 runtime (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`) and initialized project state in `/workspace/yang-mills/rmpr4/pc91259-work`.
+- Read the full problem statement (`pc-91259_problem.md`) and fetched the pinned baseline proof (`DelicateNorman/slip-sphere-heat@0c2025a7fcfdf77468b0b226c90a86061034941b/proof.md`, 604 lines).
+- Queried the local RMPR strategy pack (`retrieve`) to review primal-dual and certified-cover architectures.
+
+## 2. Exploratory Routes and Dead Ends
+- **Route A (Disproof search via reversing bands):**
+  - Computed optimistic independent-band fluxes for individual modes $n = 2, 4, 6, 8, 10, 20$; confirmed that independent-band sums exceed $C_*$ already at $n = 4$ ($1.0199 > 0.9145$) and grow as $O(n^{1/4})$.
+  - Built a 2D axisymmetric finite-volume Scharfetter-Gummel solver in $(r, \mu)$ to test reversing $(B_2, B_4)$ and $(B_2, B_6)$ mixtures.
+  - **Caught numerical artifact:** At $b_4/b_2 = -2.0$ and $P = 80000$, the non-streamline-aligned $(r, \mu)$ grid initially produced $J/\sqrt{P} \approx 0.956 > C_*$ with an artificially cold polar eddy ($T_{\mathrm{eddy}} \approx 0.097$). Grid refinement (`(140,100) -> (220,180) -> (320,260)`) showed $T_{\mathrm{eddy}}$ rising rapidly (`0.152 -> 0.194 -> 0.229` at $P = 20000$) and $J/\sqrt{P}$ dropping monotonically, diagnosing $O(Ph)$ artificial cross-streamline numerical diffusion across the oblique dividing streamline $\Gamma_{\mathrm{div}}$.
+  - Built an exact 1D periodic boundary-layer Green's-function solver around the closed eddy (including Stage 1 eddy wall, Stage 2 co-current dividing streamline $\Gamma_{\mathrm{div}}$, and Stage 3 open wall, after verifying that cylindrical diffusion on the polar axis is $O(P^{-1/2})$ in $\Psi = \sqrt{P}\psi$ coordinates). Every tested reversing profile (polar eddy, equatorial eddy, and 3-mode interior eddy) gave limiting flux strictly below $C_*$ (and below $C_{2,4} \approx 0.90277$ for all 2-mode profiles).
+- **Route B (Direct global $(\tilde\theta, q)$ construction with streamfunction ansatz):**
+  - Derived the exact symmetrized variational principle $4\pi J(P, B) = \min \int (|\nabla\tilde\theta|^2 + |q|^2)\,dV$ subject to $\nabla \cdot q = P u \cdot \nabla\tilde\theta$.
+  - Tested purely radial and streamline-aligned test functions $\tilde\theta = f(\psi, \mu)$ with $q_r = \frac{P}{r^2} F_\mu(\psi, \mu), q_\theta = 0$.
+  - **Pivot diagnosis:** In the wall boundary layer alone, $\int_0^{A_B}\int_0^\infty T_\Psi^2\,d\Psi\,dt = \frac{\sqrt{2}}{\sqrt{\pi}}\sqrt{A_B}$, while the remaining $\frac{2 - \sqrt{2}}{\sqrt{\pi}}\sqrt{A_B}$ is dissipated in the equatorial and polar far-field plumes ($r \sim \sqrt{P}$). Matching $(\tilde\theta, q)$ across stagnation rings and far-field plumes without proof debt requires substantial additional PDE machinery, so we pivoted to proving airtight, self-contained theorems directly from the exact variational principle, $\mathbb{R}^5$ harmonic analysis, explicit far-field majorants, and exact 2-mode dividing-streamline geometry.
+- **Route C (Naive outer-domain maximum principle $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$):**
+  - Tested whether replacing $T$ by $\widehat{T} = 1$ on $\Gamma_{\mathrm{div}}$ could prove $A_{\mathrm{open}} + A_{\mathrm{div}} \le K$.
+  - **Refuted and turned into Theorem 4(3):** Exact closed-form evaluation showed $A_{\mathrm{open}} + A_{\mathrm{div}} \to \frac{13\sqrt{5}}{28} \approx 1.038 > K$ as $B_2 \to 0^+$ on the polar-eddy branch, proving that any sharp all-mode upper bound must retain the closed-eddy thermal balance ($T_{\mathrm{eddy}} < 1$).
+
+## 3. Proved Results and Verification Runs
+- Proved Theorem 1 (exact symmetrized variational principle, exact $L^2$ orthogonality $\|u_n\|_{L^2}^2 = \frac{16\pi}{(2n-3)(2n+1)} b_n^2$, universal $L^2$-Lipschitz stability, and universal mode-truncation above $N(P) \gg P^{3/4}$).
+- Proved Theorem 2 ($\mathbb{R}^5$ exterior harmonicity of $H_5$, ruling out interior closed eddies for all one-way slips; exact positivity of $\mathcal{K}(\mu, \nu)$ via the $\mathbb{R}^5$ zonal Poisson kernel; sharp $L^1$ wall-slip bound $\int_0^1 |\zeta(\mu)|\,d\mu \le K$, strict for reversing profiles).
+- Proved Theorem 3 (exact $\Delta\psi_n$ identity — catching and fixing the $+2\lambda_n\mu P_n$ term in $\partial_\mu(w\partial_\mu(w P_n'))$ via symbolic verification — certified far-field majorants on $r \ge 2$, explicit far-field bound $J \le \frac{57}{10} P^{1/3} + \frac{4}{3\sqrt{3}} P |B_2|$, and explicit uniform ceiling $\limsup M(P)/\sqrt{P} \le 61$).
+- Proved Theorem 4 (exact closed-form rational formulas in $s = r_{\max} > 1$ for $A_{\mathrm{open}}, A_{\mathrm{eddy}}, A_{\mathrm{div}}$, certified global interval bounds $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4}$ and $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4}$, and the naive $\widehat{T}=1$ obstruction $> 1.149 > C_*$).
+- Proved Proposition 5 (pure-rational exact brackets for $C_*$ and $C_{2,4}$).
+- **Verifier debugging and certification:** Initial runs of `verify_certificate.py` caught three minor issues immediately: `(23/10)^2 + (24/5)^2 = 2833/100 > (53/10)^2` (tightened cleanly to `54/10`), interval wrapping at `N_sub = 256` near $u = 1$ (refined to `N_sub = 1024`), and `Interval(4, 9)` vs `Interval(Fraction(4, 9))`. Final run of `python3 -I -B verify_certificate.py` passed **175/175** exact pure-rational checks (including 6 adversarial negative controls) in **2.691 s** with zero floats, and `python3 -I -B -O verify_certificate.py` failed closed with exit code `2`.
