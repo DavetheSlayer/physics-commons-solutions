@@ -1,0 +1,12 @@
+=== PC-91239 Exact Zero-Float Verification ===
+[Suite 1] Exact Moment Identities, Mean-Frequency Positivity, and Variance Identity (Theorem 1)
+  Passed Suite 1 (7 exact rational planets + top-n lemma).
+[Suite 2] Exact Jacobi Perturbation Weight Bounds & l^2 Collapse (Theorem 2)
+  Passed Suite 2 (exact symbolic identity + 112-bit bounds up to n=100; max l^2 sum < 1/20 < 2/9).
+[Suite 3] Exact Two-Layer Sharpness and Finite-Ratio Cluster Obstructions (Theorem 3)
+  Passed Suite 3 (m=2 exact P(d,r); isolated 2-layer A11 [38+] & det [192+]; k=2 obstruction).
+[Suite 4] Exact Recurrence Asymptotics and Certified Constant C_* (Theorem 4)
+  Passed Suite 4 (S_1..S_250 certified; C_* in [0.28597197, 0.28604682]; max r(S_k)*S_k^2 < 1/100).
+[Suite 5] Adversarial Negative Controls (fail-closed checks)
+  Passed Suite 5 (8/8 adversarial negative controls behaved as expected).
+=== ALL 1534 EXACT CHECKS PASSED (0 floats used) ===
