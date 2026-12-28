@@ -1,0 +1,41 @@
+PC-91269 exact certificate (clamped plate under tension, n = 2, 3)
+==================================================================
+[C1] Machin enclosure: 3.14159 < pi < 3.14160  OK
+[C2] J0 > 0 on [0, 2.404]  (pieces=21)  => j01 > 2.404, lambda(B1,n=2) > 5.779216  OK
+[C3] J0 I1 + I0 J1 > 0 on (0, 3.196]  (pieces=11)  => Lambda(B1,n=2) > 104.334294  OK
+[C4] sin x cosh x - cos x sinh x > 0 on (0, 3.926]  (pieces=10)  => Lambda(B1,n=3) > 237.575242  OK
+     lambda(B1,n=3) = pi^2 > 9.869587
+[C5] n=2: 98 trial pieces (97 intervals covering [0, 2^20] plus [2^20, inf)); basis size 8
+     tau=0 trial: A=104.363142  B=6.926796 ; tau=inf trial B=5.847743
+     certified inf ratio >= 0.900450 (attained at tau=64.0000)  >= claimed c_2 = 9/10  OK
+[C6] n=3: 98 trial pieces (97 intervals covering [0, 2^20] plus [2^20, inf)); basis size 8
+     tau=0 trial: A=237.721106  B=11.511279 ; tau=inf trial B=9.974171
+     certified inf ratio >= 0.914644 (attained at tau=90.4960)  >= claimed c_3 = 91/100  OK
+[C7] n=2 threshold q_n(s0): lambda(Omega) R^2 >= q_n(s0) implies Gamma(Omega,tau) >= Gamma(B_R,tau) for tau R^2 >= s0
+     s0 = 2^0  : q = 6.947443   (q/lambda_lo = 1.20214)
+     s0 = 2^4  : q = 6.805516   (q/lambda_lo = 1.17758)
+     s0 = 2^8  : q = 6.323338   (q/lambda_lo = 1.09415)
+     s0 = 2^12 : q = 5.952781   (q/lambda_lo = 1.03003)
+     s0 = 2^16 : q = 5.857175   (q/lambda_lo = 1.01348)
+     s0 = 2^20 : q = 5.848351   (q/lambda_lo = 1.01196)
+[C8] n=3 threshold q_n(s0): lambda(Omega) R^2 >= q_n(s0) implies Gamma(Omega,tau) >= Gamma(B_R,tau) for tau R^2 >= s0
+     s0 = 2^0  : q = 11.648537   (q/lambda_lo = 1.18024)
+     s0 = 2^4  : q = 11.385524   (q/lambda_lo = 1.15359)
+     s0 = 2^8  : q = 10.739117   (q/lambda_lo = 1.08810)
+     s0 = 2^12 : q = 10.154111   (q/lambda_lo = 1.02882)
+     s0 = 2^16 : q = 9.990857   (q/lambda_lo = 1.01228)
+     s0 = 2^20 : q = 9.975249   (q/lambda_lo = 1.01070)
+Adversarial negative controls (each must be rejected):
+  [N1] j01 > 2.405 (false: j01 = 2.40482...) : rejected  OK
+  [N2] n=2 clamped root > 3.197 (false: k = 3.19622...) : rejected  OK
+  [N3] n=3 clamped root > 3.927 (false: k = 3.92660...) : rejected  OK
+  [N4] pi > 3.14160 : rejected  OK
+  [N5] unclamped trial u = r^2 - 1 fails H^2_0 boundary test : rejected  OK
+  [N6] n=2 claim c = 902/1000 exceeds certified min : rejected  OK
+  [N7] n=3 claim c = 916/1000 exceeds certified min : rejected  OK
+  [N8] n=2 criterion with lambda(Omega)R^2 = lambda_lo(B) at s0=2^20 : rejected  OK
+  [N9] n=3 criterion with lambda(Omega)R^2 = pi_lo^2 at s0=2^20 : rejected  OK
+  [N10] tampered Gram matrix entry detected : rejected  OK
+------------------------------------------------------------------
+TOTAL exact checks: 2400 (including 10 adversarial negative controls)
+ALL CHECKS PASSED
