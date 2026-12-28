@@ -1,0 +1,38 @@
+=== PC-91202 PURE-RATIONAL CERTIFICATE VERIFIER ===
+[PASS P01] G_prop(tau=4/5): <2V>=266/375, <Vy^2>=48/125, <Vt^2>=41/75, K[V]=41/75 == 41/75
+[PASS P02] K[V_tau] == 1/3 + tau^2 - (5/6)*tau^3 verified at 5 rational tau values; strict max 41/75 at tau=4/5
+[PASS P03] Orthogonal decomposition: 1/3 - 32/1875 + 48/125 - 96/625 == 41/75
+[PASS P04] Pointwise slack integral = 13/375 (0 on Regions A,B; t^2-tau^2 on C); <4V-2tVt-Vt^2> = 218/375
+[PASS P05] det(D^2 G_prop) == 0 on Regions A,B,C and exact C^1 match across u = tau - t
+[PASS P06] Bochner finite-difference integral = 8/15, yielding exact unconditional constant C = 15
+[PASS P07] Periodic parabola: Var=1/45, <f'^2>=1/3, <f*f'^2>=2/45 == 2*Var, <f'^2>^2/Var == 5
+[PASS P08] 2-bump (2/3, 1/3): <f'^2>^2=1/1296 <= Var+2<f*f'^2>=1/1296 < 5*Var=7/3888
+[PASS P09] Unconditional universal bound (C=15, t1=3/5, beta=1/2): Gamma <= 61/80, beating 8/9 by 91/720
+[PASS P10] Sharpened unconditional universal bound (C=15, t1=4/7, beta=5/9): Gamma <= 1206964/1583631 < 61/80
+[PASS P11] Constant-lambda bounds: B_15(3/5)=677/825 < 8/9, B_5(1/2)=2/3, B_5(1/3)=89/135
+[PASS P12] Even-unimodal / conditional bound (C=5, 3-piece): Gamma <= 11/18 (beating 8/9 by 5/18)
+[PASS P13] Even-unimodal / conditional bounds: 3-piece=48863/80000 < 11/18 < 2-piece=5/8
+[PASS P14] 1D-relaxation obstruction witness: continuous-time feasible score = 1478233/2500000 (~5912/10000) > 59/100 > 41/75
+[PASS P15] c3/pi in [-61/160, -41/150]; gap closed: uncond=65/176 (>36%), unimod=18203/22400 (>81%)
+[PASS P16] Discrete parabolic grid scores: m=5 -> 10589/20000, m=10 -> 173273/320000 (both < 41/75, matching Zhang-Cui)
+[PASS P17] Strictly convex scaled cell (lam=4/5): <w_t^2>=397/375, J[(4/5)*w_prop]=7176/15625 < 41/75
+[PASS P18] Primal-dual moments on parabola: <V>=1/6, <V^2>=1/20, Var(V)=1/45, <Vy^2>^2/Var(V)=5
+[PASS P19] 2-bump (2/3, 1/3) Chebyshev covariance: Cov(h, 2h-h'^2) = 1/1944 == 2*Var - <f*f'^2> > 0
+[PASS P20] Reference cap exact identity R/pi == 1 - M + M^2/2 and radial optimal saving Gamma_rad == 1/3
+[PASS N01] Rejected as expected: lambda = 6/5 > 1 (lam_vals must lie in [0, 1])
+[PASS N02] Rejected as expected: lambda = -1/10 < 0 (lam_vals must lie in [0, 1])
+[PASS N03] Rejected as expected: non-increasing t_breaks (t_breaks must be strictly increasing)
+[PASS N04] Rejected as expected: C_val = 0 <= 0 (C_val must be strictly positive)
+[PASS N05] Rejected as expected: forged claim that C=5 dual bound reaches 41/75 (forged bound 48863/80000 <= 41/75 fails)
+[PASS N06] Rejected as expected: forged claim that 61/80 <= 3/4 (forged bound 61/80 <= 3/4 fails)
+[PASS N07] Rejected as expected: negative time rate in grid (negative time rate)
+[PASS N08] Rejected as expected: time concavity violation in grid (time concavity violated)
+[PASS N09] Rejected as expected: spatial curvature violation in grid (spatial curvature violated)
+[PASS N10] Rejected as expected: zero spacing_squared in grid (invalid step_sq or empty rows)
+[PASS N11] Rejected as expected: forged counterexample claim on m=5 grid (m=5 grid score 10589/20000 is not a counterexample (> 41/75))
+[PASS N12] Rejected as expected: increasing v in 1D relaxation (v must be nonincreasing)
+[PASS N13] Rejected as expected: c1 constraint violation in 1D relaxation (c1 violated on interval 1: 1/2 > 0)
+[PASS N14] Rejected as expected: forged constant C=4 < 5 on periodic parabola (forged C=4 fails on parabola: 1/9 > 4/45)
+
+SUMMARY: 20/20 positive certificates passed, 14/14 adversarial negative controls rejected.
+ALL 34/34 PURE-RATIONAL CERTIFICATES VERIFIED (ZERO FLOATS).
