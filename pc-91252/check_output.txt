@@ -1,0 +1,5 @@
+PC-91252 exact rational certificate verification: ALL PASSED
+  Main exact checks passed:      140/140
+  Adversarial negative controls: 8/8 rejected as required
+  Arithmetic:                    100% pure-Python stdlib Fraction/int (zero floats)
+  Elapsed time:                  0.0314 s
