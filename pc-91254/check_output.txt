@@ -1,0 +1,16 @@
+PC-91254 (Issue #11226) Exact Pure-Python Certificate Verification
+Precision: 96-bit outward-rounded dyadic intervals (zero binary64)
+Theorem 1 (Fourier symbol & explicit global spectral bounds): 15 checks PASSED
+Theorems 2-3 (Antisymmetric bound & half-line constant B):    8 checks PASSED
+  Certified B enclosure:     [0.95735209, 0.99257524]
+  Certified 2*(B_hi - B_lo): [0.07044627, 0.07044628]
+  Certified tail w_n (R=32): [2.33178344, 2.33178345]
+Theorem 4 (Closed-form E(f), sine-ramp gap, limit C_inf):     8 checks PASSED
+  Certified C_inf enclosure: [0.195553710003, 0.195553710004]
+Theorem 5a (Large-L exclusion: Delta(L) > 0 for L >= 1800):   2 checks PASSED
+  Certified margin at L=1800: [0.00609130, 0.00609131] (> 0)
+Theorem 5b (Short-tube exclusion: Delta(L) < 0 on (0, 3/2]):  8 checks PASSED
+  Max row-sum upper bound on (0, 3/2]: [0.98133076, 0.98133077] (< 1)
+Adversarial negative controls:                                6/6 REJECTED AS EXPECTED
+SUMMARY: 41/41 exact checks PASSED, 6/6 negative controls PASSED.
+ALL CHECKS PASSED
