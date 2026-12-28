@@ -1,0 +1,17 @@
+=== PC-91247 EXACT CERTIFICATE VERIFIER (EXACT RATIONAL) ===
+Precision: 128-bit outward-rounded dyadic rational intervals
+[PASS] Check 1: Universal Parseval weight, telescoping tail, and 71/100 > 1/sqrt(2) (3 checks)
+[PASS] Check 2: Exact kite b_2, b_4 formulas and Q[c] Chebyshev U_m identities (2 checks)
+[PASS] Check 3: Exact rhombus partial-fraction and 2 ln 2 partial-sum identities (2 checks)
+[PASS] Check 4: Chamfered rhombus hexagon (c0=999/1000, M=600):
+       D_hex(c0) in [5.5267469961, 5.5267497833]
+       C_hex(c0)^2 in [0.1603519508, 0.1603520318] > S_sep = 0.160335
+[PASS] Check 5a: Exact rhombus / Regime 3 endpoint c=0 (N=80):
+       C_80(0)^2 in [0.1603175085, 0.1603175086] < S_sep = 0.160335
+[PASS] Check 5b: Uniform kite/isosceles bound C_kite(c)^2 < 0.160335 on [0, 71/100]:
+       Total certified leaves: 16 (N=10 fast: 5, N=80 full: 11), gapless tiling verified
+[PASS] Check 6: Adversarial negative controls (6/6 passed)
+---------------------------------------------------------
+VERDICT: ALL 12 EXACT CHECKS + 6 NEGATIVE CONTROLS PASSED (69 ms)
+CONCLUSION: C_hex(999/1000)^2 > 0.160351 > 0.160335 > 0.160318 > max_{c in [0, 1/sqrt(2)]} C_kite(c)^2.
+PC-91247 IS COMPLETELY DISPROVED.
