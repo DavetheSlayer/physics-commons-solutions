@@ -1,0 +1,19 @@
+PC-91230 Exact Rational & Dyadic-Interval Certificate Verifier
+==============================================
+Theorem 1 (Berwald separable & affine-midpoint bounds): PASS
+  Separable (A/V)^2 <= 27/80, D^2 < 81/20; mirror-symmetric (A/V)^2 <= 9/40, D^2 <= 27/10
+  Exact witnesses: sq_pyramid (A/V)^2=27/80, octahedron (A/V)^2=9/40, tetrahedron (A/V)^2=9/20
+Theorem 4 (Exact enclosure & infinite-dimensional concave-roof rigidity of K_0): PASS
+  t_0 in [0.9315663321014221, 0.9315663321014222]
+  B^2 in [3.6697804557139225, 3.6697804557139226]
+  B   in [1.9156671046175853, 1.9156671046175854]
+  I_top(q) = (1-q)^2 * (c0 + c1*q) with c0 in [-1.4465662102, -1.4465662101], c0+c1 in [-2.7216810911, -2.7216810910]
+  I_bot(q) < -7/10 on all of [0, 1] (64 cells)
+Theorem 2 (Complete resolution of all cones over 2D convex bases): PASS
+  Exact bound 21/4 - sqrt(3) in [3.517949192431, 3.517949192432] < 11/3 < B^2
+  Certified on 64 contiguous dyadic cells covering [6*sqrt(3), 12] plus closed-form [12, 4*pi]
+Theorem 3 (Sharp moment-projection bounds for all bodies of revolution): PASS
+  4 <= r_max^2 <= 20/3, 1/sqrt(12) <= A(e3)/V <= sqrt(27/80), 1/pi <= A(w)/V <= sqrt(9/40)
+Adversarial negative controls: 8/8 PASS
+==============================================
+ALL CHECKS PASSED: 286 exact checks + 8 adversarial negative controls.
