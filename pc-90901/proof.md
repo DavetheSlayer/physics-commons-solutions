@@ -1,8 +1,8 @@
-# Partial Progress on PC-90901: Exact Spectral, Thermodynamic, and Dyadic-Shell Obstructions to Quadratic Landauer Convergence in Locally Interacting $n$-Qubit Thermal Baths
+# Partial Progress on PC-90901: Exact Spectral, Thermodynamic, and Max-Cooling Dyadic-Shell Obstructions to Quadratic Landauer Convergence in Locally Interacting $n$-Qubit Thermal Baths
 
 **Problem:** Physics Commons **PC-90901** ([Issue #7733](https://github.com/OpenRSI-Foundation/physics-commons/issues/7733)) -- *Can a locally interacting $n$-qubit thermal bath achieve quadratic convergence to the Landauer bound?*
 
-**Status:** **Partial progress** (six unconditional theorems plus an Exact Conditional Reduction Theorem, backed by 18 exact rational/integer positive certificates and 12 adversarial negative controls verified in pure Python 3 standard-library arithmetic with zero floating-point checks). We do not claim a full affirmative construction or a full universal disproof of the open translation-invariant $(D, k, r, J)$-local problem; instead, we prove sharp unconditional obstructions ruling out broad classes of local baths (all clustering / finite-correlation-length phases, all 1D periodic Ising baths at every fixed $\beta > 0$, all continuous critical points with $o(n^2)$ heat capacity, and all bimodal / two-level first-order baths under max-cooling), construct an explicit purely rational unrestricted bath achieving $\Sigma_n \le 20/n^2$ at $q_n = \frac{1}{2}n^{-3}$, and prove an exact necessary-and-sufficient dyadic-shell criterion isolating the remaining open problem.
+**Status:** **Partial progress**, revised in Revision 2 (2026-12-28; point-by-point record in [REVISIONS.md](REVISIONS.md)). The package has five theorems and one max-cooling criterion (Proposition 6), checked by 23 exact rational/integer positive certificates and 15 negative controls in pure Python 3 standard-library arithmetic (no floating point in any check). We do not claim a construction or a disproof for the open translation-invariant $(D, k, r, J)$-local problem. Two kinds of results should be kept apart. (a) Results for **every** joint unitary: the heat-capacity bound of Theorem 2, which rules out clustering (summable-correlation) phases and the 1D periodic Ising ring at every fixed $\beta > 0$, and the necessary condition $\sup_\gamma \mathcal{C}_n(\gamma) = \Omega(n^2)$ of Proposition 6(2). (b) Results for the **max-cooling unitary only**: the dyadic-shell bound of Theorem 3 with its energy-window corollaries, and the criterion of Proposition 6(1). PC-90901 allows any unitary with $q_n \le \frac{1}{2} n^{-3}$, and max-cooling is not always optimal under that constraint (negative control **N13**), so the results in (b) do not reduce or isolate the open problem. Theorem 4 is an explicit non-local rational bath with $\Sigma_{\mathrm{MC}}(n) = (20 + o(1))/n^2$ and $\Sigma_{\mathrm{MC}}(n) \le 22/n^2$ for every $n \ge 4$ at $q_n = \frac{1}{2} n^{-3}$; it is a rational variant of the construction of Lipka-Bartosik and Perarnau-Llobet (arXiv:2411.00944), who already obtain the smaller leading constant $2\pi^2$ with max-cooling.
 
 ---
 
@@ -82,7 +82,7 @@ $$q_{\min} D_{\mathrm{KL}}(\hat{b} \| p) \le \frac{1}{2 n^3}\left(\frac{2 \beta 
    *Consequently, if the connected-correlation susceptibility $\chi(\gamma) := J^{-2} \sum_{z \in \Lambda_L} |\operatorname{Cov}_{\tau_{\mathsf{B}}(\gamma)}(h, T_z(h))|$ satisfies $\chi(\gamma) \le \chi_{\max} < \infty$ uniformly in $L$ for $\gamma \in [\beta^*, \beta]$, then EVERY joint unitary achieving $q_n \le \frac{1}{2} n^{-3}$ obeys*
    $$\Sigma_n(U) \ge \frac{k \bigl(\ln 2 - h_2(q_n)\bigr)^2}{2 \beta^2 \chi_{\max} J^2 \, n} = \Omega\!\left(\frac{1}{n}\right).$$
 
-3. **(Unconditional 1D periodic Ising obstruction from first principles)** *For the 1D periodic Ising ring $H_n = -J \sum_{i=1}^n \sigma_i^z \sigma_{i+1}^z$ ($D=1, k=1, r=1$, even $n \ge 4$) at any fixed $\beta > 0$, with $u = e^{-2\gamma J} \in (0, 1]$, the exact shifted partition function and energy variance are*
+3. **(1D periodic Ising obstruction via the exact transfer matrix)** *For the 1D periodic Ising ring $H_n = -J \sum_{i=1}^n \sigma_i^z \sigma_{i+1}^z$ ($D=1, k=1, r=1$, even $n \ge 4$) at any fixed $\beta > 0$, with $u = e^{-2\gamma J} \in (0, 1]$, the exact shifted partition function and energy variance are*
    $$Z_n^{\mathrm{shift}}(u) = (1+u)^n + (1-u)^n, \qquad V_n(\gamma) = 4 J^2 \left[\frac{u (u Z_n^{\mathrm{shift}\prime})'}{Z_n^{\mathrm{shift}}} - \left(\frac{u Z_n^{\mathrm{shift}\prime}}{Z_n^{\mathrm{shift}}}\right)^2\right] = n J^2 \operatorname{sech}^2(\gamma J) + O\bigl(n^2 J^2 \tanh^{n-2}(\gamma J)\bigr) \le 2 n J^2$$
    *for all $\gamma > 0$ and all sufficiently large $n$ (and $V_n(\gamma) \le \frac{3}{2} n J^2$ at $u = 1/3$ for $n = 4, 6, 8$). Hence the 1D periodic Ising bath obeys $\Sigma_n(U) = \Omega(1/n)$ at every fixed $\beta > 0$ under EVERY joint unitary.*
 
@@ -104,7 +104,9 @@ Finally, $\Sigma(U) = \beta Q + \Delta S_{\mathsf{S}} \ge 0$ implies $\beta Q \g
 
 ---
 
-## 4. Theorem 3: Exact Dyadic-Shell Hellinger Obstruction (Unifying Gaussian Concentration and Bimodal First-Order Barriers)
+## 4. Theorem 3: Exact Dyadic-Shell Hellinger Bound for Max-Cooling (Interval, Energy-Window and Bimodal Corollaries)
+
+**Scope (Revision 2).** Every statement in this section concerns the max-cooling unitary $U_{\mathrm{MC}}$ only. PC-90901 allows any joint unitary with $q_n \le \frac{1}{2} n^{-3}$, and max-cooling need not minimise $\Sigma$ under that constraint: negative control **N13** gives an $n = 2$ bath and a permutation $U'$ with $q(U') = 21/341 \le 1/16$ and $\Sigma(U') < \Sigma_{\mathrm{MC}}$. The lower bounds below are therefore obstructions for max-cooling, not for PC-90901 itself.
 
 **Theorem 3.** *For ANY $n$-qubit bath with sorted Gibbs probabilities $p_0 \ge p_1 \ge \dots \ge p_{2^n - 1} > 0$, define the $n+1$ dyadic shells $\mathcal{I}_0 = \{0\}$, $\mathcal{I}_i = \{2^{i-1}, \dots, 2^i - 1\}$ ($1 \le i \le n$), the dyadic shell distribution*
 $$P_0 := p_0, \qquad P_i := \sum_{m = 2^{i-1}}^{2^i - 1} p_m \quad (1 \le i \le n), \qquad P_n = q_{\min},$$
@@ -114,13 +116,24 @@ $$S(P)_0 = S(P)_1 := \frac{P_0}{2(1 - P_n)}, \qquad S(P)_i := \frac{P_{i-1}}{1 -
 1. **(Exact dyadic-shell data-processing and Hellinger lower bound)**
    $$\Sigma_{\mathrm{MC}} \ge (1 - P_n) D_{\mathrm{KL}}\bigl(S(P) \,\big\|\, P\bigr) \ge \sum_{i=2}^n \bigl(\sqrt{P_{i-1}} - \sqrt{P_i}\bigr)^2 - P_n^2.$$
 
-2. **(Corollary 3a -- Interval-concentration / Gaussian barrier)** *For ANY interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a \ge 1$ with total shell mass $M = \sum_{i=a}^b P_i$ and boundary floor $\min(P_a, P_b) \le \delta$,*
-   $$\Sigma_{\mathrm{MC}} \ge \frac{1}{W} \left(\sqrt{\frac{M}{W+1}} - \sqrt{\delta}\right)_+^2 - P_n^2.$$
-   *In particular, any bath whose Gibbs distribution concentrates $M = \Omega(1)$ mass inside $W = O(\sqrt{n})$ dyadic shells with boundary $\delta = o(1/\sqrt{n})$ (such as Gaussian-concentrated local Gibbs states, Kuwahara and Saito 2020) satisfies $\Sigma_{\mathrm{MC}} = \Omega(1/n)$.*
+2. **(Corollary 3a -- interval bound and energy concentration)**
+   - (i) *For any interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a \ge 1$ with total shell mass $M = \sum_{i=a}^b P_i$ and boundary floor $\min(P_a, P_b) \le \delta$,*
+     $$\Sigma_{\mathrm{MC}} \ge \frac{1}{W} \left(\sqrt{\frac{M}{W+1}} - \sqrt{\delta}\right)_+^2 - P_n^2.$$
+   - (ii) *(Proved from energy concentration; Revision 2.) Let $\tau_{\mathsf{B}} = e^{-\beta H_{\mathsf{B}}}/Z$ with $\beta > 0$ and suppose $\tau_{\mathsf{B}}(|H_{\mathsf{B}} - \bar{E}| > \Delta) \le \varepsilon$ for some $\bar{E}$, $\Delta \ge 0$ and $\varepsilon \in (0, 1/4]$ (the Gibbs weight of eigenstates with $|E_m - \bar{E}| > \Delta$). Put $W_0 := 1 + (2\beta\Delta + \ln(2/\varepsilon))/\ln 2$. Then for every integer $K \ge 1$ with $n \ge W_0 + 2K + 1$,*
+     $$\Sigma_{\mathrm{MC}} \ge \frac{1}{W_0 + K}\left(\sqrt{\frac{1 - 2\varepsilon}{W_0 + K + 1}} - \sqrt{\frac{2\varepsilon}{K}}\right)_+^2 - P_n^2.$$
+   - (iii) *(Temperature range.) If $V(\beta) = \operatorname{Var}_{\tau_{\mathsf{B}}}(H_{\mathsf{B}}) \le v\, n$ at the given $\beta$, then Chebyshev's inequality gives (ii) with $\bar{E} = E(\beta)$, $\Delta = \sqrt{32 v n}$, $\varepsilon = 1/32$. Taking $K = \lceil W_0 \rceil$, for every $n \ge 3 W_0 + 3$,*
+     $$\Sigma_{\mathrm{MC}} \ge \frac{19 - 4\sqrt{15}}{192\, W_0^2} - P_n^2 \ge \frac{0.018}{W_0^2} - P_n^2, \qquad W_0 = 1 + \frac{2\beta\sqrt{32 v n} + \ln 64}{\ln 2},$$
+     *so $\Sigma_{\mathrm{MC}} = \Omega(1/(\beta^2 v n))$.* No restriction on $\beta$ is used beyond $V(\beta) \le v n$. For translation-invariant local baths, $V(\beta) \le v n$ is the summable-correlation hypothesis of Theorem 2(2), under which Theorem 2(2) already gives $\Sigma_n(U) = \Omega(1/n)$ for every unitary, so (iii) is not a new obstruction for such baths. Gaussian concentration bounds (Kuwahara and Saito 2020 prove one for Gibbs states above a model-dependent threshold temperature) would make $\varepsilon$ exponentially small in $\Delta^2/n$; we do not use them.
 
-3. **(Corollary 3b -- Exact Bimodal / First-Order-Transition Obstruction)** *If a bath has two disjoint intervals $[a_1, b_1], [a_2, b_2] \subseteq \{1, \dots, n\}$ of widths $W_1, W_2 = O(\sqrt{n})$ holding masses $M_1, M_2 = \Omega(1)$ separated by a valley $\delta = o(1/\sqrt{n})$, then even if the inter-peak energy separation is $\Delta E = \Theta(n)$ (yielding maximal heat capacity $\mathcal{C} = \Theta(n^2)$), EACH peak independently contributes $\Omega(1/n)$ to $\sum_{i=2}^n (\sqrt{P_{i-1}} - \sqrt{P_i})^2$, forcing $\Sigma_{\mathrm{MC}} = \Omega(1/n)$.*
+3. **(Corollary 3b -- two energy windows; narrowed in Revision 2)** *Suppose two disjoint energy windows $[E_j - \Delta, E_j + \Delta]$ ($j = 1, 2$) carry Gibbs masses $\mu_1, \mu_2$, the Gibbs mass outside both windows is at most $\varepsilon$, and $\varepsilon < \mu := \min(\mu_1, \mu_2)$. With $W_0$ as in Corollary 3a(ii), for every integer $K \ge 1$ with $n \ge 2W_0 + 3K + 1$,*
+   $$\Sigma_{\mathrm{MC}} \ge \frac{1}{2W_0 + 2K}\left(\sqrt{\frac{\mu - \varepsilon}{2W_0 + 2K + 1}} - \sqrt{\frac{3\varepsilon}{K}}\right)_+^2 - P_n^2.$$
+   *In particular, if $\Delta = O(\sqrt{n})$, $\mu \ge \mu_* > 0$ and $\varepsilon \le \mu_*/100$, then $\Sigma_{\mathrm{MC}} = \Omega(1/n)$, even though such a bath can have heat capacity $\mathcal{C} = \Theta(n^2)$ when $|E_1 - E_2| = \Theta(n)$.* This replaces Revision 1's claim about "all bimodal first-order baths". We do not prove the two-window hypothesis (with $\Delta = O(\sqrt{n})$ and small $\varepsilon$) for any translation-invariant local Hamiltonian at a first-order transition, and even where it holds the conclusion concerns max-cooling only. The explicit $n = 32$ bimodal shell profile of **P09** is a non-local example.
 
 4. **(Corollary 3c -- Exact Two-Level Maximal-Heat-Capacity Obstruction)** *For the two-level spectrum ($\Omega_0 = 1$, $\Omega_1 = 2^n - 1$): (a) at maximal heat capacity ($P_0 = P_1 = 1/2$, $\mathcal{C} = \frac{1}{4}\beta^2 E_1^2 \sim \frac{\ln^2 2}{4} n^2$), one has $q_{\min} = \frac{2^{n-1}}{2(2^n - 1)} > \frac{1}{4}$, violating $q_n \le \frac{1}{2} n^{-3}$ for all $n \ge 2$; (b) enforcing $q_{\min} = \frac{1}{2} n^{-3}$ forces $P_0 = 1 - \frac{2^n - 1}{2^n} n^{-3}$ and $\beta E_1 = n \ln 2 + 3 \ln n + O(1)$, whence $\Sigma_{\mathrm{MC}} > \frac{\ln 2}{4} n \to +\infty$.*
+
+5. **(Lemma 3d -- state counting; Revision 2)** *Let $\tau_{\mathsf{B}} = e^{-\beta H_{\mathsf{B}}}/Z$ with $\beta > 0$ on $d = 2^n$ states, with ranks $m = 0, \dots, d-1$ ordered by non-decreasing energy (so $p_m$ is non-increasing). For a window $\mathcal{W} = \{m : |E_m - E_c| \le \Delta\}$ and any $\eta \in (0, 1]$ there are shells $1 \le a_0 \le b_0 \le n$ with*
+   $$b_0 - a_0 \le 1 + \frac{2\beta\Delta + \ln(2/\eta)}{\ln 2}$$
+   *such that the states of $\mathcal{W}$ whose rank lies outside $\mathcal{I}_{a_0} \cup \dots \cup \mathcal{I}_{b_0}$ have total Gibbs probability at most $\eta$.*
 
 ### Proof of Theorem 3
 
@@ -133,26 +146,37 @@ $$\sum_{i=0}^n x_i \ln\frac{x_i}{y_i} \ge \sum_{i=0}^n (\sqrt{x_i} - \sqrt{y_i})
 Meanwhile, $(1 - P_n) D_{\mathrm{KL}}(S(P) \| P) = \sum_{i=0}^n x_i \ln(x_i/y_i) - (1 - P_n)\ln(1 - P_n)$. For $t \in [0, 1/2]$, $-(1 - t)\ln(1 - t) = (1 - t)(t + t^2/2 + \dots) = t - t^2/2 - t^3/6 - \dots \ge t - t^2$. Adding the two bounds cancels $-P_n$ and $+P_n$ identically:
 $$\Sigma_{\mathrm{MC}} \ge (1 - P_n) D_{\mathrm{KL}}\bigl(S(P) \,\big\|\, P\bigr) \ge \sum_{i=0}^n (\sqrt{x_i} - \sqrt{y_i})^2 - P_n^2 \ge \sum_{i=2}^n \bigl(\sqrt{P_{i-1}} - \sqrt{P_i}\bigr)^2 - P_n^2.$$
 
-**Parts 2 & 3.** On any interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a$, let $m \in [a, b]$ maximize $P_m$, so $P_m \ge M/(W+1)$ and $\sqrt{P_m} \ge \sqrt{M/(W+1)}$. Assuming without loss of generality $P_b \le \delta$ (if $P_a \le \delta$ reverse the direction), Cauchy-Schwarz gives
+**Corollary 3a(i).** On any interval $[a, b] \subseteq \{1, \dots, n\}$ of width $W = b - a$, let $m \in [a, b]$ maximize $P_m$, so $P_m \ge M/(W+1)$ and $\sqrt{P_m} \ge \sqrt{M/(W+1)}$. Assuming without loss of generality $P_b \le \delta$ (if $P_a \le \delta$ reverse the direction), Cauchy-Schwarz gives
 $$\sum_{i=a+1}^b (\sqrt{P_{i-1}} - \sqrt{P_i})^2 \ge \sum_{i=m+1}^b (\sqrt{P_{i-1}} - \sqrt{P_i})^2 \ge \frac{(\sqrt{P_m} - \sqrt{P_b})^2}{b - m} \ge \frac{\bigl(\sqrt{M/(W+1)} - \sqrt{\delta}\bigr)_+^2}{W}.$$
-For disjoint intervals $[a_1, b_1], [a_2, b_2]$, the sums over $(a_1, b_1]$ and $(a_2, b_2]$ are disjoint subsets of $\{2, \dots, n\}$ and add directly.
+The right-hand side of (i) decreases in $W$ and $\delta$ and increases in $M$, so upper bounds on $W, \delta$ and lower bounds on $M$ may be substituted.
 
-**Part 4.** Direct evaluation of $q_{\min} = \frac{2^{n-1}}{2^n - 1} P_1$ gives $q_{\min} = \frac{2^{n-2}}{2^n - 1} > \frac{1}{4}$ when $P_1 = 1/2$. When $q_{\min} = \frac{1}{2} n^{-3}$, $P_1 = \frac{2^n - 1}{2^n} n^{-3}$, $P_0 = 1 - P_1$, and max-cooling transfers weight $\Delta R_1 = \frac{P_0}{2} - \frac{P_1}{2(2^n - 1)} = \frac{1}{2} - O(n^{-3})$ across the gap $\beta E_1 = \ln\bigl((2^n - 1) P_0 / P_1\bigr) = n \ln 2 + 3 \ln n + O(1)$, yielding $\Sigma_{\mathrm{MC}} = \Delta R_1 \beta E_1 + h_2(q_{\min}) - \ln 2 > \frac{\ln 2}{4} n$ for all $n \ge 4$. $\square$
+**Lemma 3d.** Let $r_2 := \#\{m : E_m \le E_c + \Delta\}$; these are the ranks $0, \dots, r_2 - 1$. Each of them has $p_m \ge e^{-\beta(E_c + \Delta)}/Z$, so $r_2 \le Z e^{\beta(E_c + \Delta)}$. Each state of $\mathcal{W}$ has $p_m \le e^{-\beta(E_c - \Delta)}/Z$. Put $R := \max\bigl(1, \lfloor \eta Z e^{\beta(E_c - \Delta)} \rfloor\bigr)$. The states of $\mathcal{W}$ with rank $< R$ have total probability at most $R e^{-\beta(E_c - \Delta)}/Z \le \eta$ (if $R = 1$ because $\eta Z e^{\beta(E_c - \Delta)} < 1$, the single state of rank $0$ has probability $< \eta$). Let $a_0 := \lfloor \log_2 R \rfloor + 1 \ge 1$, so every rank in shells below $a_0$ is $< 2^{a_0 - 1} \le R$, and $b_0 := \max(a_0, \lfloor \log_2 (r_2 - 1) \rfloor + 1)$ (or $b_0 := a_0$ if $r_2 \le 1$), so every rank in shells above $b_0$ is $\ge r_2$ and lies outside $\mathcal{W}$; $b_0 \le n$ because $r_2 \le 2^n$. Hence the states of $\mathcal{W}$ outside shells $a_0, \dots, b_0$ carry probability at most $\eta$. If $b_0 > a_0$, then $b_0 - a_0 \le \log_2(r_2/R) + 1$. If $\eta Z e^{\beta(E_c - \Delta)} \ge 1$, then $R \ge \eta Z e^{\beta(E_c - \Delta)}/2$ and $r_2/R \le 2 e^{2\beta\Delta}/\eta$; otherwise $R = 1$ and $r_2/R = r_2 \le Z e^{\beta(E_c + \Delta)} < e^{2\beta\Delta}/\eta$. In both cases $b_0 - a_0 \le 1 + (2\beta\Delta + \ln(2/\eta))/\ln 2$.
 
-*(Certified in verify_certificate.py: **P07, P08, P09, P10**, and negative controls **N03, N06, N07**.)*
+**Corollary 3a(ii).** Apply Lemma 3d to $\mathcal{W} = \{|E_m - \bar{E}| \le \Delta\}$ with $\eta = \varepsilon$. The band $\mathcal{B} = \{a_0, \dots, b_0\}$ has $b_0 - a_0 \le W_0$ and shell mass at least $\tau(\mathcal{W}) - \varepsilon \ge 1 - 2\varepsilon$, so the shells outside $\mathcal{B}$ carry total mass at most $2\varepsilon$. The numbers of shells in $\{1, \dots, n\}$ below and above $\mathcal{B}$ add up to $n - (b_0 - a_0 + 1) \ge n - W_0 - 1 \ge 2K$, so one side has at least $K$ shells. Among the $K$ shells adjacent to $\mathcal{B}$ on that side, some shell $s$ has $P_s \le 2\varepsilon/K$ (pigeonhole). The interval from $s$ to the far end of $\mathcal{B}$ has width at most $W_0 + K$, mass at least $1 - 2\varepsilon$ and an endpoint with $P_s \le 2\varepsilon/K$; Corollary 3a(i) gives the bound.
+
+**Corollary 3a(iii).** Chebyshev gives $\tau(|H - E(\beta)| > \Delta) \le V/\Delta^2 \le 1/32$. With $K = \lceil W_0 \rceil$ and $W_0 \ge 7$: $W_0 + K \le 3W_0$, $W_0 + K + 1 \le 4W_0$, $2\varepsilon/K \le 1/(16 W_0)$, so the bracket in (ii) is at least $(\sqrt{15}/8 - 1/4)/\sqrt{W_0} = (\sqrt{15} - 2)/(8\sqrt{W_0})$, whose square is $(19 - 4\sqrt{15})/(64 W_0)$; dividing by $W_0 + K \le 3 W_0$ gives the stated constant. The room condition $n \ge W_0 + 2K + 1$ holds when $n \ge 3W_0 + 3$.
+
+**Corollary 3b.** Apply Lemma 3d to both windows with $\eta = \varepsilon$, obtaining bands $\mathcal{B}_j = \{a_j, \dots, b_j\}$, $a_1 \le a_2$. A state lies outside $\mathcal{B}_1 \cup \mathcal{B}_2$ only if it is outside both windows (mass $\le \varepsilon$) or lies in window $j$ but outside $\mathcal{B}_j$ (mass $\le \varepsilon$ each), so the shells outside $\mathcal{B}_1 \cup \mathcal{B}_2$ carry mass at most $3\varepsilon$. If at least $K$ shells lie strictly between $b_1$ and $a_2$, pick among the first $K$ of them a shell $s$ with $P_s \le 3\varepsilon/K$; the interval $[a_1, s]$ has width $\le W_0 + K$ and mass $\ge \mu_1 - \varepsilon$. Otherwise $\mathcal{B}_1 \cup \mathcal{B}_2$ lies in an interval of width $\le 2W_0 + K$ with mass $\ge \mu_1 + \mu_2 - 2\varepsilon$; since $n \ge 2W_0 + 3K + 1$ one side of it has $K$ free shells in $\{1, \dots, n\}$, one of which has $P_s \le 3\varepsilon/K$, giving an interval of width $\le 2W_0 + 2K$. In both cases Corollary 3a(i) applies with $W \le 2W_0 + 2K$, $M \ge \mu - \varepsilon$, $\delta \le 3\varepsilon/K$. For the "in particular": take $K = \lceil W_0 \rceil$; then $2W_0 + 2K + 1 \le 5W_0$ and $3\varepsilon/K \le 0.03\mu/W_0$, so the bracket is at least $(\sqrt{0.198} - \sqrt{0.03})\sqrt{\mu/W_0} > 0.27\sqrt{\mu/W_0}$, which gives $\Sigma_{\mathrm{MC}} \ge 0.014\,\mu/W_0^2 - P_n^2$ with $W_0 = O(\sqrt{n})$, for $n \ge 5W_0 + 4$.
+
+**Corollary 3c.** Direct evaluation of $q_{\min} = \frac{2^{n-1}}{2^n - 1} P_1$ gives $q_{\min} = \frac{2^{n-2}}{2^n - 1} > \frac{1}{4}$ when $P_1 = 1/2$. When $q_{\min} = \frac{1}{2} n^{-3}$, $P_1 = \frac{2^n - 1}{2^n} n^{-3}$, $P_0 = 1 - P_1$, and max-cooling transfers weight $\Delta R_1 = \frac{P_0}{2} - \frac{P_1}{2(2^n - 1)} = \frac{1}{2} - O(n^{-3})$ across the gap $\beta E_1 = \ln\bigl((2^n - 1) P_0 / P_1\bigr) = n \ln 2 + 3 \ln n + O(1)$, yielding $\Sigma_{\mathrm{MC}} = \Delta R_1 \beta E_1 + h_2(q_{\min}) - \ln 2 > \frac{\ln 2}{4} n$ for all $n \ge 4$. $\square$
+
+*(Certified in verify_certificate.py: **P07, P08, P09, P10, P22, P23**, and negative controls **N03, N06, N07, N13, N14**.)*
 
 ---
 
-## 5. Theorem 4: Explicit Purely Rational Dyadic Bath Achieving $q_n = \frac{1}{2}n^{-3}$ and $\Sigma_n \le \frac{20}{n^2}$
+## 5. Theorem 4: Explicit Purely Rational Dyadic Bath with $\Sigma_{\mathrm{MC}}(n) = (20 + o(1))/n^2$ and $\Sigma_{\mathrm{MC}}(n) \le 22/n^2$ at $q_n = \frac{1}{2}n^{-3}$
+
+**Prior work (credit, Revision 2).** This construction is a variant of the one by Lipka-Bartosik and Perarnau-Llobet, arXiv:2411.00944 (Phys. Rev. Lett. **135**, 170404 (2025)). Their Eq. (14) uses the same dyadic degeneracy ladder ($\Omega_0 = 1$, $\Omega_i = 2^{i-1}$), their Eq. (15) gives the shell energies, they use the max-cooling unitary with $q = \frac{1}{2} n^{-\alpha}$, and their Eq. (3), Eq. (16) and Appendix B (Eqs. (B43)-(B46)) give entropy production $2\pi^2/n^2$ to leading order. Their leading constant $2\pi^2 \approx 19.74$ is smaller than our $20$. What Theorem 4 adds is limited: shell weights that are rational polynomials, so that monotonicity and finite-$n$ values can be checked in exact arithmetic, and an explicit bound valid for every $n \ge 4$ (Part 4). Like theirs, this bath is not a translation-invariant local Hamiltonian.
 
 **Theorem 4.** *For every integer $n \ge 4$, consider the $n$-qubit bath ($d = 2^n$) on the dyadic degeneracy ladder $\Omega_0 = 1$, $\Omega_i = 2^{i-1}$ ($1 \le i \le n$) with purely rational shell probabilities:*
 $$P_n := \frac{1}{2 n^3}, \qquad P_0 = P_1 := \frac{1 - P_n}{S_n} \cdot 9(n - 1)^2, \qquad P_i := \frac{1 - P_n}{S_n} (i + 2)^2 (n - i)^2 \quad (1 \le i \le n - 1),$$
 *where $S_n := 9(n-1)^2 + \sum_{i=1}^{n-1} (i+2)^2 (n-i)^2$. Then:*
 1. *(Exact closed form)* $S_n = \dfrac{n^5 + 10 n^4 + 40 n^3 + 200 n^2 - 521 n + 270}{30} \in \mathbb{Z}_{>0}$.
 2. *(Exact monotonicity)* The per-state Gibbs probabilities $\tilde{p}_i := P_i / \Omega_i$ satisfy $\tilde{p}_0 = \tilde{p}_1 > \tilde{p}_2 > \dots > \tilde{p}_n > 0$ for every $n \ge 4$.
-3. *(Exact quadratic convergence)* Under max-cooling, $q_{\min} = P_n = \frac{1}{2} n^{-3}$ and
-   $$\Sigma_{\mathrm{MC}}(n) = \frac{20}{n^2} + O\!\left(\frac{\ln n}{n^3}\right),$$
-   *with $n^2 \Sigma_{\mathrm{MC}}(n) < 20$ certified in exact rational arithmetic for $n = 4, 8, 12, 16, 32, 64$ (reaching $n^2 \Sigma_{\mathrm{MC}}(64) \in [18.348144, 18.348145]$).*
+3. *(Leading constant)* Under max-cooling, $q_{\min} = P_n = \frac{1}{2} n^{-3}$ and
+   $$\frac{20}{n^2} - O\!\left(\frac{\ln n}{n^3}\right) \le \Sigma_{\mathrm{MC}}(n) \le \frac{20}{n^2} + \frac{528 + 121.5 \ln n}{n^3}, \qquad\text{so}\qquad \Sigma_{\mathrm{MC}}(n) = \frac{20 + o(1)}{n^2}.$$
+4. *(Bound for every $n$)* $\Sigma_{\mathrm{MC}}(n) \le 22/n^2$ for every $n \ge 4$.
+5. *(Withdrawn in Revision 2: $\Sigma_n \le 20/n^2$ for all $n$.)* Revision 1 stated $\Sigma_n \le 20/n^2$ in this heading, in the status paragraph and in the issue. That claim is withdrawn. The tail term satisfies $0 \le P_n D_{\mathrm{KL}}(\hat{b} \| p) \le 3 \ln n/(2n^3)$, and exact brackets give $n^3 P_n D_{\mathrm{KL}}(\hat{b} \| p) - \frac{3}{2}\ln n \in [-1.7, -1]$ at $n = 16, 64, 256$ (**P19**; $-1.614\ldots$ at $n = 256$), consistent with the maintainer's expansion $P_n D_{\mathrm{KL}}(\hat{b} \| p) = \frac{3}{2} \ln n/n^3 + O(n^{-3})$ with a positive leading sign; a 60-digit evaluation up to $n = 8192$ shows the remaining term behaving like $20/n^2 - 115.2/n^3$. Together these indicate $n^2 \Sigma_{\mathrm{MC}}(n) > 20$ once $\ln n \gtrsim 78$, as the maintainer pointed out. We do not prove the $n^{-3}$ coefficients; only Parts 3 and 4 are claimed. The finite-range values $n^2 \Sigma_{\mathrm{MC}}(n) < 20$ for $n = 4, 8, 12, 16, 32, 64$ (**P12**, reaching $n^2 \Sigma_{\mathrm{MC}}(64) \in [18.348144, 18.348145]$) remain correct.
 
 ### Proof of Theorem 4
 
@@ -162,11 +186,31 @@ $$P_n := \frac{1}{2 n^3}, \qquad P_0 = P_1 := \frac{1 - P_n}{S_n} \cdot 9(n - 1)
 $$\frac{\tilde{p}_{i+1}}{\tilde{p}_i} = \frac{P_{i+1}}{2 P_i} = \frac{1}{2} \left(\frac{i+3}{i+2}\right)^2 \left(\frac{n-i-1}{n-i}\right)^2 < \frac{1}{2} \left(\frac{4}{3}\right)^2 = \frac{8}{9} < 1.$$
 For $i = n - 1$, $P_{n-1} = \frac{1 - P_n}{S_n} (n+1)^2 > \frac{1}{2 n^3} = P_n$ for all $n \ge 4$ (since $S_n < 2 n^5$), so $\tilde{p}_n / \tilde{p}_{n-1} = P_n / (2 P_{n-1}) < 1/2 < 1$.
 
-**Part 3.** Because $p_m = \tilde{p}_i$ is constant on each dyadic shell $\mathcal{I}_i$, the intra-shell mismatch vanishes identically: $D_{\mathrm{KL}}(\hat{a} \| p) = D_{\mathrm{KL}}(S(P) \| P)$. Meanwhile, $\hat{b}$ is uniform on all $2^n$ states, so $P_n D_{\mathrm{KL}}(\hat{b} \| p) \le P_n \max_i \ln(1/P_i) = \frac{\ln(2 n^3)}{2 n^3} = O(\frac{\ln n}{n^3})$. Writing $f(t) = 30 t^2(1-t)^2$ on $[0, 1]$, we have $P_i = \frac{1}{n} f(i/n) + O(n^{-2})$ and $P_{i-1}/P_i = 1 - \frac{f'(i/n)}{n f(i/n)} + O(n^{-2})$, so the discrete Riemann sum of $P_{i-1} \ln(P_{i-1}/P_i)$ converges to
-$$\frac{1}{2 n^2} \int_0^1 \frac{(f'(t))^2}{f(t)}\,dt = \frac{1}{2 n^2} \int_0^1 120(1 - 2t)^2\,dt = \frac{20}{n^2},$$
-with $O((\ln n)/n^3)$ boundary and discretization corrections. Note also that the dimensionless heat capacity of this bath is $\mathcal{C}_n = \operatorname{Var}_{P}(-\ln \tilde{p}_i) = (\ln 2)^2 n^2 \operatorname{Var}_f(t) + O(n) = \frac{(\ln 2)^2}{28} n^2 + O(n) \approx 0.01716\, n^2 = \Theta(n^2)$. $\square$
+**Part 3 (rewritten in Revision 2).** Because $p$ is constant on each dyadic shell and $\hat{a}$ is constant on each shell ($\hat{a}_m = p_{\lfloor m/2 \rfloor}/(2(1 - P_n))$, and $\lfloor m/2 \rfloor$ runs over shell $i-1$ when $m$ runs over shell $i \ge 2$), the intra-shell term of the chain rule vanishes and $D_{\mathrm{KL}}(\hat{a} \| p) = D_{\mathrm{KL}}(S(P) \| P)$. Also $\hat{b}$ is uniform on all $2^n$ states. By Theorem 1 (Part 3),
+$$\Sigma_{\mathrm{MC}} = (1 - P_n) D_{\mathrm{KL}}(S(P) \| P) + P_n D_{\mathrm{KL}}(\hat{b} \| p).$$
+*Tail.* $D_{\mathrm{KL}}(\hat{b} \| p) \le \max_m \ln(\hat{b}_m/p_m) = \ln(1/(d \tilde{p}_n)) = \ln n^3$, because $\tilde{p}_n$ is the smallest per-state probability (Part 2) and $d \tilde{p}_n = 2 P_n = n^{-3}$. So $0 \le P_n D_{\mathrm{KL}}(\hat{b} \| p) \le 3 \ln n/(2 n^3)$.
 
-*(Certified in verify_certificate.py: **P11, P12, P13, P18**, and negative control **N01**.)*
+*Main term.* Write $x_i := a(\mathcal{I}_i)$ ($x_0 = x_1 = P_0/2$, $x_i = P_{i-1}$ for $i \ge 2$) and $\varphi(x, y) := x \ln(x/y) - x + y = \int_y^x (x - s)/s \, ds \ge 0$, so that
+$$\frac{(x - y)^2}{2 \max(x, y)} \le \varphi(x, y) \le \frac{(x - y)^2}{2 \min(x, y)}.$$
+Since $\sum_i (x_i - P_i) = -P_n$, $(1 - P_n) D_{\mathrm{KL}}(S(P) \| P) = \sum_{i=0}^n \varphi(x_i, P_i) - P_n - (1 - P_n)\ln(1 - P_n)$, and $P_n - P_n^2 \le -(1 - P_n)\ln(1 - P_n) \le P_n$ gives
+$$\sum_{i=0}^n \varphi(x_i, P_i) - P_n^2 \le (1 - P_n) D_{\mathrm{KL}}(S(P) \| P) \le \sum_{i=0}^n \varphi(x_i, P_i).$$
+Let $c := (1 - P_n)/S_n$ and $g(i) := (i+2)^2(n-i)^2$, so $P_i = c\, g(i)$ for $1 \le i \le n-1$. Since $30 S_n - n^5 = 10n^4 + 40n^3 + 200n^2 - 521n + 270 > 0$ for $n \ge 3$, $c < 30/n^5$.
+- $i = 0, 1$: $\varphi \le P_0/4$ each, total $P_0/2 = 9c(n-1)^2/2 < 135/n^3$.
+- $i = n$: $x = P_{n-1} = c(n+1)^2 > y = P_n$, so $\varphi \le x \ln(x/y)$ with $x/y = 2n^3 c (n+1)^2 < 60(n+1)^2/n^2 \le 375/4$; hence $\varphi < 30 \cdot \frac{25}{16} \ln\frac{375}{4} \cdot n^{-3} < 213/n^3$.
+- $2 \le i \le n-1$: with $A = i + 2$, $B = n - i$, $g(i-1) - g(i) = (A - B - 1)(2AB + A - B - 1)$ and $A - B - 1 = 2i + 1 - n$. If $2i + 1 \ge n$, then $\min = g(i) = A^2B^2$ with $(2AB + A - B - 1)/(AB) = 2 + (A - B - 1)/(AB) \le 2 + 1/B$, and $\max = g(i-1) = (A-1)^2(B+1)^2$ with $(2AB + A - B - 1)/((A-1)(B+1)) = 2 - (A - B - 1)/((A-1)(B+1)) \ge 2 - 1/(B+1)$. If $2i + 1 < n$, then $\min = g(i-1)$ with ratio $2 + (B + 1 - A)/((A-1)(B+1)) \le 2 + 1/(A-1)$, and $\max = g(i)$ with ratio $2 - (B + 1 - A)/(AB) \ge 2 - 2/A$. With $m_i := n - i$ if $2i + 1 \ge n$ and $m_i := i + 1$ otherwise, this gives
+  $$\frac{c}{2}(2i + 1 - n)^2 \Bigl(4 - \frac{8}{m_i}\Bigr) \le \varphi(x_i, P_i) \le \frac{c}{2}(2i + 1 - n)^2 \Bigl(2 + \frac{1}{m_i}\Bigr)^2$$
+  (checked exactly for $4 \le n \le 120$ in **P20(b)**). Each value of $m_i \ge 1$ occurs at most twice, $\sum_{i=0}^{n-1}(2i + 1 - n)^2 = (n^3 - n)/3$, $|2i + 1 - n| \le n$, $H_n \le 1 + \ln n$ and $\sum_m m^{-2} < 2$. Summing,
+  $$\sum_{i=2}^{n-1} \varphi(x_i, P_i) \le \frac{2c(n^3 - n)}{3} + c\, n^2 (4H_n + 2) < \frac{20}{n^2} + \frac{180 + 120 \ln n}{n^3},$$
+  $$\sum_{i=2}^{n-1} \varphi(x_i, P_i) \ge 2c\Bigl[\frac{n^3 - n}{3} - (n-1)^2 - (n-3)^2\Bigr] - 8 c\, n^2 H_n = \frac{20}{n^2} - O\!\left(\frac{\ln n}{n^3}\right),$$
+  the last step because $c\, n^5 = 30 + O(1/n)$.
+
+Adding the pieces, $\Sigma_{\mathrm{MC}}(n) \le 20/n^2 + (135 + 213 + 180 + 120 \ln n + 1.5 \ln n)/n^3 = 20/n^2 + (528 + 121.5 \ln n)/n^3$, and dropping the nonnegative terms $i = 0, 1, n$ and the tail, $\Sigma_{\mathrm{MC}}(n) \ge 20/n^2 - O(\ln n/n^3)$. Hence $n^2 \Sigma_{\mathrm{MC}}(n) \to 20$.
+
+**Part 4.** For $n \ge 700$, $(528 + 121.5 \ln n)/n$ is decreasing and is below $1.9$ at $n = 700$, so $n^2 \Sigma_{\mathrm{MC}}(n) < 21.9$. For $4 \le n \le 699$, the verifier evaluates the upper bound $U(n)$ of Part 3 term by term (the exact interior sum of $(x_i - P_i)^2/(2\min(x_i, P_i))$ rounded up, $P_0/2$, the $i = n$ term $x \ln(x/y) - x + y$ and $3 \ln n/(2n^3)$ with upper ends of exact logarithm brackets) and checks $n^2 U(n) \le 22$ exactly; the maximum is $n^2 U(67) \approx 21.84$ (**P20(a)**).
+
+*Heat capacity.* The dimensionless heat capacity of this bath is $\mathcal{C}_n = \operatorname{Var}_{P}(-\ln \tilde{p}_i) = (\ln 2)^2 n^2 \operatorname{Var}_f(t) + O(n)$ with $f(t) = 30t^2(1-t)^2$, i.e. $\mathcal{C}_n = \frac{(\ln 2)^2}{28} n^2 + O(n) \approx 0.01716\, n^2 = \Theta(n^2)$ (certified at $n = 8, 16, 32$ in **P18**). $\square$
+
+*(Certified in verify_certificate.py: **P11, P12, P13, P18, P19, P20, P21**, and negative controls **N01, N14, N15**.)*
 
 ---
 
@@ -186,31 +230,33 @@ with $O((\ln n)/n^3)$ boundary and discretization corrections. Note also that th
 
 ---
 
-## 7. Theorem 6: Exact Conditional Reduction Theorem for PC-90901
+## 7. Proposition 6: Max-Cooling Dyadic-Shell Criterion (Revision 1's "Exact Conditional Reduction Theorem", narrowed)
 
-**Theorem 6 (Exact Conditional Reduction Theorem).** *Let $H_{\mathsf{B}}^{(L_m)} = \sum_{x \in \Lambda_{L_m}} T_x(h)$ be any translation-invariant $(D, k, r, J)$-local bath sequence ($\|h\| \le J$, $L_m \to \infty$, $n_m = k L_m^D$) at fixed $\beta > 0$ achieving $q_{\min}(n_m) \le \frac{1}{2} n_m^{-3}$.*
+**Scope change (Revision 2).** Revision 1 presented this result as an "Exact Conditional Reduction Theorem" that isolates the remaining open problem. That claim is withdrawn. Part 1 is an exact criterion for the max-cooling unitary only. PC-90901 allows any unitary with $q_n \le \frac{1}{2} n^{-3}$, and we have not proved that restricting to max-cooling loses nothing at order $n^{-2}$. Theorem 1(2) shows that max-cooling is optimal only among unitaries with $q = q_{\min}$, and negative control **N13** gives an $n = 2$ bath where a permutation with $q_{\min} < q' = 21/341 \le 1/16$ has $\Sigma(U') < \Sigma_{\mathrm{MC}}$. So failure of Condition I or II below does not exclude a solution of PC-90901. Theorem 3's obstruction has the same max-cooling scope.
 
-1. **(Exact necessary and sufficient criterion for max-cooling)** *By Theorem 1 (Parts 3-4) and the exact chain rule of KL divergence on the dyadic shell partition $\{\mathcal{I}_0, \dots, \mathcal{I}_{n_m}\}$,*
+**Proposition 6.** *Let $H_{\mathsf{B}}^{(L_m)} = \sum_{x \in \Lambda_{L_m}} T_x(h)$ be any translation-invariant $(D, k, r, J)$-local bath sequence ($\|h\| \le J$, $L_m \to \infty$, $n_m = k L_m^D$) at fixed $\beta > 0$ achieving $q_{\min}(n_m) \le \frac{1}{2} n_m^{-3}$.*
+
+1. **(Exact criterion for max-cooling only)** *By Theorem 1 (Parts 3-4) and the exact chain rule of KL divergence on the dyadic shell partition $\{\mathcal{I}_0, \dots, \mathcal{I}_{n_m}\}$,*
    $$(1 - q_{\min}) \left[D_{\mathrm{KL}}\bigl(S(P^{(m)}) \,\big\|\, P^{(m)}\bigr) + \sum_{i=0}^{n_m} S(P^{(m)})_i \, D_{\mathrm{KL}}\bigl(\hat{a}^{(m)}(\cdot \mid \mathcal{I}_i) \,\big\|\, p^{(m)}(\cdot \mid \mathcal{I}_i)\bigr)\right] \le \Sigma_{\mathrm{MC}}(n_m) \le \text{LHS} + \left(\frac{\beta J}{k} + \frac{\ln 2}{2}\right)\frac{1}{n_m^2}.$$
-   *Therefore, $\Sigma_{\mathrm{MC}}(n_m) = O(1/n_m^2)$ holds **if and only if** both:*
-   - **(Condition I -- Macroscopic Dyadic-Shell Smoothness):** $D_{\mathrm{KL}}(S(P^{(m)}) \| P^{(m)}) = O(1/n_m^2)$ (which by Theorem 3 requires $\sum_{i=2}^{n_m} (\sqrt{P^{(m)}_{i-1}} - \sqrt{P^{(m)}_i})^2 = O(1/n_m^2)$, ruling out both $O(\sqrt{n_m})$-wide Gaussian concentration and $O(\sqrt{n_m})$-peaked bimodal first-order transitions); **and**
+   *Therefore $\Sigma_{\mathrm{MC}}(n_m) = O(1/n_m^2)$ for the max-cooling unitary holds **if and only if** both:*
+   - **(Condition I -- Macroscopic Dyadic-Shell Smoothness):** $D_{\mathrm{KL}}(S(P^{(m)}) \| P^{(m)}) = O(1/n_m^2)$ (which by Theorem 3 requires $\sum_{i=2}^{n_m} (\sqrt{P^{(m)}_{i-1}} - \sqrt{P^{(m)}_i})^2 = O(1/n_m^2)$, and so fails under the energy-window hypotheses of Corollaries 3a(ii) and 3b); **and**
    - **(Condition II -- Intra-Shell Alignment):** $\sum_{i=0}^{n_m} S(P^{(m)})_i \, D_{\mathrm{KL}}(\hat{a}^{(m)}(\cdot \mid \mathcal{I}_i) \| p^{(m)}(\cdot \mid \mathcal{I}_i)) = O(1/n_m^2)$.
 
-2. **(Universal necessary condition for ALL joint unitaries)** *If ANY sequence of joint unitaries $U_{L_m}$ (not restricted to max-cooling) achieves $q_{n_m} \le \frac{1}{2} n_m^{-3}$ and $\Sigma_{n_m}(U_{L_m}) \le C / n_m^2$, then by Theorem 2,*
+2. **(Necessary condition for ALL joint unitaries, from Theorem 2)** *If ANY sequence of joint unitaries $U_{L_m}$ (not restricted to max-cooling) achieves $q_{n_m} \le \frac{1}{2} n_m^{-3}$ and $\Sigma_{n_m}(U_{L_m}) \le C / n_m^2$, then by Theorem 2,*
    $$\sup_{\gamma \in [\beta_m^*, \beta]} \mathcal{C}_{n_m}(\gamma) \ge \frac{\bigl(\ln 2 - h_2(q_{n_m})\bigr)^2}{2 C} n_m^2 = \Omega(n_m^2).$$
-   *In particular, any affirmative solution to PC-90901 must simultaneously exhibit $\Omega(n^2)$ heat capacity (ruling out all finite-correlation-length phases, all 1D periodic Ising baths, and all continuous critical points with $o(n^2)$ specific-heat divergence, such as 2D and 3D Ising criticality where $\alpha < 1$) while avoiding $O(\sqrt{n})$-peaked bimodal phase coexistence under max-cooling.*
+   *In particular, any affirmative solution to PC-90901 must exhibit $\Omega(n^2)$ heat capacity somewhere on $[\beta_m^*, \beta]$. This excludes summable-correlation (finite-correlation-length) phases on that interval and the 1D periodic Ising ring. It also excludes critical points whose finite-size heat capacity is $o(n^2)$ on $[\beta_m^*, \beta]$; this is expected for 2D and 3D Ising criticality ($\alpha < 1$), but we do not prove those finite-size bounds here.*
 
-### Proof of Theorem 6
+### Proof of Proposition 6
 
 Part 1 follows directly from Theorem 1 (Parts 3 and 4) together with the exact chain rule of KL divergence: for any partition $\{\mathcal{I}_i\}$, $D_{\mathrm{KL}}(\hat{a} \| p) = D_{\mathrm{KL}}(\hat{a}(\mathcal{I}_\cdot) \| p(\mathcal{I}_\cdot)) + \sum_i \hat{a}(\mathcal{I}_i) D_{\mathrm{KL}}(\hat{a}(\cdot \mid \mathcal{I}_i) \| p(\cdot \mid \mathcal{I}_i))$, where $\hat{a}(\mathcal{I}_i) = S(P)_i$ and $p(\mathcal{I}_i) = P_i$. Part 2 is an immediate rearrangement of Theorem 2 (Part 1) using $h_2(q_{n_m}) = O(n_m^{-3} \ln n_m) \to 0$. $\square$
 
-*(Certified in verify_certificate.py: **P17, P18**.)*
+*(Certified in verify_certificate.py: **P17, P18**, and negative control **N13**.)*
 
 ---
 
 ## 8. Verified References
 
-1. P. Lipka-Bartosik and M. Perarnau-Llobet, *Minimizing Dissipation via Interacting Environments: Quadratic Convergence to Landauer Bound*, Phys. Rev. Lett. **135**, 170404 (2025), https://doi.org/10.1103/5w1r-1nzs / https://arxiv.org/abs/2411.00944.
+1. P. Lipka-Bartosik and M. Perarnau-Llobet, *Minimizing Dissipation via Interacting Environments: Quadratic Convergence to Landauer Bound*, Phys. Rev. Lett. **135**, 170404 (2025), https://doi.org/10.1103/5w1r-1nzs / https://arxiv.org/abs/2411.00944. (Opened in Revision 2: Eq. (3), Eqs. (14)-(16) and Appendix B, Eqs. (B43)-(B46); dyadic degeneracy $\Omega_i = 2^{i-1}$, max-cooling, leading constant $2\pi^2$.)
 2. D. Reeb and M. M. Wolf, *An improved Landauer principle with finite-size corrections*, New J. Phys. **16**, 103011 (2014), https://doi.org/10.1088/1367-2630/16/10/103011 / https://arxiv.org/abs/1306.4352.
-3. T. Kuwahara and K. Saito, *Gaussian concentration bound and Ensemble equivalence in generic quantum many-body systems including long-range interactions*, Annals of Physics **421**, 168278 (2020), https://doi.org/10.1016/j.aop.2020.168278.
+3. T. Kuwahara and K. Saito, *Gaussian concentration bound and Ensemble equivalence in generic quantum many-body systems including long-range interactions*, Annals of Physics **421**, 168278 (2020), https://doi.org/10.1016/j.aop.2020.168278 / https://arxiv.org/abs/1906.10872. (Mentioned only as an alternative to Chebyshev in Corollary 3a(iii); not used in any proof.)
 4. P. Taranto, F. Bakhshinezhad, A. Bluhm, R. Silva, N. Friis, M. P. E. Lock, G. Vitagliano, F. C. Binder, T. Debarba, E. Schwarzhans, F. Clivaz, and M. Huber, *Landauer Versus Nernst: What is the True Cost of Cooling a Quantum System?*, PRX Quantum **4**, 010332 (2023), https://doi.org/10.1103/prxquantum.4.010332.

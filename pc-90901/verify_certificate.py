@@ -16,8 +16,36 @@ if not __debug__:
     sys.exit(2)
 
 from fractions import Fraction
-import math
-import time
+
+
+def _isqrt(m):
+    """Exact integer square root floor(sqrt(m)) for m >= 0 (Newton iteration, integers only)."""
+    assert isinstance(m, int) and m >= 0
+    if m < 2:
+        return m
+    x = 1 << ((m.bit_length() + 1) // 2)
+    while True:
+        y = (x + m // x) // 2
+        if y >= x:
+            break
+        x = y
+    while x * x > m:
+        x -= 1
+    while (x + 1) * (x + 1) <= m:
+        x += 1
+    return x
+
+
+def _comb(n, k):
+    """Exact binomial coefficient C(n, k) with integers only."""
+    assert isinstance(n, int) and isinstance(k, int) and n >= 0
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    c = 1
+    for j in range(1, k + 1):
+        c = c * (n - k + j) // j
+    return c
 
 
 # ---------------------------------------------------------------------------
@@ -72,7 +100,7 @@ def sqrt_rat_iv(r, digits=18):
         return (Fraction(0), Fraction(0))
     scale = 10 ** digits
     p, q = r.numerator, r.denominator
-    m = math.isqrt(p * q * scale * scale)
+    m = _isqrt(p * q * scale * scale)
     lo = Fraction(m, q * scale)
     hi = Fraction(m + 1, q * scale)
     assert lo * lo <= r <= hi * hi
@@ -423,12 +451,127 @@ def iv_str(iv, dec=6):
     return f"[{fmt(iv[0])}, {fmt(iv[1])}]"
 
 
+def quartic_shells(n):
+    """Shell probabilities P_0..P_n and degeneracies of the Theorem 4 bath (no logarithms)."""
+    assert n >= 4
+    raw = [9 * (n - 1) ** 2] + [(i + 2) ** 2 * (n - i) ** 2 for i in range(1, n)]
+    S_n = sum(raw)
+    qn = Fraction(1, 2 * (n ** 3))
+    P = [(Fraction(1) - qn) * Fraction(v, S_n) for v in raw] + [qn]
+    Omega = [1] + [1 << (i - 1) for i in range(1, n + 1)]
+    return raw, S_n, P, Omega
+
+
+def quartic_tail_iv(n):
+    """Exact bracket for the tail term P_n D_KL(b_hat || p) of the Theorem 4 bath.
+    b_hat is uniform on all 2^n states, p is constant on shells, so
+    D_KL(b_hat || p) = D_KL(Omega/d || P) on the n+1 shells."""
+    _, _, P, Omega = quartic_shells(n)
+    d = 1 << n
+    w = [Fraction(o, d) for o in Omega]
+    return iv_scale(P[n], kl_rat_iv(w, P, terms=15))
+
+
+def quartic_upper_bound(n, scale_digits=40):
+    """Rigorous upper bound U(n) >= Sigma_MC(n) for the Theorem 4 bath (Theorem 4(3)):
+    U = P_0/2 + sum_{i=2}^{n-1} (P_{i-1}-P_i)^2 / (2 min(P_{i-1},P_i))
+          + [x ln(x/y) - x + y]_{x=P_{n-1}, y=P_n} + 3 ln(n) / (2 n^3).
+    The interior sum is rounded UP to a multiple of 10^-scale_digits (integers only);
+    logarithms use the upper ends of exact rational brackets."""
+    raw, S_n, P, _ = quartic_shells(n)
+    qn = P[n]
+    c = (Fraction(1) - qn) / S_n
+    scale = 10 ** scale_digits
+    acc = 0
+    for i in range(2, n):
+        a, b = raw[i - 1], raw[i]
+        num = (a - b) * (a - b) * scale
+        den = 2 * min(a, b)
+        acc += -((-num) // den)  # ceiling division
+    interior = c * Fraction(acc, scale)
+    x = P[n - 1]
+    y = qn
+    t_n = x * ln_rat_iv(x / y, terms=16)[1] - x + y
+    tail = Fraction(3, 2 * n ** 3) * ln_rat_iv(Fraction(n), terms=16)[1]
+    return P[0] / 2 + interior + t_n + tail
+
+
+def quartic_lower_bound(n, scale_digits=40):
+    """Rigorous lower bound L(n) <= Sigma_MC(n) for the Theorem 4 bath:
+    L = sum_{i=2}^{n-1} (P_{i-1}-P_i)^2 / (2 max(P_{i-1},P_i)) - P_n^2,
+    with the sum rounded DOWN to a multiple of 10^-scale_digits (integers only)."""
+    raw, S_n, P, _ = quartic_shells(n)
+    qn = P[n]
+    c = (Fraction(1) - qn) / S_n
+    scale = 10 ** scale_digits
+    acc = 0
+    for i in range(2, n):
+        a, b = raw[i - 1], raw[i]
+        acc += ((a - b) * (a - b) * scale) // (2 * max(a, b))
+    return c * Fraction(acc, scale) - qn * qn
+
+
+def state_counting_band(levels, x_base, n, e_c, delta, eta):
+    """Lemma 3d (state counting) for a Gibbs state with integer energies E >= 0 (E_0 = 0),
+    Boltzmann weight x_base^E and degeneracies from levels = [(E, deg)], on d = 2^n states.
+    Returns (a0, b0, mu, inside, outside_total) where [a0, b0] is the band of dyadic shells,
+    mu is the window mass, inside is the window mass whose ranks lie in the band, and
+    outside_total is the total mass of all states whose ranks lie outside the band."""
+    levels = sorted(levels)
+    assert levels[0][0] == 0 and sum(dg for _, dg in levels) == (1 << n)
+    x_base = Fraction(x_base)
+    z = sum(Fraction(dg) * x_base ** e for e, dg in levels)
+    lo_e, hi_e = e_c - delta, e_c + delta
+    # e^{beta (E_c - Delta)} = x_base^{-(E_c - Delta)}
+    rv = eta * z / (x_base ** lo_e)
+    R = max(1, rv.numerator // rv.denominator)
+    r2 = sum(dg for e, dg in levels if e <= hi_e)
+    a0 = R.bit_length()            # = floor(log2 R) + 1
+    b0 = max(a0, (r2 - 1).bit_length()) if r2 >= 2 else a0
+    lo_rank, hi_rank = 1 << (a0 - 1), 1 << b0   # band ranks [2^(a0-1), 2^b0)
+    mu = Fraction(0)
+    inside = Fraction(0)
+    band_total = Fraction(0)
+    start = 0
+    for e, dg in levels:
+        pw = x_base ** e / z
+        s, t = start, start + dg
+        ov = max(0, min(t, hi_rank) - max(s, lo_rank))
+        band_total += ov * pw
+        if lo_e <= e <= hi_e:
+            mu += dg * pw
+            inside += ov * pw
+        start = t
+    return a0, b0, mu, inside, Fraction(1) - band_total
+
+
+def shells_from_levels_int(levels, n):
+    """Exact dyadic shell masses as integers over a common denominator for weights given
+    as integer multiplicities: levels = [(weight_int, deg)] sorted by decreasing per-state weight."""
+    bounds = [(0, 1)] + [(1 << (i - 1), 1 << i) for i in range(1, n + 1)]
+    out = [0] * (n + 1)
+    start = 0
+    for w, dg in levels:
+        s, t = start, start + dg
+        for i, (lo, hi) in enumerate(bounds):
+            ov = min(t, hi) - max(s, lo)
+            if ov > 0:
+                out[i] += ov * w
+        start = t
+    assert start == (1 << n)
+    return out
+
+
+def fr_str(f, dec=6):
+    """Decimal string (truncated) of a Fraction, integers only."""
+    return iv_str((f, f), dec)[1:-1].split(", ")[0]
+
+
 # ---------------------------------------------------------------------------
-# Verification Suite: 18 Positive Certificates + 12 Negative Controls
+# Verification Suite: 23 Positive Certificates + 15 Negative Controls
 # ---------------------------------------------------------------------------
 
 def run_all():
-    t0 = time.monotonic_ns()
     pos_passed = 0
     neg_passed = 0
 
@@ -479,7 +622,7 @@ def run_all():
     # --- P04: Theorem 2 - Thermodynamic-integration heat-capacity lower bound on product bath ---
     for n in (4, 6, 8):
         # Product bath H = sum_i (1/2) sigma_i^z, gap omega=1, x = e^{-beta} = 1/2 => beta = ln 2
-        levels_prod = [(m, math.comb(n, m)) for m in range(n + 1)]
+        levels_prod = [(m, _comb(n, m)) for m in range(n + 1)]
         probs_prod, _, _ = sorted_gibbs_from_levels(levels_prod, Fraction(1, 2))
         mc_prod = max_cooling_exact(probs_prod, terms=14)
         # V_max over all gamma in R is n * (1/4) = n/4 (exact max variance of n Bernoulli(1/2) bits)
@@ -544,7 +687,7 @@ def run_all():
     # --- P07: Theorem 3 - Dyadic-shell data-processing & Hellinger lower bound ---
     # Check Sigma_MC >= (1 - P_n) D_KL(S(P) || P) >= Hellinger_LB across 4 distinct bath families
     test_cases_p7 = [
-        ("prod_n6", [(m, math.comb(6, m)) for m in range(7)], Fraction(1, 3), 1),
+        ("prod_n6", [(m, _comb(6, m)) for m in range(7)], Fraction(1, 3), 1),
         ("ising1d_n6", ising_1d_levels(6), Fraction(1, 9), 4),
         ("ising2d_n9", levels_2d, Fraction(1, 4), 2),
     ]
@@ -559,7 +702,7 @@ def run_all():
     print(f"[PASS P07] Thm 3 Dyadic-shell DP & Hellinger chain verified across product, 1D Ising, 2D Ising")
 
     # --- P08: Theorem 3a - Interval-concentration lower bound on binomial bath (n=8, x=1/5) ---
-    lv_p8 = [(m, math.comb(8, m)) for m in range(9)]
+    lv_p8 = [(m, _comb(8, m)) for m in range(9)]
     pr_p8, _, _ = sorted_gibbs_from_levels(lv_p8, Fraction(1, 5))
     mc_p8 = max_cooling_exact(pr_p8, terms=14)
     P8 = mc_p8["P"]
@@ -667,7 +810,7 @@ def run_all():
     pos_passed += 1
     print(f"[PASS P11] Thm 4 Rational quartic dyadic bath monotonicity & q_min = 1/(2n^3) verified for n=4,8,12,16,32,64")
 
-    # --- P12: Theorem 4 - Exact quadratic convergence n^2 Sigma_MC < 20 ---
+    # --- P12: Theorem 4 - finite-range values n^2 Sigma_MC < 20 (n = 4,8,12,16,32,64 only) ---
     for n in (4, 8, 12, 16, 32, 64):
         res = dq_results[n]
         n2_sig = iv_scale(Fraction(n * n), res["sigma"])
@@ -676,7 +819,7 @@ def run_all():
         assert n2_sig[0] >= n2_hell[1]
     n2_64 = iv_scale(Fraction(64 * 64), dq_results[64]["sigma"])
     pos_passed += 1
-    print(f"[PASS P12] Thm 4 Quadratic convergence n^2 Sigma_MC < 20 certified for n=4..64; at n=64: n^2 Sigma in {iv_str(n2_64)}")
+    print(f"[PASS P12] Thm 4 n^2 Sigma_MC < 20 on the finite range n=4,8,12,16,32,64 only (not for all n, see P19-P21); at n=64: n^2 Sigma in {iv_str(n2_64)}")
 
     # --- P13: Theorem 4 - Exact degree-5 polynomial closed form for S_n ---
     for n in range(2, 21):
@@ -692,7 +835,7 @@ def run_all():
     floor_iv = iv_sub(iv_scale(Fraction(3, 4), ln3_iv), LN2_IV)
     assert floor_iv[0] > Fraction(1308, 10000) and floor_iv[1] < Fraction(1309, 10000)
     for n in (4, 6, 8):
-        lv = [(m, math.comb(n, m)) for m in range(n + 1)]
+        lv = [(m, _comb(n, m)) for m in range(n + 1)]
         pr, _, _ = sorted_gibbs_from_levels(lv, Fraction(1, 3))
         mc = max_cooling_exact(pr, terms=14)
         assert mc["sigma_rw"][0] > floor_iv[1]
@@ -735,7 +878,7 @@ def run_all():
     pos_passed += 1
     print(f"[PASS P16] Thm 5 2D 3x3 Ising erasure across 5 temps; at x=1/4: q_min < 1/1458, Sigma in {iv_str(sig_at_quarter)}")
 
-    # --- P17: Theorem 6 - Exact KL chain-rule decomposition D_KL(a_hat||p) = D_KL(S(P)||P) + intra-shell ---
+    # --- P17: Proposition 6(1) (max-cooling criterion) - Exact KL chain-rule decomposition D_KL(a_hat||p) = D_KL(S(P)||P) + intra-shell ---
     for name, lv, xb, sd in [("ising1d_n6", ising_1d_levels(6), Fraction(1, 9), 4), ("ising2d_n9", levels_2d, Fraction(1, 4), 2)]:
         pr, _, _ = sorted_gibbs_from_levels(lv, xb, step_denom=sd)
         mc = max_cooling_exact(pr, terms=14)
@@ -755,9 +898,9 @@ def run_all():
         assert mc["kl_a"][0] <= rhs[1] and rhs[0] <= mc["kl_a"][1]
         assert intra[0] >= -Fraction(1, 10 ** 12)
     pos_passed += 1
-    print(f"[PASS P17] Thm 6 Exact KL chain-rule decomposition verified on 1D (n=6) & 2D (n=9) Ising baths")
+    print(f"[PASS P17] Prop 6(1) max-cooling KL chain-rule decomposition verified on 1D (n=6) & 2D (n=9) Ising baths")
 
-    # --- P18: Theorem 6 - Universal Omega(n^2) heat-capacity necessity on quadratic-converging bath ---
+    # --- P18: Proposition 6(2) / Theorem 2 consistency - the Theorem 4 bath has C_n = Theta(n^2) ---
     # Verify on dyadic quartic bath n=8,16,32 that heat capacity C_n / n^2 stays > 1/60 (asymptotic limit (ln 2)^2/28 ~ 0.01716)
     for n in (8, 16, 32):
         hc = dq_results[n]["heat_cap"]
@@ -765,10 +908,147 @@ def run_all():
         assert ratio[0] > Fraction(1, 60), f"C_n/n^2 too small at n={n}: {ratio}"
     r32 = iv_scale(Fraction(1, 32 * 32), dq_results[32]["heat_cap"])
     pos_passed += 1
-    print(f"[PASS P18] Thm 6 Quadratic-converging bath has C_n = Theta(n^2); at n=32: C_32/32^2 in {iv_str(r32)}")
+    print(f"[PASS P18] Prop 6(2) consistency: Thm 4 bath has C_n = Theta(n^2); at n=32: C_32/32^2 in {iv_str(r32)}")
+
+
+    # --- P19: Theorem 4(3) - exact tail term and its rigorous bound; sandwich L(n) <= Sigma_MC <= U(n) ---
+    tail_vals = {}
+    for n in (4, 8, 16, 32, 64):
+        res = dq_results[n] if n in dq_results else dyadic_quartic_exact(n, terms=15)
+        tl = quartic_tail_iv(n)
+        tail_vals[n] = tl
+        assert tl[0] >= 0
+        # tail <= 3 ln(n) / (2 n^3)
+        assert tl[1] <= Fraction(3, 2 * n ** 3) * ln_rat_iv(Fraction(n), terms=16)[0]
+        # Sigma_MC <= U(n) and L(n) <= Sigma_MC
+        U = quartic_upper_bound(n)
+        Lb = quartic_lower_bound(n)
+        assert res["sigma"][1] <= U, f"Sigma_MC > U(n) at n={n}"
+        assert Lb <= res["sigma"][0], f"L(n) > Sigma_MC at n={n}"
+    # n^3 * tail - (3/2) ln n stays in [-17/10, -1] (tail = (3/2) ln n / n^3 + O(n^-3), positive sign)
+    for n in (16, 64, 256):
+        tl = tail_vals[n] if n in tail_vals else quartic_tail_iv(n)
+        g_iv = iv_sub(iv_scale(Fraction(n ** 3), tl), iv_scale(Fraction(3, 2), ln_rat_iv(Fraction(n), terms=16)))
+        assert Fraction(-17, 10) <= g_iv[0] and g_iv[1] <= Fraction(-1)
+        tail_vals[n] = tl
+    g256 = iv_sub(iv_scale(Fraction(256 ** 3), tail_vals[256]), iv_scale(Fraction(3, 2), ln_rat_iv(Fraction(256), terms=16)))
+    pos_passed += 1
+    print(f"[PASS P19] Thm 4(3) tail P_n D(b||p) <= 3 ln n/(2n^3) and L(n) <= Sigma_MC <= U(n) for n=4,8,16,32,64; n^3 tail - (3/2) ln n at n=256 in {iv_str(g256)}")
+
+    # --- P20: Theorem 4(4) - Sigma_MC(n) <= 22/n^2 for ALL n >= 4 ---
+    # (a) exact rational/log certificate n^2 U(n) <= 22 for 4 <= n <= 699
+    worst = Fraction(0)
+    worst_n = 0
+    for n in range(4, 700):
+        val = Fraction(n * n) * quartic_upper_bound(n)
+        assert val <= Fraction(22), f"n^2 U(n) > 22 at n={n}"
+        if val > worst:
+            worst, worst_n = val, n
+    # (b) per-term algebraic bound used in the analytic proof, exact for 4 <= n <= 120:
+    #     (g(i-1)-g(i))^2 / (2 min) <= (1/2) (2i+1-n)^2 (2 + 1/m_i)^2, m_i = i+1 (2i+1<n) or n-i (2i+1>=n)
+    for n in range(4, 121):
+        raw_n = [9 * (n - 1) ** 2] + [(i + 2) ** 2 * (n - i) ** 2 for i in range(1, n)]
+        seen = {}
+        for i in range(2, n):
+            a, b = raw_n[i - 1], raw_n[i]
+            m_i = i + 1 if 2 * i + 1 < n else n - i
+            assert m_i >= 1
+            seen[m_i] = seen.get(m_i, 0) + 1
+            lhs = Fraction((a - b) * (a - b), 2 * min(a, b))
+            rhs = Fraction((2 * i + 1 - n) ** 2, 2) * (2 + Fraction(1, m_i)) ** 2
+            assert lhs <= rhs, f"per-term bound fails n={n} i={i}"
+            lhs2 = Fraction((a - b) * (a - b), 2 * max(a, b))
+            rhs2 = Fraction((2 * i + 1 - n) ** 2, 2) * (4 - Fraction(8, m_i))
+            assert lhs2 >= rhs2, f"per-term lower bound fails n={n} i={i}"
+        assert max(seen.values()) <= 2
+        assert sum((2 * i + 1 - n) ** 2 for i in range(n)) * 3 == n ** 3 - n
+    # (c) analytic constants for n >= 700: 30 S_n >= n^5 (n >= 3), ln(375/4) <= 4541/1000,
+    #     135 + 180 + 30*(25/16)*4541/1000 <= 528, and (528 + (243/2) ln n)/n < 2 at n = 700 (decreasing in n)
+    for n in range(3, 50):
+        assert 30 * (9 * (n - 1) ** 2 + sum((i + 2) ** 2 * (n - i) ** 2 for i in range(1, n))) >= n ** 5
+    assert 200 * 3 > 521
+    assert ln_rat_iv(Fraction(375, 4), terms=16)[1] <= Fraction(4541, 1000)
+    assert Fraction(135) + Fraction(180) + Fraction(30) * Fraction(25, 16) * Fraction(4541, 1000) <= Fraction(528)
+    tail700 = (Fraction(528) + Fraction(243, 2) * ln_rat_iv(Fraction(700), terms=16)[1]) / 700
+    assert tail700 < Fraction(2)
+    assert Fraction(243, 2) < Fraction(528)
+    pos_passed += 1
+    print(f"[PASS P20] Thm 4(4) n^2 Sigma_MC <= 22 for all n >= 4: exact certificate n=4..699 (max n^2 U = {fr_str(worst)} at n={worst_n}), analytic bound 20 + (528 + 121.5 ln n)/n <= {fr_str(tail700 + 20, 4)} for n >= 700")
+
+    # --- P21: Theorem 4(3) - n^2 Sigma_MC(n) -> 20: lower bound L(n) approaches 20 ---
+    n2L = {}
+    for n in (64, 256, 1024):
+        n2L[n] = Fraction(n * n) * quartic_lower_bound(n)
+    assert n2L[64] < n2L[256] < n2L[1024] < Fraction(20)
+    assert n2L[1024] > Fraction(19)
+    n2U1024 = Fraction(1024 * 1024) * quartic_upper_bound(1024)
+    assert Fraction(20) < n2U1024 < Fraction(21)
+    pos_passed += 1
+    print(f"[PASS P21] Thm 4(3) limit: n^2 L(n) at n=64,256,1024 increasing to {fr_str(n2L[1024], 4)} < 20 < n^2 U(1024) = {fr_str(n2U1024, 4)}")
+
+    # --- P22: Lemma 3d (state counting) - band of shells of width <= 1 + (2 beta Delta + ln(2/eta))/ln 2 ---
+    lemma_cases = [
+        ("prod_n16", [(m, _comb(16, m)) for m in range(17)], Fraction(1, 3), 16, 4, 2, Fraction(1, 10)),
+        ("prod_n24", [(m, _comb(24, m)) for m in range(25)], Fraction(1, 3), 24, 6, 3, Fraction(1, 20)),
+        ("ising1d_n12", [((e + 12) // 4, dg) for e, dg in ising_1d_levels(12)], Fraction(1, 9), 12, 2, 1, Fraction(1, 10)),
+    ]
+    for name, lv, xb, n_l, e_c, dl, eta in lemma_cases:
+        a0, b0, mu, inside, outside = state_counting_band(lv, xb, n_l, e_c, dl, eta)
+        width_bd = iv_add(iv_const(1), iv_div_pos(iv_add(iv_scale(Fraction(2 * dl), ln_rat_iv(Fraction(1) / xb, terms=16)), ln_rat_iv(Fraction(2) / eta, terms=16)), LN2_IV))
+        assert 1 <= a0 <= b0 <= n_l
+        assert Fraction(b0 - a0) <= width_bd[0], f"band too wide for {name}"
+        assert inside >= mu - eta, f"band misses window mass for {name}"
+        assert outside <= (Fraction(1) - mu) + eta
+    pos_passed += 1
+    print(f"[PASS P22] Lemma 3d state counting verified on product n=16,24 (x=1/3) and 1D Ising n=12 (x=1/9): band width and band mass bounds hold")
+
+    # --- P23: Corollary 3a (proved form) end-to-end on the product bath n=400, x=1/3 ---
+    n_c3 = 400
+    lv_int = [(3 ** (n_c3 - m), _comb(n_c3, m)) for m in range(n_c3 + 1)]  # per-state weight 3^(n-m), Z = 4^n
+    z_c3 = 4 ** n_c3
+    assert sum(w * dg for w, dg in lv_int) == z_c3
+    Pint = shells_from_levels_int(lv_int, n_c3)
+    P_c3 = [Fraction(v, z_c3) for v in Pint]
+    assert sum(P_c3) == Fraction(1)
+    e_bar, dl_c3 = 100, 35  # mean energy n x/(1+x) = 100, variance 75
+    out_win = sum(_comb(n_c3, m) * 3 ** (n_c3 - m) for m in range(n_c3 + 1) if abs(m - e_bar) > dl_c3)
+    eps = Fraction(1, 1000)
+    assert Fraction(out_win, z_c3) <= eps
+    assert Fraction(out_win, z_c3) <= Fraction(75, dl_c3 * dl_c3)  # Chebyshev consistency
+    a0, b0, mu, inside, outside = state_counting_band([(m, _comb(n_c3, m)) for m in range(n_c3 + 1)], Fraction(1, 3), n_c3, e_bar, dl_c3, eps)
+    W0_iv = iv_add(iv_const(1), iv_div_pos(iv_add(iv_scale(Fraction(2 * dl_c3), ln_rat_iv(Fraction(3), terms=16)), ln_rat_iv(Fraction(2) / eps, terms=16)), LN2_IV))
+    W0_hi = W0_iv[1]
+    assert Fraction(b0 - a0) <= W0_iv[0]
+    K = 123
+    assert W0_hi <= K and Fraction(n_c3) >= W0_hi + 2 * K + 1
+    assert inside >= 1 - 2 * eps and outside <= 2 * eps
+    # pigeonhole boundary shell on a side with >= K shells inside {1..n}
+    if n_c3 - b0 >= K:
+        cand = list(range(b0 + 1, b0 + K + 1))
+    else:
+        assert a0 - 1 >= K
+        cand = list(range(a0 - K, a0))
+    s_sh = min(cand, key=lambda i: P_c3[i])
+    assert P_c3[s_sh] <= 2 * eps / K
+    a_i, b_i = (a0, s_sh) if s_sh > b0 else (s_sh, b0)
+    M_c3 = sum(P_c3[a_i:b_i + 1])
+    assert b_i - a_i <= (b0 - a0) + K and M_c3 >= 1 - 2 * eps
+    # generic Corollary 3a bound with W <= W0 + K, M >= 1 - 2 eps, delta <= 2 eps / K
+    Wg = W0_hi + K
+    rt = iv_sub(sqrt_rat_iv((1 - 2 * eps) / (Wg + 1), digits=20), sqrt_rat_iv(2 * eps / K, digits=20))
+    assert rt[0] > 0
+    cor_bd = (rt[0] * rt[0]) / Wg - P_c3[n_c3] ** 2
+    hell_c3 = iv_const(-(P_c3[n_c3] ** 2))
+    for i in range(2, n_c3 + 1):
+        df = iv_sub(sqrt_rat_iv(P_c3[i - 1], digits=24), sqrt_rat_iv(P_c3[i], digits=24))
+        sq = (Fraction(0), max(df[0] * df[0], df[1] * df[1])) if df[0] <= 0 <= df[1] else (min(df[0] * df[0], df[1] * df[1]), max(df[0] * df[0], df[1] * df[1]))
+        hell_c3 = iv_add(hell_c3, sq)
+    assert cor_bd > 0 and cor_bd <= hell_c3[0]
+    pos_passed += 1
+    print(f"[PASS P23] Cor 3a (proved form) on product bath n=400, x=1/3, window 100+-35 (mass outside <= 1/1000): band [{a0},{b0}], boundary shell {s_sh}, bound {fr_str(cor_bd, 8)} <= Hellinger LB in {iv_str(hell_c3)}")
 
     print("------------------------------------------------------------------------")
-    print("Adversarial Negative Controls (12)")
+    print("Adversarial Negative Controls (15)")
     print("------------------------------------------------------------------------")
 
     # --- N01: Unshifted quartic (i+1)^2 (n-i)^2 violates monotonicity at i=1 -> 2 ---
@@ -802,7 +1082,7 @@ def run_all():
     print(f"[PASS N04] Rejected falsified Second Law claim Sigma_MC < 0")
 
     # --- N05: Falsified Ky Fan bound claiming q < q_min on n=4 product bath ---
-    pr_n5, _, _ = sorted_gibbs_from_levels([(m, math.comb(4, m)) for m in range(5)], Fraction(1, 2))
+    pr_n5, _, _ = sorted_gibbs_from_levels([(m, _comb(4, m)) for m in range(5)], Fraction(1, 2))
     q_min_n5 = sum(pr_n5[8:])
     claimed_q = q_min_n5 - Fraction(1, 1000)
     assert claimed_q < q_min_n5  # Impossible by Ky Fan
@@ -858,12 +1138,52 @@ def run_all():
     neg_passed += 1
     print(f"[PASS N12] Rejected invalid log bracket ln 2 < 69/100 and inverted interval [2, 1]")
 
-    elapsed_ms = (time.monotonic_ns() - t0) // 1_000_000
+    # --- N13: Max-cooling is NOT entropy-optimal under the PC-90901 constraint q <= (1/2) n^-3 ---
+    # n = 2 bath p = (300, 30, 10, 1)/341, threshold 1/16. A non-max-cooling permutation U' reaches
+    # q' = 21/341 <= 1/16 with Sigma(U') < Sigma_MC, so failure of Conditions I/II (a max-cooling
+    # criterion) does not exclude a solution.
+    p13 = [Fraction(300, 341), Fraction(30, 341), Fraction(10, 341), Fraction(1, 341)]
+    mc13 = max_cooling_exact(p13, terms=16)
+    perm13 = (0, 2, 3, 6, 1, 4, 5, 7)  # initial index s*4+m -> final index
+    assert sorted(perm13) == list(range(8))
+    init13 = [pm / 2 for pm in p13] + [pm / 2 for pm in p13]
+    fin13 = [Fraction(0)] * 8
+    for k, v in enumerate(init13):
+        fin13[perm13[k]] = v
+    q13 = sum(fin13[4:])
+    assert q13 == Fraction(21, 341) and q13 <= Fraction(1, 16) and q13 > mc13["q_min"]
+    sig13 = iv_const(0)
+    for s in range(2):
+        ss = (1 - q13) if s == 0 else q13
+        for m in range(4):
+            v = fin13[s * 4 + m]
+            if v > 0:
+                sig13 = iv_add(sig13, iv_scale(v, ln_rat_iv(v / (ss * p13[m]), terms=16)))
+    assert sig13[1] < mc13["sigma_rw"][0]
+    neg_passed += 1
+    print(f"[PASS N13] Rejected 'max-cooling is optimal among all U with q <= n^-3/2': n=2, q'=21/341 <= 1/16, Sigma(U') in {iv_str(sig13)} < Sigma_MC in {iv_str(mc13['sigma_rw'])}")
+
+    # --- N14: Corollary 3a without the boundary-shell hypothesis (delta := 0) is false ---
+    P64 = dq_results[64]["P"]
+    m_pk = max(range(1, 64), key=lambda i: P64[i])
+    M14 = P64[m_pk] + P64[m_pk + 1]
+    bad_bd = M14 / 2 - P64[64] ** 2   # (1/W) M/(W+1) - P_n^2 with W = 1 and delta = 0
+    assert bad_bd > dq_results[64]["sigma"][1]
+    neg_passed += 1
+    print(f"[PASS N14] Rejected Cor 3a with delta := 0 on the Thm 4 bath n=64 (interval [{m_pk},{m_pk + 1}]): 'bound' {fr_str(bad_bd)} > Sigma_MC in {iv_str(dq_results[64]['sigma'])}")
+
+    # --- N15: Superseded uniform-ratio step of the old Thm 4 proof: |P_(i-1)/P_i - 1| <= 10/n for all 2 <= i <= n ---
+    r_lo = P64[1] / P64[2]
+    r_hi = P64[63] / P64[64]
+    assert abs(r_lo - 1) > Fraction(10, 64) and r_hi > 50
+    neg_passed += 1
+    print(f"[PASS N15] Rejected uniform ratio claim at n=64: P_1/P_2 = {r_lo} and P_63/P_64 > 50 (edge terms give the (ln n)/n^3 corrections)")
+
     print("========================================================================")
-    print(f"SUMMARY: {pos_passed}/18 positive certificates PASSED, {neg_passed}/12 negative controls PASSED")
-    print(f"VERDICT: ALL CHECKS PASSED (zero floats, pure int/Fraction, {elapsed_ms} ms)")
+    print(f"SUMMARY: {pos_passed}/23 positive certificates PASSED, {neg_passed}/15 negative controls PASSED")
+    print("VERDICT: ALL CHECKS PASSED (zero floats, pure int/Fraction)")
     print("========================================================================")
-    assert pos_passed == 18 and neg_passed == 12
+    assert pos_passed == 23 and neg_passed == 15
 
 
 if __name__ == "__main__":
