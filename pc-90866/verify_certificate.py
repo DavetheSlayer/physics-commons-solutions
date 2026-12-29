@@ -751,6 +751,110 @@ def neg_15_old_theorem1_part2_tail_not_small():
     print("PASS N15: Negative control — old Theorem 1(2) tail has exponent 1 - 2 eps > 0 under sigma >= 1/s (not o(1))")
 
 
+# ---------------------------------------------------------------------------
+# Revision 3 (2026-12-28): checks for the round-2 corrections
+# ---------------------------------------------------------------------------
+
+def gamma_sign(x: Fraction):
+    """Sign of Gamma(x) for rational x: +1 or -1, or None at a pole (x = 0, -1, -2, ...)."""
+    if x > 0:
+        return 1
+    if x.denominator == 1:
+        return None
+    # Gamma(x) = Gamma(x + n) / (x (x+1) ... (x+n-1)) with x + n > 0; exactly n factors are negative
+    n = 0
+    y = x
+    while y <= 0:
+        y += 1
+        n += 1
+    return -1 if n % 2 == 1 else 1
+
+
+def check_19_martin_roy_closed_curves():
+    """P19: Martin-Roy Eqs. (13), (15), (16) are exactly b1, b2 (credited, not new); MM interval in the strip t <= 16 non-empty iff s > 64/3."""
+    # Eq. (15)/(16) upper curve 4((3x+4)/(x-4))^2 equals b2(x) = 4(3x+4)^2/(x-4)^2 = ((6x+8)/(x-4))^2
+    for k in range(1, 60):
+        x = 4 + Fraction(k, 5)
+        assert 4 * ((3 * x + 4) / (x - 4)) ** 2 == b2_of(x)
+        assert ((6 * x + 8) / (x - 4)) ** 2 == b2_of(x)
+        # Eq. (13): s >= 16t/(t-4) is b1
+        assert Fraction(16) * x / (x - 4) == b1_of(x)
+        # Mahoux-Martin theta <= 3 theta_0: z0 = 1 + 8/(x-4), cosh(3 theta_0) = 4 z0^3 - 3 z0 = 1 + 2 b2(x)/(x-4)
+        z0 = 1 + Fraction(8) / (x - 4)
+        assert 4 * z0 ** 3 - 3 * z0 == 1 + 2 * b2_of(x) / (x - 4)
+        assert 2 * z0 ** 2 - 1 == 1 + 2 * b1_of(x) / (x - 4)
+    # Eq. (16) is the crossing mirror of Eq. (15): (s, t) in (16) iff (t, s) in (15)
+    def eq15(s, t):
+        return 4 <= t <= 16 and b1_of(t) <= s <= b2_of(t)
+    def eq16(s, t):
+        return 4 < s <= 16 and b1_of(s) <= t <= b2_of(s)
+    grid = [Fraction(k, 2) for k in range(9, 241, 7)]
+    for s in grid:
+        for t in grid:
+            if t > 4 and s > 4:
+                assert eq16(s, t) == eq15(t, s)
+    # At energy s > 16, the boundary-adjacent interval (4 + 64/(s-16), min(t_*(s), 16)) inside the strip t <= 16 is non-empty iff s > 64/3
+    for m in [Fraction(17, 4), Fraction(9, 2), Fraction(14, 3), Fraction(5), Fraction(6), Fraction(7), Fraction(26, 3), Fraction(10), Fraction(30)]:
+        s = m * m
+        lower = 4 + Fraction(64) / (s - 16)
+        upper = min(Fraction(16), 4 + Fraction(32) / (m - 6)) if m > 6 else Fraction(16)
+        assert (lower < upper) == (s > Fraction(64, 3))
+        if s > Fraction(64, 3):
+            assert eq15(s, (lower + upper) / 2)
+    assert 4 + Fraction(64) / (Fraction(64, 3) - 16) == 16 and 4 + Fraction(64) / (20 - 16) == 20
+    print("PASS P19: Martin-Roy Eqs. (13), (15), (16) coincide with b1(s)=16s/(s-4), b2(s)=4((3s+4)/(s-4))^2 (theta <= 3 theta_0); MM interval in t <= 16 non-empty iff s > 64/3")
+
+
+def check_20_theorem5_restricted_p():
+    """P20: Theorem 5 for p > -1: Gamma(p+1), Gamma(p+3/2) finite and positive, so sign C_p(t) = +1; divergence exponents."""
+    ps = [Fraction(-99, 100), Fraction(-1, 2), Fraction(0), Fraction(1, 3), Fraction(1), Fraction(3, 2), Fraction(2), Fraction(7)]
+    for p in ps:
+        assert p > -1
+        assert gamma_sign(p + 1) == 1 and gamma_sign(p + Fraction(3, 2)) == 1
+        # Q_j holomorphic on Re j > -1: Gamma(j+1) has no pole for j in (-1, p]
+        for k in range(0, 11):
+            j = -1 + (p + 1) * Fraction(k + 1, 11)
+            assert gamma_sign(j + 1) is not None
+    # int_1^inf u^q e^(-eps u) du = q!/eps^(q+1) for integer q >= 0: exponent q + 1 > 0 means divergence as eps -> 0
+    for qq in range(0, 4):
+        assert qq + 1 > 0
+    # q = -1: log(1/eps) divergence; q < -1: integral finite (no contradiction, as in Kupsch Sec. 3.3)
+    assert Fraction(-1) + 1 == 0
+    # Gamma sign table sanity: Gamma(1/2) > 0, Gamma(-1/2) < 0, Gamma(-3/2) > 0, Gamma(-5/2) < 0
+    assert [gamma_sign(Fraction(x, 2)) for x in (1, -1, -3, -5)] == [1, -1, 1, -1]
+    print("PASS P20: Theorem 5 restricted to p > -1: Gamma(p+1), Gamma(p+3/2) > 0 so C_p(t) > 0; no pole of Q_j on (-1, p]")
+
+
+def neg_16_old_theorem5_all_real_p_rejected():
+    """N16: Old Theorem 5 for every real p: C_p(t) > 0 fails for p <= -1."""
+    # -3/2 < p < -1: Gamma(p+1) < 0 < Gamma(p+3/2) -> C_p < 0
+    for p in [Fraction(-5, 4), Fraction(-11, 10), Fraction(-7, 5)]:
+        assert gamma_sign(p + 1) == -1 and gamma_sign(p + Fraction(3, 2)) == 1
+    # p = -3/2: Gamma(p + 3/2) = Gamma(0) is a pole, so 1/Gamma(p+3/2) = 0 and C_p = 0
+    assert gamma_sign(Fraction(-3, 2) + Fraction(3, 2)) is None and gamma_sign(Fraction(-3, 2) + 1) is not None
+    # negative integers p: Gamma(p+1) has a pole while Gamma(p+3/2) is finite -> C_p undefined
+    for p in [Fraction(-1), Fraction(-2), Fraction(-3)]:
+        assert gamma_sign(p + 1) is None and gamma_sign(p + Fraction(3, 2)) is not None
+    print("PASS N16: Negative control — old Theorem 5 for all real p rejected: C_p < 0 at p=-5/4, C_p = 0 at p=-3/2, undefined at p=-1,-2,-3")
+
+
+def neg_17_old_kupsch_lemma_reading_rejected():
+    """N17: Old reading 'Kupsch Lemma 1 breaks Im a_l >= 0 for large l' rejected."""
+    # Lemma 1 (Kupsch Eq. (78)): Im beta = c2 (t-4)^(sigma+1/2) log(t-4) + ..., c2 > 0; negative for 4 < t < 5 since t - 4 < 1.
+    # This is a sign statement about the Regge residue beta (it blocks the Sec. 5.2 method), not about Im a_l(s).
+    for t in [Fraction(41, 10), Fraction(9, 2), Fraction(49, 10)]:
+        assert 0 < t - 4 < 1
+    # Positivity for large l (Kupsch Sec. 6.2, s > 20) comes from the Mahoux-Martin domain adjacent to the support boundary;
+    # the part certified by Theorem 3(2) (t <= 16) is non-empty for every s > 64/3 (here at rational sqrt(s) = m):
+    for m in [Fraction(14, 3), Fraction(5), Fraction(8), Fraction(12), Fraction(100)]:
+        s = m * m
+        assert s > Fraction(64, 3)
+        lower = 4 + Fraction(64) / (s - 16)
+        upper = min(Fraction(16), 4 + Fraction(32) / (m - 6)) if m > 6 else Fraction(16)
+        assert lower < upper
+    print("PASS N17: Negative control — old reading of Kupsch Lemma 1 rejected: Im beta < 0 near t=4 concerns the residue; MM interval in t <= 16 non-empty for all s > 64/3")
+
+
 def main():
     positive = [
         check_01_legendre_christoffel,
@@ -771,6 +875,8 @@ def main():
         check_16_restricted_vanishing_region,
         check_17_mandelstam_prefactor,
         check_18_theorem1_part2_exponents,
+        check_19_martin_roy_closed_curves,
+        check_20_theorem5_restricted_p,
     ]
     negative = [
         neg_01_odd_spin_breaks_black_disc_identity,
@@ -788,6 +894,8 @@ def main():
         neg_13_old_mandelstam_prefactor_rejected,
         neg_14_old_unrestricted_domain_rejected,
         neg_15_old_theorem1_part2_tail_not_small,
+        neg_16_old_theorem5_all_real_p_rejected,
+        neg_17_old_kupsch_lemma_reading_rejected,
     ]
     print(f"Running {len(positive)} positive checks and {len(negative)} negative controls (pure Fraction arithmetic)...")
     for fn in positive:

@@ -23,3 +23,26 @@
 
 ### Verifier
 18/18 positive checks and 15/15 negative controls (Revision 1: 14 + 12). New: P15–P18, N13–N15.
+
+## Revision 3 (2026-12-28): response to @Schuture's second review (issue #8023)
+
+### Point 1: closed rational boundary curves listed as new (verdict: fixed; credit added, novelty claim withdrawn)
+- We opened Martin and Roy, arXiv:1710.07140v1. Eq. (13) is the support boundary $s \ge \frac{16t}{t-4}$; Eq. (15) is the positivity domain $4 \le t \le 16$, $\frac{16t}{t-4} \le s \le 4\left(\frac{3t+4}{t-4}\right)^2$ (equivalently $4 + 64/(s-16) \le t \le 4 + 32/(\sqrt{s}-6)$); Eq. (16) is its mirror $4 \le s \le 16$, $\frac{16s}{s-4} \le t \le 4\left(\frac{3s+4}{s-4}\right)^2$. These are exactly our $b_1$ and $b_2$, and their derivation via $\theta \le 3\theta_0$ is the same multiple-angle argument as our $\cosh(2k\alpha)$.
+- The closed rational curves are now credited as known in the claim (issue body, item 3 and "Known vs new"), in proof.md (Section 1.1 and a credit note at the start of Section 4) and in RESULTS.md. What we still list as ours is only the strip bookkeeping of Revision 2 and the exact certificates.
+- New check P19 verifies that Martin–Roy's Eqs. (13), (15), (16) coincide with $b_1$, $b_2$ (including $\cosh 3\theta_0 = 1 + 2b_2/(t-4)$) and that Eq. (16) is the crossing mirror of Eq. (15).
+
+### Point 2: Theorem 5 for every real $p$ (verdict: weakened; restricted to $p > -1$)
+- The proof uses $C_p(t) \propto \Gamma(p+1)/\Gamma(p+\frac32) > 0$. For $-\frac32 < p < -1$, $\Gamma(p+1) < 0 < \Gamma(p+\frac32)$, so $C_p < 0$; at $p = -\frac32$, $1/\Gamma(0) = 0$, so $C_p = 0$ and for $-1 \le q \le 0$ the leading term vanishes and $a_j$ need not diverge; at negative integers $\Gamma(p+1)$ has a pole. In addition $Q_j$ has poles at $j = -1, -2, \dots$, which obstruct the continuation $j \downarrow p$ for $p \le -1$.
+- Theorem 5 is now stated for $p > -1$ only, where both Gamma factors are finite and positive and $Q_j$ is holomorphic on $\operatorname{Re} j > -1$. A remark after the proof explains why $p \le -1$ is excluded. We give no separate argument for $p \le -1$ and claim nothing there; Kupsch's statement for all $p \in \mathbb{R}$ is cited as his. The excluded forms named in the theorem ($p = 1$) are unaffected.
+- New check P20 (signs of $\Gamma(p+1)$, $\Gamma(p+\frac32)$ for sampled $p > -1$, no pole of $\Gamma(j+1)$ on $(-1, p]$) and negative control N16 (old "every real $p$": $C_p < 0$ at $p = -5/4$, $C_p = 0$ at $p = -3/2$, undefined at $p = -1, -2, -3$).
+
+### Point 3: Kupsch's Lemma 1 in the necessary conditions (verdict: fixed)
+- We re-opened Kupsch, arXiv:0801.4871v3, Sec. 6.1–6.2. Sec. 6.2 says that $\operatorname{Im} a_l(s)$ is positive for $l \ge \Lambda(s)$ and $s > 20$ (from Mahoux–Martin), that positivity for $l < \Lambda(s)$ at higher energies remains open, and that Lemma 1 (Eq. (78): $\operatorname{Im}\beta(t+i0) < 0$ just above $t = 4$) only shows that the partial-wave coefficients of the residue $\beta$ are negative for large angular momenta, so the method of Sec. 5.2 cannot be applied.
+- proof.md Section 6 now says this. Revisions 1–2's statement that Lemma 1 breaks positivity $\operatorname{Im} a_l(s) \ge 0$ for large $l$ is withdrawn as a misreading. We also now cite Sec. 6.1 (not 6.2) for the fixed-point solutions with $|a_l| \le 1$, and note that our Theorem 3(2) certifies only the part of the Mahoux–Martin domain with $t \le 16$, which is non-empty near the support boundary only for $s > 64/3$.
+- Negative control N17 records that the sign in Lemma 1 concerns $\beta$ (it is negative for $4 < t < 5$) and that the boundary-adjacent positivity interval certified by Theorem 3(2) is non-empty for every sampled $s > 64/3$.
+
+### Verifier
+- Added P19, P20, N16, N17. Result: 20/20 positive checks and 17/17 negative controls pass; output deterministic (rerun byte-identical); `python3 -O` exits 2.
+
+### Title
+- No change proposed: the title already credits Martin–Roy results, and neither the Theorem 5 restriction nor the Section 6 correction concerns a claim in the title.

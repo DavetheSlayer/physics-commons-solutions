@@ -17,3 +17,10 @@
 - Point 2: re-derived the slope tail in Theorem 1(2). Under $\sigma \ge s^{-1}$ only $n^2/16$ follows; $(n-1)^2/16$ needs $\sigma \ge s^{-\delta}$ for every $\delta > 0$. Theorem 2(3) still holds because $\sigma \ge c(\log s)^2$ satisfies the stronger hypothesis.
 - Point 3: opened arXiv:0801.4871 (Kupsch; Sec. 3.1 Eq. (16), Sec. 3.2 Eq. (18), Sec. 3.3) and arXiv:1710.07140 (Martin–Roy; Eqs. (13), (15)). Added "What was known and what is new" (proof.md Sec. 1.1); limited the Theorem 5 conclusion to the excluded factorized forms; replaced the "equivalent" conditional bridge with necessary conditions; fixed dangling reference numbers [7], [8].
 - Verifier: added P15–P18 and N13–N15. Result 18/18 positive, 15/15 negative controls; deterministic output, `-O` exits 2.
+
+## Revision 3 (2026-12-28): response to the second maintainer review (@Schuture, 2026-12-29 UTC)
+- Startup: rmpr4-alpha `scripts/activate.py --runtime-info` reports 4.0.0-alpha.5, manifest_sha256 daafd06f... (no Skill tool was available to this agent; the script was run directly). Hostile verification pass on the published package; no new project initialised.
+- Point 1: opened arXiv:1710.07140v1; Eqs. (13), (15), (16) give $b_1$, $b_2$ in exactly our closed form. Withdrew "closed rational form is new"; credited Martin–Roy in proof.md Sec. 1.1 and Sec. 4, RESULTS.md and the claim. Check P19.
+- Point 2: re-derived the sign of $C_p(t)$: negative for $-3/2 < p < -1$, zero at $p = -3/2$, undefined at negative integers; $Q_j$ poles at $j = -1, -2, \dots$. Restricted Theorem 5 to $p > -1$ and added a remark. Check P20, control N16.
+- Point 3: re-opened arXiv:0801.4871v3 Sec. 6.1–6.2 and Lemma 1 (Eq. (78)). Corrected the necessary-conditions paragraph: Lemma 1 blocks the Sec. 5.2 method; positivity holds for $l \ge \Lambda(s)$, $s > 20$; $l < \Lambda(s)$ open. While checking, found that Theorem 3(2) (strip $t \le 16$) covers the boundary-adjacent interval only for $s > 64/3$; noted this. Control N17.
+- Verifier: 20/20 positive, 17/17 negative controls; rerun byte-identical; `-O` exits 2.

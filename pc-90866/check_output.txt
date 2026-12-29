@@ -1,4 +1,4 @@
-Running 18 positive checks and 15 negative controls (pure Fraction arithmetic)...
+Running 20 positive checks and 17 negative controls (pure Fraction arithmetic)...
 PASS P01: Legendre P_l'(1)=l(l+1)/2, W_{l-1}(1)=H_l, Christoffel identity (l=0..12)
 PASS P02: Elementary Laplace Legendre lower bound verified in exact rational arithmetic
 PASS P03: Exact even-spin identities S_K, T_K=S_K(S_K-1), U_K=(2/3)S_K(S_K-1)(2S_K-3) (K=1..30)
@@ -17,6 +17,8 @@ PASS P15: Corrected Theorem 3(2): positivity on (4, min(t_*(s),16)); t_*(s) <= 1
 PASS P16: Corrected Theorem 3(1): vanishing region V restricted to s <= 16 or t <= 16; 4s/(s-16) < 16 for s > 64/3
 PASS P17: Mandelstam prefactor 2/(pi sqrt(s(s-4))) from Delta = 4K/(s-4)^2 and the Froissart-Gribov constant
 PASS P18: Corrected Theorem 1(2): limsup B/(log s)^2 <= n^2/16 if sigma >= 1/s; (n-1)^2/16 if sigma >= s^(-delta) for all delta > 0
+PASS P19: Martin-Roy Eqs. (13), (15), (16) coincide with b1(s)=16s/(s-4), b2(s)=4((3s+4)/(s-4))^2 (theta <= 3 theta_0); MM interval in t <= 16 non-empty iff s > 64/3
+PASS P20: Theorem 5 restricted to p > -1: Gamma(p+1), Gamma(p+3/2) > 0 so C_p(t) > 0; no pole of Q_j on (-1, p]
 PASS N01: Negative control — odd-spin inclusion breaks T_K = S_K(S_K - 1)
 PASS N02: Negative control — beta=1/2 violates cubic envelope (f=-67/8 < 0 at c=2)
 PASS N03: Negative control — inflated constant 9/10 > 8/9 falsified at K=20
@@ -32,5 +34,7 @@ PASS N12: Negative control — naive P_l(cosh eta) >= exp(l*eta) falsified for l
 PASS N13: Negative control — old Mandelstam prefactor 1/(pi sqrt(s(s-4))) rejected (ratio 1/2)
 PASS N14: Negative control — old Theorem 3 claims at (64,18) and (17,17) lie outside the proved strips
 PASS N15: Negative control — old Theorem 1(2) tail has exponent 1 - 2 eps > 0 under sigma >= 1/s (not o(1))
-SUMMARY: 18/18 positive checks PASSED, 15/15 negative controls PASSED.
+PASS N16: Negative control — old Theorem 5 for all real p rejected: C_p < 0 at p=-5/4, C_p = 0 at p=-3/2, undefined at p=-1,-2,-3
+PASS N17: Negative control — old reading of Kupsch Lemma 1 rejected: Im beta < 0 near t=4 concerns the residue; MM interval in t <= 16 non-empty for all s > 64/3
+SUMMARY: 20/20 positive checks PASSED, 17/17 negative controls PASSED.
 ALL_CHECKS_PASSED
