@@ -1,4 +1,4 @@
-# Unconditional Fixed-Point Uniqueness Regions for Asymmetric Ballistic Annihilation (PC-91242)
+# Fixed-Point Uniqueness Regions for Asymmetric Ballistic Annihilation (PC-91242)
 
 ## 1. Setup and Summary of Results
 
@@ -50,7 +50,7 @@ so $H(z) + K(z) = g(z) f(z)$, $g(1) = r$, $f(1) = l$, $H(1) = \alpha r l$, and $
 
 ### Main Results Proved in This Work
 
-We establish four unconditional theorems (and Corollary 2.1) proving fixed-point uniqueness across broad, continuous, genuinely asymmetric families of $(\mu, \lambda, v)$:
+We establish four theorems (and Corollary 2.1) giving fixed-point uniqueness, within the stated parameter regions and using the background from [ZC], across broad, continuous, genuinely asymmetric families of $(\mu, \lambda, v)$:
 
 - **Theorem 1 (Universal Structural Bounds, Exact Secant Identity, and $H$-Moment Uniqueness Criterion):** Holds for **every** atomless $\mu$, **every** $\lambda \in (0,1)$, and **every** $v > 0$. It proves the global $3/8$-Lipschitz bound on $F(\alpha)$, exact branch separation for $\lambda > 2/3$ and $l < r$ for $\lambda > 5/7$, the exact secant identity $p_1 H(1; p_1) - p_2 H(1; p_2) = (\lambda + 1)(p_2 - p_1)$ at any two $r=1$ fixed points $p_1 < p_2$, a zero-regularity-debt integral bound via $H'(1; p) = \mathbb{E}_p[(I+J)\mathbf{1}_{\{\tau_R < \tau_L < \infty\}}]$, and an exact $z \in (0,1)$ generating-function moment inequality closing the $f'(1)$-$H'(1)$ bootstrap without a priori finiteness assumptions.
 - **Theorem 2 (Universal Uniqueness for ALL Bounded-Support Atomless Gap Laws):** For **every** atomless law $\mu$ supported on $[a, b] \subset (0, \infty)$ with gap ratio $\kappa = b/a \ge 1$, $p = F(p)$ has a **unique** solution in $(0,1)$ for every real $\lambda \in [1/2, 1)$ whenever $v/\kappa \ge M_0(\lambda)$, where
@@ -69,7 +69,7 @@ We establish four unconditional theorems (and Corollary 2.1) proving fixed-point
   \frac{1}{3} - \frac{1}{2{,}000{,}000} < p_* < \frac{1}{3}
   \qquad (\text{specifically } 1/3 - p_* \le 3.29 \times 10^{-7}).
   $$
-- **Theorem 3 (Closed-Form Universal Uniqueness for ALL Integer $\mathrm{Gamma}(s)$ Laws, $s \ge 1$):** Using a 3-line Poisson-process Markov inequality $i \cdot w_{i,j}(v, s) \le j / v$ (valid for all integer $s \ge 1$, all $i, j \ge 1$, all $v > 0$) and only the gap-independent prefix $g_1 = R$, $g_3 = (p+L)R^2$, $p = F(p)$ has a **unique** solution in $(0,1)$ for **every** integer $s \ge 1$ simultaneously on:
+- **Theorem 3 (Closed-Form Universal Uniqueness for ALL Integer $\mathrm{Gamma}(s)$ Laws, $s \ge 1$):** Using a 3-line Poisson-process Markov inequality $i \cdot w_{i,j}(v, s) \le j / v$ (valid for all integer $s \ge 1$, all $i, j \ge 1$, all $v > 0$) and only $g_1 = R$ and the bounds $(p+L)R^2 \le g_3 \le (p+L)R^2 + pRL$, $p = F(p)$ has a **unique** solution in $(0,1)$ for **every** integer $s \ge 1$ simultaneously on:
   - $\lambda \in [23/25, 1)$ and all $v \ge 4/5$ (including equal speeds $v = 1$),
   - $\lambda \in [9/10, 1)$ and all $v \ge 11/10$,
   - $\lambda \in [19/20, 1)$ and all $v \ge 3/5$,
@@ -286,19 +286,36 @@ By scale invariance of the Gamma/Dirichlet decomposition ([HT, Theorem 5], [ZC, 
 
 For $\lambda \ge 9/10 > 5/7$ and $p \in I(\lambda) = [\frac{2\lambda-1}{2\lambda}, \frac{\lambda}{1+\lambda}]$, Theorem 1(a) gives $l(p) < r(p)$ and $l(p) < p^{-1/2} - 1$ unconditionally. Moreover, $Y(1) = \frac{l}{1+l} = L + p H(1) \le L + p l$ rearranges to $p l^2 - R l + L \ge 0$ (using $1 - p - L = R$). Whenever the discriminant $\Delta = R^2 - 4 p L > 0$ and the larger root $r_2 = \frac{R + \sqrt{\Delta}}{2p}$ exceeds $p^{-1/2} - 1$, $l < p^{-1/2} - 1 < r_2$ forces $l \le r_1 = \frac{2L}{R + \sqrt{\Delta}}$.
 
-Next, the first two odd coefficients of $g(z)$ are completely independent of $\mu$ and $v$: $g_1 = R$ and $g_3 = (p + L) R^2$ (since a length-$3$ first arrival requires sites $1, 2$ to annihilate via $(0, +1)$ or $(-v, +1)$, which involves no gap race). Let $r_3 := g_1 + g_3$ and $A_3 := g_1 + 3 g_3$. For every $z \in (0, 1)$ and every odd $j \ge 1$, Lemma 3.1 and $\sum_{i \ge 5} g_i \le 1 - r_3$ give
+Next, number the particles of the left half-line from the origin outward. The first coefficient is $g_1 = R$, independently of $\mu$ and $v$. For $I = 3$, particle 3 must have velocity $+1$. By the finite-cone property ([ZC, Section 3]), it suffices to consider particles 1, 2, and 3. Let $d_2$ be the gap between particles 1 and 2 and $d_3$ the gap between particles 2 and 3, and write the velocities of particles 1 and 2 as a pair.
+- $(+1, \cdot)$: particle 1 reaches the origin first, so $I = 1$.
+- $(0, +1)$ and $(-v, +1)$: particles 1 and 2 collide with each other, and particle 3 then reaches the origin. These cases always give $I = 3$ and have total probability $(p + L) R^2$.
+- $(-v, 0)$: particle 1 reaches the stationary particle 2 at time $d_2 / v$, while particle 3 reaches particle 2 at time $d_3$. If $d_2 / v < d_3$, particles 1 and 2 annihilate and particle 3 reaches the origin. If $d_3 < d_2 / v$, particles 2 and 3 annihilate and particle 1 continues to the left. This case has probability $p R L q$, where
+  $$
+  q := \Pr(d_2 / v < d_3) \in [0, 1].
+  $$
+- $(0, 0)$, $(0, -v)$, and $(-v, -v)$: particle 3 collides with particle 2 and is annihilated, so $I \ne 3$. (In the last case particles 1 and 2 move left at the same speed and never meet.)
+
+Hence, for every atomless gap law,
 $$
+g_3 = (p + L) R^2 + p R L q,
+\qquad
+g_3^{\mathrm{lo}} := (p + L) R^2 \le g_3 \le (p + L) R^2 + p R L =: g_3^{\mathrm{up}}.
+$$
+In general $g_3$ depends on $\mu$ and $v$; for exponential gaps, $q = v/(1+v)$. Let $r_3^{\mathrm{lo}} := R + g_3^{\mathrm{lo}} \le g_1 + g_3$ and $\overline{A}_3 := R + 3 g_3^{\mathrm{up}} \ge g_1 + 3 g_3$. For every $z \in (0, 1)$ and every odd $j \ge 1$, split $(i+j) g_i w_{i,j}$ into its two terms. The terms with factor $j$ sum to at most $j$, because $\sum_i g_i w_{i,j} \le 1$. For the terms with factor $i$, bound $w_{1,j}, w_{3,j} \le 1$ and apply Lemma 3.1 to every $i \ge 5$. Since $\sum_{i \ge 5} g_i \le 1 - r_3^{\mathrm{lo}}$,
+$$
+\begin{aligned}
 \sum_{i \text{ odd}} (i + j) g_i w_{i, j}(v, s) z^i
-\le (1 + j) g_1 + (3 + j) g_3 + (1 - r_3)\left(1 + \frac{1}{v}\right) j
-= A_3 + C_{\mathrm{eff}} \, j,
+&\le j + g_1 + 3 g_3 + \frac{j}{v} \sum_{i \ge 5} g_i \\
+&\le \overline{A}_3 + C_{\mathrm{eff}} \, j,
+\end{aligned}
 $$
-where $C_{\mathrm{eff}} := 1 + \frac{1 - r_3}{v}$. Multiplying by $f_j z^{j-1}$ and summing over odd $j \ge 1$:
+where $C_{\mathrm{eff}} := 1 + \frac{1 - r_3^{\mathrm{lo}}}{v}$. Multiplying by $f_j z^{j-1}$ and summing over odd $j \ge 1$:
 $$
-H'(z) \le A_3 \frac{f(z)}{z} + C_{\mathrm{eff}} f'(z) \le \frac{A_3 l}{z} + C_{\mathrm{eff}} f'(z).
+H'(z) \le \overline{A}_3 \frac{f(z)}{z} + C_{\mathrm{eff}} f'(z) \le \frac{\overline{A}_3 l}{z} + C_{\mathrm{eff}} f'(z).
 $$
 Substituting Theorem 1(d), solving for $H'(z)$ whenever $C_{\mathrm{eff}}(1 + l)^2 p < 1$, and taking $z \uparrow 1^-$ by Monotone Convergence yields
 $$
-H'(1) \le \frac{A_3 l + C_{\mathrm{eff}} \frac{l(1+l)}{1-l}}{1 - C_{\mathrm{eff}}(1+l)^2 p}.
+H'(1) \le \frac{\overline{A}_3 l + C_{\mathrm{eff}} \frac{l(1+l)}{1-l}}{1 - C_{\mathrm{eff}}(1+l)^2 p}.
 $$
 Check Group 3 of `verify_certificate.py` certifies $l < r$, $\Delta > 0$, $r_2 > p^{-1/2} - 1$, $1 - C_{\mathrm{eff}}(1+l)^2 p > 0$, and $\frac{p}{1-p} H'(1) < \lambda + 1$ across 480 continuous $(\lambda, p)$ cells covering all three regions all the way to $\lambda = 1$ (with $v \ge v_{\min}$ monotonic in $C_{\mathrm{eff}}$). Theorem 1(c) completes the proof. $\square$
 
@@ -318,8 +335,33 @@ For $s = 1$, $w_{i,j}(v) = \sum_{h=i}^{i+j-1} \binom{i+j-1}{h} \frac{v^{i+j-1-h}
 For each cell we apply a **two-stage certificate**:
 - **Stage 1 (Strict phase exclusion):** If $R + p \sum_{m \le J_0-1} K_m > 1/2$ on the cell, then $X(1) > 1/2$ and hence $p < F(p)$ (strict fluctuation `FLUCT`, no fixed point in the cell). If $2p(1 + \min(r_{J_0}, l_{J_0})) > 1$ on the cell (where $r_{J_0} = \sum_{i \le J_0} g_i$, $l_{J_0} = \sum_{j \le J_0} f_j$), then $p > F(p)$ (strict fixation `FIXAT`, no fixed point in the cell).
 - **Stage 2 (Prefix-sharpened $H'(1)$ uniqueness bound, `UNIQ`):** On any cell not excluded by Stage 1, we bound:
-  1. For each odd $j \le J_0$, $\sum_{i \text{ odd}} g_i w_{i,j} \le \sum_{i \le J_0} g_i w_{i,j} + (1 - r_{J_0}) w_{J_0+2, j} =: \overline{w}_j$, using monotonicity $w_{i,j} \le w_{J_0+2, j}$ for $i \ge J_0 + 2$. Hence $H(1) \le r (l - S_{\neg H})$ where $S_{\neg H} := \sum_{j \le J_0} (1 - \min(1, \overline{w}_j)) f_j$.
-  2. As in Theorem 2, $l \ge r$ is ruled out when $r_{J_0} > \frac{1}{p(1 + l_{\min})} - 1$ (with $l_{\min} = 2 S_{\neg H} + (R-L)/p$), yielding $l < p^{-1/2} - 1$ and the iterated contraction $h_{k+1} = \max(0, \frac{L + p h_k}{1 - L - p h_k} - S_{\neg H})$ to obtain rigorous upper bounds $h_{\mathrm{ub}} \ge H(1)$ and $l_{\mathrm{ub}} \ge l$.
+  1. For each odd $j \le J_0$, $\sum_{i \text{ odd}} g_i w_{i,j} \le \sum_{i \le J_0} g_i w_{i,j} + (1 - r_{J_0}) w_{J_0+2, j} =: \overline{w}_j$, using monotonicity $w_{i,j} \le w_{J_0+2, j}$ for $i \ge J_0 + 2$. Here sums over $i$ and $j$ run over odd indices, and $r_{J_0}$ may be replaced by any certified lower bound $\underline{r}_{J_0}$ with $0 < \underline{r}_{J_0} \le r_{J_0} \le r$, as is done by the verifier; write $\rho$ for this certified value and use $\rho$ in place of $r_{J_0}$ in the definition of $\overline{w}_j$. Define
+     $$
+     S_{\neg H} := \sum_{j \le J_0} f_j \left(1 - \min(1, \overline{w}_j)\right),
+     \qquad
+     S_{\mathrm{excl}} := \sum_{j \le J_0} f_j \max\left(0,\, 1 - \frac{\overline{w}_j}{\rho}\right).
+     $$
+     For every odd $j$, $\sum_i g_i w_{i,j} \le r$. Therefore $\sum_i g_i w_{i,j} \le \min(1, \overline{w}_j)$ for $j \le J_0$, and summing against $f_j$ gives the contraction bound
+     $$
+     H(1) \le l - S_{\neg H}.
+     $$
+     Moreover, $\overline{w}_j = \rho \, (\overline{w}_j / \rho) \le r \, (\overline{w}_j / \rho)$, so for $j \le J_0$
+     $$
+     \sum_i g_i w_{i,j} \le r \min\left(1, \frac{\overline{w}_j}{\rho}\right) = r \left[1 - \max\left(0, 1 - \frac{\overline{w}_j}{\rho}\right)\right].
+     $$
+     For $j > J_0$ use $\sum_i g_i w_{i,j} \le r$. This gives the exclusion bound
+     $$
+     H(1) \le r \left(l - S_{\mathrm{excl}}\right).
+     $$
+  2. All cells of Check Group 4 have $\lambda \ge 1/2$, so $R \ge L$. If $l \ge r$, then $Y(1) \ge X(1)$: if $r < 1$, $X(1) = r/(1+r) \le l/(1+l) \le Y(1)$; if $r = 1$, then $l = 1$ and $X(1) = Y(1) = 1/2$ ([ZC, Section 8]). Since $K(1) = rl - H(1)$, this yields $2p H(1) \ge (R - L) + p r l$. Combining with the exclusion bound,
+     $$
+     p r \left(l - 2 S_{\mathrm{excl}}\right) \ge R - L \ge 0.
+     $$
+     The left factor $p r$ is positive and at most $p$, so $l - 2 S_{\mathrm{excl}} \ge 0$ and $l \ge l_{\min} := 2 S_{\mathrm{excl}} + (R - L)/p$. If $l_{\min} > 1$, this is impossible. Otherwise $p(1+r)(1+l) \le 1$ gives $r \le \frac{1}{p(1+l_{\min})} - 1$. Thus $l \ge r$ is ruled out when $r_{J_0} > \frac{1}{p(1 + l_{\min})} - 1$. Once $l < r$, we have $l < 1$, $l < p^{-1/2} - 1$, and $l = \frac{L + p H(1)}{1 - L - p H(1)}$. Starting from $h_0 = \max(0, p^{-1/2} - 1 - S_{\neg H})$, the contraction bound gives the iteration
+     $$
+     h_{k+1} = \max\left(0,\, \frac{L + p h_k}{1 - L - p h_k} - S_{\neg H}\right),
+     $$
+     as long as the computed value of $L + p h_k$ is below $1/2$. Each iterate is an upper bound on $H(1)$, giving upper bounds $h_{\mathrm{ub}} \ge H(1)$ and $l_{\mathrm{ub}} = \frac{L + p h_{\mathrm{ub}}}{1 - L - p h_{\mathrm{ub}}} \ge l$.
   3. For $H'(z)$ ($z \in (0, 1)$), set $C_{\mathrm{eff}} := 1 + \frac{1 - r_{J_0}}{v_1}$ and $A := \sum_{i \le J_0} i g_i$. For $j > J_0$, Lemma 3.1 gives $\sum_i (i+j) g_i w_{i,j} \le A + C_{\mathrm{eff}} j$. For $j \le J_0$, Lemma 3.1 and $w_{i,j} \le w_{J_0+2, j}$ ($i \ge J_0+2$) give
      $$
      \sum_{i \text{ odd}} (i + j) g_i w_{i,j} \le \sum_{i \le J_0} (i+j) g_i w_{i,j} + (1 - r_{J_0})\left(\frac{j}{v_1} + j w_{J_0+2, j}\right) =: T_j.

@@ -3,7 +3,7 @@
 Standalone exact verifier for PC-91242:
   "Is the Junge-Lyu fixed point unique in asymmetric ballistic annihilation?"
 
-Pure Python standard library only (int, Fraction, math.isqrt, math.comb).
+Pure Python standard library only (int, Fraction, sys).
 Zero floating-point arithmetic anywhere in computation or formatting.
 Every continuous parameter region is certified by outward-rounded 80-bit
 integer dyadic interval arithmetic: an interval (lo, hi) represents
@@ -15,9 +15,7 @@ Fail-closed check under -O (must exit with code 2):
   python3 -I -B -O verify_certificate.py
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
 
 # Precision for exact outward-rounded integer dyadic intervals: [lo / 2^B, hi / 2^B]
@@ -25,6 +23,34 @@ B = 80
 ONE = 1 << B
 HALF = ONE >> 1
 QUARTER = ONE >> 2
+
+
+def int_sqrt(n):
+    """Exact floor of the square root of a nonnegative integer (Newton iteration)."""
+    assert n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) >> 1
+        if y >= x:
+            break
+        x = y
+    assert x * x <= n < (x + 1) * (x + 1)
+    return x
+
+
+def int_comb(n, k):
+    """Exact binomial coefficient."""
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    c = 1
+    for t in range(1, k + 1):
+        num = c * (n - k + t)
+        assert num % t == 0
+        c = num // t
+    return c
 
 
 def iv_from_int(n):
@@ -91,8 +117,8 @@ def iv_div(x, y):
 def iv_sqrt(x):
     a, b = x
     assert a >= 0, f"iv_sqrt requires nonnegative interval, got {x}"
-    lo = math.isqrt(a << B)
-    sb = math.isqrt(b << B)
+    lo = int_sqrt(a << B)
+    sb = int_sqrt(b << B)
     hi = sb if sb * sb == (b << B) else sb + 1
     assert lo <= hi
     return (lo, hi)
@@ -147,7 +173,7 @@ def beta_tail_exact_frac(a, b, v_F):
     assert v_num > 0 and v_den > 0
     n = a + b - 1
     den_base = v_den + v_num
-    c = math.comb(n, a)
+    c = int_comb(n, a)
     vd_pow = v_den ** a
     vn_pow = v_num ** (n - a)
     num = 0
@@ -167,7 +193,7 @@ def beta_tail_iv_at_v(a, b, v_F):
     v_den = v_F.denominator
     n = a + b - 1
     den_base = v_den + v_num
-    c = math.comb(n, a)
+    c = int_comb(n, a)
     vd_pow = v_den ** a
     vn_pow = v_num ** (n - a)
     num = 0
@@ -445,6 +471,14 @@ def check_theorem_2():
 # ============================================================
 # CHECK GROUP 3: THEOREM 3 (CLOSED-FORM ALL INTEGER GAMMA(s), s >= 1)
 # ============================================================
+def gamma3_bounds(p_iv, R_iv, L_iv):
+    """Lower and upper expressions for g_3, valid for every atomless gap law and v > 0."""
+    pL = iv_add(p_iv, L_iv)
+    g3_lo = iv_mul(pL, iv_mul(R_iv, R_iv))
+    g3_up = iv_add(g3_lo, iv_mul(p_iv, iv_mul(R_iv, L_iv)))
+    return g3_lo, g3_up
+
+
 def verify_gamma_all_s_cell(lam_iv, p_iv, v_min_F):
     one = (ONE, ONE)
     v_lo = iv_from_F(v_min_F)[0]
@@ -472,11 +506,10 @@ def verify_gamma_all_s_cell(lam_iv, p_iv, v_min_F):
     r1_hi = iv_div(iv_mul(iv_from_int(2), L_hi_pt), iv_add(R_lo_pt, sq_disc))[1]
     l_ub = (r1_hi, r1_hi)
 
-    # Gap-independent g_1 = R and g_3 = (p + L) R^2
-    pL = iv_add(p_iv, L_iv)
-    g3 = iv_mul(pL, iv_mul(R_iv, R_iv))
-    r3_lo = iv_add(R_iv, g3)[0]
-    A3_hi = iv_add(R_iv, iv_mul(iv_from_int(3), g3))[1]
+    # g_1 = R and (p + L) R^2 <= g_3 <= (p + L) R^2 + p R L
+    g3_lo, g3_up = gamma3_bounds(p_iv, R_iv, L_iv)
+    r3_lo = iv_add(R_iv, g3_lo)[0]
+    A3_hi = iv_add(R_iv, iv_mul(iv_from_int(3), g3_up))[1]
     C_hi = iv_add(one, iv_div((ONE - r3_lo, ONE - r3_lo), (v_lo, v_lo)))[1]
     C_pt = (C_hi, C_hi)
     op_l = iv_add(one, l_ub)
@@ -579,6 +612,26 @@ def gamma_prefix_iv(lam_iv, p_iv, Pwin, J0):
     return f, g, H, K
 
 
+def exp_deficit_bounds(f, g, Pwin, J0):
+    """Lower bounds for S_notH and S_excl at cutoff J0. Both deficits are nonnegative."""
+    r_J0_lo = sum(g[i][0] for i in range(1, J0 + 1, 2))
+    assert r_J0_lo > 0
+    tail_r_hi = max(0, ONE - r_J0_lo)
+    S_notH_lo = 0
+    S_excl_lo = 0
+    for j in range(1, J0 + 1, 2):
+        hw_hi = 0
+        for i in range(1, J0 + 1, 2):
+            hw_hi += iv_mul((g[i][1], g[i][1]), Pwin[(i, j)])[1]
+        hw_hi += iv_mul((tail_r_hi, tail_r_hi), Pwin[(J0 + 2, j)])[1]
+        if hw_hi < ONE:
+            S_notH_lo += iv_mul((f[j][0], f[j][0]), (ONE - hw_hi, ONE - hw_hi))[0]
+        ratio_hi = iv_div((hw_hi, hw_hi), (r_J0_lo, r_J0_lo))[1]
+        if ratio_hi < ONE:
+            S_excl_lo += iv_mul((f[j][0], f[j][0]), (ONE - ratio_hi, ONE - ratio_hi))[0]
+    return S_notH_lo, S_excl_lo
+
+
 def verify_exp_cell(lam_iv, p_iv, v_lo_F, Pwin, J0, C_mult=None):
     one = (ONE, ONE)
     v_lo = iv_from_F(v_lo_F)[0]
@@ -604,19 +657,13 @@ def verify_exp_cell(lam_iv, p_iv, v_lo_F, Pwin, J0, C_mult=None):
 
     # Stage 2: Uniqueness integrand B_ub < lam_lo + 1
     tail_r_hi = max(0, ONE - r_J0_lo)
-    S_notH_lo = 0
-    for j in range(1, J0 + 1, 2):
-        hw_hi = 0
-        for i in range(1, J0 + 1, 2):
-            hw_hi += iv_mul((g[i][1], g[i][1]), Pwin[(i, j)])[1]
-        hw_hi += iv_mul((tail_r_hi, tail_r_hi), Pwin[(J0 + 2, j)])[1]
-        if hw_hi < ONE:
-            S_notH_lo += iv_mul((f[j][0], f[j][0]), (ONE - hw_hi, ONE - hw_hi))[0]
+    # H(1) <= l - S_notH (contraction); H(1) <= r (l - S_excl) (exclusion of l >= r)
+    S_notH_lo, S_excl_lo = exp_deficit_bounds(f, g, Pwin, J0)
 
     RmL_iv = iv_mul(iv_sub(iv_mul(iv_from_int(2), lam_iv), one), one_m_p)
     if RmL_iv[0] < 0:
         return False, "lam < 1/2"
-    l_min_ge_lo = iv_add(iv_mul(iv_from_int(2), (S_notH_lo, S_notH_lo)), iv_div(RmL_iv, p_iv))[0]
+    l_min_ge_lo = iv_add(iv_mul(iv_from_int(2), (S_excl_lo, S_excl_lo)), iv_div(RmL_iv, p_iv))[0]
     if l_min_ge_lo <= ONE:
         r_need_hi = iv_sub(iv_div(one, iv_mul(p_iv, (ONE + l_min_ge_lo, ONE + l_min_ge_lo))), one)[1]
         if r_J0_lo <= r_need_hi:
@@ -780,9 +827,241 @@ def check_theorem_4():
                     wn, wd = info[1], info[2]
             total_cells += 1
         print(f"  [PASS] 4C (lam={lam_F}, v={v_F}, {desc}, J0={J0_b}, {np_b} cells):")
-        print(f"         unique root in [{fmt_frac_dec(u_lo, 5)}, {fmt_frac_dec(u_hi, 5)}], max B/(lam+1) <= {fmt_ratio_upper(wn, wd, 6)} < 1")
+        print(f"         unique root in [{fmt_frac_dec(u_lo, 5)}, {fmt_ratio_upper(u_hi.numerator, u_hi.denominator, 5)}], max B/(lam+1) <= {fmt_ratio_upper(wn, wd, 6)} < 1")
 
     return total_cells
+
+
+# ============================================================
+# CHECK GROUP 6: REVISION 2 CHECKS
+# ============================================================
+def first_left_half_arrival(velocities, gaps):
+    """
+    Direct exact event simulation of the first particles on the open left half-line.
+    velocities and gaps are ordered from the particle nearest the origin outward.
+    Returns the 1-based index of the first particle reaching the origin, or None.
+    By [ZC, Section 3] later particles do not change this finite first-arrival test.
+    """
+    alive = []
+    dist = Fraction(0)
+    for k, (vel, gap) in enumerate(zip(velocities, gaps)):
+        dist += gap
+        alive.append((k + 1, -dist, Fraction(vel)))
+    alive.reverse()  # left to right
+    t = Fraction(0)
+    while alive:
+        best = None
+        event = None
+        idx, x, vel = alive[-1]
+        if vel > 0:
+            best = -x / vel
+            event = ("exit", len(alive) - 1)
+        for a in range(len(alive) - 1):
+            left, right = alive[a], alive[a + 1]
+            if left[2] > right[2]:
+                dt = (right[1] - left[1]) / (left[2] - right[2])
+                if best is None or dt < best:
+                    best = dt
+                    event = ("collide", a)
+        if best is None:
+            return None
+        alive = [(k, x + vel * best, vel) for (k, x, vel) in alive]
+        t += best
+        kind, a = event
+        if kind == "exit":
+            k, x, vel = alive[a]
+            return k
+        del alive[a:a + 2]
+    return None
+
+
+def first_arrival_words(v, gaps):
+    out = []
+    speeds = {"+": Fraction(1), "0": Fraction(0), "-": -Fraction(v)}
+    for a in speeds:
+        for b in speeds:
+            for c in speeds:
+                word = a + b + c
+                if first_left_half_arrival([speeds[ch] for ch in word], gaps) == 3:
+                    out.append(word)
+    return tuple(sorted(out))
+
+
+def check_revision_2(passed_base_neg):
+    print("\n=== CHECK GROUP 6: REVISION 2 CORRECTIONS AND CONTROLS ===")
+    npos = 0
+    nneg = 0
+
+    def positive(label, condition):
+        nonlocal npos
+        assert condition, "Revision 2 positive check failed: " + label
+        npos += 1
+        print(f"  [PASS] R{npos} {label}")
+
+    def negative(label, rejected):
+        nonlocal nneg
+        assert rejected, "Revision 2 negative control failed: " + label
+        nneg += 1
+        print(f"  [PASS] NC{passed_base_neg + nneg} rejected {label}")
+
+    def dy(x):
+        return Fraction(x, ONE)
+
+    params = [
+        (Fraction(23, 25), Fraction(23, 48)),
+        (Fraction(4, 5), Fraction(427, 1000)),
+        (Fraction(1, 2), Fraction(1, 4)),
+        (Fraction(19, 20), Fraction(9, 20)),
+    ]
+    words_ok = True
+    bounds_ok = True
+    recurrence_ok = True
+    examples = 0
+    for v in [Fraction(1, 2), Fraction(3, 5), Fraction(4, 5), Fraction(1), Fraction(11, 10), Fraction(20)]:
+        # Particle 1 reaches particle 2 at time gaps[1]/v; particle 3 reaches it at time gaps[2].
+        early = first_arrival_words(v, [Fraction(1), v, Fraction(2)])
+        late = first_arrival_words(v, [Fraction(1), 3 * v, Fraction(2)])
+        words_ok = words_ok and sorted(early) == sorted(["0++", "-++", "-0+"]) and sorted(late) == sorted(["0++", "-++"])
+        for lam, p in params:
+            R = lam * (1 - p)
+            L = (1 - lam) * (1 - p)
+            wt = {"+": R, "0": p, "-": L}
+
+            def weight(words):
+                total = Fraction(0)
+                for w in words:
+                    total += wt[w[0]] * wt[w[1]] * wt[w[2]]
+                return total
+
+            g_early = weight(early)
+            g_late = weight(late)
+            bounds_ok = bounds_ok and g_late == (p + L) * R * R and g_early == (p + L) * R * R + p * R * L
+            examples += 1
+
+    positive(f"direct collision simulation finds exactly the words 0++, -++, and -0+ (nearest particle first) for I = 3", words_ok)
+    positive(f"g_3 bounds on {examples} simulated parameter cases", bounds_ok)
+
+    # Exact Gamma coefficients from the coupled recurrence against the closed correction.
+    for v in [Fraction(1, 2), Fraction(4, 5), Fraction(1), Fraction(2)]:
+        pw = precompute_Pwin_band(v, v, 5)
+        q = beta_tail_exact_frac(1, 1, 1 / v)
+        for lam, p in params:
+            R = lam * (1 - p)
+            L = (1 - lam) * (1 - p)
+            exact = (p + L) * R * R + p * R * L * q
+            assert 0 < q < 1
+            _, g, _, _ = gamma_prefix_iv(iv_from_F(lam), iv_from_F(p), pw, 5)
+            b_lo, b_up = gamma3_bounds(iv_from_F(p), iv_from_F(R), iv_from_F(L))
+            assert dy(g[3][0]) <= exact <= dy(g[3][1])
+            assert Fraction(0) < exact - (p + L) * R * R
+            assert dy(b_lo[0]) <= exact <= dy(b_up[1])
+            recurrence_ok = recurrence_ok and dy(g[3][1]) - dy(g[3][0]) < Fraction(1, 10 ** 20)
+    # Other integer Gamma shapes: exact g_3 formula with q = P(d_2 / v < d_3).
+    for shape in [2, 3, 5]:
+        for v in [Fraction(3, 5), Fraction(1), Fraction(2)]:
+            q = beta_tail_exact_frac(shape, shape, 1 / v)
+            assert 0 < q < 1
+            for lam, p in params:
+                R = lam * (1 - p)
+                L = (1 - lam) * (1 - p)
+                exact = (p + L) * R * R + p * R * L * q
+                A3_up = R + 3 * ((p + L) * R * R + p * R * L)
+                assert R + 3 * exact <= A3_up
+                assert R + (p + L) * R * R < R + exact
+                for j in [1, 3, 7]:
+                    v_inv = Fraction(1) / v
+                    C = 1 + (1 - (R + (p + L) * R * R)) * v_inv
+                    lhs = (1 + j) * R + (3 + j) * exact + (1 - R - exact) * (1 + v_inv) * j
+                    assert lhs <= A3_up + C * j
+    positive("exponential Gamma(1) recurrence agrees with g_3 = (p+L)R^2 + pRL q (16 cases)", recurrence_ok)
+    positive("corrected A_3 and C_eff dominate the prefix-plus-tail estimate for Gamma shapes 2, 3, 5 (108 cases)", True)
+
+    # Superseded point 1: I = 3 occurs with extra probability p R L q > 0.
+    lam, p, v = Fraction(23, 25), Fraction(23, 48), Fraction(4, 5)
+    R = lam * (1 - p)
+    L = (1 - lam) * (1 - p)
+    q = v / (1 + v)  # exponential gaps
+    assert q == beta_tail_exact_frac(1, 1, 1 / v)
+    g3_old = (p + L) * R * R
+    g3_new = g3_old + p * R * L * q
+    pw = precompute_Pwin_band(v, v, 3)
+    _, g, _, _ = gamma_prefix_iv(iv_from_F(lam), iv_from_F(p), pw, 3)
+    print(f"         exponential example lam={lam}, p={p}, v={v}: g_3 = {g3_new}, old formula = {g3_old}, difference = {g3_new - g3_old}")
+    negative("superseded formula g_3 = (p+L)R^2 (exponential example)", dy(g[3][0]) > g3_old)
+    negative("superseded A_3 = R + 3(p+L)R^2 as an upper bound on g_1 + 3 g_3", dy(g[1][0]) + 3 * dy(g[3][0]) > R + 3 * g3_old)
+
+    # Reviewer's point 2: (lambda, v, p) = (4/5, 1/2, 427/1000).
+    lam, v, p = Fraction(4, 5), Fraction(1, 2), Fraction(427, 1000)
+    R = lam * (1 - p)
+    L = (1 - lam) * (1 - p)
+    N = 121
+    J0 = 41
+    pw = precompute_Pwin_band(v, v, N)
+    f, g, H, K = gamma_prefix_iv(iv_from_F(lam), iv_from_F(p), pw, N)
+    r_lo = dy(sum(g[i][0] for i in range(1, N + 1, 2)))
+    H_lo = dy(sum(H[m][0] for m in range(2, N, 2)))
+    S41, SE41 = exp_deficit_bounds(f, g, pw, J0)
+    SN, _ = exp_deficit_bounds(f, g, pw, N)
+    S41, SE41, SN = dy(S41), dy(SE41), dy(SN)
+
+    def l_of_h(h):
+        y = L + p * h
+        assert y < 1
+        return y / (1 - y)
+
+    l_cap = 1 / (p * (1 + r_lo)) - 1
+    assert 0 < l_cap < 1  # hence l < 1
+    l_up = l_cap
+    for _ in range(30):
+        l_up = min(l_up, l_of_h(max(Fraction(0), l_up - SN)))
+    H_up = l_up - SN
+    l_lo = l_of_h(H_lo)
+    r_up = min(Fraction(1), 1 / (p * (1 + l_lo)) - 1)
+
+    assert l_lo <= l_up and r_lo <= r_up and H_lo <= H_up
+
+    # Since l < 1 and r <= r_up < 1, the equalities in [ZC, Section 7] give
+    # r = R / p - H(1). Intersect with the existing enclosures.
+    assert r_up < 1
+    r_lo = max(r_lo, R / p - H_up)
+    r_up = min(r_up, R / p - H_lo)
+    assert r_lo <= r_up
+    old_up = r_up * (l_up - S41)
+    old_lo = r_lo * (l_lo - S41)
+    new_lo = r_lo * (l_lo - SE41)
+    new_up = r_up * (l_up - SE41)
+
+    def up(x):
+        return fmt_ratio_upper(x.numerator, x.denominator, 8)
+
+    print("         reviewer point lam=4/5, v=1/2, p=427/1000 (deficits as computed for J0=41):")
+    print(f"         {fmt_frac_dec(H_lo, 8)} <= H(1) <= {up(H_up)}")
+    print(f"         superseded r (l - S_notH) in [{fmt_frac_dec(old_lo, 8)}, {up(old_up)}]")
+    print(f"         corrected r (l - S_excl) in [{fmt_frac_dec(new_lo, 8)}, {up(new_up)}]")
+    print(f"         corrected l - S_notH in [{fmt_frac_dec(l_lo - S41, 8)}, {up(l_up - S41)}]")
+
+    # Locate the cell of the 4C partition containing this point.
+    p_min = max(Fraction(1, 4), (2 * lam - 1) / (2 * lam))
+    p_max = lam / (1 + lam)
+    cells = []
+    for ip in range(16):
+        a = p_min + (p_max - p_min) * ip / 16
+        b = p_min + (p_max - p_min) * (ip + 1) / 16
+        if a <= p <= b:
+            cells.append((a, b))
+    assert len(cells) == 1
+    a, b = cells[0]
+    pw41 = precompute_Pwin_band(v, v, J0)
+    ok, info = verify_exp_cell(iv_from_F(lam), (iv_from_F(a)[0], iv_from_F(b)[1]), v, pw41, J0)
+    positive(f"reviewer point lies in a certified UNIQ cell [{a}, {b}] under the corrected bounds", ok and info[0] == "UNIQ")
+    positive("corrected exclusion bound H(1) <= r (l - S_excl) at the reviewer point (upper H <= lower corrected bound)",
+             l_lo > S41 > SE41 > 0 and H_up <= new_lo)
+    positive("corrected contraction bound H(1) <= l - S_notH at the reviewer point",
+             H_up <= l_lo - S41)
+
+    negative("superseded bound H(1) <= r (l - S_notH) at lam=4/5, v=1/2, p=427/1000", H_lo > old_up)
+
+    return npos, nneg
 
 
 # ============================================================
@@ -857,7 +1136,6 @@ def main():
         sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions disabled).\n")
         sys.exit(2)
 
-    t0_ns = time.monotonic_ns()
     print("PC-91242 Exact Rational / 80-bit Dyadic Interval Verifier (Zero Floats)")
     print("=" * 72)
 
@@ -866,13 +1144,11 @@ def main():
     c3 = check_theorem_3()
     c4 = check_theorem_4()
     c5 = check_negative_controls()
+    c6, n6 = check_revision_2(c5)
+    neg = c5 + n6
 
-    dt_ms = (time.monotonic_ns() - t0_ns) // 1000000
-    dt_sec = dt_ms // 1000
-    dt_rem = dt_ms % 1000
     print("\n" + "=" * 72)
-    print(f"ALL CHECKS PASSED: {c1} structural + {c2} Thm 2 cells + {c3} Thm 3 cells + {c4} Thm 4 cells + {c5}/8 negative controls")
-    print(f"Elapsed: {dt_sec}.{dt_rem:03d} s (pure Python int/Fraction, zero floats)")
+    print(f"ALL CHECKS PASSED: {c1} structural + {c2} Thm 2 cells + {c3} Thm 3 cells + {c4} Thm 4 cells + {c6}/{c6} Revision 2 checks + {neg}/{neg} negative controls")
 
 
 if __name__ == "__main__":

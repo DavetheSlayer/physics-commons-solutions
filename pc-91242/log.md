@@ -26,3 +26,10 @@
 - Built standalone zero-float 80-bit integer dyadic interval verifier `verify_certificate.py`.
 - Verified `python3 -I -B verify_certificate.py` exits `0` (~5.3 s) with all 4,511 positive checks/cells and 8/8 negative controls passing, and `python3 -I -B -O verify_certificate.py` exits `2`.
 - Removed all temporary exploratory scripts, leaving only the clean 6-file deliverable.
+
+## 6. 2026-12-28 — Revision 2
+- Addressed both points of the maintainer review on #11994; see `REVISIONS.md`. Earlier entries above are retained as history.
+- Withdrew the claim that $g_3 = (p+L)R^2$ independently of the gap law and $v$. Added the term $pRLq$ and used $g_3 \le (p+L)R^2+pRL$ in Theorem 3. Corrected Theorem 3 ratio bounds: 0.965331, 0.957367, and 0.751443.
+- Withdrew the Theorem 4 inequality $H(1) \le r(l-S_{\neg H})$ after confirming the counterexample at $(4/5, 1/2, 427/1000)$. The exclusion now uses $S_{\mathrm{excl}}$; the contraction uses the valid bound $H(1) \le l-S_{\neg H}$.
+- Removed `math` and `time` from the verifier and made the printed upper endpoints of root brackets round upward.
+- All 4,511 original checks and cells, 7 added Revision 2 checks, and 11/11 negative controls passed. The stated uniqueness regions are unchanged.
