@@ -3,12 +3,11 @@
 Exact rational certificate verifier for PC-90881 (issue #7306):
 Bulk-edge correspondence for interacting Chern insulators with a unique bulk ground state.
 
-Pure Python 3 standard library only (fractions.Fraction, sys, time).
+Pure Python 3 standard library only (fractions.Fraction, sys).
 Zero floating-point arithmetic, zero math module, refuses -O with exit code 2.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -337,11 +336,666 @@ def atomic_qwz_ground_states_2x2(m, lam):
 
 
 # ---------------------------------------------------------------------------
+# Revision 2 helpers (A): generic exact Q[i] matrices, used for the corrected
+# Ward-Kubo identity (Theorem 1(2)) and the fiber continuity identity (Theorem 2(4))
+# ---------------------------------------------------------------------------
+
+def c_div(a, b):
+    n = c_norm2(b)
+    return ((a[0] * b[0] + a[1] * b[1]) / n, (a[1] * b[0] - a[0] * b[1]) / n)
+
+
+def cm_zero(n, m=None):
+    return [[C0] * (n if m is None else m) for _ in range(n)]
+
+
+def cm_mul(A, B):
+    n, kk, m = len(A), len(B), len(B[0])
+    out = []
+    for r in range(n):
+        row = []
+        for c in range(m):
+            sr = F(0)
+            si = F(0)
+            for t in range(kk):
+                a = A[r][t]
+                b = B[t][c]
+                if (a[0] == 0 and a[1] == 0) or (b[0] == 0 and b[1] == 0):
+                    continue
+                sr += a[0] * b[0] - a[1] * b[1]
+                si += a[0] * b[1] + a[1] * b[0]
+            row.append((sr, si))
+        out.append(row)
+    return out
+
+
+def cm_lin(terms):
+    """terms: list of (complex scalar, matrix); returns sum s * M."""
+    n, m = len(terms[0][1]), len(terms[0][1][0])
+    out = cm_zero(n, m)
+    for s, M in terms:
+        for r in range(n):
+            for c in range(m):
+                if M[r][c] != C0:
+                    out[r][c] = c_add(out[r][c], c_mul(s, M[r][c]))
+    return out
+
+
+def cm_dag(A):
+    return [[c_conj(A[c][r]) for c in range(len(A))] for r in range(len(A[0]))]
+
+
+def cm_trace(A):
+    s = C0
+    for r in range(len(A)):
+        s = c_add(s, A[r][r])
+    return s
+
+
+def cm_comm(A, B):
+    return cm_lin([(C1, cm_mul(A, B)), ((F(-1), F(0)), cm_mul(B, A))])
+
+
+def c_solve(M, b):
+    """Exact Gaussian elimination over Q[i]."""
+    n = len(M)
+    A = [list(M[r]) + [b[r]] for r in range(n)]
+    for col in range(n):
+        piv = next(r for r in range(col, n) if A[r][col] != C0)
+        A[col], A[piv] = A[piv], A[col]
+        inv = c_div(C1, A[col][col])
+        A[col] = [c_mul(inv, x) for x in A[col]]
+        for r in range(n):
+            if r != col and A[r][col] != C0:
+                f = A[r][col]
+                A[r] = [c_sub(x, c_mul(f, y)) for x, y in zip(A[r], A[col])]
+    return [A[r][n] for r in range(n)]
+
+
+# Generic M = 1 test Hamiltonian (complex hoppings, diagonal bonds, row-dependent
+# on-site edge kernel, modified horizontal hopping on row 0).
+WK_HOP = {(1, 0): (F(1, 2), F(1, 3)), (0, 1): (F(2, 3), F(0)),
+          (1, 1): (F(1, 5), F(-1, 7)), (1, -1): (F(1, 4), F(1, 6))}
+WK_ROW0_H = (F(-1, 3), F(1, 2))
+WK_ONSITE = [F(1, 3), F(-1, 2), F(0), F(1, 5), F(2, 7)]
+
+
+def wk_H(u2, d1, d2):
+    """H((x1, u2); (x1 + d1, u2 + d2)) for the generic M = 1 test model."""
+    if (d1, d2) == (0, 0):
+        return (WK_ONSITE[u2], F(0))
+    if (d1, d2) in WK_HOP:
+        if (d1, d2) == (1, 0) and u2 == 0:
+            return WK_ROW0_H
+        return WK_HOP[(d1, d2)]
+    if (-d1, -d2) in WK_HOP:
+        return c_conj(wk_H(u2 + d2, -d1, -d2))
+    return C0
+
+
+def j1_bonds(y1, a1):
+    """Oriented bonds (u, v, weight) of j^{<=a1}_{1,y1} (before discarding rows outside the strip)."""
+    out = []
+    for x2 in range(a1 + 1):
+        out += [((y1, x2), (y1 + 1, x2), F(1)), ((y1, x2), (y1 + 1, x2 - 1), F(1, 2)),
+                ((y1, x2), (y1 + 1, x2 + 1), F(1, 2)), ((y1, x2 - 1), (y1 + 1, x2), F(1, 2)),
+                ((y1, x2 + 1), (y1 + 1, x2), F(1, 2))]
+    return out
+
+
+def j2_bonds(y1, b):
+    x = (y1, b)
+    return [(x, (y1, b + 1), F(1)), (x, (y1 - 1, b + 1), F(1, 2)), (x, (y1 + 1, b + 1), F(1, 2)),
+            ((y1 - 1, b), (y1, b + 1), F(1, 2)), ((y1 + 1, b), (y1, b + 1), F(1, 2))]
+
+
+def ward_kubo_instance():
+    """
+    Exact one-particle (quasi-free) instance of Theorem 1(2) on the cylinder
+    Z/4Z x {0,..,R-1}, R = 4, with p = pi/2 (e^{-ip} = -i), a1 = 1, a = 2, eta = 1/3.
+    Laplace-transformed Heisenberg evolution: X = R_eta(A) solves eta X + i[h, X] = A, so
+    int_{-inf}^0 e^{eta t} <[dGamma(A)(t), dGamma(B)]> dt = Tr(gamma [R_eta(A), B]).
+    Returns (eta*G, corrected RHS, published RHS, continuity_ok).
+    """
+    L1, R, a1, a = 4, 4, 1, 2
+    eta = (F(1, 3), F(0))
+    emip = (F(0), F(-1))                      # e^{-ip}, p = pi/2
+    n = L1 * R
+
+    def idx(x):
+        return (x[0] % L1) * R + x[1]
+
+    def inside(x):
+        return 0 <= x[1] < R
+
+    def dd(u, v):
+        d1 = (v[0] - u[0]) % L1
+        d1 = d1 - L1 if d1 > 1 else d1
+        return d1, v[1] - u[1]
+
+    h = cm_zero(n)
+    for x1 in range(L1):
+        for x2 in range(R):
+            for d1 in (-1, 0, 1):
+                for d2 in (-1, 0, 1):
+                    y = (x1 + d1, x2 + d2)
+                    if inside(y):
+                        h[idx((x1, x2))][idx(y)] = c_add(h[idx((x1, x2))][idx(y)], wk_H(x2, d1, d2))
+    assert h == cm_dag(h)
+
+    def bond_op(bonds, phase_of_y1, kind):
+        M = cm_zero(n)
+        for (u, v, w, y1) in bonds:
+            if not (inside(u) and inside(v)):
+                continue
+            d1, d2 = dd(u, v)
+            Huv = wk_H(u[1], d1, d2)
+            Hvu = c_conj(Huv)
+            ph = c_scale(w, phase_of_y1(y1))
+            if kind == "j":
+                M[idx(u)][idx(v)] = c_add(M[idx(u)][idx(v)], c_mul(ph, c_mul(CI, Huv)))
+                M[idx(v)][idx(u)] = c_add(M[idx(v)][idx(u)], c_mul(ph, c_mul((F(0), F(-1)), Hvu)))
+            else:
+                M[idx(u)][idx(v)] = c_add(M[idx(u)][idx(v)], c_mul(ph, Huv))
+                M[idx(v)][idx(u)] = c_add(M[idx(v)][idx(u)], c_mul(ph, Hvu))
+        return M
+
+    def epow(y1):
+        z = C1
+        for _ in range(y1 % L1):
+            z = c_mul(z, emip)
+        return z
+
+    one = lambda y1: C1
+    J = bond_op([b + (0,) for b in j1_bonds(0, a1)], one, "j")
+    T = bond_op([b + (0,) for b in j1_bonds(0, a1)], one, "T")
+    j1p = bond_op([b + (y1,) for y1 in range(L1) for b in j1_bonds(y1, a)], epow, "j")
+    j2p = bond_op([b + (y1,) for y1 in range(L1) for b in j2_bonds(y1, a)], epow, "j")
+    npm = cm_zero(n)
+    for y1 in range(L1):
+        for x2 in range(a + 1):
+            npm[idx((y1, x2))][idx((y1, x2))] = epow(y1)
+    one_m_emip = c_sub(C1, emip)
+    # One-particle continuity: i[h, n_p] = -(1 - e^{-ip}) j_{1,p} - j_{2,(p,a)}
+    lhs = cm_lin([(CI, cm_comm(h, npm))])
+    rhs = cm_lin([(c_scale(F(-1), one_m_emip), j1p), ((F(-1), F(0)), j2p)])
+    continuity_ok = (lhs == rhs)
+    # Fourier transform in x1 (unitary, entries in Q[i] since sqrt(4) = 2)
+    Fm = cm_zero(n)
+    for k in range(L1):
+        for x1 in range(L1):
+            ph = C1
+            for _ in range((k * x1) % L1):
+                ph = c_mul(ph, (F(0), F(-1)))
+            for r in range(R):
+                Fm[k * R + r][x1 * R + r] = c_scale(F(1, 2), ph)
+    Fd = cm_dag(Fm)
+    ht = cm_mul(cm_mul(Fm, h), Fd)
+    for r in range(n):
+        for c in range(n):
+            if r // R != c // R:
+                assert ht[r][c] == C0
+
+    def resolvent(A):
+        At = cm_mul(cm_mul(Fm, A), Fd)
+        Xt = cm_zero(n)
+        for kp in range(L1):
+            for k in range(L1):
+                blk = [[At[kp * R + r][k * R + c] for c in range(R)] for r in range(R)]
+                if all(x == C0 for row in blk for x in row):
+                    continue
+                hkp = [[ht[kp * R + r][kp * R + c] for c in range(R)] for r in range(R)]
+                hk = [[ht[k * R + r][k * R + c] for c in range(R)] for r in range(R)]
+                Mx = [[C0] * (R * R) for _ in range(R * R)]
+                for r in range(R):
+                    for c in range(R):
+                        row = r * R + c
+                        Mx[row][row] = c_add(Mx[row][row], eta)
+                        for t in range(R):
+                            Mx[row][t * R + c] = c_add(Mx[row][t * R + c], c_mul(CI, hkp[r][t]))
+                            Mx[row][r * R + t] = c_sub(Mx[row][r * R + t], c_mul(CI, hk[t][c]))
+                sol = c_solve(Mx, [blk[r][c] for r in range(R) for c in range(R)])
+                for r in range(R):
+                    for c in range(R):
+                        Xt[kp * R + r][k * R + c] = sol[r * R + c]
+        X = cm_mul(cm_mul(Fd, Xt), Fm)
+        # residual check of eta X + i[h, X] = A
+        assert cm_lin([(eta, X), (CI, cm_comm(h, X))]) == A
+        return X
+
+    gamma = cm_lin([((F(1, 2), F(0)), [[C1 if r == c else C0 for c in range(n)] for r in range(n)]),
+                    ((F(1, 7), F(0)), h)])
+    ev = lambda Mx: cm_trace(cm_mul(gamma, Mx))
+    G = c_mul((F(0), F(-1)), ev(cm_comm(resolvent(npm), J)))
+    I1 = ev(cm_comm(resolvent(j1p), J))
+    I2 = ev(cm_comm(resolvent(j2p), J))
+    dia = c_mul(one_m_emip, ev(T))
+    etaG = c_mul(eta, G)
+    corrected = c_add(dia, c_add(c_mul((F(0), F(-1)), c_mul(one_m_emip, I1)), c_mul((F(0), F(-1)), I2)))
+    published = c_add(dia, c_add(c_mul(CI, c_mul(one_m_emip, I1)), c_mul(CI, I2)))
+    return etaG, corrected, published, continuity_ok, (I1, I2)
+
+
+def fiber_continuity_ok(R, factor_sign):
+    """
+    Strip {0..R-1} (open at both ends), generic M = 1 model. Checks the exact fiber identity
+      (1 - e^{i s p}) Jfull(k+p, k) = -i (h(k+p) - h(k))   (s = factor_sign)
+    with <u'|Jfull(k', k)|u> := sum_bonds w [i conj(u'_{u2}) H(u;v) u_{v2} e^{ik} - i conj(u'_{v2}) H(v;u) u_{u2} e^{-ik'}],
+    for all e^{ik} in {1, i, -1, -i} and p in {pi/2, pi, 3pi/2}. Correct identity: s = +1.
+    """
+    units = [C1, CI, (F(-1), F(0)), (F(0), F(-1))]
+
+    def hk(e):
+        M = cm_zero(R)
+        for x2 in range(R):
+            for d1 in (-1, 0, 1):
+                ph = C1 if d1 == 0 else (e if d1 == 1 else c_conj(e))
+                for d2 in (-1, 0, 1):
+                    if 0 <= x2 + d2 < R:
+                        M[x2][x2 + d2] = c_add(M[x2][x2 + d2], c_mul(ph, wk_H(x2, d1, d2)))
+        return M
+
+    def jfull(e_out, e_in):
+        M = cm_zero(R)
+        for (u, v, w) in j1_bonds(0, R - 1):
+            if not (0 <= u[1] < R and 0 <= v[1] < R):
+                continue
+            Huv = wk_H(u[1], v[0] - u[0], v[1] - u[1])
+            M[u[1]][v[1]] = c_add(M[u[1]][v[1]], c_scale(w, c_mul(CI, c_mul(Huv, e_in))))
+            M[v[1]][u[1]] = c_add(M[v[1]][u[1]], c_scale(w, c_mul((F(0), F(-1)), c_mul(c_conj(Huv), c_conj(e_out)))))
+        return M
+
+    for e in units:
+        for ep in units[1:]:
+            e2 = c_mul(e, ep)
+            fac = c_sub(C1, ep if factor_sign > 0 else c_conj(ep))
+            lhs = cm_lin([(fac, jfull(e2, e))])
+            rhs = cm_lin([((F(0), F(-1)), hk(e2)), (CI, hk(e))])
+            if lhs != rhs:
+                return False
+    return True
+
+
+def cubic_bound_overlap_weight(ck, sk, ck2, sk2):
+    """|<psi(k), psi(k')>|^2 for the Theorem 2 bound state at momenta with rational (cos, sin)."""
+    a_par = F(16, 59)
+    b_par = F(-8192, 205379)
+    U_par = F(4) + b_par
+
+    def z_of(c, s):
+        u = -U_par + a_par * c + b_par * s
+        g_conj = (F(1) + F(1, 2) * c, -F(1, 2) * s)
+        return c_scale(F(1) / u, g_conj)
+    z1 = z_of(ck, sk)
+    z2 = z_of(ck2, sk2)
+    den = c_norm2(c_sub(C1, c_mul(c_conj(z1), z2)))
+    return (F(1) - c_norm2(z1)) * (F(1) - c_norm2(z2)) / den
+
+
+# ---------------------------------------------------------------------------
+# Revision 2 helpers (B): outward-rounded rational interval arithmetic for the
+# Theorem 3(3) resonance coefficient (p = 3/10, a1 = 1, a = 2)
+# ---------------------------------------------------------------------------
+
+IV_K = 2 ** 120
+PI_LO = F(314159, 100000)
+PI_HI = F(314160, 100000)
+
+
+def iv_round(lo, hi):
+    lo_n = (lo.numerator * IV_K) // lo.denominator
+    hi_n = -((-hi.numerator * IV_K) // hi.denominator)
+    return (F(lo_n, IV_K), F(hi_n, IV_K))
+
+
+def iv(x):
+    return (F(x), F(x))
+
+
+def iv_add(a, b):
+    return iv_round(a[0] + b[0], a[1] + b[1])
+
+
+def iv_neg(a):
+    return (-a[1], -a[0])
+
+
+def iv_sub(a, b):
+    return iv_add(a, iv_neg(b))
+
+
+def iv_mul(a, b):
+    ps = [a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1]]
+    return iv_round(min(ps), max(ps))
+
+
+def iv_inv(a):
+    assert a[0] > 0 or a[1] < 0
+    return iv_round(F(1) / a[1], F(1) / a[0])
+
+
+def iv_hull(a, b):
+    return (min(a[0], b[0]), max(a[1], b[1]))
+
+
+def int_isqrt(nn):
+    assert nn >= 0
+    if nn == 0:
+        return 0
+    x = 1 << ((nn.bit_length() + 1) // 2)
+    while True:
+        y = (x + nn // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
+def iv_sqrt(a):
+    assert a[0] > 0
+    S = 2 ** 120
+    lo_n = (a[0].numerator * S * S) // a[0].denominator
+    hi_n = -((-a[1].numerator * S * S) // a[1].denominator)
+    lo = F(int_isqrt(lo_n), S)
+    r = int_isqrt(hi_n)
+    hi = F(r if r * r == hi_n else r + 1, S)
+    assert lo * lo <= a[0] and hi * hi >= a[1]
+    return (lo, hi)
+
+
+def sin_bounds(x, n_pairs=8):
+    """Exact (lo, hi) with lo <= sin(x) <= hi (alternating Taylor series)."""
+    if x < 0:
+        lo, hi = sin_bounds(-x, n_pairs)
+        return (-hi, -lo)
+    x2 = x * x
+    assert x2 < F(4 * n_pairs) * F(4 * n_pairs + 1)
+    term = x
+    s = x
+    lo = hi = None
+    for m in range(1, 2 * n_pairs + 1):
+        term = -term * x2 / (F(2 * m) * F(2 * m + 1))
+        s += term
+        if m == 2 * n_pairs - 1:
+            lo = s
+        elif m == 2 * n_pairs:
+            hi = s
+    assert lo < hi
+    return (lo, hi)
+
+
+def check_monotone_arc(lo, hi):
+    """Assert [lo, hi] contains no multiple of pi/2 (so cos and sin are monotone on it)."""
+    for j in range(-2, 4):
+        q_lo = F(j, 2) * (PI_LO if j >= 0 else PI_HI)
+        q_hi = F(j, 2) * (PI_HI if j >= 0 else PI_LO)
+        assert hi < q_lo or lo > q_hi
+
+
+def cos_iv(lo, hi):
+    check_monotone_arc(lo, hi)
+    a, b = cos_bounds(lo), cos_bounds(hi)
+    return iv_round(min(a[0], b[0]), max(a[1], b[1]))
+
+
+def sin_iv(lo, hi):
+    check_monotone_arc(lo, hi)
+    a, b = sin_bounds(lo), sin_bounds(hi)
+    return iv_round(min(a[0], b[0]), max(a[1], b[1]))
+
+
+# complex intervals: (re_iv, im_iv)
+def z_c(c):
+    return (iv(c[0]), iv(c[1]))
+
+
+def z_add(a, b):
+    return (iv_add(a[0], b[0]), iv_add(a[1], b[1]))
+
+
+def z_sub(a, b):
+    return (iv_sub(a[0], b[0]), iv_sub(a[1], b[1]))
+
+
+def z_mul(a, b):
+    return (iv_sub(iv_mul(a[0], b[0]), iv_mul(a[1], b[1])), iv_add(iv_mul(a[0], b[1]), iv_mul(a[1], b[0])))
+
+
+def z_conj(a):
+    return (a[0], iv_neg(a[1]))
+
+
+def z_sc(s, a):
+    return (iv_mul(s, a[0]), iv_mul(s, a[1]))
+
+
+def iv_sq(a):
+    if a[0] >= 0:
+        return iv_round(a[0] * a[0], a[1] * a[1])
+    if a[1] <= 0:
+        return iv_round(a[1] * a[1], a[0] * a[0])
+    return iv_round(F(0), max(a[0] * a[0], a[1] * a[1]))
+
+
+def z_abs2(a):
+    return iv_add(iv_sq(a[0]), iv_sq(a[1]))
+
+
+def z_div(a, b):
+    ninv = iv_inv(z_abs2(b))
+    return z_sc(ninv, z_mul(a, z_conj(b)))
+
+
+def z_pow(a, n):
+    out = z_c(C1)
+    for _ in range(n):
+        out = z_mul(out, a)
+    return out
+
+
+def F3_iv_point(k):
+    """Interval enclosure of F(k) = 3/10 - cos(k)/2 + cos(k+1)/2 + rho(k) at a rational point."""
+    ck = cos_iv(k, k)
+    ck1 = cos_iv(k + 1, k + 1)
+    c0 = iv_sub(iv(F(7, 2)), iv_mul(iv(F(1, 2)), ck))
+    rho = rho_of_c0(c0)
+    return iv_add(iv_add(iv(F(3, 10)), iv_mul(iv(F(1, 2)), iv_sub(ck1, ck))), rho)
+
+
+def rho_of_c0(c0):
+    # rho = -2 / (c0 + sqrt(c0^2 - 4)) is increasing in c0 > 2
+    assert c0[0] > 2
+    s_lo = iv_sqrt(iv_round(c0[0] * c0[0] - 4, c0[0] * c0[0] - 4))[0]
+    s_hi = iv_sqrt(iv_round(c0[1] * c0[1] - 4, c0[1] * c0[1] - 4))[1]
+    return iv_round(F(-2) / (c0[0] + s_lo), F(-2) / (c0[1] + s_hi))
+
+
+def refine_root(lo, hi, steps=44):
+    s_lo = F3_iv_point(lo)
+    s_hi = F3_iv_point(hi)
+    sgn_lo = 1 if s_lo[0] > 0 else (-1 if s_lo[1] < 0 else 0)
+    sgn_hi = 1 if s_hi[0] > 0 else (-1 if s_hi[1] < 0 else 0)
+    assert sgn_lo * sgn_hi == -1
+    for _ in range(steps):
+        mid = (lo + hi) / 2
+        sm = F3_iv_point(mid)
+        if sm[0] > 0:
+            s = 1
+        elif sm[1] < 0:
+            s = -1
+        else:
+            break
+        if s == sgn_lo:
+            lo = mid
+        else:
+            hi = mid
+    return lo, hi
+
+
+# Hopping blocks of the Theorem 3 model, H(X at x; Y at x + d), components A=0, B=1, c=2
+def three_band_blocks():
+    Hd = {}
+
+    def add(d, X, Y, val):
+        Hd.setdefault(d, [[C0] * 3 for _ in range(3)])
+        Hd[d][X][Y] = c_add(Hd[d][X][Y], val)
+        md = (-d[0], -d[1])
+        if md == d and X == Y:
+            return
+        Hd.setdefault(md, [[C0] * 3 for _ in range(3)])
+        Hd[md][Y][X] = c_add(Hd[md][Y][X], c_conj(val))
+    add((0, 0), 0, 1, (F(1, 2), F(0)))
+    add((-1, 0), 0, 1, (F(1, 4), F(0)))
+    add((0, -1), 0, 1, (F(1), F(0)))
+    add((0, 0), 0, 2, (F(1, 8), F(0)))
+    add((1, 0), 0, 2, (F(1, 4), F(0)))
+    add((1, -1), 0, 2, (F(1, 2), F(0)))
+    add((0, 0), 1, 2, (F(1, 2), F(0)))
+    add((0, 1), 2, 2, (F(1), F(0)))
+    add((0, 0), 2, 2, (F(7, 2), F(0)))
+    return Hd
+
+
+def three_band_hop_iv(Hd, u2, d, e1):
+    """Interval 3x3 block H(u; u + d) for u on row u2 >= 0 of the half-line (e1 = interval e^{i})."""
+    blk = [[z_c(Hd[d][X][Y]) if d in Hd else z_c(C0) for Y in range(3)] for X in range(3)]
+    if u2 == 0 and d == (0, 0):
+        blk[2][2] = z_add(blk[2][2], z_c((F(-16, 5), F(0))))
+    if u2 == 0 and d == (1, 0):
+        blk[2][2] = z_add(blk[2][2], z_sc(iv(F(1, 4)), e1))
+    if u2 == 0 and d == (-1, 0):
+        blk[2][2] = z_add(blk[2][2], z_sc(iv(F(1, 4)), z_conj(e1)))
+    return blk
+
+
+def seq_val(comp, x):
+    out = z_c(C0)
+    for (c, r) in comp:
+        out = z_add(out, z_mul(c, z_pow(r, x)))
+    return out
+
+
+def seq_inner(P, Q, sx, sy):
+    """sum_{y>=0} conj(P(y+sx)) Q(y+sy) for finite sums of geometric sequences."""
+    out = z_c(C0)
+    for (c, r) in P:
+        for (c2, r2) in Q:
+            num = z_mul(z_conj(z_mul(c, z_pow(r, sx))), z_mul(c2, z_pow(r2, sy)))
+            out = z_add(out, z_div(num, z_sub(z_c(C1), z_mul(z_conj(r), r2))))
+    return out
+
+
+def theorem3_resonance(kl, kh, p, a1, a, Hd, e1):
+    """Interval data for one crossing k_F in [kl, kh]."""
+    ck = cos_iv(kl, kh)
+    sk = sin_iv(kl, kh)
+    z = (ck, sk)
+    alpha = (iv_add(iv(F(1, 2)), iv_mul(iv(F(1, 4)), ck)), iv_mul(iv(F(1, 4)), sk))
+    beta = (iv_neg(alpha[0]), iv_neg(alpha[1]))
+    abs2_beta = iv_add(iv(F(5, 16)), iv_mul(iv(F(1, 4)), ck))      # |alpha|^2 using |z| = 1
+    c0 = iv_sub(iv(F(7, 2)), iv_mul(iv(F(1, 2)), ck))
+    rho = rho_of_c0(c0)
+    rhoz = (rho, iv(0))
+    D = z_div(z_c((F(-1), F(0))), z_sc(iv(2), (iv_add(alpha[0], rho), alpha[1])))
+    C0z = z_div(z_sc(iv_sub(iv(1), abs2_beta), (iv_neg(D[0]), iv_neg(D[1]))),
+                z_sub(z_c(C1), z_mul(rhoz, z_conj(beta))))
+    phi2 = [[(D, rhoz), (C0z, beta)], [(z_sc(iv(F(-1, 2)), z), rhoz)], [(z_c(C1), rhoz)]]
+    norm2 = z_c(C0)
+    for comp in phi2:
+        norm2 = z_add(norm2, seq_inner(comp, comp, 0, 0))
+    # eigen-equation residual (consistency) at rows 0..3
+    res_max = F(0)
+    for x2 in range(4):
+        for X in range(3):
+            acc = z_c(C0)
+            for d1 in (-1, 0, 1):
+                ph = z_c(C1) if d1 == 0 else (z if d1 == 1 else z_conj(z))
+                for d2 in (-1, 0, 1):
+                    if x2 + d2 < 0:
+                        continue
+                    blk = three_band_hop_iv(Hd, x2, (d1, d2), e1)
+                    for Y in range(3):
+                        acc = z_add(acc, z_mul(z_mul(ph, blk[X][Y]), seq_val(phi2[Y], x2 + d2)))
+            res_max = max(res_max, abs(acc[0][0]), abs(acc[0][1]), abs(acc[1][0]), abs(acc[1][1]))
+    # Feynman-Hellmann velocity v_F = <phi2, h'(k_F) phi2> / ||phi2||^2
+    vnum = z_c(C0)
+    for d1 in (-1, 1):
+        ph = z_sc(iv(d1), z_mul(z_c(CI), z if d1 == 1 else z_conj(z)))
+        for d2 in (-1, 0, 1):
+            if (d1, d2) not in Hd:
+                continue
+            sx, sy = (1, 0) if d2 == -1 else (0, 1 if d2 == 1 else 0)
+            for X in range(3):
+                for Y in range(3):
+                    hxy = Hd[(d1, d2)][X][Y]
+                    if hxy == C0:
+                        continue
+                    vnum = z_add(vnum, z_mul(z_mul(ph, z_c(hxy)), seq_inner(phi2[X], phi2[Y], sx, sy)))
+    # row-0 edge hopping c-c: derivative of (1/2) cos(k + 1) |h_0|^2, h_0 = 1
+    skp1 = sin_iv(kl + 1, kh + 1)
+    vnum = z_add(vnum, (iv_mul(iv(F(-1, 2)), skp1), iv(0)))
+    vF = z_div(vnum, norm2)
+
+    def phi1_at(qlo, qhi):
+        cq = cos_iv(qlo, qhi)
+        sq = sin_iv(qlo, qhi)
+        al = (iv_add(iv(F(1, 2)), iv_mul(iv(F(1, 4)), cq)), iv_mul(iv(F(1, 4)), sq))
+        n1 = iv_sub(iv(1), iv_add(iv(F(5, 16)), iv_mul(iv(F(1, 4)), cq)))   # = 1 / ||phi1||^2
+        return [[(z_c(C1), (iv_neg(al[0]), iv_neg(al[1])))], [], []], n1, (cq, sq), al
+
+    def comp_rows(phi, x):
+        return [seq_val(c, x) if c else z_c(C0) for c in phi]
+
+    def jmat(a1_, phi_out, e_out, phi_in, e_in):
+        tot = z_c(C0)
+        for (u, v, w) in j1_bonds(0, a1_):
+            if u[1] < 0 or v[1] < 0:
+                continue
+            blk = three_band_hop_iv(Hd, u[1], (1, v[1] - u[1]), e1)
+            fo_u, fo_v = comp_rows(phi_out, u[1]), comp_rows(phi_out, v[1])
+            fi_u, fi_v = comp_rows(phi_in, u[1]), comp_rows(phi_in, v[1])
+            t1 = z_c(C0)
+            t2 = z_c(C0)
+            for X in range(3):
+                for Y in range(3):
+                    t1 = z_add(t1, z_mul(z_mul(z_conj(fo_u[X]), blk[X][Y]), fi_v[Y]))
+                    t2 = z_add(t2, z_mul(z_mul(z_conj(fo_v[X]), z_conj(blk[Y][X])), fi_u[Y]))
+            term = z_sub(z_mul(z_c(CI), z_mul(t1, e_in)), z_mul(z_c(CI), z_mul(t2, z_conj(e_out))))
+            tot = z_add(tot, z_sc(iv(w), term))
+        return tot
+
+    def povl(phi_a, phi_b, a_):
+        tot = z_c(C0)
+        for x in range(a_ + 1):
+            ra, rb = comp_rows(phi_a, x), comp_rows(phi_b, x)
+            for X in range(3):
+                tot = z_add(tot, z_mul(z_conj(ra[X]), rb[X]))
+        return tot
+
+    pm, n1m, eqm, alm = phi1_at(kl - p, kh - p)
+    pp, n1p, eqp, alp = phi1_at(kl + p, kh + p)
+    inv_n2 = iv_inv(norm2[0])
+    # transition (a): flat at k_F - p -> dispersive at k_F
+    Ja = jmat(a1, phi2, z, pm, eqm)
+    Ta = z_sc(iv_mul(n1m, inv_n2), z_mul(povl(pm, phi2, a), Ja))
+    # transition (b): dispersive at k_F -> flat at k_F + p
+    Jb = jmat(a1, pp, eqp, phi2, z)
+    Tb = z_sc(iv_mul(n1p, inv_n2), z_mul(z_conj(povl(pp, phi2, a)), Jb))
+    # telescoping closed form (unnormalised phi1, h_0 = 1): (i/4) e^{-ik_F} rho^{a1} (-alpha_p)^{a1+1}
+    tele = []
+    for a1t in range(4):
+        Jt = jmat(a1t, phi2, z, pm, eqm)
+        form = z_mul(z_mul(z_sc(iv(F(1, 4)), z_mul(z_c(CI), z_conj(z))), z_pow(rhoz, a1t)),
+                     z_pow((iv_neg(alm[0]), iv_neg(alm[1])), a1t + 1))
+        diff = z_sub(Jt, form)
+        tele.append(max(abs(diff[0][0]), abs(diff[0][1]), abs(diff[1][0]), abs(diff[1][1])))
+    return {"vF": vF, "Ta": Ta, "Tb": Tb, "res": res_max, "tele": max(tele), "rho": rho}
+
+
+# ---------------------------------------------------------------------------
 # Main verification suite
 # ---------------------------------------------------------------------------
 
 def main():
-    t0 = time.monotonic()
     pos_checks = 0
     neg_controls = 0
 
@@ -532,15 +1186,8 @@ def main():
             t1 = c_scale(F(-1, 8), c_mul(CI, e_mp))
             t2 = c_scale(F(-1, 4), c_mul(CI, e_mkF))
             t3 = c_scale(F(-1, 4), c_mul(CI, c_mul(e_mkF, m_alpha_p)))
-            t4_next = c_scale(F(-1, 4), c_mul(CI, c_mul(e_mkF, m_alpha_p)))  # wait: t4(x2+1) has coeff m_alpha_p * rho^{x2}
-            # Careful: in t1, t2, t3 we factored out rho^{x2} f1_{x2}.
-            # t4(x2+1) = -(i/4) e^{-ikF} rho^{x2} f1_{x2+1} = -(i/4) e^{-ikF} (-alpha_p) rho^{x2} f1_{x2}
-            # WAIT: check sign of t1 + t2 + t3 + t4(x2+1)!
-            # t3 = -(i/4) e^{-ikF} (-alpha_p) = +(i/4) e^{-ikF} (1/2 + (1/4) e^{i(kF-p)}) = +(i/8) e^{-ikF} + (i/16) e^{-ip}.
-            # t1 = -(i/8) e^{-ip}. t2 = -(i/4) e^{-ikF}.
-            # So t1 + t2 + t3 = -(i/8) e^{-ikF} - (i/16) e^{-ip} = -(i/4) e^{-ikF} alpha_p = +(i/4) e^{-ikF} (-alpha_p)!
-            # And t4(x2+1) = -(i/4) e^{-ikF} (-alpha_p)!
-            # Sum = 0 IDENTICALLY!!
+            # t1, t2, t3 with the common factor rho^{x2} f1_{x2} removed; t4(x2+1) = -(i/4) e^{-ikF} (-alpha_p) rho^{x2} f1_{x2}
+            t4_next = c_scale(F(-1, 4), c_mul(CI, c_mul(e_mkF, m_alpha_p)))
             assert c_add(c_add(t1, t2), c_add(t3, t4_next)) == C0
     ok("Thm 3(c): Exact telescoping identity (t1+t2+t3)(x2) + t4(x2+1) = 0 verified identically, certifying nonzero monomial tail")
 
@@ -607,8 +1254,54 @@ def main():
     assert e_sup == F(-12) and set(gs_sup) == {(3, 0, 0, 3), (0, 3, 3, 0)}
     ok(f"Thm 5(c): Exact atomic-limit 2x2 torus (256 states) certifies unique GS at lam=1/2 (gap={gap_sub}), 3-fold crossing at lam=1, 2-fold CDW at lam=3/2")
 
+
     # -----------------------------------------------------------------------
-    # 10 NEGATIVE CONTROLS (all must be cleanly rejected!)
+    # REVISION 2 CHECKS (maintainer review, physics-commons #7973)
+    # -----------------------------------------------------------------------
+    # Thm 1(2): corrected signs of the Ward-Kubo identity, exact quasi-free instance
+    wk_etaG, wk_corr, wk_pub, wk_cont, wk_I = ward_kubo_instance()
+    assert wk_cont
+    assert wk_etaG == wk_corr
+    assert wk_I[0] != C0 and wk_I[1] != C0
+    ok("Thm 1(2) [rev 2]: corrected Ward-Kubo identity eta*G = (1-e^{-ip})<T> - i(1-e^{-ip})int<[j_1,p(t),j]> - i int<[j_2,(p,a)(t),j]> holds exactly (Q[i], L=4 cylinder, p=pi/2, eta=1/3, a1=1, a=2, both integrals nonzero)")
+
+    # Thm 2(4): exact fiber continuity identity behind the completeness cancellation
+    assert fiber_continuity_ok(5, +1)
+    ok("Thm 2(4) [rev 2]: exact fiber identity (1-e^{ip}) Jfull(k+p,k) = -i(h(k+p)-h(k)) on a 5-row strip for all k, p in (pi/2)Z, p != 0")
+
+    # Thm 3(3): interval certificate of the corrected resonance coefficient
+    Hd3 = three_band_blocks()
+    e1_iv = (cos_iv(F(1), F(1)), sin_iv(F(1), F(1)))
+    p_ex = F(3, 10)
+    brackets = [refine_root(F(-13, 20), F(-31, 50)), refine_root(F(51, 20), F(13, 5))]
+    for (kl, kh) in brackets:
+        assert kh - kl <= F(1, 2 ** 40)
+    res3 = [theorem3_resonance(kl, kh, p_ex, 1, 2, Hd3, e1_iv) for (kl, kh) in brackets]
+    vm = res3[0]["vF"][0]
+    vp = res3[1]["vF"][0]
+    assert vm[1] < F(-2654, 10000) and vm[0] > F(-2655, 10000)
+    assert vp[0] > F(2995, 10000) and vp[1] < F(2996, 10000)
+    for r in res3:
+        assert r["res"] < F(1, 10 ** 9)
+        assert r["tele"] < F(1, 10 ** 9)
+    ok("Thm 3(2-3) [rev 2]: k_F^+- bracketed to width 2^-40; v_F^- in (-2655/10000, -2654/10000), v_F^+ in (2995/10000, 2996/10000); closed-form psi_2 residual and telescoping formula (a1=0..3) agree within 10^-9")
+
+    # 2*pi*S = sum_+- [T_a + T_b] / |v_F|  (S = corrected lim G / ln(1/eta)), p = 3/10, a1 = 1, a = 2
+    twopiS = z_c(C0)
+    twopiS_pub = z_c(C0)
+    for r, absv in ((res3[0], iv_neg(vm)), (res3[1], vp)):
+        inv_v = iv_inv(absv)
+        twopiS = z_add(twopiS, z_sc(inv_v, z_add(r["Ta"], r["Tb"])))
+        twopiS_pub = z_add(twopiS_pub, z_sc(iv_neg(inv_v), r["Ta"]))
+    assert twopiS[0][1] < F(-11, 1000) and twopiS[1][0] > F(6, 1000)
+    ok("Thm 3(3) [rev 2]: corrected coefficient (both transitions, plus sign) at p=3/10, a1=1, a=2 certified nonzero: Re(2 pi S) < -11/1000, Im(2 pi S) > 6/1000")
+
+    # Thm 2(4): the superseded shift argument; overlap weights are not shift-invariant
+    w_a = cubic_bound_overlap_weight(F(0), F(1), F(-1), F(0))   # k = pi/2, k' = pi
+    w_b = cubic_bound_overlap_weight(F(1), F(0), F(0), F(1))    # k = 0,    k' = pi/2
+
+    # -----------------------------------------------------------------------
+    # NEGATIVE CONTROLS (all must be cleanly rejected)
     # -----------------------------------------------------------------------
     # NC1: Dropping 1/2 diagonal weights breaks open-boundary lattice continuity
     assert not check_cylinder_continuity(4, diag_weight=F(0))
@@ -653,9 +1346,24 @@ def main():
     assert len(gs_sup) != 1
     neg_ok("NC10: Claiming unique ground state of H^{at}(m=2, lam=3/2) rejected (2-fold CDW ground state)")
 
-    elapsed = time.monotonic() - t0
-    assert pos_checks == 17 and neg_controls == 10
-    print(f"Summary: {pos_checks} exact positive checks passed, {neg_controls}/10 negative controls rejected in {elapsed:.4f}s.")
+    # NC11: the published Ward-Kubo signs fail on the same exact instance
+    assert wk_pub != wk_etaG
+    neg_ok("NC11: Published Ward-Kubo identity with +i in front of both time integrals rejected on the exact instance")
+
+    # NC12: the fiber identity with (1 - e^{-ip}) in place of (1 - e^{ip}) fails
+    assert not fiber_continuity_ok(5, -1)
+    neg_ok("NC12: Fiber continuity with factor (1-e^{-ip}) rejected")
+
+    # NC13: bound-bound overlap weight is not invariant under k -> k - p (superseded Thm 2(4) step)
+    assert w_a != w_b
+    neg_ok("NC13: Shift-invariance |<psi(pi/2),psi(pi)>|^2 = |<psi(0),psi(pi/2)>|^2 used in the old Thm 2(4) step rejected (exact rationals differ)")
+
+    # NC14: the published Theorem 3(3) formula (minus sign, flat->dispersive transition only) is excluded
+    assert twopiS_pub[0][0] > 0 and twopiS[0][1] < 0
+    neg_ok("NC14: Published Thm 3(3) coefficient (minus sign, one transition) rejected: its real part is certified > 0, the corrected one < 0")
+
+    assert pos_checks == 21 and neg_controls == 14
+    print(f"Summary: {pos_checks} exact positive checks passed, {neg_controls}/14 negative controls rejected.")
     print("ALL_CHECKS_PASSED")
 
 
