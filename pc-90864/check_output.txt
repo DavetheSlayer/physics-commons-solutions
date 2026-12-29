@@ -1,8 +1,9 @@
 === PC-90864 2D Quantum Rotor Superfluid-Insulator Verification Certificate ===
 Model: Exact PC-90864 Hamiltonian H = (U/2) sum n_x^2 - sum_{<x,y>} cos(theta_x - theta_y)
 [PASS] Suite 1 (Theorem 1: Spectral representation, f-sum rule, M_2<=4U & envelopes): 28 exact checks
-[PASS] Suite 2 (Theorem 2: Reflection positivity, O(N) commutator & U_c > 9/2):        9 exact checks
-       Certified rational bounds: I_2 <= 9334/10000 (< 94/100), U_c >= 4/I_2^2 >= 45920/10000 (> 9/2)
+[PASS] Suite 2 (Theorem 2: RP in theta rep., O(N) commutator & U_c >= 4.592):       16 exact checks
+       Certified rational bounds: I_2 <= 93331/100000 (< 94/100), U_c >= 4/I_2^2 >= 4592066/1000000 >= 4592/1000 (> 9/2)
+       WPS (arXiv:1507.03079) Thm 3.3 threshold in our units: U < 1/I_2^2, certified 1/I_2^2 >= 1148016/1000000; improvement factor 4
 [PASS] Suite 3 (Theorem 3: Rivasseau Lemma, 1-site telescoping & U_c <= 8):            14 exact checks
 [PASS] Suite 4 (Theorem 4: Symmetries C/R_1, Milestone 1 J_E & winding stiffness):     7 exact checks
 [PASS] Suite 5 (Theorem 5: Non-metallicity criteria, <n_x^2><=4/U & energy bracket):   9 exact checks
@@ -16,6 +17,8 @@ Model: Exact PC-90864 Hamiltonian H = (U/2) sum n_x^2 - sum_{<x,y>} cos(theta_x 
 [CAUGHT] NC8: At U = 8, T = 0, contraction factor r = 8/U = 1 fails strict contraction r < 1
 [CAUGHT] NC9: Superfluid stiffness Upsilon = 1/5 gives sigma >= 20 > C = 10 at eta = 1/100 (non-metallic)
 [CAUGHT] NC10: Gapped T=0 insulator (Delta = 2) gives sigma <= 1/40 < c = 1/10 at eta = 1/10 (non-metallic)
-[PASS] Negative controls: 10/10 caught
-Summary: 67 exact positive checks + 10 negative controls passed in 0.2030s
+[CAUGHT] NC11: Claiming 4/(9334/10000)^2 >= 4.592 is caught: it is < 4592/1000 (only >= 4591/1000)
+[CAUGHT] NC12: Claiming sin(theta) is real symmetric in the |n> basis is caught: <1|sin|0> = -i/2 (imaginary, antisymmetric)
+[PASS] Negative controls: 12/12 caught
+Summary: 74 exact positive checks + 12 negative controls passed
 ALL_CHECKS_PASSED

@@ -6,13 +6,12 @@ Exact rational verification certificate for PC-90864 (#7209):
 Model: 2D quantum rotor Hamiltonian on Lambda_L = (Z/LZ)^2, L >= 3:
   H = (U/2) sum_x n_x^2 - sum_{<x,y>} cos(theta_x - theta_y).
 
-Pure Python 3 standard library ONLY (fractions.Fraction, sys, time).
+Pure Python 3 standard library ONLY (fractions.Fraction, sys).
 Zero floats, zero math module, zero external packages.
 Refuses -O (optimized mode with assertions disabled) with exit code 2.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -276,7 +275,9 @@ def suite_1() -> int:
 
 # =============================================================================
 # SUITE 2: Theorem 2 (Reflection positivity, exact O(N) double commutator,
-#          certified rational upper bound on I_2 & U_c >= 4/I_2^2 > 4.65)
+#          certified rational upper bound I_2 <= 93331/100000 & U_c >= 4/I_2^2 >= 4.592 > 9/2,
+#          unit translation of Wojtkiewicz-Pusz-Stachura (arXiv:1507.03079) Thm 3.3,
+#          and reality of n^2, cos(theta), sin(theta) in the theta representation)
 # =============================================================================
 
 def one_minus_cos_pi_u_lb(u: Fraction) -> Fraction:
@@ -367,6 +368,50 @@ def certified_I2_upper_bound(M: int = 48, sub: int = 4) -> Fraction:
     return total
 
 
+# Revision constants (2026-12-28)
+I2_QUOTED = Fraction(93331, 100000)   # quoted 5-digit upper bound on I_2 (>= certified I2_ub)
+UC_LB_MICRO = 4592066                 # floor(10^6 * 4 / I2_QUOTED^2)
+
+
+def _trig_norm(t: str, k: int, c: Fraction) -> dict:
+    """Normalize c * cos(k theta) or c * sin(k theta) with possibly negative k to the real basis."""
+    if t == "c":
+        return {("c", abs(k)): c}
+    if k == 0:
+        return {}
+    return {("s", k): c} if k > 0 else {("s", -k): -c}
+
+
+def _trig_add(*ds: dict) -> dict:
+    out = {}
+    for d in ds:
+        for key, val in d.items():
+            out[key] = out.get(key, Fraction(0)) + val
+    return {key: val for key, val in out.items() if val != 0}
+
+
+def trig_mul_cos(b: tuple) -> dict:
+    """cos(theta) * basis function, expanded in {1, cos k theta, sin k theta} (theta representation)."""
+    t, k = b
+    h = Fraction(1, 2)
+    return _trig_add(_trig_norm(t, k + 1, h), _trig_norm(t, k - 1, h))
+
+
+def trig_mul_sin(b: tuple) -> dict:
+    """sin(theta) * basis function: sin*cos k = (sin(k+1) - sin(k-1))/2, sin*sin k = (cos(k-1) - cos(k+1))/2."""
+    t, k = b
+    h = Fraction(1, 2)
+    if t == "c":
+        return _trig_add(_trig_norm("s", k + 1, h), _trig_norm("s", k - 1, -h))
+    return _trig_add(_trig_norm("c", k - 1, h), _trig_norm("c", k + 1, -h))
+
+
+def trig_n2(b: tuple) -> dict:
+    """n^2 = -d^2/dtheta^2 on the real basis."""
+    t, k = b
+    return {} if k == 0 else {(t, k): Fraction(k * k)}
+
+
 def suite_2() -> int:
     checks = 0
 
@@ -422,11 +467,65 @@ def suite_2() -> int:
     assert Uc_lb < Fraction(8)  # Consistent with Theorem 3 upper bound U_c <= 8
     checks += 3
 
-    # 2(d) Verify Milestone 2 lower bounds U_c(N) >= 8 / (N(N-1) I_2^2) for N = 2..5
+    # 2(c') Quoted 5-digit bound (revision of 2026-12-28): I_2 <= I2_ub <= 93331/100000 and
+    #   4/(93331/100000)^2 >= 4592/1000 exactly.  (The earlier quoted 9334/10000 only gives
+    #   4/(9334/10000)^2 >= 4591/1000; see negative control NC11.)
+    assert I2_ub <= I2_QUOTED
+    assert Fraction(4) / (I2_QUOTED * I2_QUOTED) >= Fraction(4592, 1000)
+    assert Fraction(4) / (I2_QUOTED * I2_QUOTED) >= Fraction(UC_LB_MICRO, 10**6)
+    assert Fraction(4) / (I2_QUOTED * I2_QUOTED) < Fraction(UC_LB_MICRO + 1, 10**6)
+    checks += 3
+
+    # 2(d) Verify Milestone 2 lower bounds U_c(N) >= 8 / (N(N-1) I_2^2) for N = 2..5,
+    #      and 8/(N(N-1) I_2^2) > 9/(N(N-1)) (equivalent to I_2^2 < 8/9)
+    assert I2_QUOTED * I2_QUOTED < Fraction(8, 9)
     for N in [2, 3, 4, 5]:
-        UcN_lb = Fraction(8, N * (N - 1)) / (I2_ub * I2_ub)
-        assert UcN_lb > 0
+        UcN_lb = Fraction(8, N * (N - 1)) / (I2_QUOTED * I2_QUOTED)
+        assert UcN_lb > Fraction(9, N * (N - 1)) > 0
         checks += 1
+
+    # 2(e) Unit translation of Wojtkiewicz-Pusz-Stachura, Rep. Math. Phys. 77 (2016) 183,
+    #      arXiv:1507.03079, Thm 3.3: H_WPS = -(1/(2I)) sum d^2/dphi^2 - J sum cos(phi_x - phi_y),
+    #      LRO if sqrt(I J) > I_d.  Ours: (U/2) n^2 with n = -i d/dtheta and J = 1, so 1/(2I) = U/2.
+    #      Checked over exact rational samples U: I = 1/U, and (sqrt(I J))^2 = I J = 1/U > I_2^2
+    #      iff U < 1/I_2^2 (for I_2^2 the quoted bound and a sample below it).
+    for U in [Fraction(1, 3), Fraction(1), Fraction(6, 5), Fraction(7, 5), Fraction(9, 2)]:
+        I_wps = 1 / U
+        assert Fraction(1, 2) / I_wps == U / 2
+        for q2 in [I2_QUOTED * I2_QUOTED, Fraction(826, 1000)]:
+            assert (I_wps * 1 > q2) == (U < 1 / q2)
+    # WPS per-mode bound g_k <= 1/(2 sqrt(IJ) sqrt(E(k))) = sqrt(U)/(2 sqrt(E)) versus ours
+    # sqrt(U)/(4 sqrt(E)): the order-parameter thresholds are sqrt(U) < 1/I_2 and sqrt(U) < 2/I_2,
+    # i.e. U < 1/I_2^2 and U < 4/I_2^2: improvement factor exactly (2)^2 = 4.
+    wps_coeff = Fraction(1, 2)
+    our_coeff = Fraction(1, 4)
+    assert (wps_coeff / our_coeff) ** 2 == 4
+    # Certified value of the WPS threshold from our I_2 upper bound: 1/I_2^2 >= 1148016/10^6.
+    assert Fraction(1) / (I2_QUOTED * I2_QUOTED) >= Fraction(1148016, 10**6)
+    checks += 3
+
+    # 2(f) Reflection-positivity Step 1 uses the theta representation, where n^2 = -d^2/dtheta^2,
+    #      cos(theta), sin(theta) are REAL operators.  Exact check on the real trigonometric basis
+    #      {1, cos k theta, sin k theta}: each operator has rational (real) matrix coefficients and is
+    #      symmetric with respect to the L^2 Gram weights (2 pi, pi, pi, ...), i.e. G A = (G A)^T.
+    K = 6
+    basis = [("c", 0)] + [(t, k) for k in range(1, K + 1) for t in ("c", "s")]
+    gram = {b: (Fraction(2) if b == ("c", 0) else Fraction(1)) for b in basis}
+    for op in (trig_mul_cos, trig_mul_sin, trig_n2):
+        for a in basis:
+            if a[1] >= K:
+                continue
+            col_a = op(a)
+            for b in basis:
+                if b[1] >= K:
+                    continue
+                ab = col_a.get(b, Fraction(0))   # coefficient of b in op(a)
+                ba = op(b).get(a, Fraction(0))   # coefficient of a in op(b)
+                assert isinstance(ab, Fraction) and isinstance(ba, Fraction)
+                assert gram[b] * ab == gram[a] * ba
+    # n^2 acts diagonally: cos k theta -> k^2 cos k theta, sin k theta -> k^2 sin k theta
+    assert trig_n2(("s", 3)) == {("s", 3): Fraction(9)}
+    checks += 1
 
     return checks, I2_ub, Uc_lb
 
@@ -772,11 +871,32 @@ def run_negative_controls() -> list:
     assert Fraction(1, 10) / Fraction(4) == Fraction(1, 40) < Fraction(1, 10)
     caught.append("NC10: Gapped T=0 insulator (Delta = 2) gives sigma <= 1/40 < c = 1/10 at eta = 1/10 (non-metallic)")
 
+    # NC11: The superseded chain "I_2 <= 9334/10000 => 4/I_2^2 >= 4.592" is false:
+    #       4/(9334/10000)^2 lies in [4591/1000, 4592/1000).
+    old_q = Fraction(9334, 10000)
+    old_lb = Fraction(4) / (old_q * old_q)
+    assert not (old_lb >= Fraction(4592, 1000))
+    assert old_lb >= Fraction(4591, 1000)
+    caught.append("NC11: Claiming 4/(9334/10000)^2 >= 4.592 is caught: it is < 4592/1000 (only >= 4591/1000)")
+
+    # NC12: sin(theta) is NOT real in the charge basis |n>: <n+1|sin(theta)|n> = 1/(2i) = -i/2.
+    #       Matrix element stored as (real part, imaginary part).
+    def sin_charge_elem(m_out: int, n_in: int) -> tuple:
+        if m_out == n_in + 1:
+            return (Fraction(0), Fraction(-1, 2))
+        if m_out == n_in - 1:
+            return (Fraction(0), Fraction(1, 2))
+        return (Fraction(0), Fraction(0))
+    re01, im01 = sin_charge_elem(1, 0)
+    re10, im10 = sin_charge_elem(0, 1)
+    assert re01 == 0 and im01 != 0 and im10 == -im01    # imaginary antisymmetric (Hermitian, not real)
+    assert not (im01 == 0)                              # a "real symmetric in |n>" claim fails
+    caught.append("NC12: Claiming sin(theta) is real symmetric in the |n> basis is caught: <1|sin|0> = -i/2 (imaginary, antisymmetric)")
+
     return caught
 
 
 def main():
-    t0 = time.perf_counter()
     print("=== PC-90864 2D Quantum Rotor Superfluid-Insulator Verification Certificate ===")
     print("Model: Exact PC-90864 Hamiltonian H = (U/2) sum n_x^2 - sum_{<x,y>} cos(theta_x - theta_y)")
 
@@ -784,13 +904,17 @@ def main():
     print(f"[PASS] Suite 1 (Theorem 1: Spectral representation, f-sum rule, M_2<=4U & envelopes): {c1} exact checks")
 
     c2, I2_ub, Uc_lb = suite_2()
-    # Compute 6-digit exact rational floor/ceil representations without floats
-    i2_milli_hi = (I2_ub.numerator * 10000 + I2_ub.denominator - 1) // I2_ub.denominator
-    uc_milli_lo = (Uc_lb.numerator * 10000) // Uc_lb.denominator
-    assert I2_ub <= Fraction(i2_milli_hi, 10000) < Fraction(94, 100)
-    assert Uc_lb >= Fraction(uc_milli_lo, 10000) > Fraction(9, 2)
-    print(f"[PASS] Suite 2 (Theorem 2: Reflection positivity, O(N) commutator & U_c > 9/2):        {c2} exact checks")
-    print(f"       Certified rational bounds: I_2 <= {i2_milli_hi}/10000 (< 94/100), U_c >= 4/I_2^2 >= {uc_milli_lo}/10000 (> 9/2)")
+    # Exact 5-digit ceiling of I2_ub and 6-digit floor of 4/I2_QUOTED^2, without floats
+    i2_hi5 = (I2_ub.numerator * 100000 + I2_ub.denominator - 1) // I2_ub.denominator
+    assert Fraction(i2_hi5, 100000) == I2_QUOTED
+    q_lb = Fraction(4) / (I2_QUOTED * I2_QUOTED)
+    uc_micro_lo = (q_lb.numerator * 10**6) // q_lb.denominator
+    assert uc_micro_lo == UC_LB_MICRO and Fraction(uc_micro_lo, 10**6) >= Fraction(4592, 1000) > Fraction(9, 2)
+    wps = Fraction(1) / (I2_QUOTED * I2_QUOTED)
+    wps_micro_lo = (wps.numerator * 10**6) // wps.denominator
+    print(f"[PASS] Suite 2 (Theorem 2: RP in theta rep., O(N) commutator & U_c >= 4.592):       {c2} exact checks")
+    print(f"       Certified rational bounds: I_2 <= {i2_hi5}/100000 (< 94/100), U_c >= 4/I_2^2 >= {uc_micro_lo}/1000000 >= 4592/1000 (> 9/2)")
+    print(f"       WPS (arXiv:1507.03079) Thm 3.3 threshold in our units: U < 1/I_2^2, certified 1/I_2^2 >= {wps_micro_lo}/1000000; improvement factor 4")
 
     c3 = suite_3()
     print(f"[PASS] Suite 3 (Theorem 3: Rivasseau Lemma, 1-site telescoping & U_c <= 8):            {c3} exact checks")
@@ -807,8 +931,7 @@ def main():
     print(f"[PASS] Negative controls: {len(nc)}/{len(nc)} caught")
 
     total = c1 + c2 + c3 + c4 + c5
-    elapsed = time.perf_counter() - t0
-    print(f"Summary: {total} exact positive checks + {len(nc)} negative controls passed in {elapsed:.4f}s")
+    print(f"Summary: {total} exact positive checks + {len(nc)} negative controls passed")
     print("ALL_CHECKS_PASSED")
 
 

@@ -10,9 +10,10 @@
    - Exact second-moment commutator identity $M_2(L,U,T) = \int \omega^2\, d\mu_{L,T} = L^{-2}\langle [J, [H, J]] \rangle_{L,T} = \frac{U}{L^2}\sum_x \langle (\cos(\theta_x - \theta_{x-e_1}) - \cos(\theta_{x+e_1} - \theta_x))^2 \rangle_{L,T} \le 4U$.
    - Non-perturbative universal two-sided conductivity envelope $\frac{\eta k_{L,T}^2}{4U + \eta^2 k_{L,T}} \le \sigma_{L,\eta}(T) \le \frac{k_{L,T}}{\eta} \le \frac{1}{\eta}$ for all $L \ge 3, U > 0, T > 0, \eta > 0$, plus $T=0$ dimer bound $k_{L,0} \ge \frac{L-1}{L}\frac{U}{8U^2+4}$ and $T>0$ Ginibre 2-site bound $k_{L,T} > 0$ uniformly in $L$.
 
-2. **Theorem 2 (Reflection Positivity, Infrared Bound, Superfluid Phase Existence, & Certified Lower Bounds on $U_c$ and Milestone 2's $U_c(N)$):**
-   - Bond reflection positivity and Gaussian domination on even $\Lambda_L$ ($L \ge 4$), exact double commutator $c_p = U/2$, and ground-state Cauchy–Schwarz infrared bound $\langle \hat{c}_p \hat{c}_{-p} \rangle_{L,0} \le \frac{\sqrt{U}}{4\sqrt{2 - \cos p_1 - \cos p_2}}$.
-   - Proves $m^2(U) \ge 1 - \frac{I_2}{2}\sqrt{U}$ and computer-certified rational bounds $I_2 \le \frac{9334}{10000} < \frac{94}{100}$, $U_c \ge \frac{4}{I_2^2} \ge 4.592 > \frac{9}{2}$.
+2. **Theorem 2 (Reflection Positivity, Infrared Bound, Improved Lower Bound $U_c \ge 4/I_2^2$, & Milestone 2's $U_c(N)$):**
+   - Bond reflection positivity (in the $\theta$ representation, where $n_x^2$, $\cos\theta_x$, $\sin\theta_x$ are real operators) and Gaussian domination on even $\Lambda_L$ ($L \ge 4$), exact double commutator $c_p = U/2$, and ground-state Cauchy–Schwarz infrared bound $\langle \hat{c}_p \hat{c}_{-p} \rangle_{L,0} \le \frac{\sqrt{U}}{4\sqrt{2 - \cos p_1 - \cos p_2}}$.
+   - Prior work: existence of the superfluid phase is **not new**. Wojtkiewicz–Pusz–Stachura, Rep. Math. Phys. **77**, 183 (2016), arXiv:1507.03079, Theorem 3.3, prove ground-state long-range order for $\sqrt{IJ} > I_2$, which in our units ($I = 1/U$, $J = 1$) is $U < 1/I_2^2 \approx 1.21$.
+   - New here: $m^2(U) \ge 1 - \frac{I_2}{2}\sqrt{U}$, hence the improved threshold $U_c \ge \frac{4}{I_2^2}$ (a factor $4$ over WPS, from a per-mode infrared bound sharper by a factor $2$), with computer-certified rational bounds $I_2 \le \frac{93331}{100000} < \frac{94}{100}$ and $U_c \ge \frac{4}{I_2^2} \ge \frac{4}{(93331/100000)^2} \ge 4.592 > \frac{9}{2}$. (Numerically $I_2 \approx 0.909173$, $4/I_2^2 \approx 4.839$; only $4.592$ is certified.)
    - Extends directly to Milestone 2's $O(N)$ rotor model: $U_c(N) \ge \frac{8}{N(N-1)I_2^2} > \frac{9}{N(N-1)} > 0$ for every $N \ge 2$.
 
 3. **Theorem 3 (Lieb–Rivasseau Correlation Inequality, Uniform Exponential Decay, $U$-Monotonicity, & Sharp Upper Bound $U_c \le 8$):**
@@ -30,9 +31,10 @@
 
 ## Verification
 
-- Command: `python3 -I -B verify_certificate.py > check_output.txt`
-- Result: `ALL_CHECKS_PASSED` (**67 exact positive checks + 10/10 negative controls** in `0.2030s`, pure Python 3 stdlib `fractions.Fraction`, zero floats, zero `math`).
-- Optimized-mode guard: `python3 -O -I -B verify_certificate.py` exits with code `2`.
+- Command: `python3 verify_certificate.py > check_output.txt` (deterministic output; re-run is byte-identical)
+- Result: `ALL_CHECKS_PASSED` (**74 exact positive checks + 12/12 negative controls**, pure Python 3 stdlib `fractions.Fraction`, zero floats, zero `math`).
+- Optimized-mode guard: `python3 -O verify_certificate.py` exits with code `2`.
+- Revision history: see `REVISIONS.md` (2026-12-28 revision answering the maintainer review on physics-commons#7965).
 
 ## Open Caveats
 
