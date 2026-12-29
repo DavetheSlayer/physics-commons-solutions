@@ -26,3 +26,13 @@
 - Ran `python3 -I -B verify_certificate.py > check_output.txt`: **24/24 positive + 14/14 negative = 38/38 PASSED** in ~10 ms.
 - Verified `python3 -I -B -O verify_certificate.py` exits with code `2`.
 - Removed all temporary exploration scripts and reference caches, leaving exactly the 6 clean UTF-8 deliverables.
+
+## Revision 2 (2026-12-28): response to the maintainer's review on issue #11463
+
+The entries above are kept as history; several statements in them (the "unconditional pre-$t_0$ two-scale tightness" claim, the Danskin step, the resolution of the $\epsilon V^3$ discrepancy, the timing figure) are superseded as described here and in `REVISIONS.md`.
+
+- **Point 1 (Theorem 5 scope): weakened.** Re-derived that $\widetilde{T}_V^{(t_0)}$ only tracks first proposals in pre-$t_0$ components and that the constants scale as $t_0^m/m!$. No bound for residual openings was found, so Theorem 5 is restated as a first-proposal estimate and the tightness description is withdrawn.
+- **Point 2 (Theorem 6): fixed.** Recomputed the survivor integral; the maintainer's constants without $J_3$, $J_4$ are correct. Strengthened (H1)(ii) to all small scales, replaced (H2) with a total-variation Poisson limit, added (H3) for late-created openings and extra blockers, and rewrote the proof.
+- **Point 3 (headline claims): weakened.** Defined $S_\epsilon$ via the cavity of the triple, withdrew the unproved uniqueness clause, and replaced the Danskin step with a one-sided Dini derivative bound (Lemma 5.1) via linear-programming duality. The cavity structure along rays remains an assumption (G). Narrowed Theorem 2(4) and the summary claims.
+- **Dead end:** tried to prove (G) directly; the cavity can in principle open to the exterior or split during dilation, and no argument excluding repeated entries into $\{0 < S_\epsilon \le s\}$ along a ray was found.
+- **Verifier:** added `P25`–`P30` and `N15`–`N19`; removed the `time` import and timing output. `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`: 30/30 positive + 19/19 negative = 49/49 passed; a rerun is byte-identical; `python3 -O` exits with code 2.

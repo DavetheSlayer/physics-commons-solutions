@@ -1,11 +1,13 @@
 """Standalone pure-Python exact rational verifier for PC-91189.
 
 Uses only Python standard-library int and fractions.Fraction (zero floats,
-zero third-party imports). Fails closed under -O (asserts stripped).
+zero third-party imports, no timing output). Fails closed under -O:
+main() exits with code 2 when asserts are stripped.
+Revision 2 (2026-12-28): added P25-P30 and N15-N19 for the corrected
+Theorems 5 and 6 and the narrowed Theorem 2(4).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # Certified rational brackets for pi (Archimedes / Machin-verified):
@@ -638,6 +640,124 @@ def P24_conditional_reduction_constants():
 
 
 # =====================================================================
+# REVISION 2 POSITIVE CHECKS (P25 - P30)
+# =====================================================================
+def _toy_theorem6():
+    # Exact toy model for the Theorem 6 bookkeeping with p = 1:
+    # blockers have intensity 1 dX on [0, inf) for each shape xi; the
+    # clearance is s = X / J(xi), so the intensity in (ds, dxi) is
+    # rho(xi) = J(xi). Survival exp(-t K s) integrates exactly:
+    # X-space: int_0^inf exp(-t K X / J) dX = J / (t K).
+    J = {1: Fraction(2), 2: Fraction(3)}
+    K = {1: Fraction(5), 2: Fraction(7)}
+    t = Fraction(11)
+    xspace = sum(J[x] / (t * K[x]) for x in J)
+    rho = dict(J)
+    return J, K, t, xspace, rho
+
+
+def P25_theorem6_constants_without_jacobian():
+    J, K, t, xspace, rho = _toy_theorem6()
+    # Corrected Theorem 6 form: Gamma(1 + 1/p) * sum rho * K^(-1/p) * t^(-1/p), p = 1
+    rho_form = sum(rho[x] / (K[x] * t) for x in rho)
+    assert rho_form == xspace == Fraction(2, 55) + Fraction(3, 77)
+    # Exponent bookkeeping for the real model (V-exponents, eps = lam V^(-1/7), t = z V^(17/7))
+    e_eps = Fraction(-1, 7)
+    e_t = Fraction(17, 7)
+    # m = 3: V * (eps^(1/2) / t)^(2/5); m = 4: V * eps * (eps / t)^(1/3)
+    m3 = 1 + (Fraction(1, 2) * e_eps - e_t) * Fraction(2, 5)
+    m4 = 1 + e_eps + (e_eps - e_t) * Fraction(1, 3)
+    assert m3 == 0 and m4 == 0
+    # K-powers are -1/p_m and the J-power is 0 in the corrected constants
+    assert -1 / Fraction(5, 2) == Fraction(-2, 5) and -1 / Fraction(3) == Fraction(-1, 3)
+    return "toy model: rho-form = X-space = 2/55 + 3/77 (no extra J); V-exponents 0 for m = 3, 4; K-powers -2/5, -1/3"
+
+
+def _mecke_prefactor(t0, m):
+    num = t0 ** m
+    den = 1
+    for k in range(2, m + 1):
+        den *= k
+    return Fraction(num, den)
+
+
+def P26_first_proposal_constants_grow_with_t0():
+    for m, ratio in [(3, 8), (4, 16)]:
+        assert _mecke_prefactor(2, m) / _mecke_prefactor(1, m) == ratio
+    assert _mecke_prefactor(10, 4) > 400 and _mecke_prefactor(10, 3) > 160
+    return "Mecke prefactors t0^m/m!: C_3(2t0)/C_3(t0) = 8, C_4(2t0)/C_4(t0) = 16; C_4(10) > 400"
+
+
+def _solve3(M, rhs):
+    d = det_fraction(M)
+    assert d != 0
+    out = []
+    for c in range(3):
+        Mc = [row[:] for row in M]
+        for r in range(3):
+            Mc[r][c] = rhs[r]
+        out.append(det_fraction(Mc) / d)
+    return out
+
+
+def P27_lp_duality_dini_bound():
+    count = 0
+    avals = [Fraction(3, 2), Fraction(-1, 3), Fraction(7, 5)]
+    o = (Fraction(1, 7), Fraction(-2, 9))
+    for i1 in range(len(PYTH_TRIPLES)):
+        for i2 in range(len(PYTH_TRIPLES)):
+            z, w = make_pos_spanning_triple(i1, i2)
+            M = [[z[k][0], z[k][1], Fraction(1)] for k in range(3)]
+            x1, x2, c = _solve3(M, avals)
+            # all three active values equal c at the optimal xdot
+            vals = [avals[k] - (z[k][0] * x1 + z[k][1] * x2) for k in range(3)]
+            assert vals[0] == vals[1] == vals[2] == c
+            # LP duality: c equals the w-weighted sum
+            assert c == sum(w[k] * avals[k] for k in range(3))
+            # any other xdot gives a smaller minimum
+            for dx in [(Fraction(1, 3), 0), (0, Fraction(-1, 4)), (Fraction(2, 5), Fraction(1, 5))]:
+                vv = [avals[k] - (z[k][0] * (x1 + dx[0]) + z[k][1] * (x2 + dx[1])) for k in range(3)]
+                assert min(vv) < c
+            # sum w_k n_k . (X_k - Xbar) = sum w_k n_k . (X_k - o) since sum w_k n_k = 0
+            shift = sum(w[k] * (z[k][0] * o[0] + z[k][1] * o[1]) for k in range(3))
+            assert shift == 0
+            count += 1
+    assert count == 25
+    return f"max_xdot min_i (a_i - n_i.xdot) = sum w_i a_i exactly on {count} rational spanning triples (Lemma 5.1)"
+
+
+def P28_support_function_at_least_half():
+    for eps in [Fraction(1, 8), Fraction(1, 100), Fraction(3)]:
+        for (cs, sn) in PYTH_TRIPLES:
+            h2 = ((1 + eps) ** 2 * cs * cs + sn * sn) / 4
+            assert h2 - Fraction(1, 4) == ((1 + eps) ** 2 - 1) * cs * cs / 4
+            assert h2 >= Fraction(1, 4)
+    return "h^2 - 1/4 = ((1+eps)^2 - 1) cos^2 / 4 >= 0, so every support value >= 1/2 (used in Lemma 5.1)"
+
+
+def P29_theorem6_truncation_exponents():
+    e_eps = Fraction(-1, 7)
+    e_t = Fraction(17, 7)
+    m3 = (Fraction(1, 2) * e_eps - e_t) * Fraction(2, 5) - e_eps
+    m4 = (e_eps - e_t) * Fraction(1, 3) - e_eps
+    assert m3 == Fraction(-6, 7) and m4 == Fraction(-5, 7)
+    return "scale (eps^q/t)^(1/p) / eps = V^(-6/7) (m=3), V^(-5/7) (m=4): truncation at eps/16 is negligible"
+
+
+def P30_positivity_from_proposers_bound():
+    # If A < a, the inequality A x^3 + B x^20 >= a x^3 + b x^20 (x = lam^(1/15)) fails for small x
+    a, b, A, B = Fraction(1), Fraction(1), Fraction(1, 2), Fraction(100)
+    x = Fraction(1, 10)
+    assert A * x ** 3 + B * x ** 20 < a * x ** 3 + b * x ** 20
+    # and if B < b it fails for large x
+    a, b, A, B = Fraction(1), Fraction(1), Fraction(100), Fraction(1, 2)
+    x = Fraction(10)
+    assert A * x ** 3 + B * x ** 20 < a * x ** 3 + b * x ** 20
+    assert Fraction(1, 5) == Fraction(3, 15) and Fraction(4, 3) == Fraction(20, 15)
+    return "A < a fails as lam -> 0 and B < b fails as lam -> infinity, so (1) plus the proposers' bound give A >= a, B >= b"
+
+
+# =====================================================================
 # ADVERSARIAL NEGATIVE CONTROLS (N01 - N14)
 # =====================================================================
 
@@ -753,6 +873,57 @@ def N14_corrupted_r_vs_eps():
     return "caught corrupted r >= eps (exact r < eps)"
 
 
+# =====================================================================
+# REVISION 2 NEGATIVE CONTROLS (N15 - N19)
+# =====================================================================
+def N15_theorem6_extra_jacobian_factor():
+    J, K, t, xspace, rho = _toy_theorem6()
+    old_form = sum(rho[x] * J[x] / (K[x] * t) for x in rho)
+    assert old_form != xspace  # keeping both rho and J double-counts the Jacobian
+    return f"Revision 1 form sum rho*J/(tK) = {old_form} != {xspace}: superseded constants rejected"
+
+
+def N16_t0_uniform_constant_claim():
+    assert _mecke_prefactor(1, 4) != _mecke_prefactor(2, 4)
+    assert _mecke_prefactor(1, 3) != _mecke_prefactor(2, 3)
+    return "C_m(t0) is not uniform in t0: a t0-independent constant is rejected"
+
+
+def N17_first_proposal_does_not_fill_component():
+    # 1D analogue: free interval [0, 3], unit rods, admissible centres [1/2, 5/2].
+    lo, hi, L = Fraction(1, 2), Fraction(5, 2), Fraction(3)
+    c = Fraction(1)
+    right_gap = L - (c + Fraction(1, 2))
+    assert right_gap >= 1  # a second rod still fits after the first acceptance
+    residual_centres = (L - Fraction(1, 2)) - (c + 1)
+    assert residual_centres == Fraction(1, 2) and residual_centres > 0
+    # first-proposal centres leaving a residual opening: [1/2, 1] and [2, 5/2]
+    prob = ((Fraction(1) - lo) + (hi - Fraction(2))) / (hi - lo)
+    assert prob == Fraction(1, 2) and prob > 0
+    return "1D example: first acceptance leaves a residual opening with probability 1/2, so tau(O) does not bound later acceptances"
+
+
+def N18_zero_covariance_not_poisson():
+    # Two independent Bernoulli(1/2) openings: zero covariance, but P(N = 0) = 1/4 while exp(-E N) = exp(-1) > 11/30
+    p = Fraction(1, 2)
+    cov = p * p - p * p
+    assert cov == 0
+    p0 = (1 - p) ** 2
+    e_inv_lo = 1 - 1 + Fraction(1, 2) - Fraction(1, 6) + Fraction(1, 24) - Fraction(1, 120)
+    assert e_inv_lo == Fraction(11, 30)
+    assert p0 < e_inv_lo
+    return "zero covariance with P(N=0) = 1/4 < 11/30 < exp(-1): Revision 1's (H2) does not imply a Poisson limit"
+
+
+def N19_jacobian_alone_does_not_exclude_talbot():
+    # If the late-time 4-tuple density were eps^(-1) times the Poisson density,
+    # E N ~ V eps * eps^(-1) * (eps/t)^(1/3) = 1 at t = eps V^3.
+    e_eps = Fraction(-1, 7)
+    t_exp = 3 + e_eps
+    assert t_exp == Fraction(20, 7) and t_exp != Fraction(17, 7)
+    return "eps^(-1) density compensation restores the eps V^3 = V^(20/7) scale: Jacobian bound alone is not enough"
+
+
 POSITIVE_CHECKS = [
     P01_scaling_exponents,
     P02_subcase_A2ii_and_large_s_exponents,
@@ -778,6 +949,12 @@ POSITIVE_CHECKS = [
     P22_large_s_disjoint_packing_bound,
     P23_kkt_no_2blocker_maximum,
     P24_conditional_reduction_constants,
+    P25_theorem6_constants_without_jacobian,
+    P26_first_proposal_constants_grow_with_t0,
+    P27_lp_duality_dini_bound,
+    P28_support_function_at_least_half,
+    P29_theorem6_truncation_exponents,
+    P30_positivity_from_proposers_bound,
 ]
 
 NEGATIVE_CHECKS = [
@@ -795,6 +972,11 @@ NEGATIVE_CHECKS = [
     N12_corrupted_K3_lower_bound,
     N13_corrupted_6D_jacobian,
     N14_corrupted_r_vs_eps,
+    N15_theorem6_extra_jacobian_factor,
+    N16_t0_uniform_constant_claim,
+    N17_first_proposal_does_not_fill_component,
+    N18_zero_covariance_not_poisson,
+    N19_jacobian_alone_does_not_exclude_talbot,
 ]
 
 
@@ -803,7 +985,6 @@ def main():
         sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (asserts disabled).\n")
         sys.exit(2)
 
-    t0 = time.perf_counter()
     pos_pass = 0
     neg_pass = 0
 
@@ -821,10 +1002,9 @@ def main():
         neg_pass += 1
         print(f"  [PASS] {fn.__name__}: {msg}")
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
     total = pos_pass + neg_pass
     print("=" * 60)
-    print(f"SUMMARY: {pos_pass}/{len(POSITIVE_CHECKS)} positive + {neg_pass}/{len(NEGATIVE_CHECKS)} negative = {total}/{total} PASSED in {elapsed_ms:.2f} ms (zero floats)")
+    print(f"SUMMARY: {pos_pass}/{len(POSITIVE_CHECKS)} positive + {neg_pass}/{len(NEGATIVE_CHECKS)} negative = {total}/{total} PASSED (exact int/Fraction arithmetic, zero floats)")
 
 
 if __name__ == "__main__":
