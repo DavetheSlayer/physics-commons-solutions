@@ -4,15 +4,27 @@ Standalone pure-Python exact rational verification certificate for PC-91201:
 "How large is the vertex correction to the dipole response of a doped
 four-copper impurity with twelve bath levels at 200 K?"
 
-Uses ONLY Python standard library (int, fractions.Fraction, math.comb, sys, time).
-Zero floating-point numbers or assertions anywhere in the verifier.
+Uses ONLY Python standard library (int, fractions.Fraction, sys).
+Zero floating-point numbers and no timing output.
 Fails closed under python3 -I -B -O (exits with code 2).
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
+
+
+def comb(n, k):
+    # Exact integer binomial coefficient for n >= 0.
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    out = 1
+    for i in range(1, k + 1):
+        out = out * (n - k + i) // i
+    return out
+
+
+REVISION2_DATA = {}
 
 # ============================================================================
 # Exact decimal-string parameters from pinned model.json (commit 35ba6cb34042)
@@ -263,10 +275,10 @@ def spin_momentum_counts_exact(n, L_plus_1=4):
                 n11 = n - n00 - n10 - n01
                 if 0 <= n11 <= L_plus_1:
                     w = (
-                        math.comb(L_plus_1, n00)
-                        * math.comb(L_plus_1, n10)
-                        * math.comb(L_plus_1, n01)
-                        * math.comb(L_plus_1, n11)
+                        comb(L_plus_1, n00)
+                        * comb(L_plus_1, n10)
+                        * comb(L_plus_1, n01)
+                        * comb(L_plus_1, n11)
                     )
                     counts[((n10 + n11) % 2, (n01 + n11) % 2)] += w
     return counts
@@ -274,13 +286,13 @@ def spin_momentum_counts_exact(n, L_plus_1=4):
 
 def closed_form_momentum_block_dim(nu, nd, K, L_plus_1=4):
     """Theorem 1 closed-form character formula for dim H_{nu, nd, K}."""
-    base = math.comb(4 * L_plus_1, nu) * math.comb(4 * L_plus_1, nd)
+    base = comb(4 * L_plus_1, nu) * comb(4 * L_plus_1, nd)
     if (nu % 2 == 0) and (nd % 2 == 0):
         sign = -1 if ((nu + nd) // 2) % 2 == 1 else 1
         extra = (
             sign
-            * math.comb(2 * L_plus_1, nu // 2)
-            * math.comb(2 * L_plus_1, nd // 2)
+            * comb(2 * L_plus_1, nu // 2)
+            * comb(2 * L_plus_1, nd // 2)
             * (3 if K == (0, 0) else -1)
         )
     else:
@@ -307,7 +319,7 @@ def static_lower_bound(f1, f2):
 
 
 # ============================================================================
-# Positive Certificates (P01..P22)
+# Positive Certificates (P01..P26)
 # ============================================================================
 def run_positive_checks():
     passed = []
@@ -391,7 +403,7 @@ def run_positive_checks():
     passed.append("P03: Exact D4 invariance of 16x16 h and exact parities of P, P' across all 4 dopings (0.15, 0.18, 0.21, 0.26)")
 
     # P04: Exact Z2xZ2 character formula for momentum-block dimensions (all 16-orbital sectors N=16..22 & total 4^16)
-    assert sum(math.comb(32, N) for N in range(33)) == 4 ** 16 == 4294967296
+    assert sum(comb(32, N) for N in range(33)) == 4 ** 16 == 4294967296
     for nu in range(17):
         cu = spin_momentum_counts_exact(nu, 4)
         for nd in (nu, min(nu + 1, 16)):
@@ -405,12 +417,12 @@ def run_positive_checks():
     # Check specific key 16-orbital numbers from Theorem 1
     assert closed_form_momentum_block_dim(10, 10, (0, 0), 4) == 16034368
     assert closed_form_momentum_block_dim(10, 10, (1, 0), 4) == 16031232
-    assert 16034368 - 16031232 == math.comb(8, 5) ** 2 == 3136
+    assert 16034368 - 16031232 == comb(8, 5) ** 2 == 3136
     assert closed_form_momentum_block_dim(9, 10, (0, 0), 4) == 22902880
     assert closed_form_momentum_block_dim(9, 9, (0, 0), 4) == 32718400
     assert closed_form_momentum_block_dim(8, 8, (0, 0), 4) == 41412900
     assert closed_form_momentum_block_dim(8, 8, (1, 0), 4) == 41408000
-    assert 41412900 - 41408000 == math.comb(8, 4) ** 2 == 4900
+    assert 41412900 - 41408000 == comb(8, 4) ** 2 == 4900
     passed.append("P04: Exact Z2xZ2 character formula for dim H_{nu,nd,K} verified against brute-force counts for all 16-orbital sectors")
 
     # P05: Exact 16x16 one-body f-sum-rule double commutator [[P, h], P] = -(1/4) h_hyb for all 4 dopings
@@ -505,6 +517,43 @@ def run_positive_checks():
     assert mat_eq(mat_comm(Pp_64, HU_64), mat_zeros(64))
     assert mat_eq(mat_comm(mat_comm(P_64, H_64), P_64), mat_scale(Fraction(-1, 4), Hhyb_64))
     passed.append("P08: Exact 64x64 many-body (nu=1, nd=1) identities [P, H_U]=0, [P', H_U]=0, [[P, H], P] = -(1/4) H_hyb")
+
+    # Revision 2 computation, recorded later as P25: [[P', H], P'] on the same 64x64 interacting many-body sector.
+    def moved_bath_rhs(e_map_, v_map_, bath_c=Fraction(9, 8), c_partner=Fraction(3, 4), c_self=Fraction(13, 16)):
+        one = mat_zeros(8)
+        for k_idx, k in enumerate(MOMENTA):
+            kp = PARTNER[k]
+            j = 4 + k_idx
+            one[j][j] = bath_c * (e_map_[kp] - e_map_[k])
+            coeff = c_partner * v_map_[kp] - c_self * v_map_[k]
+            for i in range(4):
+                one[i][j] = one[j][i] = coeff * W[k_idx][i]
+        return one
+
+    dc_Pp_64 = mat_comm(mat_comm(Pp_64, H_64), Pp_64)
+    rhs8 = moved_bath_rhs(e_map, v_map)
+    rhs_64 = mat_add(kron(rhs8, I8), kron(I8, rhs8))
+    assert len(dc_Pp_64) == 64 and len(dc_Pp_64[0]) == 64
+    assert U_rat != 0 and not mat_eq(HU_64, mat_zeros(64))
+    assert not mat_eq(dc_Pp_64, mat_zeros(64))
+    assert mat_eq(dc_Pp_64, rhs_64)
+    # Also check the other sign and magnitude of U, and confirm interaction-independence.
+    H0_64 = mat_sub(H_64, HU_64)
+    for u_other in (Fraction(-5, 3), Fraction(MODEL_DATA["0.15"]["U"])):
+        H_other = mat_add(H0_64, mat_scale(u_other / U_rat, HU_64))
+        assert mat_eq(mat_comm(mat_comm(Pp_64, H_other), Pp_64), rhs_64)
+    REVISION2_DATA["dc_Pp_64"] = dc_Pp_64
+    REVISION2_DATA["bad_Pp_64"] = []
+    for kwargs in (
+        {"bath_c": Fraction(3, 4)},
+        {"c_partner": Fraction(13, 16)},
+        {"c_self": Fraction(-13, 16)},
+        {"bath_c": Fraction(0)},
+    ):
+        bad8 = moved_bath_rhs(e_map, v_map, **kwargs)
+        REVISION2_DATA["bad_Pp_64"].append(mat_add(kron(bad8, I8), kron(I8, bad8)))
+    # The old single-operator identity [[P, H], P] = -H_hyb/4, transposed to P', is also false.
+    REVISION2_DATA["bad_Pp_64"].append(mat_scale(Fraction(-1, 4), Hhyb_64))
 
     # P09: Exact U=0 rational-eigenvalue 8-orbital benchmark proving D_m^(0) = B_m^(0), R_m^(0) = 1, and M1(P) = -(1/4)<H_hyb>
     # Construct 4 momentum 2x2 arrowhead matrices h_K = [[eps_d, V_K], [V_K, e_K]] with EXACT rational eigenvalues via Pythagorean triples!
@@ -693,9 +742,9 @@ def run_positive_checks():
     for key, (s1, s2, s3) in small_triples.items():
         f1, f2, f3 = Fraction(s1), Fraction(s2), Fraction(s3)
         assert check_stieltjes_triple(f1, f2, f3), f"Failed Stieltjes on {key}"
-    passed.append("P15: All 9 Stieltjes triples in small_0.15_1.json (T=200, 400, 800 K; D, B, D') certified in exact Fraction arithmetic")
+    passed.append("P15: All 9 Stieltjes triples in small_0.15_1.json (T=200, 400, 800 K; D, B, D') satisfy the inequalities when the stored numerical inputs are read as exact decimals")
 
-    # P16: Exact Stieltjes inequalities & certified static F_0 lower bounds on 16-orbital T=0 baselines (zero_0.15.txt & zero_0.26.txt)
+    # P16: Stieltjes inequalities & withdrawn static F_0 lower bounds on 16-orbital T=0 baselines (zero_0.15.txt & zero_0.26.txt); arithmetic only
     zero_triples = {
         "0.15_200K_D": ("0.08974", "0.08759", "0.08579", Fraction(9047, 100000)),
         "0.15_200K_B": ("0.29437", "0.27304", "0.25665", Fraction(30223, 100000)),
@@ -709,7 +758,7 @@ def run_positive_checks():
         assert check_stieltjes_triple(f1, f2, f3), f"Failed Stieltjes on {key}"
         f0_lb = static_lower_bound(f1, f2)
         assert f0_lb > lb_cert
-    passed.append("P16: All 6 Stieltjes triples and static F_0 lower bounds for 16-orbital T=0 baselines (p=0.15, 0.26) certified")
+    passed.append("P16: Arithmetic recomputation of all 6 Stieltjes triples and the withdrawn static F_0 expressions for 16-orbital T=0 baselines (p=0.15, 0.26); conditional on numerical inputs")
 
     # P17: Sharpness of Stieltjes inequalities on single-pole spectrum F(s) = w / (u + s)
     for w, u, s1 in [(Fraction(3, 5), Fraction(7, 4), Fraction(1, 9)), (Fraction(11, 3), Fraction(1, 2), Fraction(2, 5))]:
@@ -798,9 +847,9 @@ def run_positive_checks():
     passed.append("P21: Exact linear sector-truncation bound |D_m - D_m^S| <= 4*eta/nu_m and |D'_m - D'^S_m| <= (2+3L)^2 * eta/nu_m")
 
     # P22: Exact Conditional Reduction Theorem quantitative check for PC-91201 tolerances
-    # If eta <= 1/10000 (e.g. including N=16..22) and nu_1 > 108288/1000000:
+    # Assume eta <= 1/10000 (not proved for N=16..22) and nu_1 > 108288/1000000:
     # Then worst-case universal tail error on B_1 is 2*eta/nu_1 < 0.00185 eV^-1 (< 0.7% of B_1 ~ 0.29),
-    # well inside the 2% tolerance on B_1!
+    # inside the 2% tolerance on B_1, but see P26 for the insufficient D_1 and R_1 error bounds.
     eta_small = Fraction(1, 10000)
     err_B1_ub = (2 * eta_small) / nu1_lo
     assert err_B1_ub < Fraction(185, 100000)  # < 0.00185 eV^-1
@@ -817,11 +866,119 @@ def run_positive_checks():
     assert abs(R_hat_lo - R0) + eps_R < Fraction(3, 100)
     passed.append("P22: Exact Conditional Reduction Theorem quantitative tail-error and |R_1 - 0.305| <> 0.03 decision-propagation checks")
 
+    # ------------------------------------------------------------------
+    # Revision 2 checks
+    # ------------------------------------------------------------------
+    mom2 = ((0, 0), (1, 0), (0, 1), (1, 1))
+
+    def two_spin_counts(nu, nd, m=4):
+        cu = spin_momentum_counts_exact(nu, m)
+        cd = spin_momentum_counts_exact(nd, m)
+        total = {K: 0 for K in mom2}
+        for (a, b), w1 in cu.items():
+            for (c, d), w2 in cd.items():
+                total[((a + c) % 2, (b + d) % 2)] += w1 * w2
+        return total
+
+    # P23: signed difference between K=(0,0) and every other momentum, all 289 16-orbital sectors.
+    momentum_all = {}
+    for nu in range(17):
+        for nd in range(17):
+            cnt = two_spin_counts(nu, nd, 4)
+            momentum_all[(nu, nd)] = cnt
+            if nu % 2 == 0 and nd % 2 == 0:
+                signed = (-1) ** ((nu + nd) // 2) * comb(8, nu // 2) * comb(8, nd // 2)
+            else:
+                signed = 0
+            for K in mom2[1:]:
+                assert cnt[(0, 0)] - cnt[K] == signed
+                assert cnt[K] == closed_form_momentum_block_dim(nu, nd, K, 4)
+            assert cnt[(0, 0)] == closed_form_momentum_block_dim(nu, nd, (0, 0), 4)
+    for sector in ((8, 10), (10, 8), (6, 8), (8, 6)):
+        cnt = momentum_all[sector]
+        assert cnt[(0, 0)] == 25762800
+        assert all(cnt[K] == 25766720 for K in mom2[1:])
+        assert sum(cnt.values()) == 103062960 == 25762800 + 3 * 25766720
+        assert 25766720 - 25762800 == comb(8, 4) * comb(8, 5) == 70 * 56 == 3920
+    # Cross-check the momentum counts by direct enumeration of occupation masks for L=1.
+    direct = {}
+    for mask in range(1 << 8):
+        qx = qy = 0
+        for bit in range(8):
+            if (mask >> bit) & 1:
+                kx, ky = Q_MAP[MOMENTA[bit % 4]]
+                qx ^= kx
+                qy ^= ky
+        key = (bin(mask).count("1"), (qx, qy))
+        direct[key] = direct.get(key, 0) + 1
+    for n in range(9):
+        cnt = spin_momentum_counts_exact(n, 2)
+        for K in mom2:
+            assert cnt[K] == direct.get((n, K), 0)
+    REVISION2_DATA["momentum"] = momentum_all
+    passed.append("P23: Signed momentum difference (-1)^((nu+nd)/2) comb(8,nu/2) comb(8,nd/2) in all 289 16-orbital sectors; (8,10) has 25762800 states at (0,0) and 25766720 at each other momentum")
+
+    # P24: published 100 K frequency values give larger static lower bounds in all six cases.
+    mono_100K = {
+        "0.15_200K_D": "0.09116",
+        "0.15_200K_B": "0.30755",
+        "0.15_200K_Dp": "23.91100",
+        "0.26_200K_D": "0.11177",
+        "0.26_200K_B": "0.37652",
+        "0.26_200K_Dp": "14.86208",
+    }
+    assert set(mono_100K) == set(zero_triples)
+    for key, value in mono_100K.items():
+        f1, f2, f3, withdrawn = zero_triples[key]
+        f1, f2, f3 = Fraction(f1), Fraction(f2), Fraction(f3)
+        extrapolated = static_lower_bound(f1, f2)
+        direct_bound = Fraction(value)
+        assert withdrawn < extrapolated < direct_bound
+        assert direct_bound > f1 > f2 > f3
+    REVISION2_DATA["static"] = (zero_triples, mono_100K)
+    passed.append("P24: In all 6 cases the published value at nu_1(100 K) exceeds the withdrawn Theorem 5 extrapolation from nu_m(200 K) (both conditional on numerical inputs)")
+
+    passed.append("P25: Exact 64x64 interacting many-body (nu=1, nd=1) identity [[P', H], P'] = closed form of Theorem 4(2), for U = 13/2, -5/3 and 6.542908378736285")
+
+    # P26: hypothetical eta = 1/10000 at 200 K; eta itself is not established here.
+    eta_h = Fraction(1, 10000)
+    d_hi, d_lo = 4 * eta_h / nu1_lo, 4 * eta_h / nu1_hi
+    b_hi, b_lo = 2 * eta_h / nu1_lo, 2 * eta_h / nu1_hi
+    assert Fraction("0.003693") < d_lo <= d_hi < Fraction("0.003694")
+    assert Fraction("0.001846") < b_lo <= b_hi < Fraction("0.001847")
+    baselines = [
+        ("0.15", Fraction("0.08974"), Fraction("0.29437")),
+        ("0.26", Fraction("0.10955"), Fraction("0.34188")),
+    ]
+    ratio_data = []
+    for _, D, B in baselines:
+        r = D / B
+        assert 0 < d_hi < D and 0 < b_hi < B
+        r_lo = (D - d_hi) / (B + b_hi)
+        r_hi = (D + d_hi) / (B - b_hi)
+        # Inner interval using the smallest possible version of the same error bounds.
+        inner_lo = (D - d_lo) / (B + b_lo)
+        inner_hi = (D + d_lo) / (B - b_lo)
+        ratio_data.append((d_lo / D, d_hi / D, r, r_lo, r_hi, inner_lo, inner_hi))
+    q15, q26 = ratio_data
+    assert Fraction("0.0411") < q15[0] <= q15[1] < Fraction("0.0412")
+    assert Fraction("0.0337") < q26[0] <= q26[1] < Fraction("0.0338")
+    assert b_hi / Fraction("0.29437") < Fraction("0.007")
+    assert Fraction("0.29048") < q15[3] < Fraction("0.29049")
+    assert Fraction("0.31940") < q15[4] < Fraction("0.31941")
+    assert Fraction("0.0289") < q15[6] - q15[5] <= q15[4] - q15[3] < Fraction("0.0290")
+    assert q26[6] - q26[5] > Fraction("0.025")
+    for q in ratio_data:
+        assert q[4] - q[2] > Fraction("0.01")
+        assert q[2] - q[3] > Fraction("0.01")
+    REVISION2_DATA["tail"] = ratio_data
+    passed.append("P26: Assuming eta=1/10000, D_1 tail error is in (0.003693, 0.003694) eV^-1, about 4.12% of ground-state D_1 at p=0.15; R_1 interval at that baseline is contained in (0.29048, 0.31941)")
+
     return passed
 
 
 # ============================================================================
-# Adversarial Negative Controls (N01..N14)
+# Adversarial Negative Controls (N01..N18)
 # Every control MUST explicitly fail/reject corrupted constants, broken
 # symmetries, invalid Stieltjes triples, or overclaimed identities.
 # ============================================================================
@@ -863,7 +1020,7 @@ def run_negative_controls():
     caught.append("N04: Caught broken sigma_d symmetry when e_{(pi,0)} != e_{(0,pi)}")
 
     # N05: Naive equal-4-way split for even-even sector (10,10) MUST fail (excess is 3136, not 0)
-    assert closed_form_momentum_block_dim(10, 10, (0, 0), 4) != math.comb(16, 10) ** 2 // 4
+    assert closed_form_momentum_block_dim(10, 10, (0, 0), 4) != comb(16, 10) ** 2 // 4
     caught.append("N05: Caught naive equal-4-way momentum split for even-even sector (10,10)")
 
     # N06: Overclaim that P commutes with H (i.e. [P, h] = 0) MUST fail
@@ -952,6 +1109,36 @@ def run_negative_controls():
     assert sum(lb_v.values()) / Fraction(2) > Fraction(478, 100)
     caught.append("N14: Caught over-tight operator-norm bound 4.78 eV < (1/2) sum_K ||V_K||_2 for p=0.15")
 
+    # N15: superseded claim that every even-even sector has an excess at K=(0,0)
+    cnt = REVISION2_DATA["momentum"][(8, 10)]
+    assert not all(
+        c[(0, 0)] > c[(1, 0)]
+        for (nu, nd), c in REVISION2_DATA["momentum"].items()
+        if nu % 2 == 0 and nd % 2 == 0
+    )
+    assert cnt[(0, 0)] < cnt[(1, 0)]
+    assert cnt[(0, 0)] - cnt[(1, 0)] != comb(8, 4) * comb(8, 5)
+    caught.append("N15: Rejected superseded claim that every even-even sector has an excess at momentum (0,0), using (8,10)")
+
+    # N16: withdrawn six static bounds do not improve on the published monotonicity bounds
+    zt, m100 = REVISION2_DATA["static"]
+    for key, value in m100.items():
+        f1, f2, f3, withdrawn = zt[key]
+        assert not (withdrawn >= Fraction(value))
+        assert not (static_lower_bound(Fraction(f1), Fraction(f2)) >= Fraction(value))
+    caught.append("N16: Rejected superseded claim that the six extrapolated static lower bounds improve on or match the published 100 K frequency values")
+
+    # N17: corrupted versions of the moved-bath double commutator on the 64x64 sector
+    for bad in REVISION2_DATA["bad_Pp_64"]:
+        assert not mat_eq(REVISION2_DATA["dc_Pp_64"], bad)
+    caught.append("N17: Rejected 5 incorrect closed forms of [[P', H], P'] on the 64x64 interacting many-body sector")
+
+    # N18: hypothetical eta <= 1e-4 does not meet the D_1 or R_1 accuracy targets
+    for drel_lo, drel_hi, r, r_lo, r_hi, inner_lo, inner_hi in REVISION2_DATA["tail"]:
+        assert not (drel_lo <= Fraction(1, 100))
+        assert not (inner_hi - inner_lo <= Fraction(2, 100))
+    caught.append("N18: Rejected claim that assuming eta <= 1/10000 alone gives 1% accuracy for D_1 or 0.01 accuracy for R_1 at the ground-state baselines")
+
     return caught
 
 
@@ -960,12 +1147,8 @@ def main():
         sys.stderr.write("ERROR: verify_certificate.py must not run with -O (assertions disabled)." + chr(10))
         sys.exit(2)
 
-    t0 = time.perf_counter_ns()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    elapsed_ns = time.perf_counter_ns() - t0
-    ms_int = elapsed_ns // 1_000_000
-    ms_tenth = (elapsed_ns % 1_000_000) // 100_000
 
     print("========================================================================")
     print("PC-91201 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE")
@@ -977,7 +1160,7 @@ def main():
     for line in neg:
         print(f"  [CATCH] {line}")
     print("------------------------------------------------------------------------")
-    print(f"TOTAL: {len(pos) + len(neg)}/{len(pos) + len(neg)} checks passed in {ms_int}.{ms_tenth} ms (100% int/Fraction, zero floats)")
+    print(f"TOTAL: {len(pos) + len(neg)}/{len(pos) + len(neg)} checks passed (int/Fraction arithmetic only, zero floats)")
     print("========================================================================")
 
 

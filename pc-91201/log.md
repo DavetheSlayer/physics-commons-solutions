@@ -29,3 +29,12 @@
    - Fixed one literal-newline escaping typo and one over-tight rounding digit on `0.26_200K_B` static lower bound (`35461/100000` $\to$ `35454/100000` against exact `0.3545487...`), and upgraded `N08` to an explicit rational-eigenvalue $U=0$ comparison of $D_1^{(0)}$ vs $D'^{(0)}_1$.
    - Final run: `python3 -I -B verify_certificate.py` passed **36/36 checks** (22 positive + 14 adversarial negative controls) in **167.2 ms**; `python3 -I -B -O verify_certificate.py` failed closed with exit code **2**.
    - Cleaned up all scratch scripts (`_test_sumrules.py`, `_quick_test.py`, `_explore_pc91201.py`) and `__pycache__`.
+
+## 2026-12-28 — Revision 2
+
+- Reviewed the three points raised by the maintainer on Issue #11507 and re-derived each with exact arithmetic; all three were valid.
+- Corrected Corollary 1.1 and the summaries to use the signed momentum difference; the $(8,10)$ sector has a deficit of $3{,}920$ states at momentum $(0,0)$.
+- Compared the six numerical static lower bounds with the 100 K frequency values in the problem statement (Issue #10755) and the pinned files `zero_0.15.txt` and `zero_0.26.txt`. The existing monotonicity bounds are larger in all six cases. Withdrew the six extrapolated bounds as results.
+- Added the previously missing $64 \times 64$ many-body check of $[[P',H],P']$.
+- Rechecked Issue #7674: it reports numerical sector-weight estimates. Restated $\eta \le 10^{-4}$ as an unproved assumption and added the resulting $D_1$ and $R_1$ errors beside the $B_1$ figure.
+- Removed timing and the `math` and `time` imports from `verify_certificate.py`. Regenerated `check_output.txt`: 44/44 checks passed (26 positive + 18 negative controls); optimized mode exits with code 2. See `REVISIONS.md`.
