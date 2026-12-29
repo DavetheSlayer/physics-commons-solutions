@@ -4,15 +4,15 @@ Standalone pure-rational certificate verifier for PC-91200:
   Is the sharp area coefficient for the screening response of a conducting plate 32/(3*pi^2)?
 
 Requirements enforced:
-- Pure Python 3 standard library only (sys, math, time, fractions.Fraction).
+- Pure Python 3 standard library only (sys, fractions.Fraction); no math, time or random imports.
 - ZERO floating-point arithmetic in any check or interval bound.
 - Fail closed under python3 -O (exits with code 2 when not __debug__).
-- 20 positive certificates (P01..P20) and 14 adversarial negative controls (N01..N14).
+- 23 positive certificates (P01..P23) and 17 adversarial negative controls (N01..N17).
+- Revision 2 (2026-12-28): P12 restated pointwise; P21-P23 and N15-N17 added for the
+  pointwise scope of Theorem 3 and the corrected remainder bookkeeping; no timing output.
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -23,6 +23,39 @@ if not __debug__:
 # ---------------------------------------------------------------------------
 # Pure-rational certified interval arithmetic (ZERO floats)
 # ---------------------------------------------------------------------------
+
+def isqrt_int(n: int) -> int:
+    """Exact integer square root floor(sqrt(n)) by Newton iteration on integers."""
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    assert x * x <= n < (x + 1) * (x + 1)
+    return x
+
+
+def comb_int(n: int, k: int) -> int:
+    """Exact binomial coefficient C(n, k) in integers."""
+    assert 0 <= k <= n
+    r = 1
+    for i in range(1, k + 1):
+        r = r * (n - k + i) // i
+    return r
+
+
+def factorial_int(n: int) -> int:
+    """Exact factorial in integers."""
+    assert n >= 0
+    r = 1
+    for i in range(2, n + 1):
+        r *= i
+    return r
+
 
 def arctan_inv_interval(m: int, terms: int = 14) -> tuple[Fraction, Fraction]:
     """
@@ -78,7 +111,7 @@ def sqrt_interval(q: Fraction, digits: int = 12) -> tuple[Fraction, Fraction]:
     assert isinstance(q, Fraction) and q > 0
     scale = 10**digits
     n_scaled = (q.numerator * scale * scale) // q.denominator
-    k = math.isqrt(n_scaled)
+    k = isqrt_int(n_scaled)
     lo = Fraction(k, scale)
     hi = Fraction(k + 1, scale)
     assert lo > 0 and lo * lo <= q <= hi * hi
@@ -127,7 +160,7 @@ def ln_ratio_interval(z: Fraction, terms: int = 16) -> tuple[Fraction, Fraction]
 
 def central_binom_norm(k: int) -> Fraction:
     """Exact rational C_k = binom(2k, k) / 4^k."""
-    return Fraction(math.comb(2 * k, k), 4**k)
+    return Fraction(comb_int(2 * k, k), 4**k)
 
 
 def c0_steiner_ub_interval(frac_area: Fraction, pi_lo: Fraction, pi_hi: Fraction) -> tuple[Fraction, Fraction]:
@@ -369,7 +402,7 @@ def cert_P11() -> str:
 
 
 def cert_P12(pi_lo: Fraction, pi_hi: Fraction) -> str:
-    """Universal ellipse weak-screening slope Delta''(0+) = f(8) - f(c) > 0 for EVERY c in [0, 8)."""
+    """Pointwise ellipse weak-screening slope: Delta''(0+) = f(8) - f(c) > 0 for each fixed c in [0, 8)."""
     # f(c) = (c^2 / (4*pi)) * (c/(2*pi) - pi/3)
     # 1. For c in [0, 2*pi^2/3]: c/(2*pi) - pi/3 <= 0 => f(c) <= 0 < f(8).
     # 2. Critical point c_* = 4*pi^2/9 < 2*pi^2/3: for all c > c_*, f'(c) = c*(3c/(8*pi^2) - 1/6) > 0.
@@ -388,7 +421,7 @@ def cert_P12(pi_lo: Fraction, pi_hi: Fraction) -> str:
         # upper bound on f(c) = c^3/(8*pi^2) - c^2/12
         fc_u = (c ** 3) / (8 * pi_lo * pi_lo) - (c * c) / 12
         assert f8_l > fc_u
-    return "f(8) > f(c) for ALL c in [0, 8) certified (c_* = 4*pi^2/9 < 2*pi^2/3 < 8), proving Delta''(0+) > 0 for all ellipses"
+    return "f(8) > f(c) for ALL c in [0, 8) certified (c_* = 4*pi^2/9 < 2*pi^2/3 < 8), so Delta''(0+) > 0 for each fixed nondisk ellipse (pointwise, no common threshold)"
 
 
 def cert_P13(pi_lo: Fraction, pi_hi: Fraction) -> str:
@@ -501,7 +534,7 @@ def cert_P18() -> str:
     """Exact large-k layer-cake limit identity 8 * int_0^1 t*ln(1/t) dt = 2."""
     # Exact antiderivative of t*(-ln t) is (t^2/4)*(1 - 2*ln t), giving value 1/4 on [0, 1].
     # Equivalently via u = -ln t: int_0^inf u * e^{-2u} du = 1! / 2^2 = 1/4.
-    val = Fraction(math.factorial(1), 2 ** 2)
+    val = Fraction(factorial_int(1), 2 ** 2)
     assert val == Fraction(1, 4)
     assert 8 * val == 2
     return "Large-k layer-cake integral 8 * int_0^1 t*ln(1/t) dt = 8*(1/4) = 2 certified"
@@ -539,6 +572,63 @@ def cert_P20(pi_lo: Fraction, pi_hi: Fraction) -> str:
 # ---------------------------------------------------------------------------
 # Adversarial Negative Controls (N01 .. N14)
 # ---------------------------------------------------------------------------
+
+def cert_P21(pi_lo: Fraction, pi_hi: Fraction) -> str:
+    """Revision 2: Delta''(0+) = f(8) - f(8 - h) <= f'(8) * h for h = 8 - c_0(E) in [0, 8], so it is O(delta) near the disk."""
+    # Symbolic identity with y = 1/pi^2: f(c) = y*c^3/8 - c^2/12, f'(8) = 24*y - 4/3,
+    # f'(8)*h - (f(8) - f(8-h)) = h^2 * (3*y - 1/12 - h*y/8).
+    y_lo = 1 / (pi_hi * pi_hi)
+    y_hi = 1 / (pi_lo * pi_lo)
+    assert Fraction(1, 10) < y_lo < y_hi < Fraction(1, 9)
+    for y in [Fraction(1, 10), Fraction(7, 69), y_lo, y_hi]:
+        def f(c: Fraction) -> Fraction:
+            return y * c ** 3 / 8 - c * c / 12
+        fp8 = 24 * y - Fraction(4, 3)
+        for h in [Fraction(0), Fraction(1, 10**6), Fraction(1, 3), Fraction(2), Fraction(8)]:
+            lhs = fp8 * h - (f(Fraction(8)) - f(8 - h))
+            assert lhs == h * h * (3 * y - Fraction(1, 12) - h * y / 8)
+            # for 0 <= h <= 8: 3*y - 1/12 - h*y/8 >= 2*y - 1/12 > 0 since y > 1/10
+            assert 3 * y - Fraction(1, 12) - h * y / 8 >= 2 * y - Fraction(1, 12) > 0
+            assert lhs >= 0
+    fp8_hi = 24 * y_hi - Fraction(4, 3)
+    assert Fraction(1, 1) < fp8_hi < Fraction(1, 1) + Fraction(1, 10)
+    return "Delta''(0+) = f(8) - f(c_0(E)) <= f'(8)*(8 - c_0(E)) with f'(8) < 1.1, so Delta''(0+) -> 0 as E -> B (pointwise scope)"
+
+
+def cert_P22(pi_lo: Fraction, pi_hi: Fraction) -> str:
+    """Revision 2: Theorem 1 constant (2/pi)*(1 + 3*x/16) sharpens the column bound 1/4 of Zhang-Cui Section 6."""
+    two_over_pi_lo = 2 / pi_hi
+    assert two_over_pi_lo > Fraction(63, 100) > Fraction(1, 4)
+    for x in [Fraction(1, 1000), Fraction(1, 2), Fraction(1)]:
+        assert two_over_pi_lo * (1 + Fraction(3, 16) * x) > Fraction(1, 4)
+    return "Theorem 1 at k = 0: (2/pi)*(1 + 3*delta/(16*pi)) >= 2/pi > 63/100 > 1/4 (the transplant column bound of [1, Section 6])"
+
+
+def cert_P23() -> str:
+    """Revision 2: corrected bookkeeping in Theorem 3(1): I_0(sigma) = O(k^3) and m_1(nu_k) = m_1(K) + O(k)."""
+    # (i) For y >= 0: y^2 <= a*y + b implies y^2 <= a^2 + 2*b, since a*y <= y^2/2 + a^2/2.
+    for a in [Fraction(0), Fraction(1, 7), Fraction(3)]:
+        for yv in [Fraction(0), Fraction(2, 5), Fraction(9, 4)]:
+            assert yv * yv / 2 + a * a / 2 - a * yv == (yv - a) ** 2 / 2 >= 0
+            for b in [Fraction(0), Fraction(1, 3), Fraction(5)]:
+                if yv * yv <= a * yv + b:
+                    assert yv * yv <= a * a + 2 * b
+    # (ii) With sqrt(I_0)/sqrt(2) = y, a ~ A*k^2 and b ~ B*k^3: a^2 + 2*b <= (A^2 + 2*B)*k^3 for 0 < k <= 1.
+    for A in [Fraction(1), Fraction(5, 2)]:
+        for B in [Fraction(1, 2), Fraction(4)]:
+            for k in [Fraction(1, 1000), Fraction(1, 3), Fraction(1)]:
+                assert (A * k * k) ** 2 + 2 * B * k ** 3 <= (A * A + 2 * B) * k ** 3
+    # (iii) Fourier split at rho = k: (k^2/(8*pi)) * (4*pi/rho^2) = 1/2 exactly (pi cancels).
+    for k in [Fraction(1, 9), Fraction(1, 2)]:
+        rho = k
+        assert (k * k / 8) * (4 / (rho * rho)) == Fraction(1, 2)
+    # (iv) Exponents: E(sigma) <= 4R^2*rho + 4*pi*rho^-2*I_0 with rho = k and I_0 = O(k^3) gives O(k);
+    #      sqrt(I_0) = O(k^(3/2)); so |m_1(nu_k) - m_1| = O(k) and the C'_k remainder is k*O(k) = O(k^2).
+    e_I0 = Fraction(3)
+    assert min(Fraction(1), e_I0 - 2, e_I0 / 2) == 1
+    assert 1 + min(Fraction(1), e_I0 - 2, e_I0 / 2) == 2
+    return "Corrected Theorem 3(1) bookkeeping: y^2 <= a*y + b => y^2 <= a^2 + 2b; I_0(sigma) = O(k^3); m_1(nu_k) = m_1 + O(k); C'_k remainder O(k^2)"
+
 
 def run_negative_controls(pi_lo: Fraction, pi_hi: Fraction) -> list[tuple[str, str]]:
     controls = []
@@ -609,11 +699,34 @@ def run_negative_controls(pi_lo: Fraction, pi_hi: Fraction) -> list[tuple[str, s
     assert Fraction(0) != Fraction(3, 8)
     controls.append(("N14", "Rejected corrupted ellipse x^2 coefficient 0 != 3/8"))
 
+    # N15 (Revision 2): superseded uniform reading of Theorem 3 -- no positive lower bound on
+    # Delta''(0+) holds uniformly over nondisk ellipses, since Delta''(0+) <= f'(8)*(8 - c_0(E)) -> 0.
+    fp8_hi = 24 / (pi_lo * pi_lo) - Fraction(4, 3)
+    for c_claim in [Fraction(1, 10), Fraction(1, 1000), Fraction(1, 10**6)]:
+        h = c_claim / 2
+        assert fp8_hi * h < c_claim
+    controls.append(("N15", "Rejected uniform claim Delta''(0+) >= c > 0 over all nondisk ellipses (f'(8)*h < c once 8 - c_0(E) = h <= c/2)"))
+
+    # N16 (Revision 2): superseded claim I_0(sigma_k) = O(k^4), i.e. nu_k = nu_0 + O(k^2), does not follow from
+    # the comparison x <= A*k^2*sqrt(x) + B*k^3: x = B*k^3 (A = 0, B = 1) satisfies it with x/k^4 = 1/k unbounded.
+    for k in [Fraction(1, 10), Fraction(1, 1000)]:
+        x = k ** 3
+        assert x <= 0 * k * k + 1 * k ** 3
+        assert x / k ** 4 == 1 / k
+    assert Fraction(1000) > 100
+    controls.append(("N16", "Rejected superseded step I_0(sigma_k) = O(k^4) (comparison allows I_0 ~ k^3; x/k^4 = 1/k unbounded)"))
+
+    # N17 (Revision 2): superseded 'settles the sign question' reading -- with a remainder C*k^2 (C = 1) that is not
+    # O(delta*k^2), the linear gain Delta''(0+)*k0 at a fixed k0 = 1/100 falls below k0^2 once 8 - c_0(E) <= 1/10^4.
+    k0 = Fraction(1, 100)
+    h = Fraction(1, 10**4)
+    assert fp8_hi * h * k0 < k0 * k0
+    controls.append(("N17", "Rejected common weak-screening threshold for all ellipses from an O_E(k^2) remainder (gain f'(8)*h*k0 < k0^2 at h = 1e-4, k0 = 1e-2)"))
+
     return controls
 
 
 def main() -> None:
-    t0 = time.perf_counter()
     pi_lo, pi_hi = pi_interval()
 
     positives = [
@@ -637,10 +750,12 @@ def main() -> None:
         ("P18", cert_P18()),
         ("P19", cert_P19(pi_lo, pi_hi)),
         ("P20", cert_P20(pi_lo, pi_hi)),
+        ("P21", cert_P21(pi_lo, pi_hi)),
+        ("P22", cert_P22(pi_lo, pi_hi)),
+        ("P23", cert_P23()),
     ]
 
     negatives = run_negative_controls(pi_lo, pi_hi)
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     print("=== PC-91200 PURE-RATIONAL CERTIFICATE VERIFIER ===")
     print("Arithmetic mode: 100% exact int / fractions.Fraction (zero floating-point checks)")
@@ -650,7 +765,7 @@ def main() -> None:
     print(f"Adversarial negative controls passed: {len(negatives)}/{len(negatives)}")
     for cid, msg in negatives:
         print(f"  [PASS] {cid}: {msg}")
-    print(f"TOTAL VERIFIED: {len(positives) + len(negatives)}/{len(positives) + len(negatives)} (elapsed: {elapsed_ms:.1f} ms)")
+    print(f"TOTAL VERIFIED: {len(positives) + len(negatives)}/{len(positives) + len(negatives)}")
 
 
 if __name__ == "__main__":

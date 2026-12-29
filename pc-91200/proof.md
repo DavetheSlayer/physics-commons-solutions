@@ -16,15 +16,15 @@ Physics Commons problem **PC-91200** (Issue #10754; Zhang and Cui [1]) asks whet
 $$
 \Delta'(\kappa) \ge \frac{32}{3\pi^2}\,\delta \approx 1.080759\,\delta
 $$
-holds for every compact convex plate $K \subset \mathbb{R}^2$ of perimeter $2\pi$ and every $\kappa > 0$. Zhang and Cui [1] proved an unspecified absolute lower bound $D_\kappa(K) \ge c > 0$, the uniform strong-screening limit $D_\kappa = 2 + O(1/\kappa)$, the uniform weak-screening expansion $D_\kappa = D_0 + O(\kappa(1+|\log\kappa|))$, the sharp joint limit $\liminf_{\delta\to 0,\,\kappa\downarrow 0} D_\kappa = \frac{32}{3\pi^2}$, and the zero-screening inequality $D_0(E) > \frac{32}{3\pi^2}$ for every nondisk ellipse $E$.
+holds for every compact convex plate $K \subset \mathbb{R}^2$ of perimeter $2\pi$ and every $\kappa > 0$. Zhang and Cui [1] proved an unspecified absolute lower bound $D_\kappa(K) \ge c > 0$, the uniform strong-screening limit $D_\kappa = 2 + O(1/\kappa)$, the uniform weak-screening expansion $D_\kappa = D_0 + O(\kappa(1+|\log\kappa|))$, the sharp joint limit $\liminf_{\delta\to 0,\,\kappa\downarrow 0} D_\kappa = \frac{32}{3\pi^2}$, and the zero-screening inequality $D_0(E) > \frac{32}{3\pi^2}$ for every nondisk ellipse $E$; [1, Section 22] notes that each fixed nondisk ellipse therefore satisfies the proposed comparison at sufficiently weak screening, without a common positive threshold as the ellipse approaches the disk.
 
-In this paper we establish **five unconditional theorems** and an **Exact Conditional Reduction Theorem**, closing significant gaps left open in [1]:
+In this paper we prove Theorems 1–4 and a conditional reduction (Theorem 5). Several ingredients are earlier public statements and are credited where they are used (Revision 2, see REVISIONS.md): the bound $\Delta(\kappa) \ge 2\kappa\delta$ is stated in issue #8541 [6]; the signed-distance transplant of the disk potential together with the inner-body perimeter bound is in Section 6 of the Zhang–Cui note [1]; and the Borell plus rotation-averaging argument giving $\Delta'(\kappa) \ge 0$ is in the Physics Commons review on #8541 [7] and Section 5 of [1]. What is added here is stated in each item below.
 
-1. **Theorem 1 (Exact Signed-Distance Coarea Lower Bound and Universal Capacitance Gap):** For every compact convex plate $K$ of perimeter $2\pi$ and every $\kappa \ge 0$, pulling back the disk minimizer $u_{\kappa,B}$ via the 2D signed distance $s_K$ cancels the exterior energy identically via Steiner's formula and yields
+1. **Theorem 1 (Signed-Distance Coarea Lower Bound and Universal Capacitance Gap; transplant from [1, Section 6]):** For every compact convex plate $K$ of perimeter $2\pi$ and every $\kappa \ge 0$, pulling back the disk minimizer $u_{\kappa,B}$ via the 2D signed distance $s_K$ cancels the exterior energy identically via Steiner's formula and yields
    $$
    \Delta(\kappa) \ge \int_0^1 \big(2\pi r - L_K(r-1)\big)\,\phi_\kappa(r)\,dr \ge \max\!\left(\frac{2}{\pi}\left(1 + \frac{3}{16}\frac{\delta}{\pi}\right),\, 2\kappa\right)\delta,
    $$
-   where $\phi_0(r) = \frac{8}{\pi^2}\int_0^\infty (1+t^2)^{-3/2}(1+t^2-r^2)^{-1/2}\,dt = \frac{2}{\pi}\sum_{m=0}^\infty a_m r^{2m}$ has explicit positive rational coefficients $a_m = 2\binom{2m}{m}\binom{2m+2}{m+1} 4^{-(2m+1)}$ and $\phi_\kappa(r) \ge 2\kappa$ for all $\kappa > 0$.
+   where $\phi_0(r) = \frac{8}{\pi^2}\int_0^\infty (1+t^2)^{-3/2}(1+t^2-r^2)^{-1/2}\,dt = \frac{2}{\pi}\sum_{m=0}^\infty a_m r^{2m}$ has explicit positive rational coefficients $a_m = 2\binom{2m}{m}\binom{2m+2}{m+1} 4^{-(2m+1)}$ and $\phi_\kappa(r) \ge 2\kappa$ for all $\kappa > 0$. The transplant and the perimeter bound $P(K_{-t}) \le 2\pi(1-t)$ are those of [1, Section 6], which bounds the column energy below by $1/4$ and obtains $\Delta(\kappa) \ge \delta/4$; the bound $\Delta(\kappa) \ge 2\kappa\delta$ is stated in #8541 [6]. Our addition is the sharper column energy: the exact density $\phi_0$ and the bathtub estimate, which give the constant $\frac{2}{\pi}(1 + \frac{3}{16}\frac{\delta}{\pi}) > \frac{63}{100}$ at $\kappa = 0$ in place of $\frac14$.
 2. **Theorem 2 (Explicit Universal Zero-Screening Lower Bound and Sharp Thin-Plate Resolution):** Combining the $M=1$ Bathtub Principle on $\phi_0(r)$ with the 3D Steiner parallel-surface upper bound proves:
    - Unconditionally for **every** compact convex plate $K$ of perimeter $2\pi$:
      $$
@@ -32,7 +32,7 @@ In this paper we establish **five unconditional theorems** and an **Exact Condit
      $$
      achieving **75% of the sharp conjectured constant** with an elementary closed-form proof and zero unspecified constants.
    - Unconditionally for **every thin convex plate** with $|K| \le \frac{3}{25}\pi$ (equivalently $\delta \ge \frac{22}{25}\pi$), the **full sharp inequality** $D_0(K) > \frac{32}{3\pi^2}$ holds via a certified 6-subinterval monotonicity cover of the 3D Steiner parallel-surface bound $C_0^{\mathrm{par}}(|K|)$.
-3. **Theorem 3 (Exact $C^2$ Small-$\kappa$ Expansion, Disk Chord Moments, and Unconditional Positive Screening Slope for All Ellipses):** Because the $O(\kappa)$ term of the Yukawa kernel $G_\kappa(r) = \frac{1}{4\pi r} - \frac{\kappa}{4\pi} + \frac{\kappa^2 r}{8\pi} + O(\kappa^3)$ is a constant, the equilibrium probability measure satisfies $\nu_\kappa = \nu_0 + O(\kappa^2)$, eliminating the $O(\kappa|\log\kappa|)$ remainder and yielding
+3. **Theorem 3 (Small-$\kappa$ Expansion at Fixed $K$, Disk Chord Moments, and Positive Screening Slope at Each Fixed Nondisk Ellipse):** Because the $O(\kappa)$ term of the Yukawa kernel $G_\kappa(r) = \frac{1}{4\pi r} - \frac{\kappa}{4\pi} + \frac{\kappa^2 r}{8\pi} + O(\kappa^3)$ is a constant, the equilibrium probability measures satisfy $m_1(\nu_\kappa) = m_1(\nu_0) + O_K(\kappa)$, which yields, for each fixed $K$ (the remainder depends on $K$; the uniform remainder $O(\kappa(1+|\log\kappa|))$ of [1, Section 11] is not improved),
    $$
    C_\kappa'(K) = \frac{c_0^2}{4\pi} + \frac{c_0^2}{4\pi}\left(\frac{c_0}{2\pi} - m_1(K)\right)\kappa + O(\kappa^2), \qquad m_1(K) = \iint_{K\times K} |x-y|\,d\nu_{0,K}(x)\,d\nu_{0,K}(y).
    $$
@@ -40,15 +40,15 @@ In this paper we establish **five unconditional theorems** and an **Exact Condit
    $$
    \lim_{t\to 0}\frac{\Delta''(0^+)}{\delta} = \frac{64}{\pi^3} - \frac{32}{9\pi} \approx 0.93242 > 0.
    $$
-   This unconditionally settles the open sign question in [1, Section 2] for weak-screening ellipses.
-4. **Theorem 4 (Exact Borell Horizontal-Slice Isoperimetric Deficit Formula and Concavity Envelope):** Applying Borell's Brunn–Minkowski inclusion [2, Theorem 3.1] slice-by-slice in $z$ yields
+   This result is pointwise in $E$. For each fixed nondisk ellipse it gives $\Delta'(\kappa) > \Delta'(0^+)$ on some interval $(0, \kappa_E)$, but $\kappa_E$ depends on $E$: our remainder is $O_E(\kappa^2)$, not shown to be $O(\delta\kappa^2)$, while $\Delta''(0^+) = O(\delta)$ as $E \to B$. So it gives no common screening threshold as the ellipse approaches the disk, which is the gap noted in [1, Section 22]; [1, Section 22] already had the comparison $\Delta'(\kappa) \ge \frac{32}{3\pi^2}\delta$ at sufficiently weak screening for each fixed ellipse. What is added is the value and the sign of the $\kappa$-linear coefficient $\Delta''(0^+)$.
+4. **Theorem 4 (Borell Horizontal-Slice Isoperimetric Deficit Formula and Concavity Envelope):** The Borell plus rotation-averaging argument giving $\Delta'(\kappa) \ge 0$ is that of the Physics Commons review on #8541 [7] and [1, Section 5]; we only write its horizontal-slice form with the isoperimetric deficit made explicit. Applying Borell's Brunn–Minkowski inclusion [2, Theorem 3.1] slice-by-slice in $z$ yields
    $$
    \Delta'(\kappa) = 4\kappa\int_0^1 t\int_{-\infty}^\infty \big(|S_{t,z}(\kappa,B)|_2 - |S_{t,z}(\kappa,K)|_2\big)\,dz\,dt \ge 4\kappa\int_0^1 t\int_{-\infty}^\infty \left(\frac{P(S_{t,z}(\kappa,K))^2}{4\pi} - |S_{t,z}(\kappa,K)|_2\right)dz\,dt \ge 0,
    $$
    while concavity of $s \mapsto C_{\sqrt{s}}(K)$ in $s = \kappa^2$ yields the exact upper envelope $C_\kappa'(K) \le \frac{2}{\kappa}(C_\kappa(K) - C_0(K))$ and non-increasing ratio $C_\kappa'(K)/\kappa$.
 5. **Theorem 5 (Exact Conditional Reduction Theorem):** The full PC-91200 conjecture $\Delta'(\kappa) \ge \frac{32}{3\pi^2}\delta$ for all convex plates $K$ of perimeter $2\pi$ and all $\kappa > 0$ follows immediately from two sharp open analytic hypotheses: (H1) the zero-screening inequality $C_0(K)^2 \le \frac{64}{3}(1 + \frac{2|K|}{\pi})$ on the remaining intermediate-area band $|K|/\pi \in (\frac{3}{25}, 1)$, and (H2) screening-response monotonicity $\Delta'(\kappa) \ge \Delta'(0^+)$ for all $\kappa > 0$.
 
-Every algebraic identity, power series, and rational interval enclosure in Theorems 1–5 is independently certified in pure integer/rational arithmetic (zero floats) by `verify_certificate.py` (20/20 positive certificates + 14/14 adversarial negative controls).
+Every algebraic identity, power series, and rational interval enclosure in Theorems 1–5 is independently certified in pure integer/rational arithmetic (zero floats) by `verify_certificate.py` (23/23 positive certificates + 17/17 adversarial negative controls). Analytic steps (limits, coarea, Borell, the Fourier estimates in Theorem 3(1)) are proved in the text, not by the verifier.
 
 ---
 
@@ -69,6 +69,8 @@ where $\nu_{\kappa,K} = \mu_{\kappa,K} / C_\kappa(K)$ is the normalized equilibr
 ## 3. Theorem 1: Signed-Distance Coarea Lower Bound and Universal Capacitance Gap
 
 ### Lemma 3.1 (Inner-Parallel-Set Perimeter Inequality)
+*Credit.* This inequality, with the same argument (the inner body at depth $t$ plus $tB$ lies in $K$; perimeter monotonicity and the parallel-body formula), and the signed-distance transplant used in Theorem 1 are from [1, Section 6]. We include the proof for completeness.
+
 Let $K \subset \mathbb{R}^2$ be a compact convex body of perimeter $P(K) = 2\pi$ and inradius $r_{\mathrm{in}}(K)$. Then $r_{\mathrm{in}}(K) \le 1$, and for every $t \in [0, r_{\mathrm{in}}(K)]$, the inner parallel body $K_{-t} = \{X \in K : \mathrm{dist}(X, \partial K) \ge t\}$ is compact, convex, and satisfies
 $$
 P(K_{-t}) \le 2\pi(1 - t).
@@ -130,6 +132,8 @@ $$
 $$
 
 ### Theorem 1 (Signed-Distance Coarea Lower Bound and Universal Capacitance Gap)
+*Credit.* The test function $v$ below is the distance transplant of [1, Section 6], which bounds each column energy by $\frac14$ and obtains $\Delta(\kappa) \ge \delta/4$. The bound $\Delta(\kappa) \ge 2\kappa\delta$ is stated in #8541 [6]. Our addition is the exact column energy $\phi_0$ (Lemma 3.2(1)) and the bathtub step, which sharpen the constant at $\kappa = 0$ from $\frac14$ to $\frac{2}{\pi}(1 + \frac{3}{16}\frac{\delta}{\pi})$ (certified in `P22`).
+
 For every compact convex plate $K \subset \mathbb{R}^2$ of perimeter $2\pi$ and area $|K| = \pi - \delta$, and every $\kappa \ge 0$:
 $$
 \Delta(\kappa) = C_\kappa(B) - C_\kappa(K) \ge \int_0^1 \big(2\pi r - L_K(r-1)\big)\,\phi_\kappa(r)\,dr,
@@ -165,7 +169,7 @@ Integrating the positive power series of $\phi_0(r)$ termwise over $[0, r_0]$ yi
 $$
 \Delta(0) \ge \int_0^{r_0} 2\pi r \cdot \frac{2}{\pi}\sum_{m=0}^\infty a_m r^{2m}\,dr = 2\sum_{m=0}^\infty \frac{a_m}{m+1} r_0^{2m+2} = \frac{2}{\pi}\delta\sum_{m=0}^\infty \frac{a_m}{m+1}\left(\frac{\delta}{\pi}\right)^m.
 $$
-Keeping $m = 0, 1$ ($a_0 = 1$, $a_1 = 3/8$) gives $\Delta(0) \ge \frac{2}{\pi}(1 + \frac{3}{16}\frac{\delta}{\pi})\delta$. For $\kappa > 0$, Lemma 3.2(2) gives $\Delta(\kappa) \ge 2\kappa\int_0^1 w_K(r)\,dr = 2\kappa\delta$, while Borell's monotonicity $\Delta'(\kappa) \ge 0$ (Theorem 4 below) gives $\Delta(\kappa) \ge \Delta(0)$. $\square$
+Keeping $m = 0, 1$ ($a_0 = 1$, $a_1 = 3/8$) gives $\Delta(0) \ge \frac{2}{\pi}(1 + \frac{3}{16}\frac{\delta}{\pi})\delta$. For $\kappa > 0$, Lemma 3.2(2) gives $\Delta(\kappa) \ge 2\kappa\int_0^1 w_K(r)\,dr = 2\kappa\delta$ (the bound stated in #8541 [6]), while $\Delta'(\kappa) \ge 0$ (the Borell and rotation-averaging argument of [7] and [1, Section 5]; see Theorem 4(1)) gives $\Delta(\kappa) \ge \Delta(0)$. $\square$
 
 *(Remark on pointwise supersolutions, certified in `N10`: $v$ is an optimal energy competitor, NOT a pointwise supersolution of $(-\Delta+\kappa^2)v=0$, because $(-\Delta+\kappa^2)v = (\frac{1}{1+s_K} - \Delta_X s_K)\partial_r u_{\kappa,B}$ changes sign on flat rim segments where $\Delta_X s_K = 0 < \frac{1}{1+s_K}$ and $\partial_r u_{\kappa,B} < 0$.)*
 
@@ -212,9 +216,9 @@ where $s = \sqrt{\pi^2/4 - 2A/\pi}$.
 
 ---
 
-## 5. Theorem 3: Exact $C^2$ Small-$\kappa$ Expansion and Positive Screening Slope for All Ellipses
+## 5. Theorem 3: Small-$\kappa$ Expansion at Fixed $K$ and Pointwise Positive Screening Slope for Ellipses
 
-### Theorem 3 (Exact Small-$\kappa$ Expansion and Ellipse Screening Slope)
+### Theorem 3 (Small-$\kappa$ Expansion and Ellipse Screening Slope, pointwise in $K$)
 Let $K \subset \mathbb{R}^2$ be any compact convex plate with $c_0 = C_0(K)$ and equilibrium chord moment $m_1(K) = \iint_{K\times K} |x-y|\,d\nu_{0,K}(x)\,d\nu_{0,K}(y)$.
 1. As $\kappa \downarrow 0$,
    $$
@@ -234,11 +238,19 @@ Let $K \subset \mathbb{R}^2$ be any compact convex plate with $c_0 = C_0(K)$ and
 $$
 I_\kappa(\nu) = I_0(\nu) - \frac{\kappa}{4\pi} + \frac{\kappa^2}{8\pi}\iint |x-y|\,d\nu\,d\nu + O_K(\kappa^3).
 $$
-Crucially, the $O(\kappa)$ term $-\frac{\kappa}{4\pi}$ is independent of $\nu$. Writing $\nu_\kappa = \nu_0 + \sigma_\kappa$ with $\sigma_\kappa(K) = 0$ and using the stationarity identity $I_0(\nu_0 + \sigma_\kappa) = I_0(\nu_0) + I_0(\sigma_\kappa)$ (since the Coulomb potential of $\nu_0$ is constant on $K$), comparing $I_\kappa(\nu_\kappa) \le I_\kappa(\nu_0)$ gives $I_0(\sigma_\kappa) = O_K(\kappa^4)$ and $\|\sigma_\kappa\|_{\dot{H}^{-1/2}} = O_K(\kappa^2)$. Therefore $I_\kappa(\nu_\kappa) = I_\kappa(\nu_0) + O_K(\kappa^4) = c_0^{-1} - \frac{\kappa}{4\pi} + \frac{m_1(K)}{8\pi}\kappa^2 + O_K(\kappa^3)$. Formal inversion (certified in `P11`) gives
+Crucially, the $O(\kappa)$ term $-\frac{\kappa}{4\pi}$ is independent of $\nu$. Write $\nu_\kappa = \nu_0 + \sigma_\kappa$ with $\sigma_\kappa(K) = 0$, put $\varphi(x) = \int_K |x-y|\,d\nu_0(y)$, and for mass-zero $\sigma$ put $E(\sigma) = -\iint |x-y|\,d\sigma(x)\,d\sigma(y)$. With $\hat\sigma(\xi) = \int e^{-ix\cdot\xi}\,d\sigma(x)$ on $\mathbb{R}^2$ one has $I_0(\sigma) = \frac{1}{8\pi^2}\int |\hat\sigma(\xi)|^2|\xi|^{-1}\,d\xi$ and $E(\sigma) = \frac{1}{2\pi}\int |\hat\sigma(\xi)|^2|\xi|^{-3}\,d\xi \ge 0$ (the second integral converges because $\hat\sigma(0) = 0$). Since the Coulomb potential of $\nu_0$ is constant on $K$, $I_0(\nu_0 + \sigma_\kappa) = I_0(\nu_0) + I_0(\sigma_\kappa)$, and $m_1(\nu_\kappa) = m_1(K) + 2\int\varphi\,d\sigma_\kappa - E(\sigma_\kappa)$. Let $R$ bound $|x|$ on $K$. Two estimates control the correction:
+- (a) $\varphi$ is $1$-Lipschitz, so after multiplication by a fixed cutoff equal to $1$ on $K$ it lies in $H^1(\mathbb{R}^2) \subset \dot H^{1/2}(\mathbb{R}^2)$, and Cauchy–Schwarz in Fourier variables gives $|\int\varphi\,d\sigma| \le A_K\sqrt{I_0(\sigma)}$.
+- (b) For $|\xi| < \rho$, $|\hat\sigma(\xi)| \le |\xi|\int|x|\,d|\sigma| \le 2R|\xi|$ (mass zero, total variation at most $2$), so splitting the integral at $|\xi| = \rho$ gives $E(\sigma) \le 4R^2\rho + \frac{4\pi}{\rho^2}I_0(\sigma)$.
+
+Comparing $I_\kappa(\nu_\kappa) \le I_\kappa(\nu_0)$ and using $\big|G_\kappa(r) - \frac{1}{4\pi r} + \frac{\kappa}{4\pi} - \frac{\kappa^2 r}{8\pi}\big| \le \frac{\kappa^3 r^2}{24\pi}$ for both probability measures gives
+$$
+I_0(\sigma_\kappa) + \frac{\kappa^2}{8\pi}\Big(2\int\varphi\,d\sigma_\kappa - E(\sigma_\kappa)\Big) \le \frac{\kappa^3\,\mathrm{diam}(K)^2}{12\pi}.
+$$
+With $\rho = \kappa$ in (b), $\frac{\kappa^2}{8\pi}E(\sigma_\kappa) \le \frac{R^2}{2\pi}\kappa^3 + \frac12 I_0(\sigma_\kappa)$, so $\frac12 I_0(\sigma_\kappa) \le \frac{A_K}{4\pi}\kappa^2\sqrt{I_0(\sigma_\kappa)} + B_K\kappa^3$, and the elementary implication $y^2 \le ay + b \Rightarrow y^2 \le a^2 + 2b$ gives $I_0(\sigma_\kappa) = O_K(\kappa^3)$ for $0 < \kappa \le 1$ (bookkeeping certified in `P23`). By (a) and (b) with $\rho = \kappa$, $|m_1(\nu_\kappa) - m_1(K)| = O_K(\kappa^{3/2}) + O_K(\kappa) = O_K(\kappa)$. The same two estimates show that the left side above is at least $-O_K(\kappa^3)$, so $I_\kappa(\nu_\kappa) = I_\kappa(\nu_0) + O_K(\kappa^3) = c_0^{-1} - \frac{\kappa}{4\pi} + \frac{m_1(K)}{8\pi}\kappa^2 + O_K(\kappa^3)$. *(Revision 2: the earlier text asserted $I_0(\sigma_\kappa) = O_K(\kappa^4)$ and $\nu_\kappa = \nu_0 + O(\kappa^2)$; the comparison does not give this because of the term $-\frac{\kappa^2}{8\pi}E(\sigma_\kappa)$, see `N16`. That claim is withdrawn; the weaker bounds above suffice for the stated expansions.)* Formal inversion (certified in `P11`) gives
 $$
 C_\kappa(K) = c_0 + \frac{c_0^2}{4\pi}\kappa + \left(\frac{c_0^3}{16\pi^2} - \frac{c_0^2 m_1(K)}{8\pi}\right)\kappa^2 + O_K(\kappa^3),
 $$
-and the integral representation $C_\kappa'(K) = \frac{C_\kappa(K)^2}{4\pi}\iint e^{-\kappa|x-y|}\,d\nu_\kappa\,d\nu_\kappa$ yields the stated $O(\kappa)$ expansion of $C_\kappa'(K)$ since $\iint 1\,d\nu_\kappa\,d\nu_\kappa \equiv 1$ and $\iint |x-y|\,d\nu_\kappa\,d\nu_\kappa = m_1(K) + O_K(\kappa^2)$.
+and the integral representation $C_\kappa'(K) = \frac{C_\kappa(K)^2}{4\pi}\iint e^{-\kappa|x-y|}\,d\nu_\kappa\,d\nu_\kappa$ yields the stated $O(\kappa)$ expansion of $C_\kappa'(K)$ since $\iint 1\,d\nu_\kappa\,d\nu_\kappa \equiv 1$, $|e^{-s} - 1 + s| \le s^2/2$ for $s \ge 0$, and $\iint |x-y|\,d\nu_\kappa\,d\nu_\kappa = m_1(K) + O_K(\kappa)$. All remainders here depend on $K$; we do not prove bounds that are uniform as $K$ varies, and in particular no remainder of order $\delta\kappa^2$.
 
 (2) On $B$, $d\nu_{0,B}(Z) = \frac{d^2 Z}{2\pi\sqrt{1-|Z|^2}}$. Under the chord-disintegrated probability law $d\mathbb{P}(Z, W) = \frac{2}{\pi}\frac{d\nu_{0,B}(Z)\,d\nu_{0,B}(W)}{|Z-W|}$ [1, Section 16], the chord direction $\alpha$ is uniform on $[0, \pi)$, the signed offset $d$ is uniform on $[-1, 1]$ with half-chord $a = \sqrt{1-d^2}$, and the chord coordinates $s = a u$, $t = a v$ have $u, v$ i.i.d. arcsine on $[-1, 1]$ (i.e., $u = \cos\theta_1$, $v = \cos\theta_2$ with $\theta_1, \theta_2 \sim U[0, \pi]$). Hence $\mathbb{E}[(u-v)^2] = \mathbb{E}[u^2] + \mathbb{E}[v^2] = \frac{1}{2} + \frac{1}{2} = 1$, $\mathbb{E}[1-d^2] = \frac{2}{3}$, and (certified in `P10`):
 $$
@@ -250,13 +262,17 @@ Similarly, since $\nu_{0,B}$ is the projection of the uniform measure on $S^2$, 
 $$
 m_1(E_{a,b}) = \mathbb{E}[R]\cdot\frac{1}{2\pi}\int_0^{2\pi}\sqrt{a^2\cos^2\phi + b^2\sin^2\phi}\,d\phi = m_1(B)\cdot\frac{P(E_{a,b})}{2\pi} = \frac{\pi}{3}.
 $$
-Hence $\Delta''(0^+) = f(8) - f(c_0(E))$ where $f(c) = \frac{c^3}{8\pi^2} - \frac{c^2}{12}$. Now $f'(c) = c\left(\frac{3c}{8\pi^2} - \frac{1}{6}\right)$ has unique positive root $c_* = \frac{4\pi^2}{9} \in (4, 5)$, while $f(c) \le 0$ on $[0, \frac{2\pi^2}{3}]$. Since $c_* < \frac{2\pi^2}{3} < 8$ and $f(8) = \frac{64}{\pi^2} - \frac{16}{3} > \frac{115}{100} > 0$, $f$ is strictly increasing on $[\frac{2\pi^2}{3}, 8]$ and satisfies $f(c) < f(8)$ for every $c \in [0, 8)$ (certified in `P12`). Since $c_0(E) < 8$ for every nondisk ellipse (by Muratov–Novaga–Ruffini [4, Corollary 2.3] or Theorem 1), $\Delta''(0^+) > 0$ unconditionally. Finally, for nearly circular ellipses of eccentricity $t \to 0$, $8 - c_0(E) = \frac{8}{3\pi}\delta + O(\delta^2)$ [1, Section 19], giving $\lim_{t\to 0}\Delta''(0^+)/\delta = f'(8)\cdot\frac{8}{3\pi} = \left(\frac{24}{\pi^2} - \frac{4}{3}\right)\frac{8}{3\pi} = \frac{64}{\pi^3} - \frac{32}{9\pi} \in (0.93, 0.94)$ (certified in `P13`). $\square$
+Hence $\Delta''(0^+) = f(8) - f(c_0(E))$ where $f(c) = \frac{c^3}{8\pi^2} - \frac{c^2}{12}$. Now $f'(c) = c\left(\frac{3c}{8\pi^2} - \frac{1}{6}\right)$ has unique positive root $c_* = \frac{4\pi^2}{9} \in (4, 5)$, while $f(c) \le 0$ on $[0, \frac{2\pi^2}{3}]$. Since $c_* < \frac{2\pi^2}{3} < 8$ and $f(8) = \frac{64}{\pi^2} - \frac{16}{3} > \frac{115}{100} > 0$, $f$ is strictly increasing on $[\frac{2\pi^2}{3}, 8]$ and satisfies $f(c) < f(8)$ for every $c \in [0, 8)$ (certified in `P12`). Since $c_0(E) < 8$ for every nondisk ellipse (by Muratov–Novaga–Ruffini [4, Corollary 2.3] or Theorem 1), $\Delta''(0^+) > 0$ for each fixed nondisk ellipse. Finally, for nearly circular ellipses of eccentricity $t \to 0$, $8 - c_0(E) = \frac{8}{3\pi}\delta + O(\delta^2)$ [1, Section 19], giving $\lim_{t\to 0}\Delta''(0^+)/\delta = f'(8)\cdot\frac{8}{3\pi} = \left(\frac{24}{\pi^2} - \frac{4}{3}\right)\frac{8}{3\pi} = \frac{64}{\pi^3} - \frac{32}{9\pi} \in (0.93, 0.94)$ (certified in `P13`). $\square$
+
+**Remark 5.1 (Scope of Theorem 3(3): pointwise, not uniform; Revision 2).** Theorem 3(3) is a statement about each fixed nondisk ellipse $E$. Combined with $D_0(E) > \frac{32}{3\pi^2}$ [1, Section 22] it gives $\Delta'(\kappa) > \frac{32}{3\pi^2}\delta$ on an interval $(0, \kappa_E)$, but [1, Section 22] already had the comparison at sufficiently weak screening for each fixed ellipse; our addition is the value and sign of $\Delta''(0^+)$. It does **not** settle the weak-screening sign question uniformly. Since $f$ is convex on $[\frac{2\pi^2}{9}, 8]$, $0 < \Delta''(0^+) = f(8) - f(c_0(E)) \le f'(8)(8 - c_0(E))$ with $f'(8) = \frac{24}{\pi^2} - \frac43 < 1.1$ (`P21`), so $\Delta''(0^+) \to 0$ as $E \to B$ and no positive lower bound for $\Delta''(0^+)$ is uniform over nondisk ellipses (`N15`). Our remainder is $O_E(\kappa^2)$; even if its constant were uniform in $E$, a remainder $C\kappa^2$ that is not $O(\delta\kappa^2)$ only yields a threshold $\kappa_E$ of order $\delta$, which shrinks to $0$ as $E \to B$ (`N17`). A common screening threshold would need a remainder of order $\delta\kappa^2$ uniformly in $E$, which we do not prove. This is the gap noted in [1, Section 22], and it remains open.
 
 ---
 
 ## 6. Theorem 4: Borell Horizontal-Slice Deficit and Concavity Envelope
 
 ### Theorem 4 (Borell Slice Isoperimetric Deficit and $\kappa^2$-Concavity)
+*Credit.* The consequence $\Delta'(\kappa) \ge 0$ of part (1), and the Borell plus rotation-averaging argument behind it, are from the Physics Commons review on #8541 [7] and Section 5 of [1]. Our addition is the slice-wise form with the isoperimetric deficit written explicitly; part (2) is the elementary concavity in $s = \kappa^2$.
+
 For every compact convex plate $K \subset \mathbb{R}^2$ of perimeter $2\pi$ and every $\kappa > 0$:
 1. Let $S_{t,z}(\kappa, K) = \{X \in \mathbb{R}^2 : u_{\kappa,K}(X, z) \ge t\}$ for $t \in (0, 1)$ and $z \in \mathbb{R}$. Then $S_{t,z}(\kappa, K)$ is compact and convex, $|S_{t,z}(\kappa, B)|_2 \ge \frac{P(S_{t,z}(\kappa, K))^2}{4\pi}$, and
    $$
@@ -267,7 +283,7 @@ For every compact convex plate $K \subset \mathbb{R}^2$ of perimeter $2\pi$ and 
    C_\kappa'(K) \le \frac{2}{\kappa}\big(C_\kappa(K) - C_0(K)\big) \qquad \forall \kappa > 0.
    $$
 
-**Proof.** (1) By Borell's theorem for killed Brownian motion [2, Theorem 3.1], the superlevel sets $\Omega_t(\kappa, K) = \{x \in \mathbb{R}^3 : u_{\kappa,K}(x) \ge t\}$ are convex and satisfy the Brunn–Minkowski inclusion $\Omega_t(\kappa, (1-\lambda)K_0 + \lambda K_1) \supset (1-\lambda)\Omega_t(\kappa, K_0) + \lambda\Omega_t(\kappa, K_1)$. Since horizontal rotations $R_\theta \in SO(2)$ preserve $z$ and the Minkowski rotation average $\int_{SO(2)} R_\theta K\,\frac{d\theta}{2\pi}$ is the unit disk $B$ of perimeter $2\pi$, taking horizontal slices at height $z$ yields
+**Proof.** (1) This follows the argument of [7] and [1, Section 5], including its thickening of the plates and the limits that remove the thickening; we only record the slice-wise form. By Borell's theorem for killed Brownian motion [2, Theorem 3.1], the superlevel sets $\Omega_t(\kappa, K) = \{x \in \mathbb{R}^3 : u_{\kappa,K}(x) \ge t\}$ are convex and satisfy the Brunn–Minkowski inclusion $\Omega_t(\kappa, (1-\lambda)K_0 + \lambda K_1) \supset (1-\lambda)\Omega_t(\kappa, K_0) + \lambda\Omega_t(\kappa, K_1)$. Since horizontal rotations $R_\theta \in SO(2)$ preserve $z$ and the Minkowski rotation average $\int_{SO(2)} R_\theta K\,\frac{d\theta}{2\pi}$ is the unit disk $B$ of perimeter $2\pi$, taking horizontal slices at height $z$ yields
 $$
 S_{t,z}(\kappa, B) \supset \int_{SO(2)} R_\theta S_{t,z}(\kappa, K)\,\frac{d\theta}{2\pi}.
 $$
@@ -284,13 +300,13 @@ Suppose the following two analytic inequalities hold for every compact convex pl
 - **(H1) Zero-screening sharp inequality on intermediate areas:** For every $K$ with $|K|/\pi \in (\frac{3}{25}, 1)$, $C_0(K)^2 \le \frac{64}{3}\left(1 + \frac{2|K|}{\pi}\right)$.
 - **(H2) Screening-response monotonicity:** For every $\kappa > 0$, $\Delta'(\kappa) \ge \Delta'(0^+)$.
 
-Then the full PC-91200 conjecture $\Delta'(\kappa) \ge \frac{32}{3\pi^2}\delta$ holds unconditionally for every compact convex plate $K$ of perimeter $2\pi$ and every $\kappa > 0$.
+Then the full PC-91200 conjecture $\Delta'(\kappa) \ge \frac{32}{3\pi^2}\delta$ holds for every compact convex plate $K$ of perimeter $2\pi$ and every $\kappa > 0$.
 
 **Proof.** By Theorem 2(3), $D_0(K) > \frac{32}{3\pi^2}$ already holds unconditionally for $|K|/\pi \in (0, \frac{3}{25}]$. Combining with (H1) gives $\Delta'(0^+) = D_0(K)\delta \ge \frac{32}{3\pi^2}\delta$ for all convex plates $K$ of perimeter $2\pi$. Applying (H2) gives $\Delta'(\kappa) \ge \Delta'(0^+) \ge \frac{32}{3\pi^2}\delta$ for all $\kappa > 0$. $\square$
 
 ### Status of (H1) and (H2)
 - **Progress on (H1):** Theorem 2 proves $D_0(K) > \frac{8}{\pi^2}$ universally (75% of $\frac{32}{3\pi^2}$; remaining gap $\frac{8}{3\pi^2}$), proves the full 100% sharp bound for all thin plates $|K|/\pi \le \frac{3}{25}$, and [1, Section 22] proves it for all ellipses (independently certified through $x^{20}$ in `P14`). High-accuracy boundary-fitted BEM scans across regular $m$-gons ($m=3,4,5,6,8$), superellipses, stadiums, lenses, cut disks, Reuleaux triangles, and 46 random convex support functions find zero violations; the lowest non-elliptic value observed is $D_0 \approx 1.108$ (stadium $L \approx 1.2$), well above $1.08076$.
-- **Progress on (H2):** Theorem 3 proves $\Delta''(0^+) > 0$ unconditionally for every nondisk ellipse, and numerical scans across all tested convex families show $D_\kappa(K)$ increasing monotonically from $D_0(K)$ to $2$ as $\kappa$ runs from $0$ to $\infty$.
+- **Progress on (H2):** Theorem 3 proves $\Delta''(0^+) > 0$ for each fixed nondisk ellipse (pointwise; it gives no common screening threshold, see Remark 5.1), and numerical scans across all tested convex families show $D_\kappa(K)$ increasing monotonically from $D_0(K)$ to $2$ as $\kappa$ runs from $0$ to $\infty$.
 
 ---
 
@@ -301,3 +317,5 @@ Then the full PC-91200 conjecture $\Delta'(\kappa) \ge \frac{32}{3\pi^2}\delta$ 
 3. C. Alvarez and G. Tellez, *Screening of charged spheroidal colloidal particles*, arXiv:1006.1873v1 (2010), https://arxiv.org/abs/1006.1873v1.
 4. C. B. Muratov, M. Novaga, and B. Ruffini, *On equilibrium shapes of charged flat drops*, Comm. Pure Appl. Math. 71, 1049–1073 (2018), arXiv:1607.04920, https://arxiv.org/abs/1607.04920.
 5. K. Wang and J. Liu, *The sharp quantitative fractional isocapacitary inequality*, arXiv:2612.16692v1 (2026), https://arxiv.org/abs/2612.16692v1.
+6. X. Zhang and Z. Cui, *Does screening increase the capacitance advantage of a circular plate at fixed perimeter?*, Physics Commons Issue #8541 (https://github.com/OpenRSI-Foundation/physics-commons/issues/8541), section "Best known result" (statement of $\Delta(\kappa) \ge 2\kappa\delta$).
+7. Physics Commons review on Issue #8541, 2026-12-26 (https://github.com/OpenRSI-Foundation/physics-commons/issues/8541#issuecomment-8093703270): Borell [2, Theorem 3.1] with rotation averaging gives $\Delta'(\kappa) \ge 0$ for every admissible $K$ and $\kappa > 0$.
