@@ -1,7 +1,17 @@
-# Bareket's Conjecture for Planar Simply Connected Domains Above $\beta_c$ and Convex Domains in All Dimensions: Sharp Thresholds, All-Coupling Stability, Global Classes, and Exact Conditional Reduction
+# Bareket's Conjecture for Planar Simply Connected Domains Above $\beta_c$ and Convex Domains in All Dimensions: Parallel-Coordinates Thresholds, the Second Variation of the Ball, Known Global Classes, and a Certified 3D Shell Crossing Bound
 
 **Problem:** Physics Commons PC-90894 (OpenRSI-Foundation/physics-commons#7740; Krejčiřík 2026, Open Problem 3).  
-**Status:** **Partial progress** (five unconditional theorems + exact conditional reduction theorem + 36-check exact rational/integer certificate suite).
+**Status:** **Partial progress**, Revision 2 (2026-12-28). Earlier versions claimed "five unconditional theorems and an exact conditional reduction"; that description is withdrawn (see the Revision 2 note below and [REVISIONS.md](REVISIONS.md)). Verifier: 24 positive checks and 16 negative controls, exact rational/integer arithmetic only.
+
+### Revision 2 note (2026-12-28)
+
+This revision answers the maintainer review of 2026-12-26 on OpenRSI-Foundation/physics-commons#8592.
+- **Theorem 1** is no longer called a local-maximality theorem. Local maximality of the ball for every negative Robin parameter in every dimension, in a stronger (Hausdorff-type) neighbourhood sense, is due to Ferone, Nitsch and Trombetti [9, Theorem 1.1 and Corollary 1.1]. Theorem 1 here computes only the second shape variation and its explicit uniform negativity; without a uniform remainder estimate it does not by itself give strict local maximality.
+- **Theorem 3(1)**: the statement that the cube maximizes $lambda_1$ among boxes of given volume for $alpha < 0$ is Laugesen [10, Theorem 3.1(ii)]. Our addition is the comparison $lambda_1^{-eta}(Q_{mathrm{cube}}) < lambda_1^{-eta}(B_1)$.
+- **Theorem 3(3)** is due to Pankrashkin and Popoff [11, Theorems 1 and 2 and Corollary 3]; we add nothing to it, and its smoothness hypothesis is corrected to $C^3$ as in [11].
+- **Theorem 4**: the three-dimensional ball-to-shell transition value was already reported numerically (Freitas-Laugesen [12, Section 1]); only the certified bound $eta_c(3) < 3.9553$ and the elementary crossing functional are new.
+- **Theorem 5** is replaced by Proposition 5. The "if and only if" statement is withdrawn: as the maintainer notes, if the conjecture holds, the ground state itself is such a trial function, so it is a restatement, not a reduction. The displayed deficit inequality of old Theorem 5(2), which was stated without proof, is also withdrawn.
+- **Theorem 2(3)**: failure of the shell comparison is claimed only where $q_d(k) > 0$. Uniqueness of the root of $q_d$ (hence failure for every coupling above $eta_{mathrm{dist}}(d)$) is proved only for $d = 3$.
 
 ---
 
@@ -43,11 +53,13 @@ As $k \to 0^+$, $U_d(k) = \frac{k^2}{d-1} + O(k^4) > \frac{k^2}{d} + O(k^4) = \b
 
 ---
 
-## 2. Theorem 1: Unconditional All-Coupling Strict Local Maximality of the Ball in All Dimensions $d \ge 2$
+## 2. Theorem 1: The Second Shape Variation of the Ball for All Couplings in All Dimensions $d \ge 2$
 
-Bareket (1977) proved local maximality of the disk only in $d = 2$ and only for sufficiently small $\beta > 0$. We establish strict local maximality of $B_1 \subset \mathbb{R}^d$ (modulo translations) for **every** $d \ge 2$ and **every** $\beta > 0$, with an explicit uniform spectral gap.
+Bareket (1977) treated nearly circular planar domains for small $\beta > 0$. Ferone, Nitsch and Trombetti [9, Theorem 1.1 and Corollary 1.1] proved that for every $\alpha < 0$ and every dimension $n \ge 2$ the ball maximizes the first Robin eigenvalue among bounded Lipschitz sets of the same measure that lie, up to translation, between the inner and outer $\delta$-parallel sets of the ball, with $\delta$ depending only on the measure, $n$ and $\alpha$, and with equality only for the ball. This is local maximality in a stronger neighbourhood sense than the smooth perturbations used below, and it is their result, not ours.
 
-### Theorem 1 (All-Coupling Local Maximality and Spectral Gap of $B_1$)
+Theorem 1 computes only the second shape variation of $\lambda_1^{-\beta}$ at $B_1$ along smooth volume-preserving perturbations and shows that it is negative definite on the complement of translations, with explicit uniform bounds. On its own this does **not** prove strict local maximality: we give no uniform estimate of the third-order remainder in the expansion of $\lambda_1^{-\beta}(\Omega_\varepsilon)$, and in infinite dimensions a uniformly negative second variation does not imply a local maximum without one (check `NEG-15` gives an exact toy example). We make no priority claim for the second-variation computation itself; what we add is the closed form of $S_\ell(d, k)$ below and the explicit bounds $S_\ell < -\beta$ ($d \ge 3$) and $S_\ell < -\beta/6$ ($d = 2$) for all $\ell \ge 2$ and all $\beta > 0$.
+
+### Theorem 1 (Second Shape Variation of $B_1$ and Its Explicit Negativity, All Couplings)
 Let $d \ge 2$, $\beta > 0$, and $\lambda_1^{-\beta}(B_1) = -k^2$. Consider a smooth volume-preserving perturbation $\Omega_\varepsilon = \{x \in \mathbb{R}^d : |x| < 1 + \varepsilon h(x/|x|) + \varepsilon^2 c\}$ with $h \in C^{2,\gamma}(\mathbb{S}^{d-1})$, $\int_{\mathbb{S}^{d-1}} h\,d\mathcal{H}^{d-1} = 0$, and $c = -\frac{d-1}{2|\mathbb{S}^{d-1}|}\int_{\mathbb{S}^{d-1}} h^2\,d\mathcal{H}^{d-1}$ (preserving $|\Omega_\varepsilon| = |B_1| + O(\varepsilon^3)$). Expand $h = \sum_{\ell=1}^{\infty} h_\ell$ in spherical harmonics $-\Delta_{\mathbb{S}^{d-1}} h_\ell = \ell(\ell + d - 2) h_\ell$. Then $\left.\frac{d}{d\varepsilon}\lambda_1^{-\beta}(\Omega_\varepsilon)\right|_{\varepsilon=0} = 0$ and
 $$\left.\frac{1}{2}\frac{d^2}{d\varepsilon^2}\lambda_1^{-\beta}(\Omega_\varepsilon)\right|_{\varepsilon=0} = \frac{u_0(1)^2}{\int_{B_1} u_0^2\,dx} \sum_{\ell=1}^{\infty} S_\ell(d, k) \int_{\mathbb{S}^{d-1}} h_\ell^2\,d\mathcal{H}^{d-1},$$
 where $u_0$ is the radial ground state of $B_1$, $A(d, k) := k^2 - (d - 1)\beta - \beta^2 > 0$, $D_\ell(d, k) := \ell + k\,\frac{I_{\nu+\ell+1}(k)}{I_{\nu+\ell}(k)} > \beta$, and
@@ -92,7 +104,7 @@ $$k A'(k) = 2k^2 - (d-1+2\beta)(A+\beta) = (d-1)\beta - (2\beta + d - 3)A(k).$$
 
 ---
 
-## 3. Theorem 2: Exact Parallel-Coordinates Threshold $\beta_{\mathrm{dist}}(d)$ and Unconditional Sharp 3D Convex Bareket Theorem
+## 3. Theorem 2: Parallel-Coordinates Threshold $\beta_{\mathrm{dist}}(d)$ and an Explicit 3D Convex Bareket Theorem
 
 For any bounded convex domain $\Omega \subset \mathbb{R}^d$ ($d \ge 2$) with $|\Omega| = |B_1|$, let $A_{R_1, R_2} := B_{R_2} \setminus \overline{B_{R_1}}$ be the spherical shell with $|A_{R_1, R_2}| = |B_1|$ and $|\partial B_{R_2}| = |\partial\Omega|$. Writing $z := R_1^d \ge 0$, we have $R_1 = z^{1/d}$ and $R_2 = (1 + z)^{1/d}$. By Gavitone-Krejčiřík-Paoli (2026, Lemma 1, arXiv:2606.24341), for every $\beta > 0$,
 $$\lambda_1^{-\beta}(\Omega) \le \mu_1^{-\beta}(A_{R_1, R_2}),$$
@@ -115,15 +127,15 @@ Since $\frac{d R_1}{dz} = \frac{1}{d R_1^{d-1}}$ and $\frac{d R_2}{dz} = \frac{1
 $$\frac{d}{dz} R_k^{(d)}(z) = y_z'(R_2)\frac{dR_2}{dz} + w(R_2)\frac{dR_1}{dz} = \frac{1}{d R_2^{d-1}}\left[k^2 - \frac{d-1}{R_2} y_z(R_2) - y_z(R_2)^2 - k^2\frac{\psi_z(R_1)^2}{\psi_z(R_2)^2}\right] = \frac{Q_d(k, z)}{d R_2^{d-1}}.$$
 Letting $z \to 0^+$ gives $R_1 \to 0$, $R_2 \to 1$, $\psi_z(R_1)/\psi_z(R_2) \to \phi(0)/\phi(1) = g_{d/2-1}(k)^{-1}$, and $R_k^{(d)}(0^+) = \beta_{B,d}(k)$, yielding $Q_d(k, 0^+) = q_d(k)$. $\square$
 
-### Theorem 2 (Exact Sharp 3D Convex Bareket Threshold $\beta_{\mathrm{dist}}(3)$ and Parallel-Coordinates Sharpness in All $d \ge 2$)
+### Theorem 2 (Exact 3D Parallel-Coordinates Threshold $\beta_{\mathrm{dist}}(3)$ and Failure of the Shell Comparison Where $q_d > 0$)
 1. *(Exact 3D endpoint equation and uniqueness)* In $d = 3$,
    $$q_3(k) = 1 - \frac{k^2 + k^4}{\sinh^2 k},$$
    which has a unique positive root $k_{\mathrm{dist}}(3) \in (2.8476389, 2.8476390)$, with corresponding Robin parameter
    $$\beta_{\mathrm{dist}}(3) = k_{\mathrm{dist}}(3)\coth k_{\mathrm{dist}}(3) - 1 \in (1.8668498, 1.8668500).$$
-2. *(Unconditional sharp 3D convex Bareket theorem)* For every $k \in (0, k_{\mathrm{dist}}(3)]$ and every $z > 0$, we have $Q_3(k, z) < 0$ and hence $R_k^{(3)}(z) < \beta_{B,3}(k)$. Consequently, for **every** bounded convex domain $\Omega \subset \mathbb{R}^3$ of volume $|B_1| = \frac{4\pi}{3}$ and **every** $\alpha \in [-\beta_{\mathrm{dist}}(3), 0)$,
+2. *(3D convex Bareket theorem up to $\beta_{\mathrm{dist}}(3)$; this is the limit of the parallel-coordinates method of [3])* For every $k \in (0, k_{\mathrm{dist}}(3)]$ and every $z > 0$, we have $Q_3(k, z) < 0$ and hence $R_k^{(3)}(z) < \beta_{B,3}(k)$. Consequently, for **every** bounded convex domain $\Omega \subset \mathbb{R}^3$ of volume $|B_1| = \frac{4\pi}{3}$ and **every** $\alpha \in [-\beta_{\mathrm{dist}}(3), 0)$,
    $$\lambda_1^\alpha(\Omega) \le \lambda_1^\alpha(B_1),$$
    with equality if and only if $\Omega$ is a translate of $B_1$. (Equivalently, for general volume $|\Omega|$, this holds for all $\alpha \in \bigl[-\beta_{\mathrm{dist}}(3)\bigl(\frac{4\pi}{3|\Omega|}\bigr)^{1/3}, 0\bigr)$.)
-3. *(Sharpness of parallel coordinates in all $d \ge 2$)* In every dimension $d \ge 2$, for every $k > 0$ with $q_d(k) > 0$, there exists $z_0 > 0$ such that $R_k^{(d)}(z) > \beta_{B,d}(k)$ -- i.e., $\mu_1^{-\beta}(A_{R_1, R_2}) > \lambda_1^{-\beta}(B_1)$ -- for all $z \in (0, z_0)$. Certified rational enclosures for $(k_{\mathrm{dist}}(d), \beta_{\mathrm{dist}}(d))$ for $d = 2, 3, 4, 5$ are:
+3. *(Failure of the shell comparison where $q_d(k) > 0$)* In every dimension $d \ge 2$, for every $k > 0$ with $q_d(k) > 0$, there exists $z_0 > 0$ such that $R_k^{(d)}(z) > \beta_{B,d}(k)$ -- i.e., $\mu_1^{-\beta}(A_{R_1, R_2}) > \lambda_1^{-\beta}(B_1)$ -- for all $z \in (0, z_0)$. In $d = 3$, Part 1 shows $q_3(k) > 0$ exactly for $k > k_{\mathrm{dist}}(3)$, so the shell comparison fails for every $\beta > \beta_{\mathrm{dist}}(3)$. For $d \ne 3$ we have proved neither that the root of $q_d$ is unique nor that $q_d > 0$ above it, so we do **not** claim failure for every coupling above $\beta_{\mathrm{dist}}(d)$; failure is established only at those $k$ where $q_d(k) > 0$ is known (for example $k = 23/10, 34/10, 39/10$ for $d = 2, 4, 5$, checks `NEG-02`--`NEG-04`). Certified sign changes of $q_d$, i.e. enclosures of a root $k_{\mathrm{dist}}(d)$ and of the corresponding $\beta_{\mathrm{dist}}(d) = \beta_{B,d}(k_{\mathrm{dist}}(d))$, for $d = 2, 3, 4, 5$ are:
    - $d = 2$: $k_{\mathrm{dist}}(2) \in (2.2621424, 2.2621426)$, $\beta_{\mathrm{dist}}(2) \in (1.6659600, 1.6659603)$ (matching Dai-Sun-Zhang 2026);
    - $d = 3$: $k_{\mathrm{dist}}(3) \in (2.8476389, 2.8476390)$, $\beta_{\mathrm{dist}}(3) \in (1.8668498, 1.8668500)$;
    - $d = 4$: $k_{\mathrm{dist}}(4) \in (3.3564752, 3.3564754)$, $\beta_{\mathrm{dist}}(4) \in (2.0282197, 2.0282200)$;
@@ -160,13 +172,15 @@ We now prove $P(u, t) > 0$ for all $k \in (0, k_{\mathrm{dist}}(3)]$ and all $u 
 
 Thus $Q_3(k, z) < 0$ for all $z > 0$ and all $k \in (0, k_{\mathrm{dist}}(3)]$, so $R_k^{(3)}(z) < R_k^{(3)}(0^+) = \beta_{B,3}(k)$ for all $z > 0$. By Gavitone-Krejčiřík-Paoli (2026, Lemma 1), $\lambda_1^{-\beta}(\Omega) \le \mu_1^{-\beta}(A_{R_1, R_2}) \le \lambda_1^{-\beta}(B_1)$, with strict inequality whenever $|\partial\Omega| > |\partial B_1|$ (i.e. $z > 0$); equality implies $|\partial\Omega| = |\partial B_1|$, hence $\Omega$ is a translate of $B_1$ by the classical isoperimetric inequality.
 
-*Part 3.* Whenever $q_d(k) > 0$, Lemma 3.1 gives $\left.\frac{d}{dz} R_k^{(d)}(z)\right|_{z=0^+} = q_d(k)/d > 0$, so $R_k^{(d)}(z) > \beta_{B,d}(k)$ for all sufficiently small $z > 0$ (explicitly certified at $k = 3, z = 1/1000$ in $d = 3$ by `POS-09`). The enclosures for $d = 2, 3, 4, 5$ are certified by `POS-01`--`POS-05`. $\square$
+*Part 3.* (Revision 2: the conclusion is stated only where $q_d(k) > 0$; root uniqueness is proved only for $d = 3$, in Part 1.) Whenever $q_d(k) > 0$, Lemma 3.1 gives $\left.\frac{d}{dz} R_k^{(d)}(z)\right|_{z=0^+} = q_d(k)/d > 0$, so $R_k^{(d)}(z) > \beta_{B,d}(k)$ for all sufficiently small $z > 0$ (explicitly certified at $k = 3, z = 1/1000$ in $d = 3$ by `POS-09`). The sign changes of $q_d$ for $d = 2, 3, 4, 5$ are certified by `POS-01`--`POS-04` (and their ordering by `POS-05`). $\square$
 
 ---
 
-## 4. Theorem 3: Unconditional All-Coupling Global Classes (Rectangular Boxes, Large-Perimeter Domains, and Star-Shaped / Convex Strong-Coupling Optimality)
+## 4. Theorem 3: Global Classes (Rectangular Boxes, Large-Perimeter Domains, Star-Shaped Domains at Strong Coupling), with Attribution
 
-### Theorem 3 (Unconditional Global Bareket Inequalities for All $\beta > 0$ and All $d \ge 2$)
+**Attribution (Revision 2).** The first inequality in Part 1, that among rectangular boxes of given volume the cube and only the cube maximizes $\lambda_1$ for every negative Robin parameter, is Theorem 3.1(ii) of Laugesen [10]. Our log-convexity proof below is a different argument for the same statement and is kept only for completeness of the package. What we add in Part 1 is the second inequality, $\lambda_1^{-\beta}(Q_{\mathrm{cube}}) < \lambda_1^{-\beta}(B_1)$ for every $\beta > 0$ and every $d \ge 2$. Part 3 is due to Pankrashkin and Popoff [11]: their Theorem 2 is the bound $H_{\max}(\Omega) \ge (|B_1|/|\Omega|)^{1/d}$ for bounded star-shaped $C^2$ domains, with equality only for balls, proved by the same Minkowski-formula argument as below; their Theorem 1 is the strong-coupling asymptotics $E_j = -\alpha^2 - (d-1)H_{\max}\alpha + O(\alpha^{2/3})$ for $C^3$ domains; and their Corollary 3 is the resulting statement that a smooth star-shaped domain other than a ball has a smaller first eigenvalue than the ball of the same volume for large coupling. We add nothing to Part 3; it is kept, with attribution, because Proposition 5 uses it. Part 2 is an elementary consequence of the constant trial function and of Gavitone-Krejčiřík-Paoli [3, Lemma 1]; we claim only the explicit shell-refined cutoff.
+
+### Theorem 3 (Bareket Inequalities on Three Classes for All $\beta > 0$ and All $d \ge 2$; Part 1, First Inequality, and Part 3 Are Known)
 Let $d \ge 2$ and $\beta > 0$, with $\lambda_1^{-\beta}(B_1) = -k^2$.
 1. *(All rectangular boxes, all $\beta > 0$, all $d \ge 2$)* For every rectangular box $Q = \prod_{i=1}^d (0, L_i) \subset \mathbb{R}^d$ of volume $|Q| = |B_1| = \omega_d$,
    $$\lambda_1^{-\beta}(Q) \le \lambda_1^{-\beta}(Q_{\mathrm{cube}}) < \lambda_1^{-\beta}(B_1),$$
@@ -177,10 +191,10 @@ Let $d \ge 2$ and $\beta > 0$, with $\lambda_1^{-\beta}(B_1) = -k^2$.
      satisfies $\lambda_1^{-\beta}(\Omega) \le \lambda_1^{-\beta}(B_1)$.
    - *(Shell-refined Riccati cutoff, all convex domains)* Every bounded convex domain $\Omega \subset \mathbb{R}^d$ with $|\Omega| = |B_1|$ and $|\partial\Omega|/|\partial B_1| = R_2^{d-1} = (1 + z)^{(d-1)/d}$ satisfies the constant-curvature Riccati upper bound
      $$R_k^{(d)}(z) \le y_{\mathrm{upper}}(R_2) := \frac{k^2 \tanh(\omega\Delta)}{\omega + \gamma\tanh(\omega\Delta)}, \qquad \Delta = R_2 - R_1, \quad \gamma = \frac{d-1}{2 R_2}, \quad \omega = \sqrt{k^2 + \gamma^2}.$$
-     Hence whenever $y_{\mathrm{upper}}(R_2) \le \beta$ (defining a cutoff $P_{\mathrm{shell}}(d, \beta) < P_{\mathrm{const}}(d, \beta)$), we have $\lambda_1^{-\beta}(\Omega) \le \mu_1^{-\beta}(A_{R_1, R_2}) \le \lambda_1^{-\beta}(B_1)$ unconditionally.
-3. *(Star-shaped / convex maximal mean curvature and strong-coupling optimality, all $d \ge 2$)* Every $C^2$ star-shaped (in particular, every $C^2$ convex) domain $\Omega \subset \mathbb{R}^d$ with $|\Omega| = |B_1|$ satisfies
+     Hence whenever $y_{\mathrm{upper}}(R_2) \le \beta$ (defining a cutoff $P_{\mathrm{shell}}(d, \beta) < P_{\mathrm{const}}(d, \beta)$), we have $\lambda_1^{-\beta}(\Omega) \le \mu_1^{-\beta}(A_{R_1, R_2}) \le \lambda_1^{-\beta}(B_1)$.
+3. *(Pankrashkin-Popoff [11, Theorem 2 and Corollary 3]: star-shaped maximal mean curvature and strong-coupling optimality, all $d \ge 2$)* Every $C^2$ star-shaped (in particular, every $C^2$ convex) domain $\Omega \subset \mathbb{R}^d$ with $|\Omega| = |B_1|$ satisfies
    $$H_{\max}(\partial\Omega) \ge \frac{|\partial\Omega|}{d|\Omega|} \ge 1,$$
-   with equality if and only if $\Omega$ is a translate of $B_1$. Consequently, for every fixed $C^2$ star-shaped (or $C^2$ convex) domain $\Omega \neq B_1$ of volume $|B_1|$, there exists $\beta_{\mathrm{asym}}(\Omega) < \infty$ such that $\lambda_1^{-\beta}(\Omega) < \lambda_1^{-\beta}(B_1)$ for all $\beta \ge \beta_{\mathrm{asym}}(\Omega)$.
+   with equality if and only if $\Omega$ is a translate of $B_1$. Consequently, for every fixed $C^3$ star-shaped (or $C^3$ convex) domain $\Omega \neq B_1$ of volume $|B_1|$, there exists $\beta_{\mathrm{asym}}(\Omega) < \infty$ such that $\lambda_1^{-\beta}(\Omega) < \lambda_1^{-\beta}(B_1)$ for all $\beta \ge \beta_{\mathrm{asym}}(\Omega)$.
 
 **Proof.**
 *Part 1.* By separation of variables, $\lambda_1^{-\beta}(Q) = \sum_{i=1}^d \lambda_1^{-\beta}(0, L_i) = -\sum_{i=1}^d \kappa(L_i)^2$, where $\kappa(L) > 0$ is the unique root of $\kappa \tanh(\kappa L / 2) = \beta$. Setting $x := \kappa L / 2 > 0$ gives $L = \frac{2}{\beta} x\tanh x$ and $\kappa^2 = \beta^2 \coth^2 x$. Writing $s := \ln L$, we have $\frac{ds}{dx} = \frac{1}{x} + \frac{1}{\sinh x\cosh x} > 0$ and $\frac{d(\coth^2 x)}{dx} = -\frac{2\coth x}{\sinh^2 x}$, so
@@ -198,20 +212,22 @@ $$\psi_d(x) := \frac{(d - \tanh^2 x)\,x}{\tanh x} > \frac{d L}{2} = \frac{d\,\om
 $$\int_{\partial\Omega} \langle x, n\rangle\,d\mathcal{H}^{d-1} = d|\Omega|, \qquad \int_{\partial\Omega} H\,\langle x, n\rangle\,d\mathcal{H}^{d-1} = |\partial\Omega|,$$
 where $H = \frac{1}{d-1}\sum_{i=1}^{d-1} \kappa_i$ is the normalized mean curvature ($H \equiv 1$ on $\partial B_1$). Since $\langle x, n\rangle \ge 0$ everywhere on $\partial\Omega$,
 $$|\partial\Omega| = \int_{\partial\Omega} H\,\langle x, n\rangle\,d\mathcal{H}^{d-1} \le H_{\max}(\partial\Omega) \int_{\partial\Omega} \langle x, n\rangle\,d\mathcal{H}^{d-1} = d|\Omega|\,H_{\max}(\partial\Omega).$$
-Dividing by $d|\Omega| = d\omega_d$ and applying the isoperimetric inequality $|\partial\Omega| \ge d\omega_d$ yields $H_{\max}(\partial\Omega) \ge |\partial\Omega|/(d|\Omega|) \ge 1$, with equality iff $|\partial\Omega| = d\omega_d$, i.e. $\Omega$ is a translate of $B_1$. By the strong-coupling asymptotics $\lambda_1^{-\beta}(\Omega) = -\beta^2 - (d-1)H_{\max}(\partial\Omega)\beta + o(\beta)$ as $\beta \to +\infty$ (Freitas-Krejčiřík 2015), every fixed $C^2$ star-shaped $\Omega \neq B_1$ satisfies $\lambda_1^{-\beta}(\Omega) < \lambda_1^{-\beta}(B_1)$ for all sufficiently large $\beta$. $\square$
+Dividing by $d|\Omega| = d\omega_d$ and applying the isoperimetric inequality $|\partial\Omega| \ge d\omega_d$ yields $H_{\max}(\partial\Omega) \ge |\partial\Omega|/(d|\Omega|) \ge 1$, with equality iff $|\partial\Omega| = d\omega_d$, i.e. $\Omega$ is a translate of $B_1$. By the strong-coupling asymptotics $\lambda_1^{-\beta}(\Omega) = -\beta^2 - (d-1)H_{\max}(\partial\Omega)\beta + O(\beta^{2/3})$ as $\beta \to +\infty$ for $C^3$ boundaries (Pankrashkin-Popoff [11, Theorem 1]; Revision 2 corrects the earlier citation and the earlier $C^2$ hypothesis), every fixed $C^3$ star-shaped $\Omega \neq B_1$ satisfies $\lambda_1^{-\beta}(\Omega) < \lambda_1^{-\beta}(B_1)$ for all sufficiently large $\beta$. $\square$
 
 ---
 
-## 5. Theorem 4: Exact 3D Full-Robin Spherical Shell Crossing $\beta_c(3)$ and Strict Dimensional Drop $\beta_c(3) < \beta_c(2)$
+## 5. Theorem 4: 3D Full-Robin Spherical Shell Crossing: a Certified Upper Bound on $\beta_c(3)$
 
-In $d = 2$, Dai-Sun-Zhang (2026, Theorem 1.1, arXiv:2612.09325) proved that the sharp unrestricted threshold over all bounded planar Lipschitz domains of area $\pi$ is the first disk-annulus crossing $\beta_c(2) \approx 4.111530371727139$ (at inner radius $a_c(2) \approx 0.12538906221062042$). We determine the analogous 3D full-Robin spherical shell crossing $\beta_c(3)$ via an exact elementary hyperbolic equation and prove that the universal unrestricted threshold strictly drops from $d = 2$ to $d = 3$.
+In $d = 2$, Dai-Sun-Zhang (2026, Theorem 1.1, arXiv:2612.09325) proved that the sharp unrestricted threshold over all bounded planar Lipschitz domains of area $\pi$ is the first disk-annulus crossing $\beta_c(2) \approx 4.111530371727139$ (at inner radius $a_c(2) \approx 0.12538906221062042$). We give an exact elementary hyperbolic criterion for the analogous 3D full-Robin spherical shell to beat the ball and use it to certify a rigorous upper bound on the 3D threshold.
 
-### Theorem 4 (Exact 3D Full-Robin Shell Crossing and $\beta_c(3) < \beta_c(2)$)
+**Attribution (Revision 2).** The three-dimensional ball-to-shell transition value is not new. Freitas and Laugesen [12, Section 1] report that for domains of unit volume the transition from the ball to a shell is expected at $\alpha_3^* \approx -6.3757$ (correcting a misprint in Antunes-Freitas-Krejčiřík [6]), and they quote the planar value $\alpha_2^* \approx -7.2875$ for unit area from [6, Section 5]. With the scaling $\lambda_1^{\alpha}(\ell\Omega) = \ell^{-2}\lambda_1^{\ell\alpha}(\Omega)$, normalizing to $|\Omega| = |B_1|$ multiplies the parameter by the radius of the unit-volume (unit-area) ball, giving $6.3757\,(3/(4\pi))^{1/3} \approx 3.9552$ and $7.2875/\sqrt{\pi} \approx 4.1115$ (checks `POS-23`, `POS-24`). These agree with the values below, so the crossing value and the drop from $d = 2$ to $d = 3$ were already known numerically. What we add is the elementary crossing functional $F_3$ and the certified rational witness giving the rigorous bound $\beta_c(3) < 3.9553$.
+
+### Theorem 4 (3D Full-Robin Shell Criterion and the Certified Bound $\beta_c(3) < 3.9553$)
 Consider the 3D spherical shell $A_{a, R_2} = B_{R_2} \setminus \overline{B_a} \subset \mathbb{R}^3$ of volume $|B_1| = \frac{4\pi}{3}$, where $a > 0$, $R_2 = (1 + a^3)^{1/3}$, $\Delta = R_2 - a$, with attractive Robin condition $\partial_n u = \beta u$ on **both** $\partial B_a$ and $\partial B_{R_2}$. Let $\beta = \beta_{B,3}(k) = k\coth k - 1$ and define the elementary crossing functional
 $$F_3(k, a) := \left(k^2 - \left(\frac{1}{a} - \beta\right)\left(\frac{1}{R_2} + \beta\right)\right)\sinh(k\Delta) + k\left(\frac{1}{a} - \frac{1}{R_2} - 2\beta\right)\cosh(k\Delta).$$
 Whenever $\frac{1}{a} - \beta > 0$ and $F_3(k, a) > 0$, the first eigenvalue of the full-Robin shell strictly exceeds that of the unit ball: $\lambda_1^{-\beta}(A_{a, R_2}) > \lambda_1^{-\beta}(B_1)$. In particular:
-1. At $k = 49547/10000$ ($\beta \in (3.9551, 3.9553)$) and $a = 1532/10000$, we have $\frac{1}{a} - \beta > 2.5 > 0$ and $F_3(k, a) > 0$, proving $\beta_c(3) < 3.9553$ (numerically $\beta_c(3) \approx 3.955153204279$ at $a_c(3) \approx 0.153243467578$).
-2. Combined with Dai-Sun-Zhang (2026, Theorem 1.1, $\beta_c(2) > 4.1115$), the universal unrestricted-domain Bareket threshold strictly drops from $d = 2$ to $d = 3$:
+1. At $k = 49547/10000$ ($\beta \in (3.9551, 3.9553)$) and $a = 1532/10000$, we have $\frac{1}{a} - \beta > 2.5 > 0$ and $F_3(k, a) > 0$, proving $\beta_c(3) < 3.9553$. (Numerically, the shell-ball crossing is at $\beta \approx 3.955153204279$, $a \approx 0.153243467578$, consistent with [12]; whether $\beta_c(3)$ equals this shell crossing value is not proved.)
+2. Combined with Dai-Sun-Zhang (2026, Theorem 1.1, $\beta_c(2) > 4.1115$, quoted, not certified here), the unrestricted-domain threshold is strictly smaller in $d = 3$ than in $d = 2$ (a rigorous form of a drop already visible in the numerical values of [12]):
    $$\beta_c(3) < 3.9553 < 4.1115 < \beta_c(2).$$
 
 **Proof.** On $A_{a, R_2} \subset \mathbb{R}^3$, a radial solution of $-\Delta\psi = -k^2\psi$ has the form $\psi(r) = u(r)/r$ with $u'' = k^2 u$. The inner Robin condition $-\psi'(a) = \beta\psi(a)$ is equivalent to $u'(a) = (\frac{1}{a} - \beta) u(a)$, so normalizing $u(a) = 1$ gives
@@ -222,22 +238,21 @@ Since the denominator is strictly positive, $F_3(k, a) > 0$ implies $\beta_{\mat
 
 ---
 
-## 6. Theorem 5: Exact Conditional Reduction Theorem for Open Problem 3(a) and 3(b)
+## 6. Proposition 5: Where a Counterexample Could Lie (Revision 2; replaces the old Theorem 5)
 
-Combining Theorems 1--4 with Dai-Sun-Zhang (2026) and Gavitone-Krejčiřík-Paoli (2026) isolates the exact remaining obstruction for both parts of Open Problem 3.
+Revision 2 withdraws the old "Theorem 5 (Exact Conditional Reduction)". Its Part 2 asserted that Bareket's conjecture for convex domains above $\beta_{\mathrm{dist}}(d)$ holds *if and only if* every convex domain in the window satisfies a deficit inequality *or* admits a trial function with Rayleigh quotient $\le -k^2$. As the maintainer points out, this is a restatement of the conjecture, not a reduction: if the conjecture holds, the ground state of $\Omega$ is itself such a trial function (check `NEG-16` illustrates this on a Robin box factor). The displayed upper bound for $\lambda_1^{-\beta}(\Omega) - \lambda_1^{-\beta}(B_1)$ in terms of the deficit functional $\mathcal{D}_{\mathrm{curv}}$ was stated without proof in earlier versions and is withdrawn as well. What remains is the following bookkeeping statement, which only collects the excluded regions proved or cited elsewhere.
 
-### Theorem 5 (Exact Conditional Reduction)
-Let $\Omega \subset \mathbb{R}^d$ be a bounded Lipschitz domain with $|\Omega| = |B_1|$, and let $\beta > 0$ with $\lambda_1^{-\beta}(B_1) = -k^2$.
-1. *(Compact intermediate isoperimetric window)* Any counterexample $(\Omega, \beta)$ to Open Problem 3(a) ($d = 2$, simply connected) or 3(b) ($d \ge 2$, convex) must satisfy:
-   - $\beta > \beta_c(2) \approx 4.111530371727139$ in case (a);
-   - $\beta > \beta_{\mathrm{dist}}(3) \in (1.8668498, 1.8668500)$ in case (b) for $d = 3$ (and $\beta > \beta_0(d)$ for general $d \ge 4$);
-   - $\Omega$ is bounded away from $B_1$ in $C^{2,\gamma}$ (by Theorem 1, which rules out local bifurcation at every $\beta > 0$);
-   - $1 < \frac{|\partial\Omega|}{|\partial B_1|} < P_{\mathrm{const}}(d, \beta) = \frac{k^2}{d\beta}$ in case (a), and $1 < \frac{|\partial\Omega|}{|\partial B_1|} < P_{\mathrm{shell}}(d, \beta) < \frac{k^2}{d\beta}$ in case (b) (by Theorem 3(2)).
-2. *(Exact sharp obstruction for convex domains in $d \ge 2$)* For any convex $\Omega$ in the intermediate window $1 < |\partial\Omega|/|\partial B_1| < P_{\mathrm{shell}}(d, \beta)$ at $\beta > \beta_{\mathrm{dist}}(d)$, let $\phi$ be the radial eigenfunction of the mixed Robin-Neumann shell $A_{R_1, R_2}$ with $\phi(R_2) = 1$, and let $u(x) = \phi(R_2 - \min(\rho(x), R_2 - R_1))$ be the parallel-coordinates trial function of Gavitone-Krejčiřík-Paoli (2026). Writing $E_t = \{u < t\}$ and $B_t = B_{\phi^{-1}(t)}$, the exact shifted Rayleigh-quotient excess satisfies
-   $$\lambda_1^{-\beta}(\Omega) - \lambda_1^{-\beta}(B_1) \le \frac{\bigl(\mu_1^{-\beta}(A_{R_1, R_2}) - \lambda_1^{-\beta}(B_1)\bigr)\|\phi\|_{L^2(A_{R_1, R_2})}^2 - \mathcal{D}_{\mathrm{curv}}(\Omega, \beta)}{\|u\|_{L^2(\Omega)}^2},$$
-   where the nonnegative **parallel-coordinates perimeter-deficit functional** is
-   $$\mathcal{D}_{\mathrm{curv}}(\Omega, \beta) := \int_{\phi_m}^{1} g(t)\bigl(|\partial B_t| - |\partial E_t|\bigr)\,dt + 2|\lambda_1^{-\beta}(B_1)|\int_{\phi_m}^{1} t\bigl(|E_t| - |A_t|\bigr)\,dt \ge 0.$$
-   Because the Aleksandrov-Fenchel inequality $|\partial E_t| \le |\partial B_t|$ is sharp only on balls, $\mathcal{D}_{\mathrm{curv}}(\Omega, \beta) > 0$ for every non-ball convex $\Omega$, whereas the shell comparison of Lemma 1 discards $\mathcal{D}_{\mathrm{curv}}$ completely and leaves the positive shell excess $\mu_1^{-\beta}(A_{R_1, R_2}) - \lambda_1^{-\beta}(B_1) > 0$ for $\beta > \beta_{\mathrm{dist}}(d)$ and small $z > 0$. Consequently, Bareket's conjecture for convex domains holds for all $\beta > \beta_{\mathrm{dist}}(d)$ if and only if for every convex $\Omega$ in the compact intermediate window $1 < |\partial\Omega|/|\partial B_1| < P_{\mathrm{shell}}(d, \beta)$, either $\mathcal{D}_{\mathrm{curv}}(\Omega, \beta) \ge (\mu_1^{-\beta}(A_{R_1, R_2}) - \lambda_1^{-\beta}(B_1))\|\phi\|_{L^2(A_{R_1, R_2})}^2$ or a non-radial/logarithmic-gradient trial function achieves Rayleigh quotient $\le -k^2$.
+### Proposition 5 (Excluded regions)
+Let $\Omega \subset \mathbb{R}^d$ be a bounded Lipschitz domain with $|\Omega| = |B_1|$, let $\beta > 0$ with $\lambda_1^{-\beta}(B_1) = -k^2$, and suppose $\lambda_1^{-\beta}(\Omega) > \lambda_1^{-\beta}(B_1)$ (a counterexample to Open Problem 3(a) for $d = 2$ and simply connected $\Omega$, or to 3(b) for convex $\Omega$). Then:
+- $\beta > \beta_c(2) \approx 4.111530371727139$ in case (a) (Dai-Sun-Zhang [2, Theorem 1.1]);
+- $\beta > \beta_{\mathrm{dist}}(3) \in (1.8668498, 1.8668500)$ in case (b) for $d = 3$ (Theorem 2(2)); for other $d$, only the non-explicit small-coupling range of Gavitone-Krejčiřík-Paoli [3, Theorem 1] is excluded;
+- $\Omega$ is not in the neighbourhood of $B_1$ (up to translation) in which Ferone-Nitsch-Trombetti [9, Corollary 1.1] prove that the ball is a maximizer (the size $\delta$ of that neighbourhood depends on $d$ and $\beta$ and is not explicit). Theorem 1 of this package adds no exclusion beyond second order;
+- $1 < \frac{|\partial\Omega|}{|\partial B_1|} < P_{\mathrm{const}}(d, \beta) = \frac{k^2}{d\beta}$ in case (a), and in case (b) the ratio also lies below the shell-refined cutoff $P_{\mathrm{shell}}(d, \beta)$ of Theorem 3(2);
+- if $\Omega$ is a rectangular box, no counterexample exists (Theorem 3(1)); if $\Omega$ is $C^3$ and star-shaped, it is not a counterexample for $\beta$ beyond a domain-dependent value (Pankrashkin-Popoff [11, Corollary 3]).
+
+**Proof.** Each item is a restatement of the cited result or theorem. $\square$
+
+No reduction of the conjecture to a simpler condition is claimed. In particular, the parallel-coordinates trial function of [3] loses information exactly where the shell excess $\mu_1^{-\beta}(A_{R_1, R_2}) - \lambda_1^{-\beta}(B_1)$ is positive (Theorem 2(3)), and closing that gap is left open.
 
 ---
 
@@ -253,3 +268,10 @@ All sources below were directly opened and verified against primary arXiv/Crossr
 6. P. R. S. Antunes, P. Freitas, D. Krejčiřík, *Bounds and extremal domains for Robin eigenvalues with negative boundary parameter*, Adv. Calc. Var. **10**, 357--380 (2017), https://doi.org/10.1515/acv-2015-0045 (arXiv:1605.08161).
 7. D. Bucur, V. Ferone, C. Nitsch, C. Trombetti, *A sharp estimate for the first Robin-Laplacian eigenvalue with negative boundary parameter*, Atti Accad. Naz. Lincei Rend. Lincei Mat. Appl. **30**, 665--676 (2019), arXiv:1810.06108, https://arxiv.org/abs/1810.06108.
 8. M. Bareket, *On an isoperimetric inequality for the first eigenvalue of a boundary value problem*, SIAM J. Math. Anal. **8**, 280--287 (1977), https://doi.org/10.1137/0508020.
+
+Added in Revision 2 (each opened on arXiv on 2026-12-28 and checked at the cited theorem):
+
+9. V. Ferone, C. Nitsch, C. Trombetti, *On a conjectured reverse Faber-Krahn inequality for a Steklov-type Laplacian eigenvalue*, arXiv:1307.3788v2 (2014), https://arxiv.org/abs/1307.3788 (Theorem 1.1 and Corollary 1.1: local maximality of the ball for every $\alpha < 0$ and every $n \ge 2$, among Lipschitz sets between the inner and outer $\delta$-parallel sets of the ball).
+10. R. S. Laugesen, *The Robin Laplacian -- spectral conjectures, rectangular theorems*, arXiv:1905.07658v1 (2019), https://arxiv.org/abs/1905.07658 (Theorem 3.1(ii): for $\alpha < 0$ the cube and only the cube maximizes $\lambda_1$ among rectangular boxes of given volume).
+11. K. Pankrashkin, N. Popoff, *Mean curvature bounds and eigenvalues of Robin Laplacians*, arXiv:1407.3087v1 (2014), https://arxiv.org/abs/1407.3087 (Theorem 1: strong-coupling asymptotics for $C^3$ domains; Theorem 2: $H_{\max} \ge (\mathrm{Vol}\,B/\mathrm{Vol}\,\Omega)^{1/\nu}$ for star-shaped $C^2$ domains; Corollary 3: large-coupling reverse Faber-Krahn for star-shaped smooth domains).
+12. P. Freitas, R. S. Laugesen, *From Neumann to Steklov and beyond, via Robin: the Weinberger way*, arXiv:1810.07461v1 (2018), https://arxiv.org/abs/1810.07461 (Section 1: numerical ball-to-shell transition at $\alpha_3^* \approx -6.3757$ for unit volume and $\alpha_2^* \approx -7.2875$ for unit area).

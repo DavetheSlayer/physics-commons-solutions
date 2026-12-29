@@ -4,18 +4,41 @@ Exact rational / integer interval certificate verifier for PC-90894:
 Bareket's conjecture for planar simply connected domains above beta_c
 and convex domains in all dimensions.
 
-Pure Python 3 stdlib only (int and fractions.Fraction).
-ZERO floating-point arithmetic in any verification check.
+Pure Python 3 stdlib only (sys and fractions.Fraction; int/Fraction arithmetic).
+No floating-point arithmetic, no math/time/random imports, no timing output.
 Fails closed under -O (exits with code 2 when not __debug__).
+
+Revision 2 (2026-12-28): added POS-23, POS-24 (attribution checks for the
+numerically known shell-ball transition values) and NEG-15, NEG-16 (controls
+rejecting the superseded Theorem 1 inference and the superseded Theorem 5
+"if and only if"); removed the timing line; reworded check descriptions.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py refuses to run under -O (fail closed).\n")
     sys.exit(2)
+
+
+def _isqrt(n: int) -> int:
+    """Exact floor(sqrt(n)) for n >= 0 by integer Newton iteration."""
+    if n < 0:
+        raise AssertionError("_isqrt requires n >= 0")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    while x * x > n:
+        x -= 1
+    while (x + 1) * (x + 1) <= n:
+        x += 1
+    return x
 
 
 def require(cond: bool, msg: str) -> None:
@@ -113,9 +136,8 @@ def iv_sqrt(x: IV, iters: int = 30) -> IV:
         shift = 40
         scaled = (q.numerator * q.denominator) << (2 * shift)
         s = int(scaled)
-        # Integer isqrt is exact!
-        import math
-        r = math.isqrt(s)
+        # Exact integer square root (Newton's method on ints; no math import)
+        r = _isqrt(s)
         denom = q.denominator << shift
         lo = Fraction(r, denom)
         hi = Fraction(r + 1, denom)
@@ -391,11 +413,10 @@ def g3_second_deriv_iv(u: IV, k_iv: IV, terms: int = 26) -> IV:
 
 
 # ---------------------------------------------------------------------------
-# Run all 22 positive certificates and 14 adversarial negative controls
+# Run all 24 positive certificates and 16 adversarial negative controls
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    t0 = time.perf_counter()
     pos_count = 0
     neg_count = 0
 
@@ -415,7 +436,7 @@ def main() -> None:
     b2_lo = beta_ball_iv(2, k2_lo).lo
     b2_hi = beta_ball_iv(2, k2_hi).hi
     require(Fraction(16659600, 10**7) < b2_lo and b2_hi < Fraction(16659603, 10**7), "POS-01 beta_dist(2) bracket failed")
-    pos("POS-01", "d=2: k_dist(2) in (2.2621424, 2.2621426), beta_dist(2) in (1.6659600, 1.6659603)")
+    pos("POS-01", "d=2: q_2 changes sign on (2.2621424, 2.2621426) (a root k_dist(2); uniqueness not proved), beta there in (1.6659600, 1.6659603)")
 
     # --- POS-02: d=3 parallel-coordinates threshold (exact hyperbolic) ---
     k3_lo, k3_hi = Fraction(28476389, 10**7), Fraction(28476390, 10**7)
@@ -433,7 +454,7 @@ def main() -> None:
     b4_lo = beta_ball_iv(4, k4_lo).lo
     b4_hi = beta_ball_iv(4, k4_hi).hi
     require(Fraction(20282197, 10**7) < b4_lo and b4_hi < Fraction(20282200, 10**7), "POS-03 beta_dist(4) bracket failed")
-    pos("POS-03", "d=4: k_dist(4) in (3.3564752, 3.3564754), beta_dist(4) in (2.0282197, 2.0282200)")
+    pos("POS-03", "d=4: q_4 changes sign on (3.3564752, 3.3564754) (a root k_dist(4); uniqueness not proved), beta there in (2.0282197, 2.0282200)")
 
     # --- POS-04: d=5 parallel-coordinates threshold ---
     k5_lo, k5_hi = Fraction(38151992, 10**7), Fraction(38151994, 10**7)
@@ -441,11 +462,11 @@ def main() -> None:
     b5_lo = beta_ball_iv(5, k5_lo).lo
     b5_hi = beta_ball_iv(5, k5_hi).hi
     require(Fraction(21636161, 10**7) < b5_lo and b5_hi < Fraction(21636164, 10**7), "POS-04 beta_dist(5) bracket failed")
-    pos("POS-04", "d=5: k_dist(5) in (3.8151992, 3.8151994), beta_dist(5) in (2.1636161, 2.1636164)")
+    pos("POS-04", "d=5: q_5 changes sign on (3.8151992, 3.8151994) (a root k_dist(5); uniqueness not proved), beta there in (2.1636161, 2.1636164)")
 
     # --- POS-05: Strict monotonicity of beta_dist(d) for d=2,3,4,5 ---
     require(b2_hi < b3_lo and b3_hi < b4_lo and b4_hi < b5_lo, "POS-05 monotonicity failed")
-    pos("POS-05", "Strict dimensional ordering: beta_dist(2) < beta_dist(3) < beta_dist(4) < beta_dist(5)")
+    pos("POS-05", "Ordering of the certified roots: beta_dist(2) < beta_dist(3) < beta_dist(4) < beta_dist(5)")
 
     # --- POS-06: Theorem 2 (3D Regime 1: t in (0, 23/10]) ---
     t_cut = Fraction(23, 10)
@@ -485,7 +506,7 @@ def main() -> None:
     rk_above = Rk_d3_iv(Fraction(3), Fraction(1, 1000))
     b3_at3 = beta_ball_iv(3, Fraction(3))
     require(rk_above.lo > b3_at3.hi, "POS-09 sharpness above beta_dist(3) failed")
-    pos("POS-09", "Theorem 2 sharpness: at k=3 > k_dist(3), R_3^{(3)}(1/1000) > beta_{B,3}(3) (parallel coords fail)")
+    pos("POS-09", "Theorem 2(3): at k=3 > k_dist(3) (where q_3 > 0), R_3^{(3)}(1/1000) > beta_{B,3}(3) (shell comparison fails)")
 
     # --- POS-10: Theorem 1 Riccati enclosures and A(d, k) < (d-1)/2 for d=3,4,5 ---
     for d in (3, 4, 5):
@@ -512,9 +533,9 @@ def main() -> None:
         for k in (Fraction(1), Fraction(3)):
             s1 = S_l_iv(d, 1, k)
             require(s1.lo <= 0 <= s1.hi, f"POS-12 S_1 != 0 at d={d}, k={k}")
-            # Also check exact width < 10^-15
+            # Also check enclosure width < 10^-12
             require(s1.hi - s1.lo < Fraction(1, 10**12), f"POS-12 interval too wide at d={d}, k={k}")
-    pos("POS-12", "Theorem 1: translation mode S_1(d,k) = 0 verified within <10^-12 for d in {2,3,4,5}, k in {1,3}")
+    pos("POS-12", "Theorem 1: enclosure of S_1(d,k) contains 0 with width < 10^-12 for d in {2,3,4,5}, k in {1,3} (S_1 = 0 is proved analytically)")
 
     # --- POS-13: Theorem 1 Strict negative second shape variation S_l(d, k) < 0 ---
     for d in (2, 3, 4, 5):
@@ -522,7 +543,7 @@ def main() -> None:
             for k in (Fraction(1), Fraction(3), Fraction(5)):
                 sl = S_l_iv(d, ell, k)
                 require(sl.hi < 0, f"POS-13 S_l >= 0 at d={d}, ell={ell}, k={k}")
-    pos("POS-13", "Theorem 1: strict local maximality S_l(d,k) < 0 certified for d in {2,3,4,5}, l in {2,3,4}, k in {1,3,5}")
+    pos("POS-13", "Theorem 1: second variation S_l(d,k) < 0 certified for d in {2,3,4,5}, l in {2,3,4}, k in {1,3,5} (second order only)")
 
     # --- POS-14: Theorem 3a (2D rectangular box inequality psi_2(x) > 178/100 > sqrt(pi)) ---
     # Subdivide [0, 9/5] into 9 subintervals of width 1/5
@@ -536,7 +557,7 @@ def main() -> None:
         require((t_left + t_right).lo > psi2_min_req, f"POS-14 psi_2 > 1.78 failed on [{xa}, {xb}]")
     # Also pi < 355/113 < (178/100)^2 = 31684/10000
     require(Fraction(355, 113) < psi2_min_req ** 2, "POS-14 pi < 1.78^2 failed")
-    pos("POS-14", "Theorem 3a (d=2 boxes): psi_2(x) > 178/100 > sqrt(pi) certified on all 18 subintervals of [0, 9/5]")
+    pos("POS-14", "Theorem 3(1) (d=2, cube vs ball): psi_2(x) > 178/100 > sqrt(pi) certified on all 18 subintervals of [0, 9/5]")
 
     # --- POS-15: Theorem 3a Direct cube vs ball check in d=2,3,4 ---
     # Certified upper bounds on L_d = omega_d^(1/d):
@@ -557,7 +578,7 @@ def main() -> None:
             kap_test = iv_sqrt(IV(k * k, k * k) / IV(Fraction(d))).hi
             lhs = IV(kap_test) * iv_tanh(IV(kap_test * L_hi[d] / Fraction(2)))
             require(lhs.hi < b.lo, f"POS-15 cube beats ball failed at d={d}, k={k}")
-    pos("POS-15", "Theorem 3a: equal-volume cube strictly below ball (lambda_1(cube) < lambda_1(B_1)) certified for d=2,3,4, k=1,3,5")
+    pos("POS-15", "Theorem 3(1): equal-volume cube strictly below ball (lambda_1(cube) < lambda_1(B_1)) certified for d=2,3,4, k=1,3,5")
 
     # --- POS-16: Theorem 3b Shell-refined vs constant-trial perimeter cutoff in d=3 ---
     for k in (Fraction(4), Fraction(5)):
@@ -579,7 +600,7 @@ def main() -> None:
         th = iv_tanh(omega_iv * D)
         y_up = (IV(k * k) * th) / (omega_iv + gamma_iv * th)
         require(y_up.hi < b.lo, f"POS-16 y_upper < beta failed at k={k}, z={z_test}")
-    pos("POS-16", "Theorem 3b: shell-refined Riccati perimeter cutoff strictly sharper than constant-trial k^2/(3*beta) at k=4,5")
+    pos("POS-16", "Theorem 3(2): shell-refined Riccati perimeter cutoff strictly sharper than constant-trial k^2/(3*beta) at k=4,5")
 
     # --- POS-17: Theorem 3c Ellipsoid maximal mean curvature > 1 ---
     for (a, b_ax, c_ax) in [(Fraction(2), Fraction(1), Fraction(1, 2)), (Fraction(3, 2), Fraction(4, 3), Fraction(1, 2))]:
@@ -587,7 +608,7 @@ def main() -> None:
         # Principal curvatures at vertex (a, 0, 0) are a/b^2 and a/c^2
         H_vert = (a / (b_ax * b_ax) + a / (c_ax * c_ax)) / Fraction(2)
         require(H_vert > Fraction(1), f"POS-17 H_vert <= 1 for {(a, b_ax, c_ax)}")
-    pos("POS-17", "Theorem 3c: unit-volume ellipsoids (2,1,1/2) and (3/2,4/3,1/2) have H_max >= H(a,0,0) > 1")
+    pos("POS-17", "Theorem 3(3) (Pankrashkin-Popoff Thm 2 example): unit-volume ellipsoids (2,1,1/2), (3/2,4/3,1/2) have H_max >= H(a,0,0) > 1")
 
     # --- POS-18: Theorem 4 (3D full Robin spherical shell beats B_1 at k = 49547/10000) ---
     k3_above = Fraction(49547, 10000)
@@ -610,16 +631,16 @@ def main() -> None:
     b2_cross = beta_ball_iv(2, Fraction(4649, 1000))
     require(b2_cross.lo > Fraction(41118, 10000), "POS-20 2D crossing beta check failed")
     require(b3_above.hi < Fraction(39553, 10000) < Fraction(41115, 10000), "POS-20 beta_c(3) < beta_c(2) failed")
-    pos("POS-20", "Theorem 4: strict dimensional drop beta_c(3) < 3.9553 < 4.1115 < beta_c(2) certified")
+    pos("POS-20", "Theorem 4: certified beta_c(3) < 3.9553 < 4.1115; beta_c(2) > 4.1115 is quoted from Dai-Sun-Zhang, not certified here")
 
-    # --- POS-21: Theorem 5 Compact intermediate isoperimetric window at k=5 in d=2,3 ---
+    # --- POS-21: Proposition 5 intermediate isoperimetric window at k=5 in d=2,3 ---
     b2_5 = beta_ball_iv(2, Fraction(5))
     b3_5 = beta_ball_iv(3, Fraction(5))
     P2_5 = IV(Fraction(25)) / (IV(Fraction(2)) * b2_5)
     P3_5 = IV(Fraction(25)) / (IV(Fraction(3)) * b3_5)
     require(Fraction(27, 10) < P2_5.lo and P2_5.hi < Fraction(28, 10), "POS-21 d=2 window check failed")
     require(Fraction(20, 10) < P3_5.lo and P3_5.hi < Fraction(21, 10), "POS-21 d=3 window check failed")
-    pos("POS-21", "Theorem 5: compact intermediate perimeter window (1, P_const) at k=5: P_const(2) in (2.7, 2.8), P_const(3) in (2.0, 2.1)")
+    pos("POS-21", "Proposition 5: intermediate perimeter window (1, P_const) at k=5: P_const(2) in (2.7, 2.8), P_const(3) in (2.0, 2.1)")
 
     # --- POS-22: Exact scaling & shell volume-conservation identities ---
     for d in (2, 3, 4, 5):
@@ -630,10 +651,29 @@ def main() -> None:
     # Scaling: ell = 3/2, lambda(ell*Omega, beta) = ell^-2 * lambda(Omega, ell*beta)
     ell_s = Fraction(3, 2)
     require((Fraction(1) / (ell_s * ell_s)) * (-(ell_s * Fraction(2)) ** 2) == -(Fraction(2) ** 2), "POS-22 scaling check")
-    pos("POS-22", "Exact shell volume conservation R_2^d - R_1^d = 1 and Robin scaling identity verified")
+    pos("POS-22", "Sanity identities: shell volume normalization R_2^d - R_1^d = 1 and Robin scaling on a constant-coefficient example")
+
+    # --- POS-23: Freitas-Laugesen (arXiv:1810.07461, Sec. 1) 3D transition value, rescaled ---
+    # Unit volume: alpha_3* ~ -6.3757, so |alpha_3*| in [6.37565, 6.37575]. Rescaling to |Omega| = |B_1|
+    # multiplies the Robin parameter by R = (3/(4 pi))^(1/3), the radius of the unit-volume ball.
+    # Bounds on pi: 333/106 < pi < 355/113.
+    fl_lo, fl_hi = Fraction(637565, 100000), Fraction(637575, 100000)
+    r3_lo = Fraction(3 * 113, 4 * 355)
+    r3_hi = Fraction(3 * 106, 4 * 333)
+    require(Fraction(333, 106) ** 2 < Fraction(355, 113) ** 2, "POS-23 pi bounds ordering")
+    require(Fraction(39549, 10000) ** 3 < fl_lo ** 3 * r3_lo, "POS-23 lower rescaled bound failed")
+    require(fl_hi ** 3 * r3_hi < Fraction(39553, 10000) ** 3, "POS-23 upper rescaled bound failed")
+    pos("POS-23", "Attribution: Freitas-Laugesen 3D value alpha_3* ~ -6.3757 (unit volume) rescales to beta in (3.9549, 3.9553), the same crossing as Theorem 4")
+
+    # --- POS-24: planar value alpha_2* ~ -7.2875 (unit area, quoted in arXiv:1810.07461, Sec. 1), rescaled ---
+    # Rescaling to area pi multiplies by 1/sqrt(pi): beta^2 = alpha^2 / pi.
+    a2_lo, a2_hi = Fraction(728745, 100000), Fraction(728755, 100000)
+    require(Fraction(41114, 10000) ** 2 < a2_lo ** 2 / Fraction(355, 113), "POS-24 lower rescaled bound failed")
+    require(a2_hi ** 2 / Fraction(333, 106) < Fraction(41117, 10000) ** 2, "POS-24 upper rescaled bound failed")
+    pos("POS-24", "Attribution: planar value alpha_2* ~ -7.2875 (unit area) rescales to beta in (4.1114, 4.1117), matching beta_c(2) ~ 4.1115")
 
     # =========================================================================
-    # ADVERSARIAL NEGATIVE CONTROLS (14)
+    # ADVERSARIAL NEGATIVE CONTROLS (16)
     # =========================================================================
 
     # NEG-01: False claim q_3(3) <= 0
@@ -683,7 +723,7 @@ def main() -> None:
 
     # NEG-11: False claim beta_c(3) >= beta_c(2)
     require(b3_above.hi < Fraction(41115, 10000), "NEG-11 failed")
-    neg("NEG-11", "False claim beta_c(3) >= beta_c(2) rejected: certified beta_c(3) < 3.9553 < 4.1115 < beta_c(2)")
+    neg("NEG-11", "False claim beta_c(3) >= beta_c(2) rejected: certified beta_c(3) < 3.9553 < 4.1115 < beta_c(2) (last step quoted from Dai-Sun-Zhang)")
 
     # NEG-12: False claim psi_2(1) >= 2 (d>=3 bound psi_d > d fails in d=2!)
     psi2_1 = IV(Fraction(1)) * iv_coth(IV(Fraction(1))) + IV(Fraction(2)) / iv_sinh(IV(Fraction(2)))
@@ -700,10 +740,39 @@ def main() -> None:
     require(R2_5.sq().hi < P3_5.lo, "NEG-14 failed")
     neg("NEG-14", "False claim constant-trial cutoff <= shell cutoff at k=5 rejected: (5/2)^(2/3) < k^2/(3*beta)")
 
-    elapsed = time.perf_counter() - t0
+    # NEG-15: superseded Theorem 1 inference "uniformly negative second variation => strict local maximum".
+    # Toy functional on finitely supported sequences: J(x) = -sum x_n^2 + sum n^4 x_n^4. Its second
+    # variation at 0 is -2|v|^2 (uniformly negative), yet in every ball |x|_sup < delta there is
+    # x = t e_n with J(x) > 0 = J(0). Without a uniform remainder estimate, no local maximum follows.
+    for delta in (Fraction(1, 10), Fraction(1, 100), Fraction(1, 1000)):
+        t = delta / Fraction(2)
+        n = 1
+        while n ** 4 * t ** 2 <= 1:
+            n += 1
+        J = -(t ** 2) + n ** 4 * t ** 4
+        hess = -2
+        require(hess < 0 and t < delta and J > 0, f"NEG-15 failed at delta={delta}")
+    neg("NEG-15", "False inference 'S_l <= -c < 0 for all l >= 2 implies strict local maximality' rejected: exact toy J(x) = -|x|^2 + sum n^4 x_n^4 has Hessian -2 but no local max")
+
+    # NEG-16: superseded Theorem 5(2) "if and only if" presented as a reduction.
+    # Whenever lambda_1(Omega) <= -k^2, the ground state of Omega is itself a trial function with Rayleigh
+    # quotient lambda_1(Omega). Exact check on a 1D Robin factor (as in the box of Theorem 3(1)):
+    # u(x) = cosh(kap (x - L/2)) on (0, L) with beta = kap tanh(kap L / 2) has Rayleigh quotient -kap^2.
+    kap = Fraction(3)
+    Lr = Fraction(8, 5)
+    th = iv_tanh(IV(kap * Lr / Fraction(2)), 30)
+    beta_r = IV(kap) * th
+    shL = sinh_point(kap * Lr, 30)
+    chh = cosh_point(kap * Lr / Fraction(2), 30)
+    num_rq = IV(kap) * shL / IV(Fraction(2)) - IV(kap * kap * Lr / Fraction(2)) - IV(Fraction(2)) * beta_r * chh.sq()
+    den_rq = shL / IV(Fraction(2) * kap) + IV(Lr / Fraction(2))
+    rq = num_rq / den_rq
+    require(rq.lo <= -(kap * kap) <= rq.hi and rq.hi - rq.lo < Fraction(1, 10**6), "NEG-16 Rayleigh quotient identity failed")
+    neg("NEG-16", "False claim 'old Theorem 5(2) reduces the conjecture' rejected: the eigenfunction itself meets its trial-function branch (exact RQ = -kap^2 check, kap=3, L=8/5)")
+
     print("=" * 72)
     print(f"SUMMARY: {pos_count} positive certificates PASSED, {neg_count} negative controls PASSED ({pos_count + neg_count} total)")
-    print(f"RUNTIME: {elapsed:.3f}s (exact rational/integer arithmetic, zero floats in checks)")
+    print("ARITHMETIC: exact int/Fraction interval arithmetic only (no floats)")
     print("VERDICT: ALL CHECKS PASSED (100%)")
 
 

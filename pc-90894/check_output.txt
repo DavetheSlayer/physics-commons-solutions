@@ -1,25 +1,27 @@
-[PASS POS-01] d=2: k_dist(2) in (2.2621424, 2.2621426), beta_dist(2) in (1.6659600, 1.6659603)
+[PASS POS-01] d=2: q_2 changes sign on (2.2621424, 2.2621426) (a root k_dist(2); uniqueness not proved), beta there in (1.6659600, 1.6659603)
 [PASS POS-02] d=3: k_dist(3) in (2.8476389, 2.8476390), beta_dist(3) in (1.8668498, 1.8668500) via sinh^2(k)=k^2+k^4
-[PASS POS-03] d=4: k_dist(4) in (3.3564752, 3.3564754), beta_dist(4) in (2.0282197, 2.0282200)
-[PASS POS-04] d=5: k_dist(5) in (3.8151992, 3.8151994), beta_dist(5) in (2.1636161, 2.1636164)
-[PASS POS-05] Strict dimensional ordering: beta_dist(2) < beta_dist(3) < beta_dist(4) < beta_dist(5)
+[PASS POS-03] d=4: q_4 changes sign on (3.3564752, 3.3564754) (a root k_dist(4); uniqueness not proved), beta there in (2.0282197, 2.0282200)
+[PASS POS-04] d=5: q_5 changes sign on (3.8151992, 3.8151994) (a root k_dist(5); uniqueness not proved), beta there in (2.1636161, 2.1636164)
+[PASS POS-05] Ordering of the certified roots: beta_dist(2) < beta_dist(3) < beta_dist(4) < beta_dist(5)
 [PASS POS-06] Theorem 2 (3D Regime 1): c0, c1, c2 > 0 at t=23/10 and t(1/4) < 23/10 => P(u,t) > 0 for all u >= 1/4
 [PASS POS-07] Theorem 2 (3D Regime 2a): g''(u) > 50 on all 10 subintervals of [0, 1/20] => g(u) > 0 on (0, 1/20]
 [PASS POS-08] Theorem 2 (3D Regime 2b): g(u) > 0 on all 20 subintervals of [1/20, 1/4], closing Theorem 2 in R^3
-[PASS POS-09] Theorem 2 sharpness: at k=3 > k_dist(3), R_3^{(3)}(1/1000) > beta_{B,3}(3) (parallel coords fail)
+[PASS POS-09] Theorem 2(3): at k=3 > k_dist(3) (where q_3 > 0), R_3^{(3)}(1/1000) > beta_{B,3}(3) (shell comparison fails)
 [PASS POS-10] Theorem 1: Riccati enclosures and 0 < A(d,k) < (d-1)/2 certified for d in {3,4,5}, k in {1/2, 2, 5}
 [PASS POS-11] Theorem 1 (d=2): 0 < A(2,k) < 4/3 < 3/2 certified for k in {1/2, 1, 2, 5} and critical-point bound
-[PASS POS-12] Theorem 1: translation mode S_1(d,k) = 0 verified within <10^-12 for d in {2,3,4,5}, k in {1,3}
-[PASS POS-13] Theorem 1: strict local maximality S_l(d,k) < 0 certified for d in {2,3,4,5}, l in {2,3,4}, k in {1,3,5}
-[PASS POS-14] Theorem 3a (d=2 boxes): psi_2(x) > 178/100 > sqrt(pi) certified on all 18 subintervals of [0, 9/5]
-[PASS POS-15] Theorem 3a: equal-volume cube strictly below ball (lambda_1(cube) < lambda_1(B_1)) certified for d=2,3,4, k=1,3,5
-[PASS POS-16] Theorem 3b: shell-refined Riccati perimeter cutoff strictly sharper than constant-trial k^2/(3*beta) at k=4,5
-[PASS POS-17] Theorem 3c: unit-volume ellipsoids (2,1,1/2) and (3/2,4/3,1/2) have H_max >= H(a,0,0) > 1
+[PASS POS-12] Theorem 1: enclosure of S_1(d,k) contains 0 with width < 10^-12 for d in {2,3,4,5}, k in {1,3} (S_1 = 0 is proved analytically)
+[PASS POS-13] Theorem 1: second variation S_l(d,k) < 0 certified for d in {2,3,4,5}, l in {2,3,4}, k in {1,3,5} (second order only)
+[PASS POS-14] Theorem 3(1) (d=2, cube vs ball): psi_2(x) > 178/100 > sqrt(pi) certified on all 18 subintervals of [0, 9/5]
+[PASS POS-15] Theorem 3(1): equal-volume cube strictly below ball (lambda_1(cube) < lambda_1(B_1)) certified for d=2,3,4, k=1,3,5
+[PASS POS-16] Theorem 3(2): shell-refined Riccati perimeter cutoff strictly sharper than constant-trial k^2/(3*beta) at k=4,5
+[PASS POS-17] Theorem 3(3) (Pankrashkin-Popoff Thm 2 example): unit-volume ellipsoids (2,1,1/2), (3/2,4/3,1/2) have H_max >= H(a,0,0) > 1
 [PASS POS-18] Theorem 4: 3D full-Robin shell a=0.1532 beats B_1 at k=4.9547 (beta < 3.9553) with strictly positive increasing ground state
 [PASS POS-19] Theorem 4: 3D full-Robin shell a=0.1532 is below B_1 at k=4.9545 (bracketing crossing width < 3e-4)
-[PASS POS-20] Theorem 4: strict dimensional drop beta_c(3) < 3.9553 < 4.1115 < beta_c(2) certified
-[PASS POS-21] Theorem 5: compact intermediate perimeter window (1, P_const) at k=5: P_const(2) in (2.7, 2.8), P_const(3) in (2.0, 2.1)
-[PASS POS-22] Exact shell volume conservation R_2^d - R_1^d = 1 and Robin scaling identity verified
+[PASS POS-20] Theorem 4: certified beta_c(3) < 3.9553 < 4.1115; beta_c(2) > 4.1115 is quoted from Dai-Sun-Zhang, not certified here
+[PASS POS-21] Proposition 5: intermediate perimeter window (1, P_const) at k=5: P_const(2) in (2.7, 2.8), P_const(3) in (2.0, 2.1)
+[PASS POS-22] Sanity identities: shell volume normalization R_2^d - R_1^d = 1 and Robin scaling on a constant-coefficient example
+[PASS POS-23] Attribution: Freitas-Laugesen 3D value alpha_3* ~ -6.3757 (unit volume) rescales to beta in (3.9549, 3.9553), the same crossing as Theorem 4
+[PASS POS-24] Attribution: planar value alpha_2* ~ -7.2875 (unit area) rescales to beta in (4.1114, 4.1117), matching beta_c(2) ~ 4.1115
 [PASS NEG-01] (adversarial negative control rejected) False claim q_3(3) <= 0 rejected: certified q_3(3) > 0
 [PASS NEG-02] (adversarial negative control rejected) False claim q_2(2.3) <= 0 rejected: certified q_2(2.3) > 0
 [PASS NEG-03] (adversarial negative control rejected) False claim q_4(3.4) <= 0 rejected: certified q_4(3.4) > 0
@@ -30,11 +32,13 @@
 [PASS NEG-08] (adversarial negative control rejected) False claim A(2,2) < (d-1)/2 = 1/2 rejected: certified A(2,2) > 1/2 (d=2 needs A < 4/3)
 [PASS NEG-09] (adversarial negative control rejected) False claim S_1(3,2) < 0 rejected: translation mode is identically 0
 [PASS NEG-10] (adversarial negative control rejected) False claim unrestricted 3D Bareket holds at k=4.9547 rejected by full-Robin shell witness
-[PASS NEG-11] (adversarial negative control rejected) False claim beta_c(3) >= beta_c(2) rejected: certified beta_c(3) < 3.9553 < 4.1115 < beta_c(2)
+[PASS NEG-11] (adversarial negative control rejected) False claim beta_c(3) >= beta_c(2) rejected: certified beta_c(3) < 3.9553 < 4.1115 < beta_c(2) (last step quoted from Dai-Sun-Zhang)
 [PASS NEG-12] (adversarial negative control rejected) False claim psi_2(1) >= 2 rejected: certified psi_2(1) < 2 (d=2 needs 1.78 > sqrt(pi))
 [PASS NEG-13] (adversarial negative control rejected) False claim ellipsoid (2,1,1/2) has H_max <= 1 rejected: H(2,0,0) = 5 > 1
 [PASS NEG-14] (adversarial negative control rejected) False claim constant-trial cutoff <= shell cutoff at k=5 rejected: (5/2)^(2/3) < k^2/(3*beta)
+[PASS NEG-15] (adversarial negative control rejected) False inference 'S_l <= -c < 0 for all l >= 2 implies strict local maximality' rejected: exact toy J(x) = -|x|^2 + sum n^4 x_n^4 has Hessian -2 but no local max
+[PASS NEG-16] (adversarial negative control rejected) False claim 'old Theorem 5(2) reduces the conjecture' rejected: the eigenfunction itself meets its trial-function branch (exact RQ = -kap^2 check, kap=3, L=8/5)
 ========================================================================
-SUMMARY: 22 positive certificates PASSED, 14 negative controls PASSED (36 total)
-RUNTIME: 0.549s (exact rational/integer arithmetic, zero floats in checks)
+SUMMARY: 24 positive certificates PASSED, 16 negative controls PASSED (40 total)
+ARITHMETIC: exact int/Fraction interval arithmetic only (no floats)
 VERDICT: ALL CHECKS PASSED (100%)
