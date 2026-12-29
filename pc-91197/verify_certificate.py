@@ -7,7 +7,6 @@ Fails closed under python3 -O with exit code 2.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -214,11 +213,10 @@ def sigma_dot_A_psi_scaled(ax: Fraction, ay: Fraction, az: Fraction, p0, p1):
 
 
 # ---------------------------------------------------------------------------
-# Positive Certificates (P01 .. P20)
+# Positive Certificates (P01 .. P24); negative controls (N01 .. N18)
 # ---------------------------------------------------------------------------
 
 def run_all():
-    t0 = time.perf_counter_ns()
     pos_passed = 0
     neg_passed = 0
 
@@ -452,7 +450,7 @@ def run_all():
         if not (lam > 1 and lam < prev):
             ok_lam = False
         prev = lam
-    check_pos("P15", "Exact first-order repulsive coupling lam_1st(d) = (1+d^2)^2/((1+d^2)^2-1) > 1", ok_lam, "monotone -> 1+")
+    check_pos("P15", "Exact first-order (perturbative only) coupling lam_1st(d) = (1+d^2)^2/((1+d^2)^2-1) > 1", ok_lam, "monotone -> 1+")
 
     # P16: Certified rational 2D enclosure of C_ov / E_* > 0 via exact Fraction 4th-root interval quadrature!
     # C_ov / E_* = (32 / pi) * I_ov, where
@@ -558,7 +556,7 @@ def run_all():
     hi_milli = (Cov_ratio_hi.numerator * 1000 + Cov_ratio_hi.denominator - 1) // Cov_ratio_hi.denominator
     check_pos(
         "P16",
-        "Certified rational 2D enclosure of C_ov / E_* > 0 (untruncated overlap repulsion)",
+        "Certified rational 2D enclosure of C_ov / E_* > 0 (magnetic cost of the specific field A_mu only; not a two-mode cost)",
         Fraction(2, 1) < Cov_ratio_lo < Cov_ratio_hi < Fraction(36, 10),
         f"certified C_ov/E_* in ({lo_milli}/1000, {hi_milli}/1000) strictly > 2.0",
     )
@@ -585,7 +583,7 @@ def run_all():
     clr_per_mode = Fraction(1, 2) / L_lieb
     check_pos(
         "P19",
-        "Exact Sobolev (E_*/4), Frank-Loss (sqrt(2)/2 E_*), and Lieb CLR linear growth bounds",
+        "Exact Sobolev (E_*/4), Frank-Loss (sqrt(2)/2 E_*), and Lieb CLR linear lower bounds",
         Fraction(72, 1) < fl_lo < fl_hi < Fraction(73, 1)
         and Fraction(4325, 1000) < clr_per_mode < E_lo,
         "Frank-Loss > 72, CLR slope > 4.325 per mode",
@@ -682,11 +680,128 @@ def run_all():
     rhs_wrong_14 = -Fraction(1) / ((1 + mu_t * mu_t) ** 2)
     check_neg("N14", "False conformal distance d = mu fails interaction law at mu = 2", lhs_14 != rhs_wrong_14)
 
-    elapsed_ms = (time.perf_counter_ns() - t0) // 1_000_000
+
+    # -----------------------------------------------------------------------
+    # Revision 2 (2026-12-28) checks: P21-P24 and N15-N18
+    # -----------------------------------------------------------------------
+
+    # P21: Credited Hopf family of Adam-Muratori-Nash (hep-th/0001164, Eqs. (52)-(57)):
+    # A^(l) = (3+2l)/(1+r^2) N_hat = ((2l+3)/3) A_LY and B^(l) = 4(3+2l)/(1+r^2)^2 N_hat = curl A^(l),
+    # plus the l = 1 mode of their Eq. (52) (Y_{1,1} r ~ x + i y): Psi_1 = (x+iy)/(1+r^2) psi_LY solves
+    # D Psi_1 = (sigma.A^(1)) Psi_1, i.e. -i sigma.grad(f) psi_LY = (2/3) f (sigma.A_LY) psi_LY with f = (x+iy)/(1+r^2).
+    def csig(v1, v2, v3, p0, p1):
+        # (sigma . v) (p0, p1)^T for complex v = (v1, v2, v3)
+        i_ = (Fraction(0), Fraction(1))
+        c0 = cadd(cmul(v3, p0), cmul(csub(v1, cmul(i_, v2)), p1))
+        c1 = csub(cmul(cadd(v1, cmul(i_, v2)), p0), cmul(v3, p1))
+        return c0, c1
+    ok_amn = True
+    for l in range(0, 4):
+        c_l = Fraction(2 * l + 3, 3)
+        for (x, y, z) in pts:
+            r2 = x * x + y * y + z * z
+            nh = N_hat(x, y, z)
+            a_amn = tuple(Fraction(3 + 2 * l) / (1 + r2) * comp for comp in nh)
+            b_amn = tuple(Fraction(4 * (3 + 2 * l)) / (1 + r2) ** 2 * comp for comp in nh)
+            if a_amn != tuple(c_l * comp for comp in A_LY(x, y, z)):
+                ok_amn = False
+            if b_amn != tuple(c_l * comp for comp in curl_A_LY_exact(x, y, z)):
+                ok_amn = False
+    for (x, y, z) in pts:
+        d = 1 + x * x + y * y + z * z
+        p0 = (Fraction(1), z)
+        p1 = (-y, x)
+        fnum = (x, y)  # x + i y
+        # d^2 * grad f = d (1, i, 0) - 2 (x, y, z) (x + i y)
+        g1 = csub((d, Fraction(0)), cscale(2 * x, fnum))
+        g2 = csub((Fraction(0), d), cscale(2 * y, fnum))
+        g3 = cscale(-2 * z, fnum)
+        s0, s1 = csig(g1, g2, g3, p0, p1)
+        minus_i = (Fraction(0), Fraction(-1))
+        lhs = (cmul(minus_i, s0), cmul(minus_i, s1))
+        # with psi_LY = p / d^{3/2}: d^{7/2} * LHS = -i sigma.(d^2 grad f) p and
+        # d^{7/2} * (2/3) f (sigma.A_LY) psi_LY = 2 (x+iy) sigma.(2xz-2y, 2yz+2x, 1-x^2-y^2+z^2) p / d
+        P = (2 * x * z - 2 * y, 2 * y * z + 2 * x, 1 - x * x - y * y + z * z)
+        q0, q1 = sigma_dot_A_psi_scaled(P[0], P[1], P[2], p0, p1)
+        rhs = (cscale(Fraction(2), cmul(fnum, q0)), cscale(Fraction(2), cmul(fnum, q1)))
+        # the left side is multiplied by d below to clear the 1/d
+        if (cscale(d, lhs[0]), cscale(d, lhs[1])) != rhs:
+            ok_amn = False
+    check_pos("P21", "Credited Adam-Muratori-Nash family: A^(l) = ((2l+3)/3) A_LY, B^(l) = curl A^(l) (l=0..3), and their l=1 mode (Eq. (52)) solves the Dirac equation", ok_amn, "exact in Q and C(Q)")
+
+    # P22: The Hopf family gives I_N <= ((2N+1)/3)^{3/2} E_* (k = N-1), which exceeds N E_* for every N >= 2:
+    # (2N+1)^3 - 27 N^2 = 8N^3 - 15N^2 + 6N + 1 = N^2 (8N - 15) + 6N + 1 > 0 for N >= 2 (exact identity).
+    ok_poly = all((2 * n + 1) ** 3 - 27 * n * n == 8 * n ** 3 - 15 * n * n + 6 * n + 1 == n * n * (8 * n - 15) + 6 * n + 1 for n in range(-5, 60))
+    ok_pos = all(n * n * (8 * n - 15) + 6 * n + 1 > 0 for n in range(2, 200)) and (8 * 2 - 15) > 0
+    check_pos("P22", "Hopf-family upper bound ((2N+1)/3)^{3/2} E_* exceeds N E_* for all N >= 2 (so only N <= 2 has a linear upper bound)", ok_poly and ok_pos, "(2N+1)^3 - 27N^2 = N^2(8N-15) + 6N + 1")
+
+    # P23: Corrected dominated-convergence majorant for Theorem 3(2).
+    # (a) |mu^2 B_1(x)| = 12 mu^4/(1+mu^2 r^2)^2 <= 12 min(mu^4, r^-4) and |mu^2 B_2(x)| = 12/(1+r^2/mu^2)^2 <= 12.
+    # (b) | |v-w|^{3/2} - |v|^{3/2} - |w|^{3/2} | <= 4 max(|v|,|w|)^{1/2} min(|v|,|w|)  (constant 3/sqrt(2)+1 < 4).
+    # (c) Hence the integrand is <= C min(r^-2, r^-4), and int_0^inf min(r^-2, r^-4) r^2 dr = 1 + 1 = 2 < inf.
+    ok_a = True
+    for mu in [Fraction(2), Fraction(7, 2), Fraction(10), Fraction(100)]:
+        for r in [Fraction(1, 1000), Fraction(1, 7), Fraction(1, 2), Fraction(1), Fraction(3), Fraction(50), Fraction(10**4)]:
+            b1 = Fraction(12) * mu ** 4 / (1 + mu * mu * r * r) ** 2
+            b2 = Fraction(12) / (1 + r * r / (mu * mu)) ** 2
+            if not (b1 <= 12 * mu ** 4 and b1 * r ** 4 <= 12 and b2 <= 12):
+                ok_a = False
+    vecs = [
+        ((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(0), Fraction(1))),
+        ((Fraction(3), Fraction(-1), Fraction(2)), (Fraction(1, 5), Fraction(1, 7), Fraction(0))),
+        ((Fraction(1, 9), Fraction(0), Fraction(-1, 3)), (Fraction(5), Fraction(2), Fraction(-4))),
+        ((Fraction(2), Fraction(2), Fraction(1)), (Fraction(2), Fraction(2), Fraction(1))),
+        ((Fraction(2), Fraction(2), Fraction(1)), (Fraction(-2), Fraction(-2), Fraction(-1))),
+        ((Fraction(100), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1, 100), Fraction(0))),
+    ]
+    ok_b = True
+    for (vv, ww) in vecs:
+        nv = sum(c * c for c in vv)
+        nw = sum(c * c for c in ww)
+        nd = sum((a - b) ** 2 for a, b in zip(vv, ww))
+        d_lo, d_hi = pow_3_4_interval(nd)
+        v_lo, v_hi = pow_3_4_interval(nv)
+        w_lo, w_hi = pow_3_4_interval(nw)
+        g_hi = max(abs(d_hi - v_lo - w_lo), abs(d_lo - v_hi - w_hi))
+        big, small = (nv, nw) if nv >= nw else (nw, nv)
+        sb_lo, _ = sqrt_interval(big)
+        q_lo, _ = sqrt_interval(sb_lo)
+        s_lo, _ = sqrt_interval(small)
+        if not (g_hi <= 4 * q_lo * s_lo):
+            ok_b = False
+    ok_c = Fraction(1) + Fraction(1) == Fraction(2)
+    check_pos("P23", "Corrected integrable majorant C min(r^-2, r^-4) for the Theorem 3(2) dominated-convergence step", ok_a and ok_b and ok_c, f"{len(vecs)} vector pairs, 28 (mu, r) pairs")
+
+    # P24: Theorem 5 (reformulation) arithmetic: (2 E_*)^{2/3} = 3 (4 pi^2)^{2/3}, i.e. (12 sqrt 3)^2 = 27 * 16.
+    check_pos("P24", "Exact arithmetic of the Theorem 5 reformulation (2E_*)^{2/3} = 3(4pi^2)^{2/3}", 12 * 12 * 3 == 27 * 16 == 432, "432 pi^4 = 432 pi^4")
+
+    # N15: Superseded idea that the explicit Hopf family gives a linear bound such as I_3 <= 3 E_*: (7/3)^3 = 343/27 > 9.
+    check_neg("N15", "False claim that the Hopf family gives I_3 <= 3 E_* refuted by (7/3)^3 = 343/27 > 9", Fraction(7, 3) ** 3 > 9)
+
+    # N16: Superseded claim that the first-order terms prove non-binding: a higher-order coupling correction of
+    # size -4 E_* mu^-3 (not excluded by any bound in the package) would put the two-mode cost below 2 E_* at mu = 1000,
+    # even with the overlap term at its certified upper bound and the first-order shift bounded by 2(lam^2 - 1) E_*.
+    mu_n = Fraction(1000)
+    d_n = (mu_n - 1 / mu_n) / 2
+    q_n = (1 + d_n * d_n) ** 2
+    lam_n = q_n / (q_n - 1)
+    total_n = 2 + Cov_ratio_hi / mu_n ** 3 + 2 * (lam_n ** 2 - 1) - Fraction(4) / mu_n ** 3
+    check_neg("N16", "False claim that the first-order coupling shift and the mu^-3 overlap term prove non-binding refuted (an unbounded -4 E_* mu^-3 correction flips the sign)", total_n < 2, "mu = 1000, units of E_*")
+
+    # N17: Superseded majorant C(|x|^-2 (1+|x|)^-2 + |x|^-4 (1+|x|)^-2) is NOT integrable at 0:
+    # int_eps^1 r^-4 (1+r)^-2 r^2 dr >= (1/4) int_eps^1 r^-2 dr = (1/eps - 1)/4, unbounded as eps -> 0.
+    eps = Fraction(1, 10**6)
+    check_neg("N17", "False claim that the original Theorem 3(2) majorant is integrable refuted (lower bound (1/eps - 1)/4 > 10^5 at eps = 10^-6)", (1 / eps - 1) / 4 > 10**5)
+
+    # N18: Superseded claim I_N = Theta(N) from available upper bounds: the only certified upper bound for N >= 3
+    # (Hopf family) has ((2N+1)/3)^3 / N^2 > 100 at N = 338, so it is not linear.
+    n_t = 338
+    check_neg("N18", "False claim I_N = Theta(N) from the available upper bounds refuted: ((2N+1)/3)^3/N^2 > 100 at N = 338", Fraction(2 * n_t + 1, 3) ** 3 / (n_t * n_t) > 100)
+
     print("-" * 72)
-    print(f"SUMMARY: {pos_passed}/20 positive certificates PASSED, {neg_passed}/14 negative controls PASSED ({pos_passed + neg_passed}/34 total).")
-    print(f"Exact rational mode: 0 floats used in any check. Runtime: {elapsed_ms} ms.")
-    assert pos_passed == 20 and neg_passed == 14
+    print(f"SUMMARY: {pos_passed}/24 positive certificates PASSED, {neg_passed}/18 negative controls PASSED ({pos_passed + neg_passed}/42 total).")
+    print("Exact rational mode: 0 floats used in any check.")
+    assert pos_passed == 24 and neg_passed == 18
 
 
 if __name__ == "__main__":

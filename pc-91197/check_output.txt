@@ -12,11 +12,11 @@
 [PASS] P12: Exact SU(2) adjoint non-invariance proving ||A||_infty > 3/2 for dim Z(A) >= 2 | exact
 [PASS] P13: Exact concentric angular integral identity int_{-1}^1 (N1.N2) dt | 3 rational (r,s) pairs
 [PASS] P14: Exact conformal identity I12/I11 = -16*mu^4/(mu^2+1)^4 = -(1+d^2)^{-2} < 0 | 5 rational scales
-[PASS] P15: Exact first-order repulsive coupling lam_1st(d) = (1+d^2)^2/((1+d^2)^2-1) > 1 | monotone -> 1+
-[PASS] P16: Certified rational 2D enclosure of C_ov / E_* > 0 (untruncated overlap repulsion) | certified C_ov/E_* in (2071/1000, 3571/1000) strictly > 2.0
+[PASS] P15: Exact first-order (perturbative only) coupling lam_1st(d) = (1+d^2)^2/((1+d^2)^2-1) > 1 | monotone -> 1+
+[PASS] P16: Certified rational 2D enclosure of C_ov / E_* > 0 (magnetic cost of the specific field A_mu only; not a two-mode cost) | certified C_ov/E_* in (2071/1000, 3571/1000) strictly > 2.0
 [PASS] P17: Exact u -> 0+ overlap density limit = +1/2 > 0 | exact
 [PASS] P18: Exact Wang-Zhang curl-Sobolev equality on Loss-Yau | 11664/729 = 16
-[PASS] P19: Exact Sobolev (E_*/4), Frank-Loss (sqrt(2)/2 E_*), and Lieb CLR linear growth bounds | Frank-Loss > 72, CLR slope > 4.325 per mode
+[PASS] P19: Exact Sobolev (E_*/4), Frank-Loss (sqrt(2)/2 E_*), and Lieb CLR linear lower bounds | Frank-Loss > 72, CLR slope > 4.325 per mode
 [PASS] P20: Exact opposite-helicity mirror zero mode and N_CS(A_LY) + N_CS(A_opp) = 0 | exact in C(Q)
 [PASS] N01 (adversarial negative control): Wrong sign -A_LY fails D psi_LY = (sigma.A) psi_LY
 [PASS] N02 (adversarial negative control): Wrong amplitude c = 1 fails k=0 toroidal Dirac ODE
@@ -32,6 +32,14 @@
 [PASS] N12 (adversarial negative control): False claim that Lieb CLR alone proves I_2 > E_* refuted
 [PASS] N13 (adversarial negative control): False claim that Loss-Yau has curl-Sobolev ratio < 2(2pi^2)^{1/3} refuted
 [PASS] N14 (adversarial negative control): False conformal distance d = mu fails interaction law at mu = 2
+[PASS] P21: Credited Adam-Muratori-Nash family: A^(l) = ((2l+3)/3) A_LY, B^(l) = curl A^(l) (l=0..3), and their l=1 mode (Eq. (52)) solves the Dirac equation | exact in Q and C(Q)
+[PASS] P22: Hopf-family upper bound ((2N+1)/3)^{3/2} E_* exceeds N E_* for all N >= 2 (so only N <= 2 has a linear upper bound) | (2N+1)^3 - 27N^2 = N^2(8N-15) + 6N + 1
+[PASS] P23: Corrected integrable majorant C min(r^-2, r^-4) for the Theorem 3(2) dominated-convergence step | 6 vector pairs, 28 (mu, r) pairs
+[PASS] P24: Exact arithmetic of the Theorem 5 reformulation (2E_*)^{2/3} = 3(4pi^2)^{2/3} | 432 pi^4 = 432 pi^4
+[PASS] N15 (adversarial negative control): False claim that the Hopf family gives I_3 <= 3 E_* refuted by (7/3)^3 = 343/27 > 9
+[PASS] N16 (adversarial negative control): False claim that the first-order coupling shift and the mu^-3 overlap term prove non-binding refuted (an unbounded -4 E_* mu^-3 correction flips the sign) | mu = 1000, units of E_*
+[PASS] N17 (adversarial negative control): False claim that the original Theorem 3(2) majorant is integrable refuted (lower bound (1/eps - 1)/4 > 10^5 at eps = 10^-6)
+[PASS] N18 (adversarial negative control): False claim I_N = Theta(N) from the available upper bounds refuted: ((2N+1)/3)^3/N^2 > 100 at N = 338
 ------------------------------------------------------------------------
-SUMMARY: 20/20 positive certificates PASSED, 14/14 negative controls PASSED (34/34 total).
-Exact rational mode: 0 floats used in any check. Runtime: 62 ms.
+SUMMARY: 24/24 positive certificates PASSED, 18/18 negative controls PASSED (42/42 total).
+Exact rational mode: 0 floats used in any check.
