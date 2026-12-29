@@ -11,6 +11,13 @@ Revision 2026-12-28: adds T1.6 (valid cone witnesses N_{B_R}, -N_{B_R}),
 T5.3 (shifted-window constants for the small-lambda BCS-over-HF bound),
 T5.4 (exact filled-band counterexample at strong attraction on a 2x2 torus),
 and negative controls NC11-NC12.
+
+Revision 3 (2026-12-28): the L=4,6 d-wave shell sums of T3.3 are relabelled as
+off-Fermi-surface finite-grid sums (no grid momentum lies on eps(k) = mu); the
+Kohn-Luttinger / Milestone 2 reading is withdrawn. Adds T3.4 (no grid momentum on
+the Fermi surface), T3.5 (finite-T Lindhard term at a grid level equal to mu grows
+like beta/4, so T=0 needs an extra convention), relabels T4.3 as an FFLO example
+(no ground-state claim), and adds negative controls NC13-NC14.
 """
 
 import sys
@@ -503,7 +510,8 @@ def main():
         pos_checks += 1
     print("[PASS] T3.2: Exact Courant-Fischer / ker(K1) instability verified for repulsive ||K1||=4000 across all lambda > 0.")
 
-    # Exact 2D Hubbard static Lindhard chi_0(q) >= 0 and d_{x^2-y^2} KL negativity on L=4, 6
+    # Exact 2D Hubbard static Lindhard chi_0(q) >= 0 and off-Fermi-surface finite-grid d_{x^2-y^2} shell sums on L=4, 6
+    # (Revision 3: these are NOT evaluations on the Fermi surface eps(k) = mu; no Kohn-Luttinger claim is made.)
     _, _, chi4, res4 = compute_hubbard_kl(4, Fraction(-1, 2))
     assert chi4[(2, 2)] == Fraction(9, 64)
     assert res4[Fraction(-2)] == (4, Fraction(-3, 8))
@@ -526,7 +534,33 @@ def main():
     assert res6b[Fraction(-1)] == (4, Fraction(-1))
     assert res6b[Fraction(0)] == (10, Fraction(-274, 135))
     pos_checks += 4
-    print("[PASS] T3.3: Exact 2D Hubbard static Lindhard chi_0 >= 0 and d_{x^2-y^2} KL negativity verified on L=4, 6.")
+    print("[PASS] T3.3: Exact 2D Hubbard Lindhard chi_0 >= 0 and off-Fermi-surface finite-grid d_{x^2-y^2} shell sums (all < 0) verified on L=4, 6.")
+
+    # T3.4: no grid momentum lies on the Fermi surface eps(k) = mu for the three (L, mu) used in T3.3;
+    # every grid level is at distance >= 1/2 from mu (so the T3.3 sums are off-Fermi-surface sums).
+    for L_g, mu_g, sums_g in ((4, Fraction(-1, 2), res4), (6, Fraction(-1, 2), res6a), (6, Fraction(-3, 2), res6b)):
+        eps_g, _, _, _ = compute_hubbard_kl(L_g, mu_g)
+        dists = [abs(e - mu_g) for e in eps_g.values()]
+        assert min(dists) == Fraction(1, 2)
+        assert all(abs(e_sh - mu_g) >= Fraction(1, 2) for e_sh in sums_g)
+        pos_checks += 1
+    print("[PASS] T3.4: No grid momentum on eps(k) = mu for (L, mu) = (4, -1/2), (6, -1/2), (6, -3/2): min |eps - mu| = 1/2.")
+
+    # T3.5: if a grid level equals mu (L=6, mu=-1), the finite-temperature Lindhard term of a degenerate pair
+    # eps(p) = eps(p+q) = mu is -f'(mu) = beta*f*(1-f) = beta/4, so chi_0(q) at T > 0 contains
+    # (beta/4) * #pairs / L^2, unbounded as beta -> infinity: a T = 0 value on such a grid needs an extra convention.
+    cos6 = [Fraction(1), Fraction(1, 2), Fraction(-1, 2), Fraction(-1), Fraction(-1, 2), Fraction(1, 2)]
+    ks6 = [(ix, iy) for ix in range(6) for iy in range(6)]
+    eps6 = {k: -2 * (cos6[k[0]] + cos6[k[1]]) for k in ks6}
+    mu_fs = Fraction(-1)
+    fs6 = [k for k in ks6 if eps6[k] == mu_fs]
+    assert len(fs6) == 4
+    n_deg = sum(1 for p in fs6 for p2 in fs6)  # pairs (p, p+q) with both levels at mu, over all q
+    assert n_deg == 16
+    deg_term = [Fraction(b, 4) * n_deg / 36 for b in (1, 10, 100)]
+    assert 0 < deg_term[0] < deg_term[1] < deg_term[2] and deg_term[2] == Fraction(100, 9)
+    pos_checks += 1
+    print("[PASS] T3.5: At L=6, mu=-1 (4 grid points on eps = mu) the finite-T degenerate Lindhard term (beta/4)*16/36 is unbounded in beta.")
 
     # ------------------------------------------------------------------
     # THEOREM 4: Convex superdifferential, Theta-PDW, Milestone 1 FFLO
@@ -570,7 +604,7 @@ def main():
     pos_checks += 2
     print("[PASS] T4.2: Exact time-reversal PDW conjugation identity C_Q(A; omega o Theta) = C_{-Q}(Theta(A); omega) verified.")
 
-    # Milestone 1 FFLO separation witness exact constants:
+    # FFLO example (Revision 3: an example state only; no claim that it is a ground state of any h in V'_R):
     # Pair condensate amplitude C_Q = (1/4)^2 = 1/16 > 0; U(1) average of <A> = 0;
     # Fermi-surface functional J(bar_omega_FFLO) = 1/(2*pi^2) in (0.050, 0.051) > 0
     C_Q_fflo = Fraction(1, 4) * Fraction(1, 4)
@@ -581,7 +615,7 @@ def main():
     # Jump formula check: Z_up = 1/2, Z_dn = 1/2, length 4*pi -> (1/(2*pi^3))*4*pi*(1/4) = 1/(2*pi^2)
     assert Fraction(4, 2) * Fraction(1, 4) == Fraction(1, 2)
     pos_checks += 3
-    print("[PASS] T4.3: Milestone 1 FFLO separation witness verified (C_Q = 1/16 > 0, J = 1/(2*pi^2) in (0.050, 0.051)).")
+    print("[PASS] T4.3: FFLO example state (TI, U(1)-invariant): C_Q = 1/16 > 0 and J = 1/(2*pi^2) in (0.050, 0.051); no ground-state claim.")
 
     # ------------------------------------------------------------------
     # THEOREM 5: 2D Hubbard energy/double-occupancy & Cooper bounds
@@ -669,9 +703,9 @@ def main():
     print("[PASS] T5.4: Filled-band counterexample (t=1, mu=-1): unique ground state on 2x2 torus for lambda=11,21 (HF gain 0).")
 
     # ------------------------------------------------------------------
-    # 10 NEGATIVE CONTROLS (NC1 - NC10)
+    # 14 NEGATIVE CONTROLS (NC1 - NC14)
     # ------------------------------------------------------------------
-    print("--- Running 12 Negative Controls (NC1-NC12) ---")
+    print("--- Running 14 Negative Controls (NC1-NC14) ---")
 
     # NC1: Wrong sign (+1 instead of -1) in odd-n sector dimension fails Fock-space count at M=1, n=1
     sec1 = fock_T_check(1)
@@ -730,7 +764,7 @@ def main():
     assert (-e0_4) / (2 * Fraction(100)) < (rho0_4 * rho0_4) / 4
     neg_checks += 1
 
-    # NC10: Milestone 1 FFLO witness violates no-condensate condition (C_Q = 1/16 != 0) despite TI + U(1) + J > 0
+    # NC10: the FFLO example state violates the no-condensate condition (C_Q = 1/16 != 0) despite TI + U(1) + J > 0
     assert C_Q_fflo != 0 and J_fflo_lo > 0
     neg_checks += 1
 
@@ -750,8 +784,28 @@ def main():
     assert secs1[(0, 0)] == [[0]] and secs1[(4, 4)] == [[4]] and 0 < 4
     neg_checks += 1
 
-    print(f"[PASS] All {neg_checks}/12 negative controls verified.")
-    print(f"Summary: {pos_checks} positive checks + {neg_checks}/12 negative controls passed.")
+    # NC13 (Revision 3): the superseded reading "the T3.3 sums are evaluated on the Fermi surface eps(k) = mu"
+    #        is false: for each (L, mu) used, the set {k : eps(k) = mu} is empty.
+    for L_g, mu_g in ((4, Fraction(-1, 2)), (6, Fraction(-1, 2)), (6, Fraction(-3, 2))):
+        eps_g, _, _, _ = compute_hubbard_kl(L_g, mu_g)
+        assert len([k for k in eps_g if eps_g[k] == mu_g]) == 0
+    neg_checks += 1
+
+    # NC14 (Revision 3): the averaged FFLO state is a proper mixture of the pure states omega_theta, not one of them:
+    #        sampled pair amplitudes (1/4) e^{i theta} at theta = j*pi/2 are pairwise distinct and average to 0,
+    #        while every omega_theta has |pair amplitude| = 1/4 != 0. So bar_omega is not a pure quasi-free state and
+    #        nothing proved for omega_theta makes it a ground state; the old "separation witness" reading is rejected.
+    amps = [QGauss(Fraction(1, 4)) * roots4[j] for j in range(4)]
+    assert all(not (amps[a] == amps[b]) for a in range(4) for b in range(a + 1, 4))
+    amp_sum = QGauss(0)
+    for z in amps:
+        amp_sum = amp_sum + z
+    assert amp_sum == QGauss(0)
+    assert all((z * z.conj()) == QGauss(Fraction(1, 16)) for z in amps)
+    neg_checks += 1
+
+    print(f"[PASS] All {neg_checks}/14 negative controls verified.")
+    print(f"Summary: {pos_checks} positive checks + {neg_checks}/14 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 

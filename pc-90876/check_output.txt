@@ -10,15 +10,17 @@
 [PASS] T2.3: Exact odd-reciprocal-square sum identity sum_{a odd} 1/a^2 = pi^2/4 bracketed.
 [PASS] T3.1: Exact singlet/triplet finite-rank bounds verified for Hubbard, NN, hexagonal [6], B_2, B_3.
 [PASS] T3.2: Exact Courant-Fischer / ker(K1) instability verified for repulsive ||K1||=4000 across all lambda > 0.
-[PASS] T3.3: Exact 2D Hubbard static Lindhard chi_0 >= 0 and d_{x^2-y^2} KL negativity verified on L=4, 6.
+[PASS] T3.3: Exact 2D Hubbard Lindhard chi_0 >= 0 and off-Fermi-surface finite-grid d_{x^2-y^2} shell sums (all < 0) verified on L=4, 6.
+[PASS] T3.4: No grid momentum on eps(k) = mu for (L, mu) = (4, -1/2), (6, -1/2), (6, -3/2): min |eps - mu| = 1/2.
+[PASS] T3.5: At L=6, mu=-1 (4 grid points on eps = mu) the finite-T degenerate Lindhard term (beta/4)*16/36 is unbounded in beta.
 [PASS] T4.1: Concave superdifferential characterization verified on Ising-Hubbard family.
 [PASS] T4.2: Exact time-reversal PDW conjugation identity C_Q(A; omega o Theta) = C_{-Q}(Theta(A); omega) verified.
-[PASS] T4.3: Milestone 1 FFLO separation witness verified (C_Q = 1/16 > 0, J = 1/(2*pi^2) in (0.050, 0.051)).
+[PASS] T4.3: FFLO example state (TI, U(1)-invariant): C_Q = 1/16 > 0 and J = 1/(2*pi^2) in (0.050, 0.051); no ground-state claim.
 [PASS] T5.1: Exact 2D Hubbard energy & 1/U double-occupancy bounds verified across L=4,6 and U=1/4,2,20.
 [PASS] T5.2: Exact harmonic lower bound H_{2^k} >= 1 + k/2 for logarithmic Cooper divergence verified.
 [PASS] T5.3: Small-lambda constants verified (Hartree shift <= delta/2 keeps window in [-delta,delta], 2delta^2/lam >= 4delta, gain algebra, BCS identity).
 [PASS] T5.4: Filled-band counterexample (t=1, mu=-1): unique ground state on 2x2 torus for lambda=11,21 (HF gain 0).
---- Running 12 Negative Controls (NC1-NC12) ---
-[PASS] All 12/12 negative controls verified.
-Summary: 101 positive checks + 12/12 negative controls passed.
+--- Running 14 Negative Controls (NC1-NC14) ---
+[PASS] All 14/14 negative controls verified.
+Summary: 105 positive checks + 14/14 negative controls passed.
 ALL_CHECKS_PASSED
