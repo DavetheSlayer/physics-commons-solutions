@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91255: Full Unclamped Vertical, In-Plane, and Topological Stability Structure of the Teardrop–Heart Elastic Figure-Eight Knot
+# Certified Partial Progress on PC-91255: Unclamped Vertical, In-Plane, and Topological Stability of the Teardrop–Heart Elastic Figure-Eight Knot
 
 ## 1. Setup and Notation
 
@@ -31,6 +31,10 @@ Concatenating $T$ then $H$ with both parameters increasing produces the closed u
 Let $s_1$ denote Join 1 ($T(b) = H(-\pi/4) = P_0 = (0,0)$ with unit tangent $\tau(s_1) = (0, +1)$) and $s_2$ denote Join 2 ($H(5\pi/4) = T(-b) = P_0 = (0,0)$ with unit tangent $\tau(s_2) = (0, -1)$). Beside the tangential double point $P_0$, $\Gamma$ has exactly two transverse double points $P_R = (x_R, y_R)$ ($x_R > 0$) and $P_L = (-x_R, y_R)$, symmetric across the $y$-axis. On the right half of each arc (oriented from midpoint $s = 0$ to Join 1 at $s = \ell$, so $u \in [0, b]$ on $T$ and $\tau = \pi/2 - u \in [0, 3\pi/4]$ on $H$), let $c_T \in (0, \ell_T)$ and $c_H \in (0, \ell_H)$ be the arclengths of $P_R$.
 
 All numerical enclosures below are certified by the standalone pure-Python exact dyadic rational-interval verifier `verify_certificate.py` (112-bit integer arithmetic, zero floats, zero third-party imports, Picard-verified Taylor ODE integration, and Taylor-Lagrange quadrature).
+
+### Relation to the earlier submission #12070
+
+The earlier accepted submission [#12070](https://github.com/OpenRSI-Foundation/physics-commons/issues/12070) by Y. Sultan Abylkairov ([proof.md at the pinned commit](https://github.com/sultan11th/physics-commons-research/blob/6a793690a4b1716741e8a3d3e287445bd843d80e/pc-91255/proof.md)) already treats the vertical and in-plane second variations with free slopes at $P_0$ (Propositions 7.1 and 7.2), the corrected in-plane contact form (Lemma 4.1 and Section 5), and the coupling between the tilt at $P_0$ and the crossing gaps (equation (6.2) and Lemma 6.1). Its coercivity bounds are stronger than the semidefiniteness statements below, and it proves existence of local minimizers for every sufficiently small thickness. Priority for these overlapping results belongs to #12070. Section 8 states precisely which results of this package overlap and which go beyond that submission.
 
 ---
 
@@ -89,13 +93,13 @@ All numerical enclosures below are certified by the standalone pure-Python exact
 
 ---
 
-## 3. Theorem 2 (Complete Classification of the Unclamped Vertical Second Variation)
+## 3. Theorem 2 (Classification of the Unclamped Vertical Second Variation)
 
 For any periodic vertical variation $z \in H^2(\mathbb{R}/L\mathbb{Z})$, the rescaled affine variation $\tilde{\gamma}_\varepsilon = \frac{L}{\mathrm{Length}(\Gamma + \varepsilon z e_3)}(\Gamma + \varepsilon z e_3)$ has exact total length $L$ and exact second variation of bending energy (using Theorem 1's virial identity $B(\Gamma)/L = \lambda$):
 $$
 \frac{1}{2}\frac{d^2}{d\varepsilon^2}\Big|_{\varepsilon=0} B(\tilde{\gamma}_\varepsilon) = Q(z) := \int_0^L \Big((z'')^2 + V(z')^2\Big)\,ds, \qquad V = \frac{\lambda - 3k^2}{2}.
 $$
-In contrast to the proposer's Theorem B, which imposed artificial clamping $z = z' = 0$ at both joins $s_1, s_2$, we classify $Q$ on the **full unclamped periodic space** $H^2(\mathbb{R}/L\mathbb{Z})$, requiring only $C^1$ continuity across $s_1$ and $s_2$ together with the scalar contact height equalities.
+In contrast to the proposer's Theorem B, which imposed clamping $z = z' = 0$ at both joins $s_1, s_2$, and consistently with the earlier coercivity bound of #12070 (Proposition 7.1), we classify $Q$ on the **full unclamped periodic space** $H^2(\mathbb{R}/L\mathbb{Z})$, requiring only $C^1$ continuity across $s_1$ and $s_2$ together with the scalar contact height equalities.
 
 **Theorem 2.** *Decompose $H^2(\mathbb{R}/L\mathbb{Z}) = H^2_{\mathrm{even}} \oplus H^2_{\mathrm{odd}}$ under reflection across the $y$-axis (which is $Q$-orthogonal). Denote by $f_T = z_T'$ on $[0, \ell_T]$ and $f_H = z_H'$ on $[0, \ell_H]$ the slopes on the right half-arcs (oriented from midpoint $s = 0$ to Join 1 at $s = \ell$), so $C^1$ continuity across Join 1 is $f_T(\ell_T) + f_H(\ell_H) = 0$.*
 
@@ -144,7 +148,7 @@ Part 3 follows immediately by summing the orthogonal even and odd sectors. $\squ
 
 ---
 
-## 4. Theorem 3 (Complete In-Plane Second Variation and Exact Clasp Geometric Stiffness)
+## 4. Theorem 3 (In-Plane Second Variation and Corrected Clasp Geometric Stiffness)
 
 Parameterize unit-speed planar perturbations of $\Gamma$ by tangent angle $\theta_\varepsilon(s) = \theta(s) + \varepsilon \eta(s)$ with $\eta \in H^1(\mathbb{R}/L\mathbb{Z})$. Then $\gamma_\varepsilon'(s) = (\cos\theta_\varepsilon, \sin\theta_\varepsilon)$ is unit-speed for all $\varepsilon$, with curvature $k_\varepsilon = k + \varepsilon \eta'$ and exact bending energy $B(\gamma_\varepsilon) = B(\Gamma) + 2\varepsilon\int k\eta'\,ds + \varepsilon^2\int(\eta')^2\,ds$. Introducing the constant-force Lagrangian
 $$
@@ -157,16 +161,50 @@ $$
 
 **Theorem 3.**
 1. **Fixed-$P_0$ in-plane stability.** On the subspace $\mathcal{V}_0 = \{\eta \in H^1(\mathbb{R}/L\mathbb{Z}) : \int_T \eta\,\nu\,ds = 0,\; \int_H \eta\,\nu\,ds = 0\}$ (both arcs closed at $P_0$), $Q_{\mathrm{plane}}$ is **positive semidefinite** with kernel **exactly** $\operatorname{span}\{1\}$ (rigid planar rotation).
-2. **Sliding-$P_0$ exact clasp geometric stiffness.** On the larger subspace $\mathcal{V}_{\mathrm{slide}} = \{\eta \in H^1(\mathbb{R}/L\mathbb{Z}) : \int_T \eta\,\nu_x\,ds = 0,\; \int_H \eta\,\nu_x\,ds = 0,\; \int_{T+H} \eta\,\nu_y\,ds = 0\}$ (total curve closed, $X_x(s_1) = X_x(s_2)$, relative vertical slide $\Delta y(\eta) := X_y(s_1) - X_y(s_2) = \int_T \eta\,\nu_y\,ds$ free), fix the planar rotation gauge $\eta(s_1) + \eta(s_2) = 0$. Including the exact geometric clasp-force stiffness $+\frac{1}{4} F_0 k_0 (\Delta y)^2$ (arising from the opposing parabolic curvatures $x_1 = -a + \frac{1}{2}k_0(y - y_1)^2$ and $x_2 = +a - \frac{1}{2}k_0(y - y_2)^2$ at the horizontal clasp strut of tension $F_0$), the total in-plane quadratic form
+2. **Sliding-$P_0$ clasp geometric stiffness.** On the larger subspace $\mathcal{V}_{\mathrm{slide}} = \{\eta \in H^1(\mathbb{R}/L\mathbb{Z}) : \int_T \eta\,\nu_x\,ds = 0,\; \int_H \eta\,\nu_x\,ds = 0,\; \int_{T+H} \eta\,\nu_y\,ds = 0\}$ (total curve closed, $X_x(s_1) = X_x(s_2)$, relative vertical slide $\Delta y(\eta) := X_y(s_1) - X_y(s_2) = \int_T \eta\,\nu_y\,ds$ free), define
    $$
-   Q_{\mathrm{plane}}^{\mathrm{total}}(\eta) := Q_{\mathrm{plane}}(\eta) + \frac{1}{4} F_0 k_0 (\Delta y(\eta))^2
+   Q_{\mathrm{plane}}^{\mathrm{total}}(\eta) := Q_{\mathrm{plane}}(\eta) + \frac{1}{4} F_0 k_0 (\Delta y(\eta))^2 + \frac{F_0}{2}\big(\eta(s_1)+\eta(s_2)\big)\Delta y(\eta) - \frac{F_0}{4k_0}\big(\eta(s_1)-\eta(s_2)\big)^2 .
    $$
-   is **positive semidefinite** on $\mathcal{V}_{\mathrm{slide}} \cap \{\eta(s_1) + \eta(s_2) = 0\}$ with kernel **exactly** $\operatorname{span}\{k + k_0\}$ (arclength reparametrization shifted to the rotation gauge). Without the rotation gauge, the kernel on $\mathcal{V}_{\mathrm{slide}}$ is the exact 2-dimensional symmetry space $\operatorname{span}\{1, k\}$.
+   Then $Q_{\mathrm{plane}}^{\mathrm{total}}$ is **positive semidefinite** on all of $\mathcal{V}_{\mathrm{slide}}$ with kernel **exactly** $\operatorname{span}\{1, k\}$ (rigid planar rotation and infinitesimal reparametrization). No rotation gauge is required. This is the contact-corrected form of #12070, Section 5, where Proposition 7.2 proves the stronger coercivity bound $0.15$ modulo the symmetries.
 
-**Proof.**
+Part 1 concerns the uncorrected form $Q_{\mathrm{plane}}$. Part 2 also applies to the corrected form on $\mathcal{V}_0 \subset \mathcal{V}_{\mathrm{slide}}$, where its kernel is $\operatorname{span}\{1\}$.
+
+**Lemma 3.1 (second-order contact expansion).** *Let $\gamma_\varepsilon$ be a family of closed unit-speed planar curves of length $L$ with*
+$$
+\theta_\varepsilon(s)=\theta(s)+\varepsilon\eta(s)+\frac{\varepsilon^2}{2}\zeta(s),
+$$
+*where $\eta\in\mathcal{V}_{\mathrm{slide}}$ and $\eta,\zeta$ are $C^2$ on each closed arc $T,H$. Let $p_i(\varepsilon)=\gamma_\varepsilon(s_i)$ and write the two strands near $P_0$ as graphs $x_1(y),x_2(y)$ over the $y$-axis. For fixed sufficiently small $y_0>0$ and small $\varepsilon$, let $m(\varepsilon)$ be the local minimum of $x_1-x_2$ on $|y-p_{2,y}|\le y_0$. Then*
+$$
+B(\gamma_\varepsilon)-B(\Gamma)+F_0\,m(\varepsilon)=\varepsilon^2 Q_{\mathrm{plane}}^{\mathrm{total}}(\eta)+o(\varepsilon^2).
+$$
+*In particular, if the strands maintain planar tangential contact to second order, $m(\varepsilon)=o(\varepsilon^2)$, the coefficient of $\varepsilon^2$ in $B(\gamma_\varepsilon)-B(\Gamma)$ is $Q_{\mathrm{plane}}^{\mathrm{total}}(\eta)$. The form extends by continuity to all of $\mathcal{V}_{\mathrm{slide}}$.*
+
+**Proof of Lemma 3.1.** For every closed curve,
+$$
+\mathcal{L}(\gamma)=B(\gamma)+(F_T-F_H)\cdot(p_1-p_2)=B(\gamma)+F_0(p_1-p_2)_x .
+$$
+Since $p_1=p_2$ at $\Gamma$ and $\delta\mathcal{L}(\Gamma)=0$, the second-order angle term $\zeta$ does not contribute, and
+$$
+B(\gamma_\varepsilon)-B(\Gamma)=\varepsilon^2Q_{\mathrm{plane}}(\eta)-F_0(p_1-p_2)_x+o(\varepsilon^2).
+$$
+As a graph over $y$, a strand has $dx/dy=\cot\theta$ and $d^2x/dy^2=-\kappa/\sin^3\theta$. At both joins $\cot\theta_\varepsilon(s_i)=-\varepsilon\eta(s_i)+O(\varepsilon^2)$. At $\varepsilon=0$, $-\kappa/\sin^3\theta$ equals $+k_0$ at $s_1$ and $-k_0$ at $s_2$, and it changes by $O(\varepsilon)$. Put $\eta_i=\eta(s_i)$ and
+$$
+Y=y-\frac{p_{1,y}+p_{2,y}}{2}.
+$$
+For $Y=O(\varepsilon)$, Taylor expansion gives $\Delta_y^{\mathrm{exact}}:=p_{1,y}-p_{2,y}=\varepsilon\Delta y(\eta)+O(\varepsilon^2)$ and
+$$
+x_1-x_2=(p_1-p_2)_x+k_0Y^2-\varepsilon(\eta_1-\eta_2)Y+\frac{\varepsilon^2}{2}(\eta_1+\eta_2)\Delta y(\eta)+\frac{k_0}{4}\varepsilon^2(\Delta y(\eta))^2+o(\varepsilon^2).
+$$
+Completing the square yields
+$$
+x_1-x_2=(p_1-p_2)_x+k_0(Y-Y_\varepsilon)^2+\varepsilon^2\left[\frac{k_0}{4}(\Delta y)^2+\frac12(\eta_1+\eta_2)\Delta y-\frac{(\eta_1-\eta_2)^2}{4k_0}\right]+o(\varepsilon^2),
+$$
+where $Y_\varepsilon=\varepsilon(\eta_1-\eta_2)/(2k_0)$ and $\Delta y=\Delta y(\eta)$. To pass to the minimum, note that $x_1-x_2$ is strictly convex in $Y$ near $P_0$ for small $\varepsilon$, with second derivative at least $k_0/2$, and its $Y$-derivative at $Y=0$ is $O(\varepsilon)$. Thus its minimizer is $O(\varepsilon)$, which justifies inserting the expansion. Rearranging and subtracting $F_0(p_1-p_2)_x$ proves the lemma (Checks 41–42). $\square$
+
+**Proof of Theorem 3.**
 Let $A_{\mathrm{plane}} = -\partial_s^2 + \frac{\lambda - k^2}{2}$. The elastica equation $2k'' + k^3 - \lambda k = 0$ is **identically** $A_{\mathrm{plane}} k = 0$ on both $T$ and $H$. Decompose $\eta$ into even ($\eta(-s) = \eta(s)$) and odd ($\eta(-s) = -\eta(s)$) parts on each half-arc; this is $Q_{\mathrm{plane}}$-orthogonal and separates the closure constraints cleanly.
 
-*Even in-plane sector (100% closed-form analytic proof).*
+*Even in-plane sector (closed-form analytic proof).*
 Here $\eta_T'(0) = \eta_H'(0) = 0$, continuity at both joins is $\eta_T(\ell_T) = \eta_H(\ell_H)$, the $\nu_x = -\tau_y$ integrals vanish automatically, and the two constraints of $\mathcal{V}_0$ are $\int_0^{\ell_T} \eta_T \tau_{T,x}\,ds = 0$ and $\int_0^{\ell_H} \eta_H \tau_{H,x}\,ds = 0$.
 - On $T$: $k_T(u) = 2\sqrt{m}\cos u$ solves $A_{\mathrm{plane}} k_T = 0$ with $k_T'(0) = 0$, has **exactly one** interior zero ($u = \pi/2 \in (0, b)$), and ends at $k_T(b) = -k_0 < 0$. By Sturm oscillation, the Neumann–Dirichlet operator on $[0, \ell_T]$ has index $1$ and nullity $0$.
 - On $H$: $k_H(u) = -2d_h(u)/R < 0$ solves $A_{\mathrm{plane}} k_H = 0$ with $k_H'(0) = 0$ and **zero** zeros on $[0, \ell_H]$. By Sturm oscillation, the Neumann–Dirichlet operator on $[0, \ell_H]$ is strictly positive definite (index $0$, nullity $0$).
@@ -181,40 +219,129 @@ Here $\eta_T'(0) = \eta_H'(0) = 0$, continuity at both joins is $\eta_T(\ell_T) 
   $$
   while $Q_{\mathrm{plane}}(\mathbf{1}) = \lambda L - B(\Gamma) = 0$. By the index-1 null-vector lemma, $Q_{\mathrm{plane}} \ge 0$ on $\mathcal{E} \cap \mathcal{V}_0$ with kernel **exactly** $\operatorname{span}\{\mathbf{1}\}$.
 
-*Odd in-plane sector (strictly positive definite even unconstrained).*
-Here $\eta_T(0) = \eta_H(0) = 0$ and continuity at both joins is $\eta_T(\ell_T) + \eta_H(\ell_H) = 0$. Let $g_T, g_H$ solve $A_{\mathrm{plane}} g = 0$ with $g(0) = 0, g'(0) = 1$. Our pure-rational Picard-verified ODE certificate establishes $g_T > 0$ on $(0, \ell_T]$, $g_H > 0$ on $(0, \ell_H]$ (so both Dirichlet–Dirichlet operators have index $0$), verifies the exact Wronskians $W(k_T, g_T) = 2\sqrt{m}$ and $W(k_H, g_H) = -2\sqrt{1-h}/R$, and certifies the coupled boundary stiffness
+*Odd in-plane sector of $Q_{\mathrm{plane}}$ (strictly positive definite even unconstrained).*
+Here $\eta_T(0) = \eta_H(0) = 0$ and continuity at Join 1, where both right half-arcs end, is $\eta_T(\ell_T) = \eta_H(\ell_H)$; the values at Join 2 are the negatives. Let $g_T, g_H$ solve $A_{\mathrm{plane}} g = 0$ with $g(0) = 0, g'(0) = 1$. Our pure-rational Picard-verified ODE certificate establishes $g_T > 0$ on $(0, \ell_T]$, $g_H > 0$ on $(0, \ell_H]$ (so both Dirichlet–Dirichlet operators have index $0$), verifies the exact Wronskians $W(k_T, g_T) = 2\sqrt{m}$ and $W(k_H, g_H) = -2\sqrt{1-h}/R$, and certifies the coupled boundary stiffness
 $$
 \frac{g_T'(\ell_T)}{g_T(\ell_T)} + \frac{g_H'(\ell_H)}{g_H(\ell_H)} \in [0.33834163,\, 0.33834777] > 0.338 > 0
 $$
 (Checks 30–34). Hence $Q_{\mathrm{plane}}$ is **strictly positive definite** on the entire coupled odd in-plane space (even before imposing the $\nu_x$ closure constraints). This completes Part 1.
 
-*Part 2 (Sliding-$P_0$ clasp stiffness — exact 3-line reduction to Part 1).*
-For $\eta_0 := k + k_0 \in \mathcal{V}_{\mathrm{slide}}$, we have $\eta_0(s_1) = \eta_0(s_2) = 0$, $\Delta y(\eta_0) = \int_T k \tau_x\,ds = \tau_y(b) - \tau_y(-b) = 2$, and by integration by parts with $A_{\mathrm{plane}} k = 0$:
+*Part 2 (Sliding-$P_0$ clasp stiffness — corrected form).*
+First, the earlier form, which retained only $\frac14 F_0k_0(\Delta y)^2$, is not positive semidefinite on $\mathcal{V}_{\mathrm{slide}}$. Both $\mathbf 1$ and $k$ lie in $\mathcal{V}_{\mathrm{slide}}$: for $\mathbf 1$ this follows because each arc has endpoints with the same coordinates, and for $k$ because $\tau'=k\nu$, so $\int_T k\nu\,ds=(0,2)$ and $\int_H k\nu\,ds=(0,-2)$. Hence
 $$
-Q_{\mathrm{plane}}(k) = \big[k k'\big]_{-b}^b + \big[k k'\big]_{-\pi/4}^{5\pi/4} = 2k_0(1 - h/R^2) = +F_0 k_0,
+\eta_*=\mathbf 1+\frac{k}{2k_0}\in\mathcal{V}_{\mathrm{slide}},\qquad \Delta y(\eta_*)=\frac1{k_0}.
+$$
+The integration-by-parts identities below give $Q_{\mathrm{plane}}(k)=F_0k_0$, $\langle k,\mathbf 1\rangle=-F_0$ and $Q_{\mathrm{plane}}(\mathbf 1)=0$, and therefore
+$$
+Q_{\mathrm{plane}}(\eta_*)+\frac14F_0k_0(\Delta y(\eta_*))^2=-\frac{3F_0}{4k_0}+\frac{F_0}{4k_0}=-\frac{F_0}{2k_0}\in[-0.68912905,-0.68911964]<0
+$$
+(Checks 38–39). The old pairing of $k$ with $\mathbf 1$ is $-F_0\ne0$, so $k$ is not in the old kernel. The earlier positive-semidefiniteness statement was written only in the gauge $\eta(s_1)+\eta(s_2)=0$, which excludes $\eta_*$; however, the earlier claim about the kernel on all of $\mathcal{V}_{\mathrm{slide}}$ is false, and even within that gauge the old form omits the tilt term of Lemma 3.1 in the odd sector.
+
+*Symmetries of the corrected form.* For every $\eta\in H^1(\mathbb{R}/L\mathbb{Z})$, integration by parts with $A_{\mathrm{plane}}k=0$ gives
+$$
+\langle\eta,k\rangle_{Q_{\mathrm{plane}}}=-[k']_{s_1}\eta(s_1)-[k']_{s_2}\eta(s_2)=-\frac{F_0}{2}\big(\eta(s_1)+\eta(s_2)\big).
+$$
+For $\eta\in\mathcal{V}_{\mathrm{slide}}$, using $A_{\mathrm{plane}}\mathbf 1=-\frac12F_x\tau_x$ and $\int_H\eta\tau_x\,ds=-\Delta y(\eta)$,
+$$
+\langle\eta,\mathbf 1\rangle_{Q_{\mathrm{plane}}}=-\frac{F_0}{2}\Delta y(\eta).
+$$
+Write $\langle\cdot,\cdot\rangle_{\mathrm{total}}$ for the symmetric bilinear form of $Q_{\mathrm{plane}}^{\mathrm{total}}$. Since $k(s_1)=k(s_2)=-k_0$ and $\Delta y(k)=2$,
+$$
+\langle\eta,k\rangle_{\mathrm{total}}
+=-\frac{F_0}{2}\big(\eta(s_1)+\eta(s_2)\big)+\frac{F_0k_0}{2}\Delta y(\eta)
++\frac{F_0}{2}\big(\eta(s_1)+\eta(s_2)\big)-\frac{F_0k_0}{2}\Delta y(\eta)=0,
 $$
 $$
-\langle k, \mathbf{1} \rangle_{Q_{\mathrm{plane}}} = -\frac{1}{2} F_0 \Delta y(k) = -F_0 \implies Q_{\mathrm{plane}}(k + k_0) = F_0 k_0 + 2k_0(-F_0) + 0 = -F_0 k_0
+\langle\eta,\mathbf 1\rangle_{\mathrm{total}}=-\frac{F_0}{2}\Delta y(\eta)+\frac{F_0}{2}\Delta y(\eta)=0
 $$
-(certified independently by direct quadrature in Check 35). Thus $Q_{\mathrm{plane}}^{\mathrm{total}}(\eta_0) = -F_0 k_0 + \frac{1}{4} F_0 k_0 (2)^2 = 0$. Furthermore, for any $\tilde{\eta} \in \mathcal{V}_0$ with $\tilde{\eta}(s_1) + \tilde{\eta}(s_2) = 0$, integration by parts gives
+(Check 43).
+
+*Separation into sectors.* For even $\eta$, $\eta(s_1)=\eta(s_2)$; for odd $\eta$, $\eta(s_2)=-\eta(s_1)$ and $\Delta y(\eta)=0$. The correction terms therefore have no mixed even–odd products (Check 44). If $\eta$ is odd and $\alpha=\eta(s_1)$, then
 $$
-\langle \tilde{\eta}, k + k_0 \rangle_{Q_{\mathrm{plane}}} = \big[\tilde{\eta} k'\big]_{\partial T} + \big[\tilde{\eta} k'\big]_{\partial H} + k_0 \langle \tilde{\eta}, \mathbf{1} \rangle_{Q_{\mathrm{plane}}} = -\frac{F_0}{2}\big(\tilde{\eta}(s_1) + \tilde{\eta}(s_2)\big) + 0 = 0.
+Q_{\mathrm{plane}}^{\mathrm{total}}(\eta)=Q_{\mathrm{plane}}(\eta)-\frac{F_0}{k_0}\alpha^2.
 $$
-Since every $\eta \in \mathcal{V}_{\mathrm{slide}}$ with $\eta(s_1) + \eta(s_2) = 0$ decomposes uniquely as $\eta = \tilde{\eta} + \frac{\Delta y(\eta)}{2}(k + k_0)$ with $\tilde{\eta} \in \mathcal{V}_0$ and $\tilde{\eta}(s_1) + \tilde{\eta}(s_2) = 0$, we obtain $Q_{\mathrm{plane}}^{\mathrm{total}}(\eta) = Q_{\mathrm{plane}}(\tilde{\eta}) \ge 0$, with equality iff $\tilde{\eta} = 0$, i.e. $\eta \in \operatorname{span}\{k + k_0\}$. $\square$
+
+*Even sector.* Let $\eta\in\mathcal{V}_{\mathrm{slide}}$ be even and set $\tilde\eta=\eta-\frac{\Delta y(\eta)}{2}k$. Then $\Delta y(\tilde\eta)=0$, and the total vertical closure gives $\int_H\tilde\eta\,\nu_y\,ds=0$. Thus $\tilde\eta\in\mathcal{V}_0$. By the symmetry identities,
+$$
+Q_{\mathrm{plane}}^{\mathrm{total}}(\eta)=Q_{\mathrm{plane}}^{\mathrm{total}}(\tilde\eta)=Q_{\mathrm{plane}}(\tilde\eta)\ge0,
+$$
+using Part 1. Equality holds if and only if $\tilde\eta\in\operatorname{span}\{\mathbf 1\}$, that is, $\eta\in\operatorname{span}\{\mathbf 1,k\}$.
+
+*Odd sector, with the closure constraints.* The corrected odd form is **not** positive on the unconstrained odd space. Define $\xi$ on both right half-arcs by $\xi_I=g_I/g_I(\ell_I)$ and extend it oddly. Then $\xi(s_1)=1$, and
+$$
+Q_{\mathrm{plane}}^{\mathrm{total}}(\xi)=2\left(\frac{g_T'(\ell_T)}{g_T(\ell_T)}+\frac{g_H'(\ell_H)}{g_H(\ell_H)}\right)-\frac{F_0}{k_0}
+\in[-0.70156558,-0.70155322]<0
+$$
+(Check 50). The factor 2 accounts for the symmetric left half-arcs. We now impose the two horizontal closure constraints $\int_0^{\ell_I}\eta_I\tau_{I,y}\,ds=0$, $I\in\{T,H\}$.
+
+On each right half-arc let $q_I$ be the restriction of the planar quadratic form, so $Q_{\mathrm{plane}}=2(q_T+q_H)$, and write primes for derivatives in the half-arc direction. Here $\tau_{I,y}$ denotes the actual global component of $\tau$; on $H$ this differs in sign from the half-arc slope $Y_H$ of Theorem 2. Define
+$$
+\psi_I=\frac{2\tau_{I,y}-x_Ik_I}{\lambda},\qquad u_I=\frac{g_I}{g_I(\ell_I)},\qquad \beta_I=u_I'(\ell_I).
+$$
+In the global orientation, $\tau_x'=-k\tau_y$ and $\tau_y'=k\tau_x$, whence
+$$
+\frac{d}{ds}(2\tau_y-xk)=k\tau_x-xk',\qquad
+\frac{d^2}{ds^2}(2\tau_y-xk)=-k^2\tau_y-xk''.
+$$
+Using $2k''+k^3-\lambda k=0$ gives $A_{\mathrm{plane}}\psi_I=\tau_{I,y}$. Reversing direction on $H$ does not change the second derivative. At both midpoints and at Join 1, $x=0$. At the midpoints $\tau_y=0$, and at Join 1 both strands have $\tau_y=1$ and $\tau_x=0$. Consequently
+$$
+\psi_I(0)=0,\qquad \psi_I(\ell_I)=\frac2\lambda,\qquad \psi_I'(\ell_I)=0.
+$$
+Set $p_I=\psi_I-\frac2\lambda u_I$, so $p_I(0)=p_I(\ell_I)=0$ and $A_{\mathrm{plane}}p_I=\tau_{I,y}$. Define
+$$
+J_I:=\int_0^{\ell_I}\psi_I\tau_{I,y}\,ds=\frac1\lambda\int_0^{\ell_I}(2-3\tau_{I,x}^2)\,ds.
+$$
+The second equality follows from $\frac{d}{ds}(x\tau_x)=\tau_x^2-xk\tau_y$ in the global orientation, since $x=0$ at both endpoints (on $H$ the reversed integral only changes the overall sign of this vanishing boundary term). Green's identities give
+$$
+q_I(u_I,u_I)=\beta_I,\qquad q_I(p_I,u_I)=0,\qquad q_I(\psi_I,\psi_I)=J_I,
+$$
+$$
+\int_0^{\ell_I}u_I\tau_{I,y}\,ds=-p_I'(\ell_I)=\frac{2\beta_I}{\lambda},\qquad
+P_I:=\int_0^{\ell_I}p_I\tau_{I,y}\,ds=q_I(p_I,p_I)=J_I-\frac{4\beta_I}{\lambda^2}>0.
+$$
+The last sign holds because $p_I\not\equiv0$ vanishes at both endpoints and the Dirichlet–Dirichlet operator has index 0; it is also certified in Checks 45 and 47.
+
+Let
+$$
+w_I=u_I+\mu_Ip_I,\qquad \mu_I=-\frac{2\beta_I}{\lambda P_I}.
+$$
+Then $w_I(0)=0$, $w_I(\ell_I)=1$, $\int_0^{\ell_I}w_I\tau_{I,y}\,ds=0$, and
+$$
+q_I(w_I,w_I)=\beta_I+\mu_I^2P_I=\frac{\beta_IJ_I}{P_I}
+$$
+(Checks 46 and 48). Extend $w$ oddly to the whole curve.
+
+Now take any odd $\eta\in\mathcal{V}_{\mathrm{slide}}$, put $\alpha=\eta(s_1)$ and $\zeta=\eta-\alpha w$. Then $\zeta_I(0)=\zeta_I(\ell_I)=0$ and $\int_0^{\ell_I}\zeta_I\tau_{I,y}\,ds=0$, so
+$$
+q_I(\zeta_I,w_I)=\zeta_I(\ell_I)w_I'(\ell_I)+\mu_I\int_0^{\ell_I}\zeta_I\tau_{I,y}\,ds=0.
+$$
+Therefore
+$$
+Q_{\mathrm{plane}}^{\mathrm{total}}(\eta)=Q_{\mathrm{plane}}(\zeta)+\alpha^2K_{\mathrm{odd}},\qquad
+K_{\mathrm{odd}}=2\sum_{I\in\{T,H\}}\frac{\beta_IJ_I}{P_I}-\frac{F_0}{k_0}
+\in[1.02655062,\,1.02659029]>0
+$$
+by Check 49. By Part 1, $Q_{\mathrm{plane}}(\zeta)>0$ for $\zeta\ne0$. Hence the corrected form is strictly positive definite on the odd part of $\mathcal{V}_{\mathrm{slide}}$. Summing the two sectors proves Part 2.
+
+Finally, if $a\mathbf 1+bk\in\mathcal{V}_0$, then $2b=\Delta y(a\mathbf 1+bk)=0$, so the corrected kernel on $\mathcal{V}_0$ is $\operatorname{span}\{\mathbf 1\}$. $\square$
 
 ---
 
-## 5. Theorem 4 (Topological Forced Opposite-Crossing Sign and Exact Clasp-Induced Compressive Contact Force Identity)
+## 5. Theorem 4 (Topological Forced Opposite-Crossing Sign and a Vertical Clasp Pairing Identity)
 
 **Theorem 4.**
 1. **Topological forced crossing structure.** There exists $\eta_0 > 0$ such that for every $C^1$-embedded figure-eight knot $\gamma : \mathbb{R}/L\mathbb{Z} \to \mathbb{R}^3$ with $\|\gamma - \Gamma\|_{C^1} < \eta_0$:
    - Inside a small ball $B_\rho(P_0)$, the two strands near $s_1$ and $s_2$ are $C^1$-graphs over the $y$-axis forming an even 2-strand braid $\sigma_1^{2n}$, and their $xy$-projection must contain at least one crossing with Strand 1 over Strand 2 and at least one crossing with Strand 1 under Strand 2.
    - At the two transverse crossings $P_R$ and $P_L$, the over/under crossing signs must be **opposite**: either ($T$ over $H$ at $P_R$ and $H$ over $T$ at $P_L$) or ($H$ over $T$ at $P_R$ and $T$ over $H$ at $P_L$).
-2. **Exact clasp-induced compressive contact force identity.** Let $u_{\mathrm{rel}} \in H^2(\mathbb{R}/L\mathbb{Z})$ be the odd clamped relative-rotation mode $u_{\mathrm{rel}}|_T = x_T$, $u_{\mathrm{rel}}|_H = -x_H$, which satisfies $Q(u_{\mathrm{rel}}) = 0$, $u_{\mathrm{rel}}(s_i) = u_{\mathrm{rel}}'(s_i) = 0$ ($i = 1, 2$), and simultaneously opens both transverse crossings when $T$ is over $H$ at $P_R$ ($\Delta_R(u_{\mathrm{rel}}) = +2x_R > 0$, $\Delta_L(u_{\mathrm{rel}}) = -2x_R < 0$). Then for **every** odd $w \in H^2_{\mathrm{odd}}(\mathbb{R}/L\mathbb{Z})$ with $w(s_1) = w(s_2) = 0$,
+2. **Vertical pairing identity, with a heuristic contact-force interpretation.** Let $u_{\mathrm{rel}} \in H^2(\mathbb{R}/L\mathbb{Z})$ be the odd clamped relative-rotation mode $u_{\mathrm{rel}}|_T = x_T$, $u_{\mathrm{rel}}|_H = -x_H$, which satisfies $Q(u_{\mathrm{rel}}) = 0$, $u_{\mathrm{rel}}(s_i) = u_{\mathrm{rel}}'(s_i) = 0$ ($i = 1, 2$), and simultaneously opens both transverse crossings when $T$ is over $H$ at $P_R$ ($\Delta_R(u_{\mathrm{rel}}) = +2x_R > 0$, $\Delta_L(u_{\mathrm{rel}}) = -2x_R < 0$). Then for **every** odd $w \in H^2_{\mathrm{odd}}(\mathbb{R}/L\mathbb{Z})$ with $w(s_1) = w(s_2) = 0$,
    $$
    \langle w, u_{\mathrm{rel}} \rangle_Q = 4 k_0\, w_T'(\ell_T).
    $$
-   In particular, for the alternating $4_1$ clasp with $T$ over $H$ at $P_R$ (where Strand 1 passes under Strand 2 at $-y_* < 0$ and over Strand 2 at $+y_* > 0$, forcing $w_T'(\ell_T) > 0$), the first variation of $Q$ in the simultaneous opening direction $u_{\mathrm{rel}}$ is strictly positive ($+8 k_0 w_T'(\ell_T) > 0$), generating strictly compressive contact forces at $P_R$ and $P_L$.
+   Consequently, if an admissible profile satisfies $w_T'(\ell_T)>0$, then $\frac{d}{dt}\big|_{t=0}Q(w+t\,u_{\mathrm{rel}})=8k_0w_T'(\ell_T)>0$.
+
+   *Heuristic interpretation.* Suppose there were a limiting odd outer profile of alternating clasp equilibria with $T$ over $H$ at $P_R$, and suppose this profile had $w_T'(\ell_T)>0$. The identity would then suggest that opening the transverse crossings costs energy, consistently with compressive contact forces at $P_R$ and $P_L$. This package establishes neither such an equilibrium, nor a limiting profile $w$ with $w_T'(\ell_T)>0$, nor contact multipliers. Thus the identity alone does not prove that the contact forces are compressive. The hypotheses are symmetric under $w\mapsto -w$, which reverses the sign of the pairing (Check 51).
+
+   This identity follows from the earlier coupling identity of #12070, equation (6.2): with $\chi=\tau_x$ on $T$ and $\chi=0$ on $H$, that equation states $\mathcal B(\omega,\chi)=k_0\,c(\omega)$ for slopes $\omega$ integrating to zero over each arc, where $c(\omega)=\omega(s_1)+\omega(s_2)$. The slope of $u_{\mathrm{rel}}$ is $2\chi-\tau_x$, and $\tau_x$ pairs to zero with such slopes. For odd $w$ as above, the corresponding sum of slopes is $2w_T'(\ell_T)$.
 
 **Proof.**
 1. For sufficiently small $\eta_0$, outside small balls around $P_0, P_L, P_R$ the $xy$-projection of $\gamma$ is embedded, with exactly one transverse crossing in each of the $P_L, P_R$ balls, while inside $B_\rho(P_0)$ both strands have tangents close to $(0, \pm 1, 0)$ and hence are $C^1$-graphs over the $y$-axis (a 2-strand braid $\sigma_1^{k}$; $k$ is even because Join 1 connects bottom-right to top-right and Join 2 connects top-left to bottom-left).
@@ -254,6 +381,22 @@ Finally, if $\gamma_j \to \gamma_{TH}^*$ strongly in $H^2$ were local minimizers
 
 ---
 
-## 7. Summary of Remaining Open Frontier
+## 7. Scope and Remaining Questions in This Package
 
-Theorems 1–5 completely resolve the continuum **linearized** stability structure of $\Gamma$ in all directions (unclamped vertical and full in-plane with sliding clasp), prove the topological forced crossing signs and the clasp-induced compressive force mechanism, and prove that any local minimality neighborhoods must shrink to zero. Resolving Miura's Conjecture 6.1 completely now reduces to the **nonlinear multiscale free-boundary clasp problem at scale $O(r_j)$ around $P_0$**: constructing (or ruling out) an exact $4_1$ elastic clasp equilibrium at $P_0$ matched to the $O(r_j^{1/2})$ outer odd elastica profile and establishing (or refuting) nonlinear $H^2$-local minimality in a shrinking neighborhood of radius $\rho_j = O(r_j^{1/2})$.
+Theorems 1–5 classify the stated vertical and in-plane quadratic forms under their respective closure and contact conditions, prove the topological necessary crossing signs, give the vertical pairing identity of Theorem 4(2), and show that any local minimality neighborhoods must shrink to zero. This package itself does not construct a nonlinear finite-thickness clasp. The existence of local minimizers for every sufficiently small thickness was established earlier in the accepted submission #12070; the nonlinear questions left open by that submission include an explicit range of thicknesses, uniqueness of the local minimizer, and the exact contact set.
+
+## 8. Comparison with #12070
+
+| Result here | Relation to #12070 |
+| --- | --- |
+| Theorem 1 | The curve, constant forces and first variation are described in Miura, Section 3, in the analysis of Zhang and Cui, and in #12070, Section 1 and Lemma 3.2. This package gives its own rational-interval enclosures and records the virial identity; no priority is claimed for the underlying geometry. |
+| Theorem 2, with all contact ties | Overlaps #12070, Proposition 7.1, which proves coercivity of the vertical form with free slopes at $P_0$. This package gives an alternative proof by reduction to the clamped problem and the explicit Schur complement $K_{\mathrm{slope}}$. |
+| Theorem 3(2) | The corrected in-plane form and its coercivity, with free slopes and sliding at $P_0$, appear earlier in #12070, Lemma 4.1, Section 5 and Proposition 7.2. This package gives an alternative proof: the even sector reduces to the fixed-$P_0$ problem, and the constrained odd sector reduces to the scalar $K_{\mathrm{odd}}$. |
+| Theorem 4(2) | A reformulation, for odd profiles, of the tilt–crossing coupling in #12070, equation (6.2). |
+
+Relative to #12070, this package adds the following:
+
+- **Indices when a vertical contact condition is removed (Theorem 2).** The even vertical form has negative index 1 and kernel $\operatorname{span}\{1,y\}$ without the crossing tie, and the odd vertical form has negative index exactly 1 without the $P_0$ height tie but with the crossing tie, shown by an explicit witness.
+- **Fixed-$P_0$ classification of the uncorrected in-plane form (Theorem 3(1)).** On $\mathcal V_0$, where both arcs are separately closed, $Q_{\mathrm{plane}}$ itself is positive semidefinite with kernel $\operatorname{span}\{1\}$.
+- **Necessary crossing topology for every nearby knot (Theorem 4(1)).** Every $C^1$-close embedded figure-eight knot has opposite crossing signs at $P_L$ and $P_R$ and both crossing signs near $P_0$. Lemma 4.2 of #12070 proves the other direction, that curves in its chosen class are figure-eight knots.
+- **Explicit no-uniform-neighborhood obstruction (Theorem 5).** An explicit witness produces lower-energy thick figure-eight knots in every fixed $H^2$ neighborhood of $\gamma_{TH}^*$, so every sequence of local minimizers converging to it has local minimality radii tending to zero. The construction in #12070 gives local minimizers within distance $Cr^{1/2}$; it does not state this obstruction for arbitrary sequences of local minimizers.

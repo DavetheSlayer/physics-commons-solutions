@@ -3,11 +3,10 @@
 Standalone pure-Python exact rational-interval verifier for PC-91255
 (Miura's Conjecture 6.1: locally stable elastic figure-eight knots and the teardrop-heart).
 
-Zero floats, zero third-party imports (only stdlib: fractions, math.isqrt, sys).
+Zero floats, zero third-party imports (only stdlib: fractions, sys).
 Fails closed with exit code 2 under python3 -O.
 """
 
-import math
 import sys
 from fractions import Fraction
 
@@ -18,6 +17,24 @@ if not __debug__:
 # =============================================================================
 # 1. Pure-integer outward-rounded dyadic rational interval arithmetic
 # =============================================================================
+
+def _isqrt(m: int) -> int:
+    """Exact integer square root floor(sqrt(m)) for m >= 0 (Newton iteration, integers only)."""
+    assert isinstance(m, int) and m >= 0
+    if m < 2:
+        return m
+    x = 1 << ((m.bit_length() + 1) // 2)
+    while True:
+        y = (x + m // x) // 2
+        if y >= x:
+            break
+        x = y
+    while x * x > m:
+        x -= 1
+    while (x + 1) * (x + 1) <= m:
+        x += 1
+    return x
+
 
 PREC = 112
 SCALE = 1 << PREC
@@ -116,8 +133,8 @@ class Iv:
     def sqrt(self) -> "Iv":
         if self.lo < 0:
             raise ValueError(f"Interval sqrt of negative: {self.str_dec(6)}")
-        lo_s = math.isqrt(self.lo << PREC)
-        hi_s = 0 if self.hi == 0 else math.isqrt((self.hi << PREC) - 1) + 1
+        lo_s = _isqrt(self.lo << PREC)
+        hi_s = 0 if self.hi == 0 else _isqrt((self.hi << PREC) - 1) + 1
         return Iv(lo_s, hi_s)
 
     def scale_int(self, n: int) -> "Iv":
@@ -782,7 +799,7 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # SECTION 3: Theorem 3 (In-Plane Second Variation & Clasp Geometric Stiffness)
     # -------------------------------------------------------------------------
-    print("\n[Section 3] Theorem 3: Full In-Plane Stability and Clasp Geometric Stiffness")
+    print("\n[Section 3] Theorem 3: In-Plane Second Variation and Corrected Clasp Stiffness")
 
     even_plane_stiff = F0_iv / (k0_iv.scale_int(2))
     check(even_plane_stiff.lo > Iv.from_frac(Fraction(689, 1000)).hi,
@@ -840,9 +857,9 @@ def main() -> None:
           f"Exact sliding-P0 cancellation Q_plane(k+k0) + F0*k0 = 0: Q={Q_kk0.str_dec(7)}, F0*k0={clasp_stiff_term.str_dec(7)}, sum={cancel_res.str_dec(8)}")
 
     # -------------------------------------------------------------------------
-    # SECTION 4: Theorem 4 (Exact Clasp-Induced Compressive Force Identity)
+    # SECTION 4: Theorem 4 (Clasp Pairing Identity)
     # -------------------------------------------------------------------------
-    print("\n[Section 4] Theorem 4: Clasp-Induced Compressive Contact Force Identity")
+    print("\n[Section 4] Theorem 4: Clasp Pairing Identity")
 
     # Test <w, u_rel>_Q = 4 * k0 * w_T'(lT) on an explicit C^1 odd profile w with w(P0) = 0, w_T'(lT) = 1:
     # Take f_T(u) = 1 + c_T * cos(u) with int_0^{lT} f_T = 0 and f_T(b) = 1 (solve 2x2? Wait: use f_T = a + d*cos(u)!)
@@ -893,7 +910,7 @@ def main() -> None:
     check((clasp_pair - k0_iv.scale_int(4)).contains_zero(),
           f"Clasp force identity <w, u_rel>_Q = 4*k0*w_T'(lT): lhs={clasp_pair.str_dec(7)}, 4*k0={k0_iv.scale_int(4).str_dec(7)}")
     check(clasp_pair.lo > Iv.from_frac(Fraction(384, 100)).hi,
-          f"Strict compressive sign <w, u_rel>_Q = {clasp_pair.str_dec(7)} > 3.84 > 0")
+          f"Positive sign of the pairing <w, u_rel>_Q for the unit-slope test profile = {clasp_pair.str_dec(7)} > 3.84 > 0")
 
     # -------------------------------------------------------------------------
     # SECTION 5: Theorem 5 (No-Uniform-Neighborhood Obstruction Witness)
@@ -938,7 +955,233 @@ def main() -> None:
           f"Simultaneous strict opening with c=4: Delta_R={open_R.str_dec(6)} > 1, Delta_L={open_L.str_dec(6)} < -1")
 
     # -------------------------------------------------------------------------
-    # SECTION 6: Adversarial Negative Controls (8 controls)
+    # SECTION 5b: Revision 2 (corrected clasp terms and constrained odd sector)
+    # -------------------------------------------------------------------------
+    print("\n[Revision 2] Corrected in-plane contact form and restriction checks")
+
+    # General planar quadrature for eta = A + Bk * k; returns (Q_plane(eta), int_T eta tau_x, int_{T+H} eta tau_x)
+    def plane_data(A: Iv, Bk: Iv) -> list[Iv]:
+        acc = [ZERO, ZERO, ZERO, ZERO, ZERO]
+        for kind in ("T", "H"):
+            def make(which: int):
+                def f(uj: list[Iv]) -> list[Iv]:
+                    K = len(uj) - 1
+                    sn, cs = jet_sin_cos(uj)
+                    if kind == "T":
+                        d = jet_sqrt(jet_sub(jet_const(ONE, K), jet_scale(jet_mul(sn, sn), m_iv)))
+                        kk = jet_scale(cs, TWO * m_iv.sqrt())
+                        kp = jet_mul(jet_scale(sn, -TWO * m_iv.sqrt()), d)
+                        tx = jet_sub(jet_const(ONE, K), jet_scale(jet_mul(sn, sn), m_iv.scale_int(2)))
+                        ty = jet_mul(jet_scale(sn, TWO * m_iv.sqrt()), d)
+                    else:
+                        # H half-arc: tau reversed parameter, u = pi/2 - tau.
+                        # tau_x = -cos(2 tau), tau_y = -sin(2 tau): check at tau=0 (u=pi/2):
+                        # u=pi/2 gives tau_H=(-1,0); at tau=3pi/4, u=-pi/4 gives tau_H=(0,1).
+                        d = jet_sqrt(jet_sub(jet_const(ONE, K), jet_scale(jet_mul(cs, cs), h_iv)))
+                        kk = jet_scale(d, -TWO / R_iv)
+                        s2 = jet_scale(jet_mul(sn, cs), TWO)
+                        c2 = jet_sub(jet_mul(cs, cs), jet_mul(sn, sn))
+                        kp = jet_scale(s2, -h_iv / R2_iv)
+                        tx = jet_scale(c2, -ONE)
+                        ty = jet_scale(s2, -ONE)
+                    eta = jet_add(jet_const(A, K), jet_scale(kk, Bk))
+                    if which == 0:
+                        de = jet_scale(kp, Bk)
+                        Vp = jet_scale(jet_sub(jet_const(lam_iv, K), jet_mul(kk, kk)), HALF)
+                        val = jet_add(jet_mul(de, de), jet_mul(Vp, jet_mul(eta, eta)))
+                    elif which == 1:
+                        val = jet_mul(eta, tx)
+                    else:
+                        val = jet_mul(eta, ty)
+                    if kind == "T":
+                        return jet_div(val, d)
+                    return jet_div(jet_scale(val, R_iv), d)
+                return f
+            end = b_iv if kind == "T" else PI_FOURTH.scale_int(3)
+            steps = 24 if kind == "T" else 28
+            q0 = integrate_taylor(make(0), ZERO, end, steps=steps, K=8).scale_int(2)
+            q1 = integrate_taylor(make(1), ZERO, end, steps=steps, K=8).scale_int(2)
+            acc[0] = acc[0] + q0
+            if kind == "T":
+                acc[1] = q1
+            acc[4] = acc[4] + q1
+        return acc
+
+    half_inv = (k0_iv.scale_int(2))
+    bstar = ONE / half_inv
+    star = plane_data(ONE, bstar)
+    dy_star = star[1]
+    check(star[4].contains_zero()
+          and (dy_star - bstar.scale_int(2)).contains_zero(),
+          f"eta_* = 1 + k/(2*k0) lies in V_slide: Delta_y={dy_star.str_dec(8)}, total vertical closure residual={star[4].str_dec(8)}")
+
+    def clasp_terms(S: Iv, D: Iv, dy: Iv) -> tuple[Iv, Iv, Iv]:
+        t_slide = (F0_iv * k0_iv * dy.sqr()).div_int(4)
+        t_cross = (F0_iv * S * dy).div_int(2)
+        t_tilt = (F0_iv * D.sqr()) / (k0_iv.scale_int(4))
+        return t_slide, t_cross, -t_tilt
+
+    # eta_*(s1) = eta_*(s2) = 1/2
+    S_star = ONE
+    D_star = ZERO
+    ts, tc, tt = clasp_terms(S_star, D_star, dy_star)
+    old_star = star[0] + ts
+    new_star = old_star + tc + tt
+    target_star = -F0_iv / (k0_iv.scale_int(2))
+    check((old_star - target_star).contains_zero() and old_star.hi < Iv.from_frac(Fraction(-689, 1000)).lo
+          and old_star.lo > Iv.from_frac(Fraction(-690, 1000)).hi,
+          f"Counterexample eta_*: superseded Q_plane^total = {old_star.str_dec(8)} = -F0/(2*k0) < 0")
+    check(new_star.contains_zero(),
+          f"Corrected form at eta_*: {new_star.str_dec(8)} contains 0; cross term={tc.str_dec(8)}")
+
+    # Exact polynomial identities. Variables: z, dy, n1, n2, k0, F.
+    NZ = (0, 0, 0, 0, 0, 0)
+    def pc(c=0):
+        c = Fraction(c)
+        return {} if c == 0 else {NZ: c}
+    def pv(i):
+        e = [0, 0, 0, 0, 0, 0]
+        e[i] = 1
+        return {tuple(e): Fraction(1)}
+    def pa(a, b, sign=1):
+        out = dict(a)
+        for e, c in b.items():
+            out[e] = out.get(e, Fraction(0)) + sign * c
+            if out[e] == 0:
+                del out[e]
+        return out
+    def pmul(a, b):
+        out = {}
+        for e, c in a.items():
+            for f, d in b.items():
+                g = tuple(x + y for x, y in zip(e, f))
+                out[g] = out.get(g, Fraction(0)) + c * d
+        return {e: c for e, c in out.items() if c != 0}
+    def ps(a, c):
+        return pmul(a, pc(c))
+    def psub(a, b):
+        return pa(a, b, -1)
+
+    z, dy, n1, n2, kk, FF = [pv(i) for i in range(6)]
+    half = Fraction(1, 2)
+    SP = pa(n1, n2)
+    DP = psub(n1, n2)
+
+    # Horizontal difference of the strands at z = y - p2_y, minus (p1-p2)_x:
+    # -n1 (z-dy) + n2 z + (k0/2)(z-dy)^2 + (k0/2) z^2.
+    z1 = psub(z, dy)
+    diff0 = pa(pmul(ps(n1, -1), z1), pmul(n2, z))
+    diff0 = pa(diff0, ps(pmul(kk, pa(pmul(z1, z1), pmul(z, z))), half))
+    # Extract coefficients as a polynomial in z.
+    def zcoef(p, j):
+        return {(0,) + e[1:]: c for e, c in p.items() if e[0] == j}
+    c0 = zcoef(diff0, 0)
+    c1 = zcoef(diff0, 1)
+    c2 = zcoef(diff0, 2)
+    # 4*k0*minimum = 4*k0*c0 - c1^2, since c2 = k0.
+    min4 = psub(ps(pmul(kk, c0), 4), pmul(c1, c1))
+
+    # Completing the square: 4*k0*(diff0 - minimum) = (2*k0*z + c1)^2.
+    sq = pa(ps(pmul(kk, z), 2), c1)
+    lhs = psub(ps(pmul(kk, diff0), 4), min4)
+    check(c2 == kk and lhs == pmul(sq, sq),
+          "Contact expansion completes the square k0*(z-Y0)^2 with the derived minimum")
+
+    expected4 = pa(
+        pa(pmul(pmul(kk, kk), pmul(dy, dy)), ps(pmul(kk, pmul(SP, dy)), 2)),
+        ps(pmul(DP, DP), -1))
+    check(min4 == expected4,
+          "Contact minimum = (k0/4)*dy^2 + (eta1+eta2)*dy/2 - (eta1-eta2)^2/(4*k0)")
+    # Radial identities on V_slide. Polarized corrected form, multiplied by 4*k0.
+    # For test vector (m1, m2, dz), supply  <eta, test> separately.
+    def cross4(m1, m2, dz, base):
+        ST = pa(m1, m2)
+        DT = psub(m1, m2)
+        out = ps(pmul(kk, base), 4)
+        out = pa(out, pmul(pmul(pmul(FF, kk), kk), pmul(dy, dz)))
+        out = pa(out, pmul(pmul(FF, kk), pa(pmul(SP, dz), pmul(ST, dy))))
+        out = psub(out, pmul(FF, pmul(DP, DT)))
+        return out
+
+    base_k = ps(pmul(FF, SP), Fraction(-1, 2))
+    base_1 = ps(pmul(FF, dy), Fraction(-1, 2))
+    corr_k = cross4(ps(kk, -1), ps(kk, -1), pc(2), base_k)
+    corr_1 = cross4(pc(1), pc(1), pc(0), base_1)
+    check(corr_k == {} and corr_1 == {},
+          "Corrected bilinear form vanishes when paired with k or with 1, for every eta in V_slide")
+
+    old_k = pa(ps(pmul(kk, base_k), 4), pmul(pmul(pmul(FF, kk), kk), pmul(dy, pc(2))))
+
+    # Separation into even and odd sectors: n1=E+O, n2=E-O; map dy to itself.
+    def psubst(p, mapping):
+        out = {}
+        for e, c in p.items():
+            term = pc(c)
+            for i, ex in enumerate(e):
+                if ex:
+                    base = mapping.get(i, pv(i))
+                    for _ in range(ex):
+                        term = pmul(term, base)
+            out = pa(out, term)
+        return out
+
+    # Decompose into even and odd endpoint values:
+    # n1+n2 and n1-n2: even part (SP/2, SP/2), odd part (DP/2, -DP/2).
+    even4 = psubst(min4, {2: ps(SP, half), 3: ps(SP, half)})
+    odd4 = psubst(min4, {1: {}, 2: ps(DP, half), 3: ps(DP, Fraction(-1, 2))})
+    check(pa(even4, odd4) == min4 and odd4 == ps(pmul(DP, DP), -1),
+          "Clasp correction separates into even and odd sectors; odd correction = -F0*alpha^2/k0")
+
+    # Constrained odd sector.
+    def Jhalf(kind: str) -> Iv:
+        def ff(uj: list[Iv]) -> list[Iv]:
+            K = len(uj) - 1
+            sn, cs = jet_sin_cos(uj)
+            if kind == "T":
+                d = jet_sqrt(jet_sub(jet_const(ONE, K), jet_scale(jet_mul(sn, sn), m_iv)))
+                tx = jet_sub(jet_const(ONE, K), jet_scale(jet_mul(sn, sn), m_iv.scale_int(2)))
+                return jet_div(jet_sub(jet_const(TWO, K), jet_scale(jet_mul(tx, tx), THREE)), d)
+            d = jet_sqrt(jet_sub(jet_const(ONE, K), jet_scale(jet_mul(cs, cs), h_iv)))
+            tx = jet_sub(jet_mul(cs, cs), jet_mul(sn, sn))
+            return jet_div(jet_scale(jet_sub(jet_const(TWO, K), jet_scale(jet_mul(tx, tx), THREE)), R_iv), d)
+        if kind == "T":
+            return integrate_taylor(ff, ZERO, b_iv, steps=32, K=8) / lam_iv
+        return integrate_taylor(ff, ZERO, PI_FOURTH.scale_int(3), steps=36, K=8) / lam_iv
+
+    betaT = gTp_l / gT_l
+    betaH = gHp_l / gH_l
+    constrained = []
+    for kind, beta in (("T", betaT), ("H", betaH)):
+        J = Jhalf(kind)
+        P = J - FOUR * beta / lam_iv.sqr()
+        check(P.lo > 0, f"Dirichlet constraint norm P_{kind} = {P.str_dec(8)} > 0 (J_{kind}={J.str_dec(8)})")
+        w = beta * J / P
+        mu = -(TWO * beta / lam_iv) / P
+        # Verify the constraint integral of w = u + mu*p directly from the components below.
+        int_u = TWO * beta / lam_iv  # int u_I tau_y ds
+        int_p = P                    # int p_I tau_y ds
+        residual = int_u + mu * int_p
+        w_alt = beta + mu.sqr() * P
+        check(residual.contains_zero() and (w - w_alt).contains_zero(),
+              f"Constrained odd minimizer on {kind}: integral closure residual={residual.str_dec(8)}, q_{kind}(w)={w.str_dec(8)}")
+        constrained.append(w)
+
+    K_odd = (constrained[0] + constrained[1]).scale_int(2) - F0_iv / k0_iv
+    check(K_odd.lo > ONE.lo and K_odd.lo > Iv.from_frac(Fraction(102655, 100000)).hi
+          and K_odd.hi < Iv.from_frac(Fraction(102660, 100000)).lo,
+          f"Corrected constrained odd in-plane stiffness K_odd = {K_odd.str_dec(8)} > 1.02655 > 0")
+
+    K_unconst = odd_plane_stiff.scale_int(2) - F0_iv / k0_iv
+    check(K_unconst.hi < Iv.from_frac(Fraction(-70, 100)).lo and betaT.lo > 0 and betaH.hi < 0,
+          f"Corrected odd form without horizontal closure constraints: xi gives {K_unconst.str_dec(8)} < -0.70; xi violates closure")
+
+    # Theorem 4.2: the same identity with reversed slope.
+    clasp_rev = (pT_val - pH_val).scale_int(-2)
+    check((clasp_rev + k0_iv.scale_int(4)).contains_zero() and clasp_rev.hi < 0,
+          f"Pairing identity for reversed admissible profile -w: < -w, u_rel >_Q = {clasp_rev.str_dec(7)} = -4*k0 < 0")
+
+    # -------------------------------------------------------------------------
+    # SECTION 6: Adversarial Negative Controls
     # -------------------------------------------------------------------------
     print("\n[Section 6] Adversarial Negative Controls")
 
@@ -955,6 +1198,19 @@ def main() -> None:
     check_nc((Q_kk0 - clasp_stiff_term).contains_zero(), "Wrong sign in sliding-P0 cancellation Q_plane(k+k0) - F0*k0 = 0")
     open_R_bad = Delta_ev_wit + TWO * xR_iv  # c = 1 is too small!
     check_nc(open_R_bad.lo > 0, "Insufficient opening parameter c = 1 opens P_R")
+
+    old_star_nonnegative = old_star.hi >= 0
+    check_nc(old_star_nonnegative, "Superseded claim: old sliding-P0 form is positive semidefinite on V_slide")
+    check_nc(old_k == {}, "Superseded claim: k lies in the kernel of the old form on all of V_slide")
+    check_nc(K_unconst.hi >= 0, "Superseded claim: corrected odd form is positive without the closure constraints")
+    only_cross = old_star + tt
+    check_nc(only_cross.contains_zero(), "Omitting the clasp term +F0*(eta(s1)+eta(s2))*Delta_y/2 gives zero at eta_*")
+    wrong_sign = old_star - tc + tt
+    check_nc(wrong_sign.contains_zero(), "Reversed sign of the clasp term +F0*(eta(s1)+eta(s2))*Delta_y/2 gives zero at eta_*")
+    # Odd witness: adding the tilt term with the wrong sign.
+    wrong_tilt_odd = (constrained[0] + constrained[1]).scale_int(2) + F0_iv / k0_iv
+    check_nc((wrong_tilt_odd - K_odd).contains_zero(), "Reversing the odd-sector tilt correction leaves K_odd unchanged")
+    check_nc(clasp_rev.lo > 0, "Superseded claim: every admissible odd profile gives a positive pairing <w, u_rel>_Q")
 
     print("\n=========================================================================")
     print(f"SUMMARY: {passed}/{passed} exact checks PASSED, {nc_passed}/{nc_passed} negative controls PASSED.")

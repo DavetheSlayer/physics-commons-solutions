@@ -22,3 +22,12 @@
    - Proved the exact clasp-force pairing $\langle w, u_{\mathrm{rel}} \rangle_Q = 4 k_0 w_T'(\ell_T) > 0$ explaining why the alternating $4_1$ clasp generates strictly compressive forces at $P_L, P_R$.
    - Combined $f_{H,\mathrm{even}}(\tau) = \sin(4\tau/3)$ with $4 u_{\mathrm{rel}}$ to prove the exact no-uniform-neighborhood theorem ($\rho_j \to 0$).
 6. **Exact verification:** Built standalone pure-Python 112-bit dyadic rational-interval verifier `verify_certificate.py` (zero floats, zero third-party imports). Verified `39/39` exact checks and `8/8` adversarial negative controls (`exit 0` under `python3 -I -B`, fail-closed `exit 2` under `python3 -I -B -O`).
+
+## 2026-12-28 — Revision 2
+
+Addressed the maintainer review in issue #12172.
+
+1. **Theorem 3(2), fixed.** Confirmed the counterexample $\eta_*=1+k/(2k_0)$ to the previous sliding form outside its rotation gauge. Derived the full second-order contact expansion (Lemma 3.1) and added the terms $+\frac{F_0}{2}(\eta(s_1)+\eta(s_2))\Delta y-\frac{F_0}{4k_0}(\eta(s_1)-\eta(s_2))^2$. Reproved the theorem on all of $\mathcal V_{\mathrm{slide}}$: even sector by reduction to $\mathcal V_0$, odd sector by a constrained Schur complement with $K_{\mathrm{odd}}\in[1.02655062,1.02659029]$. Also corrected the odd in-plane continuity notation at Join 1.
+2. **Theorem 4(2), weakened.** Retained the pairing identity and relabelled the compressive-force conclusion as a heuristic interpretation.
+3. **Attribution, fixed.** Credited the earlier accepted submission #12070 and added Section 8 of proof.md listing overlaps and complementary additions. Updated the statements about the open nonlinear problem.
+4. Replaced the verifier's use of `math.isqrt` by an integer Newton implementation. The verifier now passes 53/53 exact checks and 15/15 negative controls. Historical entries above describe the original submission.

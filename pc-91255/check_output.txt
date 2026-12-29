@@ -33,7 +33,7 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [PASS 27] Odd P0-separation witness z(s1) = -z(s2) = [1.539986, 1.542679] != 0 (exact C^1 + crossing tie)
   [PASS 28] Odd unclamped P0-separation negative witness Q(f_*) = [-3.627802, -3.603063] < -1 < 0 (proves index = 1)
 
-[Section 3] Theorem 3: Full In-Plane Stability and Clasp Geometric Stiffness
+[Section 3] Theorem 3: In-Plane Second Variation and Corrected Clasp Stiffness
   [PASS 29] Even in-plane boundary stiffness F0/(2*k0) = [0.68912438, 0.68912443] > 0.689 > 0
   [PASS 30] Odd in-plane g_T > 0 on (0, lT]: min=[0.067734, 0.137364], g_T(lT)=[3.6977092, 3.6977152]
   [PASS 31] Odd in-plane g_H > 0 on (0, lH]: min=[0.261746, 0.569111], g_H(lH)=[3.9950831, 3.9951077]
@@ -42,13 +42,29 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [PASS 34] Odd in-plane boundary stiffness gT'/gT + gH'/gH = [0.33834163, 0.33834777] > 0.338 > 0
   [PASS 35] Exact sliding-P0 cancellation Q_plane(k+k0) + F0*k0 = 0: Q=[-1.2745165, -1.2745052], F0*k0=[1.2745108, 1.2745110], sum=[-0.00000557, 0.00000566]
 
-[Section 4] Theorem 4: Clasp-Induced Compressive Contact Force Identity
+[Section 4] Theorem 4: Clasp Pairing Identity
   [PASS 36] Clasp force identity <w, u_rel>_Q = 4*k0*w_T'(lT): lhs=[3.8465038, 3.8465355], 4*k0=[3.8465196, 3.8465198]
-  [PASS 37] Strict compressive sign <w, u_rel>_Q = [3.8465038, 3.8465355] > 3.84 > 0
+  [PASS 37] Positive sign of the pairing <w, u_rel>_Q for the unit-slope test profile = [3.8465038, 3.8465355] > 3.84 > 0
 
 [Section 5] Theorem 5: Explicit No-Uniform-Neighborhood Competitor Witness
   [PASS 38] Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = [-3.8913275, -3.8913222] < -3.89 < 0
   [PASS 39] Simultaneous strict opening with c=4: Delta_R=[1.039244, 1.040828] > 1, Delta_L=[-6.828694, -6.827111] < -1
+
+[Revision 2] Corrected in-plane contact form and restriction checks
+  [PASS 40] eta_* = 1 + k/(2*k0) lies in V_slide: Delta_y=[1.03989987, 1.03990233], total vertical closure residual=[-0.00000420, 0.00000398]
+  [PASS 41] Counterexample eta_*: superseded Q_plane^total = [-0.68912905, -0.68911964] = -F0/(2*k0) < 0
+  [PASS 42] Corrected form at eta_*: [-0.00000547, 0.00000560] contains 0; cross term=[0.68912358, 0.68912524]
+  [PASS 43] Contact expansion completes the square k0*(z-Y0)^2 with the derived minimum
+  [PASS 44] Contact minimum = (k0/4)*dy^2 + (eta1+eta2)*dy/2 - (eta1-eta2)^2/(4*k0)
+  [PASS 45] Corrected bilinear form vanishes when paired with k or with 1, for every eta in V_slide
+  [PASS 46] Clasp correction separates into even and odd sectors; odd correction = -F0*alpha^2/k0
+  [PASS 47] Dirichlet constraint norm P_T = [1.83002731, 1.83004068] > 0 (J_T=[4.44460116, 4.44460561])
+  [PASS 48] Constrained odd minimizer on T: integral closure residual=[-0.00001291, 0.00001291], q_T(w)=[1.35751106, 1.35752685]
+  [PASS 49] Dirichlet constraint norm P_H = [3.47573987, 3.47576093] > 0 (J_H=[2.44384008, 2.44384107])
+  [PASS 50] Constrained odd minimizer on H: integral closure residual=[-0.00001215, 0.00001215], q_H(w)=[-0.15511133, -0.15510732]
+  [PASS 51] Corrected constrained odd in-plane stiffness K_odd = [1.02655062, 1.02659029] > 1.02655 > 0
+  [PASS 52] Corrected odd form without horizontal closure constraints: xi gives [-0.70156558, -0.70155322] < -0.70; xi violates closure
+  [PASS 53] Pairing identity for reversed admissible profile -w: < -w, u_rel >_Q = [-3.8465355, -3.8465038] = -4*k0 < 0
 
 [Section 6] Adversarial Negative Controls
   [NC-PASS 01] Rejected: Excessive margin S_T + S_H < -2.20
@@ -59,8 +75,15 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [NC-PASS 06] Rejected: Wrong sign in clasp force identity <w, u_rel>_Q = -4*k0
   [NC-PASS 07] Rejected: Wrong sign in sliding-P0 cancellation Q_plane(k+k0) - F0*k0 = 0
   [NC-PASS 08] Rejected: Insufficient opening parameter c = 1 opens P_R
+  [NC-PASS 09] Rejected: Superseded claim: old sliding-P0 form is positive semidefinite on V_slide
+  [NC-PASS 10] Rejected: Superseded claim: k lies in the kernel of the old form on all of V_slide
+  [NC-PASS 11] Rejected: Superseded claim: corrected odd form is positive without the closure constraints
+  [NC-PASS 12] Rejected: Omitting the clasp term +F0*(eta(s1)+eta(s2))*Delta_y/2 gives zero at eta_*
+  [NC-PASS 13] Rejected: Reversed sign of the clasp term +F0*(eta(s1)+eta(s2))*Delta_y/2 gives zero at eta_*
+  [NC-PASS 14] Rejected: Reversing the odd-sector tilt correction leaves K_odd unchanged
+  [NC-PASS 15] Rejected: Superseded claim: every admissible odd profile gives a positive pairing <w, u_rel>_Q
 
 =========================================================================
-SUMMARY: 39/39 exact checks PASSED, 8/8 negative controls PASSED.
+SUMMARY: 53/53 exact checks PASSED, 15/15 negative controls PASSED.
 Zero floats used. All enclosures verified by pure-integer dyadic interval arithmetic.
 =========================================================================
