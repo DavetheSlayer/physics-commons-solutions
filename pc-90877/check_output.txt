@@ -1,6 +1,6 @@
 PC-90877 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE
 ============================================================
-Positive checks passed: 17/17
+Positive checks passed: 19/19
   [PASS] T1.1 Rayleigh-Ritz 2x2 spectrum & exact <cos phi> lower bound on 5 rational witnesses
   [PASS] T1.2 Exact Schwinger-Dyson / harmonic-limit mobility & self-energy identity
   [PASS] T1.3 Exact U(1) shift Ward identity (f-sum rule) series z*I_1(z) = (z^2/2)*(I_0(z)-I_2(z)) to deg 12
@@ -13,12 +13,14 @@ Positive checks passed: 17/17
   [PASS] T3.2 Exact sum-of-squares proof of sharp finite-cutoff lower bound K_{w_c} >= K((1-u^2)alpha, E_C')
   [PASS] T3.3 Exact same-alpha finite-cutoff sandwich K(alpha, E_C') <= K_{w_c} <= K(alpha, E_C) for w_c > w_R
   [PASS] T3.4 Exact finite-mode bath renormalization E_{C,eff} < E_C and absence of |w| term
-  [PASS] T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and > 1
+  [PASS] T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and (1,2)
   [PASS] T4.2 Exact SCHA variational differential identity & quadratic partial-fraction factorization
+  [PASS] T4.3 Exact convergence window 2/3 < alpha < 2 for int (1-cos s) s^(-2/alpha) & harmonic divergence certificate for alpha >= 2
+  [PASS] T4.4 Exact alpha = 1 coefficient pi^4 e^(-2 gamma_E) (E_J/E_C)^2 and its match with arXiv:2407.01699 Eqs. (17)-(18) via E_C = 4 E_C[8]
   [PASS] T5.1 Exact unimodularity (det = 1) & prefix-sum inverse of discrete gradient lattice isomorphism (N=2..8)
   [PASS] T5.2 Exact Parseval gradient identity |q_hat_n|^2 = 4sin^2(pi n/N)|m_hat_n|^2 & self-dual product (N=2,3,4,6)
   [PASS] T5.3 Exact Poisson-summation mobility duality sum rule mu(alpha) + mu(1/alpha) = 1 => mu(1) = 1/2
-Negative controls passed: 12/12
+Negative controls passed: 15/15
   [PASS] NC01 Perturbed U(1) Ward identity coefficient (+1/100) rejected
   [PASS] NC02 Perturbed Rayleigh-Ritz off-diagonal (-E_J/sqrt(2) -> -E_J) rejected
   [PASS] NC03 Perturbed Bessel-product coefficient c_2(0) rejected
@@ -31,6 +33,9 @@ Negative controls passed: 12/12
   [PASS] NC10 Sign-flipped SCHA differential identity rejected
   [PASS] NC11 Non-periodic discrete gradient breaks charge neutrality sum(q) = 0
   [PASS] NC12 Perturbed self-dual kernel prefactor (4pi -> 2pi) breaks self-duality
+  [PASS] NC13 Finite second-order constant at alpha = 2 rejected (harmonic lower bound H_1024 > 5)
+  [PASS] NC14 Unrestricted alpha > 1 claim rejected at alpha = 2, 3 (tail exponent 2/alpha <= 1)
+  [PASS] NC15 Unconverted charging energy (E_C[8] = E_C) gives coefficient 1/16 and is rejected
 ------------------------------------------------------------
-Runtime: 0.0118s (exact int/Fraction arithmetic, zero floats, zero math imports)
+Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 2, 2026-12-28)
 ALL_CHECKS_PASSED

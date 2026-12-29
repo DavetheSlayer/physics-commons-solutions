@@ -4,10 +4,16 @@
 - **Main Task (P)** ($\alpha < 1 \Rightarrow \mu_- = 1$, $\alpha > 1 \Rightarrow \mu_+ = 0$ for all $E_J, E_C > 0$): **OPEN**
 - **Milestone 1** ($\exists \alpha_1 \in (1/2, 1)$ with $\mu_- = 1$ uniformly in $E_J/E_C$): **OPEN**
 - **Milestone 2** ($\exists \alpha_2 \in (1, 2)$ with $\mu_+ = 0$ uniformly in $E_J/E_C$): **OPEN**
-- **Beyond (a)** (critical line at $\alpha = 1$): **OPEN** (weak-coupling slope $\pi^4 e^{-2\gamma_E}$ and self-dual discrete chain value $\mu = 1/2$ established)
+- **Beyond (a)** (critical line at $\alpha = 1$): **OPEN** (second-order coefficient $\pi^4 e^{-2\gamma_E}\gamma^2$ of $\Sigma^{(2)}/K$ computed; the weak-coupling slope $\mu(1,\gamma) = 1 - \pi^4 e^{-2\gamma_E}\gamma^2 + O(\gamma^4)$ is **formal second-order perturbation theory, not proved**, and agrees with Paris et al. [8, Eqs. (17)-(18)] after converting $E_C = 4E_C^{[8]}$; self-dual discrete chain value $\mu = 1/2$ proved for the discrete Gaussian witness)
 - **Beyond (b)** (finite bath cutoff $\omega_c < \infty$): **PARTIALLY RESOLVED / REDUCED** (unconditional insulator persistence $\mathcal{I}(\infty) \subseteq \mathcal{I}(\omega_c)$ for all $\omega_c \in (0, \infty)$ and exact same-$\alpha$ sandwich for $\omega_c > \alpha E_C / \pi$; full unconditional resolution of (P) at finite $\omega_c$ remains **OPEN**)
 
-## Five Proved Partial-Progress Theorems (Unconditional on Exact PC-90877 Model)
+## Revision 2 (2026-12-28)
+Answering the maintainer review on issue #7988 (details in `REVISIONS.md`):
+1. Theorem 4(1), IR-relevant case: restricted to $1 < \alpha < 2$. For $\alpha \ge 2$ the zero-temperature second-order self-energy $\Sigma^{(2)}(\omega)$ is infinite (the integral of $(1-\cos s)s^{-2/\alpha}$ diverges at infinity), so no finite $c_\alpha$ exists; at finite $\beta$ the second-order coefficient is finite and grows without bound as $\beta \to \infty$.
+2. The expansion $\mu(1,\gamma) = 1 - \pi^4 e^{-2\gamma_E}\gamma^2 + O(\gamma^4)$ is now labelled formal second-order perturbation theory (no remainder bound uniform in $\beta$, $\omega$ is proved), and arXiv:2407.01699, Eqs. (17)-(18), is cited.
+
+## Five Partial-Progress Theorems on the Exact PC-90877 Model
+Theorems 1-3 and 5 and the rigorous parts of Theorem 4 are proved; the weak-coupling expansion of $\mu(1,\gamma)$ in Theorem 4(1) is a formal perturbative statement and is labelled as such.
 
 1. **Theorem 1 (Ward–Schwinger–Dyson Representation & Strict Positivity of $\langle \cos\varphi \rangle$):**
    - Exact $U(1)$ shift Ward identity ($f$-sum rule): $E_J \langle \cos\varphi(0) \rangle_\beta = \langle |j_0|^2 \rangle_\beta$.
@@ -26,8 +32,9 @@
    - Exact same-$\alpha$ sandwich for all $\omega_c > \alpha E_C/\pi$: $\mu_-^{(\infty)}(\alpha, \gamma) \le \mu_-^{(\omega_c)}(\alpha, E_J, E_C) \le \mu_+^{(\omega_c)}(\alpha, E_J, E_C) \le \mu_+^{(\infty)}(\alpha, (1-\kappa)\gamma)$.
    - Exact finite-mode bath renormalization $E_{C,\mathrm{eff}} < E_C$ (no $|\omega|$ term, $\mu \to \infty$ at $E_J=0$) and non-commutativity of $\omega \to 0$ and $\beta \to \infty$.
 
-4. **Theorem 4 (Exact Small-$E_J$ Criticality at $\alpha = 1$ & Bogoliubov–SCHA Structure):**
-   - Exact $O(E_J^2)$ IR trichotomy of $\Sigma^{(2)}(\omega)/K(\omega)$: $O(\omega^{\min(1, 2/\alpha - 2)}) \to 0$ for $\alpha < 1$, exact marginal limit $\pi^4 e^{-2\gamma_E}\gamma^2$ at $\alpha = 1$ (Beyond (a) weak-coupling slope), and $\sim c_\alpha \omega^{2/\alpha - 2} \to \infty$ for $\alpha > 1$.
+4. **Theorem 4 (Second-Order Small-$E_J$ Infrared Trichotomy, Formal Weak-Coupling Slope at $\alpha = 1$ & Bogoliubov–SCHA Structure):**
+   - Infrared trichotomy of the zero-temperature second-order coefficient $\Sigma^{(2)}(\omega)/K(\omega)$ (computed with the $E_J = 0$ measure at $\beta = \infty$; its identification with $\lim_{E_J\downarrow 0}E_J^{-2}\lim_{\beta\to\infty}\Sigma_\beta$ is not proved): $O(\omega^{\min(1, 2/\alpha - 2)}) \to 0$ for $\alpha < 1$; marginal limit $\pi^4 e^{-2\gamma_E}\gamma^2$ at $\alpha = 1$; $c_\alpha \omega^{2/\alpha - 2}(1+o(1)) \to \infty$ with finite $c_\alpha = \frac{2\pi}{\alpha}e^{-2\gamma_E/\alpha}\omega_R^{-2/\alpha}\frac{\pi}{2\Gamma(2/\alpha)\sin(\frac{\pi}{2}(\frac{2}{\alpha}-1))}$ for $1 < \alpha < 2$; and $\Sigma^{(2)}(\omega) = +\infty$ for $\alpha \ge 2$ (no finite $c_\alpha$; at finite $\beta$ the second-order coefficient grows without bound as $\beta \to \infty$).
+   - Formal second-order perturbation theory (not proved): $\mu(1,\gamma) = 1 - \pi^4 e^{-2\gamma_E}\gamma^2 + O(\gamma^4)$, the same coefficient as [8, Eqs. (17)-(18)] once $E_C = (2e)^2/(2C) = 4E_C^{[8]}$ is used.
    - Exact Gibbs–Bogoliubov / SCHA variational bound with closed-form $\sigma^2(m)$ and differential identity $I_{\mathrm{KL}}'(m) = -\frac{m}{2}(\sigma^2)'(m)$, explaining mathematically why Gaussian variational approximations yield a bent critical curve for $\alpha < 1$.
 
 5. **Theorem 5 (Exact Discrete-Gaussian Poisson-Summation Duality, Exact $\mu = 1/2$ at $\alpha = 1$, & Pinned-Chain Bound):**
@@ -37,8 +44,11 @@
 
 ## Verification Summary
 - Script: `verify_certificate.py` (exact Python `int` / `fractions.Fraction`, zero floats, zero `math` imports)
-- Positive checks: **17/17 passed**
-- Negative controls: **12/12 passed**
-- Runtime: **0.0118s**
-- `-O` guard: `python3 -O -I -B verify_certificate.py` exits with code **2**
+- Positive checks: **19/19 passed** (Revision 2 adds T4.3, the convergence window $2/3 < \alpha < 2$ with a harmonic divergence certificate for $\alpha \ge 2$, and T4.4, the $\alpha = 1$ coefficient and its conversion against [8]; T4.1 now tests only $\alpha < 2$)
+- Negative controls: **15/15 passed** (Revision 2 adds NC13-NC15)
+- Output is deterministic (wall-clock timing removed in Revision 2); a rerun is byte-identical to `check_output.txt`
+- `-O` guard: `python3 -O verify_certificate.py` exits with code **2**
 - Output recorded verbatim in `check_output.txt` (`ALL_CHECKS_PASSED`).
+
+## References added in Revision 2
+- [8] N. Paris, L. Giacomelli, R. Daviet, C. Ciuti, N. Dupuis, C. Mora, "Resilience of the quantum critical line in the Schmid transition", *Phys. Rev. B* **111**, 064509 (2025), arXiv:2407.01699, Eqs. (1), (17)-(18).

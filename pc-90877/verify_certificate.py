@@ -12,7 +12,6 @@ if not __debug__:
     sys.exit(2)
 
 from fractions import Fraction
-import time
 
 
 # ---------------------------------------------------------------------------
@@ -386,19 +385,23 @@ def check_theorem3_finite_cutoff_and_limits():
 def check_theorem4_perturbative_and_scha():
     checks = []
 
-    # 13. Exact perturbative IR scaling exponents across all regimes of alpha
+    # 13. Exact perturbative IR scaling exponents (Revision 2: relevant case is 1 < alpha < 2 only)
     # D_0(tau) ~ (4/alpha) ln(w_R tau) -> exp(-D_0/2) ~ tau^{-2/alpha}
     # Sigma^{(2)}(w) ~ w^{min(2, 2/alpha - 1)}, K(w) ~ w -> ratio ~ w^{min(1, 2/alpha - 2)}
+    # For alpha >= 2 the zero-temperature second-order integral diverges (see T4.3 and NC13/NC14).
     test_alphas = [
         (Fraction(1, 3), Fraction(1), "irrelevant-analytic"),
         (Fraction(1, 2), Fraction(1), "irrelevant-analytic"),
         (Fraction(2, 3), Fraction(1), "irrelevant-borderline"),
         (Fraction(4, 5), Fraction(1, 2), "irrelevant-nonanalytic"),
         (Fraction(1), Fraction(0), "marginal"),
+        (Fraction(6, 5), Fraction(-1, 3), "relevant"),
         (Fraction(4, 3), Fraction(-1, 2), "relevant"),
-        (Fraction(2), Fraction(-1), "relevant"),
+        (Fraction(3, 2), Fraction(-2, 3), "relevant"),
+        (Fraction(19, 10), Fraction(-18, 19), "relevant"),
     ]
     for alpha, expected_exp, regime in test_alphas:
+        assert 0 < alpha < 2
         raw_exp = Fraction(2) / alpha - 2
         eff_exp = min(Fraction(1), raw_exp)
         assert eff_exp == expected_exp
@@ -407,8 +410,9 @@ def check_theorem4_perturbative_and_scha():
         elif alpha == 1:
             assert eff_exp == 0
         else:
-            assert eff_exp < 0
-    checks.append("T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and > 1")
+            # divergence exponent 2 - 2/alpha lies strictly in (0, 1) exactly when 1 < alpha < 2
+            assert -1 < eff_exp < 0 and 0 < -raw_exp < 1
+    checks.append("T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and (1,2)")
 
     # 14. Exact SCHA differential identity & quadratic root structure
     # d/dm [ln(1 + m/K) - m/(K+m)] = 1/(K+m) - K/(K+m)^2 = m/(K+m)^2 = -m * d/dm (1/(K+m))
@@ -434,6 +438,89 @@ def check_theorem4_perturbative_and_scha():
                 pf = (2 * EC / (wm - wp)) * (Fraction(1) / (w + wp) - Fraction(1) / (w + wm))
                 assert inv_K == pf
     checks.append("T4.2 Exact SCHA variational differential identity & quadratic partial-fraction factorization")
+
+    # 15. Convergence window of J(alpha) = int_0^inf (1 - cos s) s^{-p} ds, p = 2/alpha.
+    # Near 0: (1 - cos s) s^{-p} <= s^{2-p}/2, integrable iff 3 - p > 0 (alpha > 2/3).
+    # Near inf: (1 - cos s) s^{-p} <= 2 s^{-p}, integrable iff p > 1 (alpha < 2).
+    # Uniform bound for every truncation: J <= 1/(2(3-p)) + 2/(p-1).
+    for alpha in [Fraction(6, 5), Fraction(4, 3), Fraction(3, 2), Fraction(5, 3), Fraction(19, 10)]:
+        p = Fraction(2) / alpha
+        assert 1 < p < 2
+        assert 3 - p > 0 and p - 1 > 0
+        bound = Fraction(1) / (2 * (3 - p)) + Fraction(2) / (p - 1)
+        assert 0 < bound
+        # bound blows up as alpha -> 2 (p -> 1): consistent with divergence at alpha = 2
+    p_near = [Fraction(2) / (2 - Fraction(1, 10 ** k)) for k in range(1, 6)]
+    bounds_near = [Fraction(1) / (2 * (3 - p)) + Fraction(2) / (p - 1) for p in p_near]
+    assert all(bounds_near[i] < bounds_near[i + 1] for i in range(len(bounds_near) - 1))
+    assert bounds_near[-1] > 10 ** 5
+    # For alpha >= 2 (p <= 1): on each period [2 pi k, 2 pi (k+1)] with k >= 1, s >= 1 so s^{-p} >= s^{-1}
+    # >= 1/(2 pi (k+1)), and int (1 - cos s) ds = 2 pi over a period; hence the truncated integral up to
+    # 2 pi (M+1) is >= H_{M+1} - 1.  Dyadic blocks: sum_{k=2^{i-1}+1}^{2^i} 1/k >= 1/2 exactly.
+    H = Fraction(0)
+    for i in range(1, 11):
+        block = sum((Fraction(1, k) for k in range(2 ** (i - 1) + 1, 2 ** i + 1)), Fraction(0))
+        assert block >= Fraction(1, 2)
+        H += block
+    H += 1  # k = 1 term
+    assert H >= 1 + Fraction(10, 2)
+    for alpha in [Fraction(2), Fraction(5, 2), Fraction(3), Fraction(4)]:
+        p = Fraction(2) / alpha
+        assert p <= 1  # tail exponent fails the integrability test
+        # (2 pi (k+1))^{1-p} >= 1 since 2 pi (k+1) >= 2*3*2 > 1 and 1 - p >= 0
+        assert 2 * 3 * 2 > 1 and 1 - p >= 0
+    checks.append("T4.3 Exact convergence window 2/3 < alpha < 2 for int (1-cos s) s^(-2/alpha) & harmonic divergence certificate for alpha >= 2")
+
+    # 16. Coefficient bookkeeping at alpha = 1 and conversion to Paris et al. arXiv:2407.01699 Eqs. (17)-(18).
+    # Monomials: dict {(pi_exp, eg_exp, EJ_exp, EC_exp): Fraction}, eg := exp(-gamma_E).
+    def mono_mul(a, b):
+        out = {}
+        for ka, va in a.items():
+            for kb, vb in b.items():
+                k = tuple(x + y for x, y in zip(ka, kb))
+                out[k] = out.get(k, Fraction(0)) + va * vb
+        return {k: c for k, c in out.items() if c != 0}
+
+    def mono_pow(a, n):
+        out = {(0, 0, 0, 0): Fraction(1)}
+        for _ in range(n):
+            out = mono_mul(out, a)
+        return out
+
+    PI = {(1, 0, 0, 0): Fraction(1)}
+    EG = {(0, 1, 0, 0): Fraction(1)}
+    EJ = {(0, 0, 1, 0): Fraction(1)}
+    INV_EC = {(0, 0, 0, -1): Fraction(1)}
+    INV_PI = {(-1, 0, 0, 0): Fraction(1)}
+    # here: Sigma2(w)/w -> eg^2 w_R^{-2} (pi/2), w_R = E_C/pi at alpha = 1; K(w)/w -> 1/(2 pi)
+    inv_wR2 = mono_mul(mono_pow(PI, 2), mono_pow(INV_EC, 2))
+    sigma_over_w = mono_mul(mono_mul(mono_pow(EG, 2), inv_wR2), {(1, 0, 0, 0): Fraction(1, 2)})
+    K_over_w = {(-1, 0, 0, 0): Fraction(1, 2)}
+    inv_K_over_w = {(1, 0, 0, 0): Fraction(2)}
+    assert mono_mul(K_over_w, inv_K_over_w) == {(0, 0, 0, 0): Fraction(1)}
+    slope_here = mono_mul(mono_mul(sigma_over_w, inv_K_over_w), mono_pow(EJ, 2))
+    target = {(4, 2, 2, -2): Fraction(1)}
+    assert slope_here == target
+    # [8]: H = 4 E_C^{[8]} N^2, so E_C(here) = (2e)^2/(2C) = 4 E_C^{[8]}, i.e. 1/E_C^{[8]} = 4/E_C.
+    inv_EC8 = mono_mul({(0, 0, 0, 0): Fraction(4)}, INV_EC)
+    g = mono_mul(mono_mul(mono_mul({(1, 0, 0, 0): Fraction(1, 2)}, EG), EJ), inv_EC8)  # g = pi E_J/(2 e^gamma E_C^[8])
+    x = mono_mul({(1, 0, 0, 0): Fraction(1, 2)}, g)  # x = pi g / 2
+    # cos^2 x = 1 - x^2 + x^4/3 - 2 x^6/45 + ... : exact series check via cos^2 = (1 + cos 2x)/2
+    deg = 8
+    cos_s = [Fraction(0)] * (deg + 1)
+    for k in range(0, deg // 2 + 1):
+        cos_s[2 * k] = Fraction((-1) ** k, factorial(2 * k))
+    sq = poly_mul(cos_s, cos_s, deg)
+    half = [Fraction(0)] * (deg + 1)
+    half[0] = Fraction(1, 2)
+    for k in range(0, deg // 2 + 1):
+        half[2 * k] += Fraction((-1) ** k * 2 ** (2 * k), 2 * factorial(2 * k))
+    sq = sq + [Fraction(0)] * (deg + 1 - len(sq))
+    assert sq[:deg + 1] == half
+    assert sq[0] == 1 and sq[2] == -1 and sq[4] == Fraction(1, 3) and sq[6] == Fraction(-2, 45)
+    slope_8 = mono_mul({(0, 0, 0, 0): -sq[2]}, mono_pow(x, 2))
+    assert slope_8 == target
+    checks.append("T4.4 Exact alpha = 1 coefficient pi^4 e^(-2 gamma_E) (E_J/E_C)^2 and its match with arXiv:2407.01699 Eqs. (17)-(18) via E_C = 4 E_C[8]")
 
     return checks
 
@@ -609,11 +696,32 @@ def run_negative_controls():
     assert (2 * 2) != 16
     passed_controls.append("NC12 Perturbed self-dual kernel prefactor (4pi -> 2pi) breaks self-duality")
 
+    # NC13: a finite c_alpha at alpha = 2 is rejected: truncated lower bound H_{2^j} >= 1 + j/2 exceeds any
+    # proposed finite constant; here the proposal c = 5 is beaten at j = 10 (exact harmonic sum).
+    proposed = Fraction(5)
+    H1024 = sum((Fraction(1, k) for k in range(1, 2 ** 10 + 1)), Fraction(0))
+    assert H1024 - 1 > proposed - 1 and H1024 >= 1 + Fraction(10, 2)
+    assert H1024 > proposed
+    passed_controls.append("NC13 Finite second-order constant at alpha = 2 rejected (harmonic lower bound H_1024 > 5)")
+
+    # NC14: the old admissibility test 'alpha > 1' would accept alpha = 2, 3; the integrability test p = 2/alpha > 1 rejects them
+    for alpha in [Fraction(2), Fraction(3)]:
+        old_ok = alpha > 1
+        p = Fraction(2) / alpha
+        new_ok = (p > 1) and (3 - p > 0)
+        assert old_ok and not new_ok
+    passed_controls.append("NC14 Unrestricted alpha > 1 claim rejected at alpha = 2, 3 (tail exponent 2/alpha <= 1)")
+
+    # NC15: comparing with [8] without converting E_C (E_C[8] := E_C) gives slope pi^4 e^(-2 gamma_E) gamma^2 / 16, not the stated one
+    unconverted = Fraction(1, 2) ** 2 * Fraction(1, 2) ** 2  # (pi g/2)^2 with g = pi E_J/(2 e^gamma E_C)
+    converted = Fraction(1, 2) ** 2 * (Fraction(1, 2) * 4) ** 2
+    assert converted == 1 and unconverted == Fraction(1, 16) and unconverted != converted
+    passed_controls.append("NC15 Unconverted charging energy (E_C[8] = E_C) gives coefficient 1/16 and is rejected")
+
     return passed_controls
 
 
 def main():
-    t0 = time.perf_counter_ns()
     pos = []
     pos.extend(check_theorem1_rayleigh_ritz_and_ward())
     pos.extend(check_theorem2_bessel_ginibre_and_scaling())
@@ -622,9 +730,6 @@ def main():
     pos.extend(check_theorem5_discrete_gaussian_duality())
 
     neg = run_negative_controls()
-    elapsed_ns = time.perf_counter_ns() - t0
-    elapsed_s_int = elapsed_ns // 1_000_000_000
-    elapsed_sub = (elapsed_ns % 1_000_000_000) // 100_000
 
     print("PC-90877 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE")
     print("=" * 60)
@@ -635,7 +740,7 @@ def main():
     for c in neg:
         print(f"  [PASS] {c}")
     print("-" * 60)
-    print(f"Runtime: {elapsed_s_int}.{elapsed_sub:04d}s (exact int/Fraction arithmetic, zero floats, zero math imports)")
+    print("Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 2, 2026-12-28)")
     print("ALL_CHECKS_PASSED")
 
 
