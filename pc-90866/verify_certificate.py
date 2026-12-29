@@ -279,7 +279,7 @@ def check_07_karplus_mandelstam_boundary():
         assert Fraction(4) * b1 / (b1 - 16) == s
     assert Fraction(16) * 20 / (20 - 4) == 20
     assert Fraction(16) * 16 / (16 - 4) == Fraction(64, 3)
-    print("PASS P07: Exact Karplus-Mandelstam boundary b1(s)=16s/(s-4), K=0, intersection (20,20)")
+    print("PASS P07: Exact Karplus-Mandelstam boundary b1(s)=16s/(s-4), K=0 (extended branches meet at (20,20); vanishing proved only for s<=16 or t<=16)")
 
 
 def check_08_mahoux_martin_domain():
@@ -441,7 +441,7 @@ def check_13_froissart_and_elastic_saturation_constants():
         # MacDowell-Martin lower bound on sigma_el / (log s)^2 = c^2 / (18 pi * B_coeff) = 8 c^2 / (9 pi (n-1)^2)
         el_coeff_times_pi_over_c2 = Fraction(1, 18) / B_coeff
         assert el_coeff_times_pi_over_c2 == Fraction(8, 9 * (n - 1) ** 2)
-    print("PASS P13: Exact Froissart constant pi(n-1)^2/2, B_max=(n-1)^2/16, elastic saturation 8c^2/(9 pi (n-1)^2)")
+    print("PASS P13: Exact Froissart constant pi(n-1)^2/2, B_max=(n-1)^2/16 (if sigma >= s^-delta for all delta), elastic saturation 8c^2/(9 pi (n-1)^2)")
 
 
 def check_14_crossing_odd_spin_vanishing():
@@ -604,6 +604,153 @@ def neg_12_naive_legendre_exponent_falsified():
     print("PASS N12: Negative control — naive P_l(cosh eta) >= exp(l*eta) falsified for l=2,4,6,8")
 
 
+# ---------------------------------------------------------------------------
+# Revision 2 (2026-12-28): checks for the corrected statements
+# ---------------------------------------------------------------------------
+
+def b1_of(x: Fraction) -> Fraction:
+    return Fraction(16) * x / (x - 4)
+
+
+def b2_of(x: Fraction) -> Fraction:
+    return Fraction(4) * (3 * x + 4) ** 2 / (x - 4) ** 2
+
+
+def check_15_restricted_positivity_domain():
+    """P15: Theorem 3(2) corrected: crossing-mirror positivity needs t <= 16; t_*(s) <= 16 iff s >= 676/9."""
+    # b2(16) = 676/9 = (26/3)^2, and b2 is strictly decreasing on t > 4 (b2 = (6 + 32/(t-4))^2)
+    assert b2_of(Fraction(16)) == Fraction(676, 9)
+    assert Fraction(676, 9) == Fraction(26, 3) ** 2
+    ts = [Fraction(9, 2), Fraction(5), Fraction(6), Fraction(8), Fraction(10), Fraction(12), Fraction(15), Fraction(16)]
+    for a, b in zip(ts, ts[1:]):
+        assert b2_of(a) > b2_of(b)
+    for t in ts:
+        assert b2_of(t) == (6 + Fraction(32) / (t - 4)) ** 2
+    # t_*(s) = 4 + 32/(m - 6) with m = sqrt(s) rational: t_* <= 16 iff m >= 26/3
+    for m in [Fraction(13, 2), Fraction(7), Fraction(8), Fraction(26, 3), Fraction(9), Fraction(10), Fraction(20)]:
+        s = m * m
+        t_star = 4 + Fraction(32) / (m - 6)
+        assert b2_of(t_star) == s
+        assert (t_star <= 16) == (s >= Fraction(676, 9))
+        # corrected interval upper end min(t_*(s), 16)
+        t_up = min(t_star, Fraction(16))
+        if s < Fraction(676, 9):
+            assert t_up == 16 and t_star > 16
+        else:
+            assert t_up == t_star
+        # every t in (4, t_up] with s > b1(t) lies in the mirrored strip: 4 < t <= 16 and s < b2(t)
+        for k in range(1, 9):
+            t = 4 + (t_up - 4) * Fraction(k, 8)
+            assert 4 < t <= 16
+            if t < t_up:
+                assert s < b2_of(t)
+    # Martin-Roy Eq. (15): 16t/(t-4) <= s <= 4((3t+4)/(t-4))^2 for 4 <= t <= 16 is the same set as
+    # 4 + 64/(s-16) <= t <= 4 + 32/(sqrt(s)-6) (checked at rational sqrt(s) = m)
+    for m in [Fraction(7), Fraction(8), Fraction(9), Fraction(12)]:
+        s = m * m
+        for k in range(1, 40):
+            t = 4 + Fraction(12 * k, 40)
+            lhs = b1_of(t) <= s <= b2_of(t)
+            rhs = Fraction(4) + Fraction(64) / (s - 16) <= t <= 4 + Fraction(32) / (m - 6)
+            assert lhs == rhs
+    print("PASS P15: Corrected Theorem 3(2): positivity on (4, min(t_*(s),16)); t_*(s) <= 16 iff s >= 676/9 = b2(16); Martin-Roy Eq. (15) form")
+
+
+def check_16_restricted_vanishing_region():
+    """P16: Theorem 3(1) corrected: rho = 0 proved on V = {4<s<=16, t<b1(s)} U {4<t<=16, s<b1(t)} only."""
+    def in_V(s, t):
+        return (4 < s <= 16 and 4 < t < b1_of(s)) or (4 < t <= 16 and 4 < s < b1_of(t))
+    # Inside V near the strips
+    assert in_V(Fraction(10), Fraction(20)) and in_V(Fraction(20), Fraction(10)) and in_V(Fraction(16), Fraction(21))
+    # For s > 64/3 the vanishing interval 4 < t < 4s/(s-16) lies inside t <= 16
+    for s in [Fraction(65, 3), Fraction(30), Fraction(37), Fraction(81), Fraction(1000)]:
+        tv = Fraction(4) * s / (s - 16)
+        assert tv < 16 and b1_of(tv) == s
+        assert in_V(s, (4 + tv) / 2)
+    assert Fraction(4) * Fraction(64, 3) / (Fraction(64, 3) - 16) == 16
+    print("PASS P16: Corrected Theorem 3(1): vanishing region V restricted to s <= 16 or t <= 16; 4s/(s-16) < 16 for s > 64/3")
+
+
+def check_17_mandelstam_prefactor():
+    """P17: Mandelstam-equation prefactor equals the Froissart-Gribov constant 2/(pi sqrt(s(s-4)))."""
+    # Jacobian identity: Delta(z,z1,z2) = 4 K(s;t,t1,t2)/(s-4)^2 with z = 1 + 2t/(s-4)
+    pts = [(Fraction(5), Fraction(30), Fraction(5), Fraction(6)), (Fraction(8), Fraction(41, 2), Fraction(4), Fraction(9)),
+           (Fraction(12), Fraction(100), Fraction(7), Fraction(11, 3)), (Fraction(16), Fraction(50), Fraction(4), Fraction(4))]
+    for s, t, t1, t2 in pts:
+        z, z1, z2 = [1 + 2 * x / (s - 4) for x in (t, t1, t2)]
+        delta = z * z + z1 * z1 + z2 * z2 - 2 * z * z1 * z2 - 1
+        assert delta == 4 * mandelstam_K(s, t, t1, t2) / (s - 4) ** 2
+    # Constant chain at energies with s = a^2, s - 4 = b^2 (a = (r + 4/r)/2, b = (4/r - r)/2):
+    # a_l = (1/(2 kappa)) * (2/pi) * 2 * (2/(s-4)) * int A_t Q_l dt, kappa = 2 sqrt(s/(s-4)) = 2a/b
+    # => (pi * coefficient) = 2/(a b); rho prefactor = c * (2/(s-4)) * ((s-4)/2) = c (dz = 2dt/(s-4), sqrt(Delta) = 2 sqrt(K)/(s-4))
+    for r in [Fraction(1), Fraction(1, 2), Fraction(1, 3), Fraction(3, 2)]:
+        a = (r + 4 / r) / 2
+        b = (4 / r - r) / 2
+        s = a * a
+        assert s - 4 == b * b and b > 0
+        kappa = 2 * a / b
+        pi_coeff = (1 / (2 * kappa)) * 2 * 2 * (Fraction(2) / (s - 4))
+        assert pi_coeff == Fraction(2) / (a * b)
+        rho_pi_coeff = pi_coeff * (Fraction(2) / (s - 4)) * ((s - 4) / 2)
+        assert rho_pi_coeff == Fraction(2) / (a * b)
+    print("PASS P17: Mandelstam prefactor 2/(pi sqrt(s(s-4))) from Delta = 4K/(s-4)^2 and the Froissart-Gribov constant")
+
+
+def check_18_theorem1_part2_exponents():
+    """P18: Theorem 1(2) corrected exponent bookkeeping for the slope tail."""
+    # Cutoff L = a sqrt(s) log s/(2 sqrt t): weighted tail <= C L^(5/2) (sinh eta)^(1/2) s^(n-a) ~ s^(1+n-a) (log s)^(5/2).
+    # With sigma(s) >= s^(-d): denominator S >= s^(1-d)/(16 pi). Tail contribution to B has s-exponent
+    # e(n, a, d) = (1 + n - a) - 1 - (1 - d) = n - a - 1 + d; it is o(1) iff e < 0.
+    def e(n, a, d):
+        return n - a - 1 + d
+    for n in [Fraction(1), Fraction(2), Fraction(3), Fraction(7, 2)]:
+        for eps in [Fraction(1, 10), Fraction(1, 100)]:
+            # (a) sigma >= 1/s (d = 1), a = n + eps: tail o(1), bulk gives a^2/16 -> n^2/16
+            assert e(n, n + eps, Fraction(1)) < 0
+            # (b) sigma >= s^(-delta) for every delta, a = n - 1 + eps, d = eps/2
+            assert e(n, n - 1 + eps, eps / 2) < 0
+        # bulk constants: L(L+1)/(s-4) -> a^2 (log s)^2/(4t), t -> 4
+        assert (n * n) / 16 == Fraction(n * n, 16)
+        assert (n - 1) ** 2 / 16 < n * n / 16
+    # L^(5/2) (sinh eta)^(1/2): exponents 5/4 - 1/4 = 1 in s
+    assert Fraction(5, 2) * Fraction(1, 2) - Fraction(1, 2) * Fraction(1, 2) == 1
+    print("PASS P18: Corrected Theorem 1(2): limsup B/(log s)^2 <= n^2/16 if sigma >= 1/s; (n-1)^2/16 if sigma >= s^(-delta) for all delta > 0")
+
+
+def neg_13_old_mandelstam_prefactor_rejected():
+    """N13: The old prefactor 1/(pi sqrt(s(s-4))) is half the derived one."""
+    for r in [Fraction(1), Fraction(1, 2)]:
+        a = (r + 4 / r) / 2
+        b = (4 / r - r) / 2
+        derived = Fraction(2) / (a * b)
+        old = Fraction(1) / (a * b)
+        assert old != derived and old / derived == Fraction(1, 2)
+    print("PASS N13: Negative control — old Mandelstam prefactor 1/(pi sqrt(s(s-4))) rejected (ratio 1/2)")
+
+
+def neg_14_old_unrestricted_domain_rejected():
+    """N14: Old Theorem 3 claims reach points outside the proved strips: (64, 18) and (17, 17)."""
+    # Old Theorem 3(2): s = 64 > 36, t_*(64) = 20, so t = 18 was claimed; but s > 16 and t > 16
+    s = Fraction(64)
+    t_star = 4 + Fraction(32) / (8 - 6)
+    assert t_star == 20
+    t = Fraction(18)
+    assert 4 < t < t_star and s > 16 and t > 16
+    # Old Theorem 3(1): (17, 17) lies below both extended Karplus-Mandelstam branches, but outside s <= 16 and t <= 16
+    p = Fraction(17)
+    assert p < b1_of(p) and p > 16
+    print("PASS N14: Negative control — old Theorem 3 claims at (64,18) and (17,17) lie outside the proved strips")
+
+
+def neg_15_old_theorem1_part2_tail_not_small():
+    """N15: Old Theorem 1(2) choice (a = n - 1 + 2 eps, sigma >= 1/s) leaves a tail exponent 1 - 2 eps > 0."""
+    for n in [Fraction(1), Fraction(2), Fraction(3)]:
+        for eps in [Fraction(1, 10), Fraction(1, 100)]:
+            ex = n - (n - 1 + 2 * eps) - 1 + 1
+            assert ex == 1 - 2 * eps and ex > 0
+    print("PASS N15: Negative control — old Theorem 1(2) tail has exponent 1 - 2 eps > 0 under sigma >= 1/s (not o(1))")
+
+
 def main():
     positive = [
         check_01_legendre_christoffel,
@@ -620,6 +767,10 @@ def main():
         check_12_gribov_elastic_unitarity_gaussian_rationals,
         check_13_froissart_and_elastic_saturation_constants,
         check_14_crossing_odd_spin_vanishing,
+        check_15_restricted_positivity_domain,
+        check_16_restricted_vanishing_region,
+        check_17_mandelstam_prefactor,
+        check_18_theorem1_part2_exponents,
     ]
     negative = [
         neg_01_odd_spin_breaks_black_disc_identity,
@@ -634,6 +785,9 @@ def main():
         neg_10_sign_changing_rho_violates_positive_goebel_martin,
         neg_11_wrong_christoffel_constant_rejected,
         neg_12_naive_legendre_exponent_falsified,
+        neg_13_old_mandelstam_prefactor_rejected,
+        neg_14_old_unrestricted_domain_rejected,
+        neg_15_old_theorem1_part2_tail_not_small,
     ]
     print(f"Running {len(positive)} positive checks and {len(negative)} negative controls (pure Fraction arithmetic)...")
     for fn in positive:

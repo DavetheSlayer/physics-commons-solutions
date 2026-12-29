@@ -1,4 +1,4 @@
-# Unconditional Structural, Spectral-Cancellation, and Elastic-Unitarity Obstructions for Froissart-Bound Saturation on the Exact Class $\mathcal{A}$ (PC-90866)
+# Structural, Spectral-Cancellation, and Elastic-Unitarity Obstructions for Froissart-Bound Saturation on the Exact Class $\mathcal{A}$ (PC-90866)
 
 ## 1. Exact Problem Setting and Scope
 
@@ -19,7 +19,19 @@ $$\sigma(s) = \frac{8\pi}{\sqrt{s(s-4)}}\, \operatorname{Im} A(s+i0, 0) = \frac{
 $$\sigma_{\mathrm{el}}(s) = \frac{16\pi}{s-4} \sum_{k=0}^{\infty} (4k+1)\, |a_{2k}(s)|^2 \le \sigma(s).$$
 (The standard identical-particle convention multiplies both $\sigma$ and $\sigma_{\mathrm{el}}$ by $2$.)
 
-**Honest scope statement.** We do **not** claim a full resolution (proof or disproof) of the open Task of PC-90866 or of Milestones 1–2. Instead, we prove five completely unconditional, self-contained theorems on the exact class $\mathcal{A}$ (using only Properties 1–5) together with an exact conditional reduction isolating the single remaining analytic-positivity gap between Kupsch's inelastic Froissart-saturating construction [7] and elastic-unitarity Regge fixed points [8, 1].
+**Honest scope statement.** We do **not** claim a full resolution (proof or disproof) of the open Task of PC-90866 or of Milestones 1–2. Instead, we prove five theorems on the exact class $\mathcal{A}$ (using only Properties 1–5; where a statement needs an extra hypothesis, it is stated in the theorem) together with a list of necessary conditions that any Froissart-saturating $A \in \mathcal{A}$ must meet, placed between Kupsch's inelastic Froissart-saturating construction [1, Sec. 5.3] and the elastic-unitarity Regge fixed-point problem [1, Sec. 6]. Several of the ingredients are known; Section 1.1 states precisely what is taken from the literature and what is added here.
+
+**Revision 2 (2026-12-28).** Following the maintainer review: Theorem 3 and Theorem 4(2) are restricted to the strips where the elastic-unitarity argument applies, and the Mandelstam-equation prefactor is corrected to $\frac{2}{\pi\sqrt{s(s-4)}}$; Theorem 1(2) is corrected (constant $\frac{n^2}{16}$ under $\sigma(s) \ge s^{-1}$, and $\frac{(n-1)^2}{16}$ only under $\sigma(s) \ge s^{-\delta}$ eventually for every $\delta > 0$); known results are credited (Section 1.1) and the Theorem 5 conclusion is limited to the asymptotic forms it actually excludes. See `REVISIONS.md`.
+
+### 1.1 What was known and what is new
+
+- **Theorem 1(1).** The Froissart bound itself is classical (Froissart; Martin; see Kupsch [1, Sec. 3.1, Eq. (16)]). What we add is a self-contained even-spin derivation from Properties 1–5 using the elementary Lemma 1.1, with the explicit constant $\frac{\pi(n-1)^2}{2}$ in the normalization of [1].
+- **Theorem 1(2).** A slope bound obtained by the same Froissart-type truncation; we claim only the corrected constants stated below.
+- **Theorem 2.** Bounds of the black-disc and MacDowell–Martin type are classical. We do not claim the type of bound as new; what we add is the exact finite-$s$ even-spin form and its proof through the exact moment identities of Lemma 2.1 and the cubic envelope of Lemma 2.2.
+- **Theorem 3.** The Karplus–Mandelstam support boundary $s = \frac{16t}{t-4}$ is classical (Mandelstam; recalled as Eq. (13) of Martin and Roy [8]), and the positivity interval of Theorem 3(2), $4 + \frac{64}{s-16} \le t \le 4 + \frac{32}{\sqrt{s}-6}$ for $4 \le t \le 16$, is Eq. (15) of Martin and Roy [8], who attribute the positivity domain to Mahoux and Martin [9]. What we add is the closed rational form of the boundary curves via $\cosh(2k\alpha)$, $k = 1, 2, 3$, with exact rational certificates.
+- **Theorem 4(1).** The bound $\operatorname{Im} A(s+i0,0) \le \mathrm{const}\, s(\log s)^{-1}$ for amplitudes with positive double spectral functions is Kupsch's Eq. (18) [1, Sec. 3.2], due to Goebel and to Martin. What we add is the explicit constant: $\sigma(s) \le \frac{2\pi}{\log s}(1+o(1))$ energy by energy, via the monotonicity Lemma 4.1.
+- **Theorem 4(2)–(3).** The quantitative negative-spectral-mass inequality without a positivity assumption is, to our knowledge, not stated in [1] or [8]; it is a direct extension of the Theorem 4(1) argument.
+- **Theorem 5.** The exclusion of $A_s(s,t) \simeq s^p(\log s)^q f(t)$ for any $p \in \mathbb{R}$ and $q \ge -1$ is given by Kupsch [1, Sec. 3.3] (Gribov's theorem and its extension), who also notes that $q < -1$ leads to no contradiction. We give a self-contained proof for intervals $(t_1, t_2) \subset (4, 16)$ in the class $\mathcal{A}$; we do not claim the result as new.
 
 ---
 
@@ -40,8 +52,12 @@ $$P_l(\cosh \eta) \ge \frac{\theta}{\pi} \left(1 - \frac{1}{l}\right)^l e^{l\eta
 Let $A \in \mathcal{A}$ satisfy Property 2 with exponent $n \ge 1$. Then:
 1. **Pointwise even-spin Froissart bound:**
    $$\limsup_{s \to \infty} \frac{\sigma(s)}{(\log s)^2} \le \frac{\pi (n - 1)^2}{2}.$$
-2. **Forward-slope upper bound:** Whenever $\sigma(s) \ge s^{-1}$ for all large $s$, the forward diffraction slope $B(s) := \left.\frac{\partial}{\partial t} \log A_s(s, t)\right|_{t=0}$ satisfies
-   $$\limsup_{s \to \infty} \frac{B(s)}{(\log s)^2} \le \frac{(n - 1)^2}{16}.$$
+2. **Forward-slope upper bound (corrected in Revision 2):** Let $B(s) := \left.\frac{\partial}{\partial t} \log A_s(s, t)\right|_{t=0}$ be the forward diffraction slope.
+   (a) If $\sigma(s) \ge s^{-1}$ for all large $s$, then
+   $\limsup_{s \to \infty} \frac{B(s)}{(\log s)^2} \le \frac{n^2}{16}.$
+   (b) If for every $\delta > 0$ one has $\sigma(s) \ge s^{-\delta}$ for all sufficiently large $s$ (in particular if $\sigma(s) \ge c(\log s)^2$ or $\sigma(s) \ge c_0 > 0$), then
+   $\limsup_{s \to \infty} \frac{B(s)}{(\log s)^2} \le \frac{(n - 1)^2}{16}.$
+   (The version of Revision 1, claiming $\frac{(n-1)^2}{16}$ under $\sigma(s) \ge s^{-1}$ alone, does not follow from the argument and is withdrawn.)
 3. **Energy-averaged Lukaszuk–Martin constant:** Combining Properties 1–5 with the Jin–Martin twice-subtracted fixed-$t$ dispersion bound $\int_4^\infty s^{-3} A_s(s, t)\,ds < \infty$ for $0 \le t < 4$ reduces the effective exponent on average to $n = 2$, yielding $\overline{\sigma}(s) \le \frac{\pi}{2}(\log s)^2 (1 + o(1))$ in the normalization of [1] (equivalently $\pi (\log s)^2$ in the standard identical-particle normalization).
 
 *Proof.* Fix any $t \in (0, 4)$ and set $z = 1 + \frac{2t}{s-4} = \cosh \eta(s,t)$ with $\eta(s,t) = \operatorname{arccosh}(1 + \frac{2t}{s-4}) = \frac{2\sqrt{t}}{\sqrt{s}}(1 + O(s^{-1}))$ and $\sinh \eta = \frac{2\sqrt{t}}{\sqrt{s}}(1 + O(s^{-1}))$. Since $A_s(s,t) = 2\sqrt{\frac{s}{s-4}} \sum_{k=0}^\infty (4k+1)\operatorname{Im} a_{2k}(s) P_{2k}(\cosh \eta)$ has all terms non-negative and satisfies $A_s(s,t) \le C(1 + s + t)^n$ by Property 2, choose any $\varepsilon > 0$ and set
@@ -56,7 +72,9 @@ Multiplying by $\frac{16\pi}{s-4}$ yields
 $$\limsup_{s \to \infty} \frac{\sigma(s)}{(\log s)^2} \le 8\pi \cdot \frac{(n - 1 + \varepsilon)^2}{4t} = \frac{2\pi(n - 1 + \varepsilon)^2}{t}.$$
 Letting $t \uparrow 4$ and $\varepsilon \downarrow 0$ proves part 1. For part 2, using $P_l'(1) = \frac{l(l+1)}{2}$,
 $$B(s) = \frac{1}{s-4}\,\frac{\sum_{l\text{ even}} (2l+1)\, l(l+1)\, \operatorname{Im} a_l(s)}{\sum_{l\text{ even}} (2l+1)\, \operatorname{Im} a_l(s)}.$$
-Splitting at $L(s)$ bounds the bulk by $\frac{L(s)(L(s)+1)}{s-4} = \frac{(n-1+\varepsilon)^2}{4t}(\log s)^2(1+o(1))$, while the tail is bounded by $O(s^{-\varepsilon/2}) / (\frac{s-4}{16\pi}\sigma(s)) = o(1)$ whenever $\sigma(s) \ge s^{-1}$ (choosing $L$ with $n-1+2\varepsilon$). Letting $t \uparrow 4$ and $\varepsilon \downarrow 0$ gives part 2. Part 3 follows immediately upon replacing $n$ by $2$ on energy averages via the Jin–Martin bound. $\square$
+For part 2 take a cutoff $L_a(s) := \frac{a}{2\sqrt{t}}\sqrt{s}\log s$ with a parameter $a > 0$, so that $e^{-L_a\eta} = s^{-a}(1+o(1))$. With $D := \sum_{l\text{ even}}(2l+1)\operatorname{Im} a_l(s) = \frac{s-4}{16\pi}\sigma(s)$, the bulk $l \le L_a$ contributes at most $\frac{L_a(L_a+1)}{s-4} = \frac{a^2}{4t}(\log s)^2(1+o(1))$ to $B(s)$. For the weighted tail, Lemma 1.1 gives $\frac{l(l+1)}{P_l(\cosh\eta)} \le C\, l^{5/2}(\sinh\eta)^{1/2}e^{-l\eta}$, which is decreasing in $l$ once $l\eta \ge \frac{5}{2}$ (true for $l \ge L_a$ and large $s$), so
+$\sum_{\substack{l > L_a \\ l\text{ even}}} (2l+1)\, l(l+1)\operatorname{Im} a_l(s) \le C\, L_a^{5/2}(\sinh\eta)^{1/2}e^{-L_a\eta}\, A_s(s,t) \le C'\,(\log s)^{5/2}\, s^{1+n-a}.$
+Its contribution to $B(s)$ is this quantity divided by $(s-4)D$. (a) If $\sigma(s) \ge s^{-1}$, then $D \ge \frac{s-4}{16\pi s}$ is only of order one, so the tail contribution is $O((\log s)^{5/2}s^{n-a})$, which is $o(1)$ for $a = n + \varepsilon$; the bulk then gives $\frac{(n+\varepsilon)^2}{4t}$. (b) If $\sigma(s) \ge s^{-\delta}$ eventually, then $D \ge c\, s^{1-\delta}$ and the tail contribution is $O((\log s)^{5/2}s^{n-a-1+\delta})$; with $a = n - 1 + \varepsilon$ and $\delta = \varepsilon/2$ it is $o(1)$, and the bulk gives $\frac{(n-1+\varepsilon)^2}{4t}$. Letting $t \uparrow 4$ and $\varepsilon \downarrow 0$ gives (a) and (b). (Revision 1 used $a = n - 1 + 2\varepsilon$ together with $\sigma(s) \ge s^{-1}$; then the tail contribution is of order $s^{1-2\varepsilon}$ up to logarithms and is not $o(1)$, as the maintainer pointed out.) Part 3 follows immediately upon replacing $n$ by $2$ on energy averages via the Jin–Martin bound. $\square$
 
 ---
 
@@ -102,7 +120,7 @@ Evaluating at $c = \frac{3T}{S} + 2 > \frac{T}{S}$ (so $c S - T = 2(T + S)$ and 
 $$E > \frac{6 \cdot 4 (T + S)^2}{27 (T/S + 1)^3} = \frac{8}{9}\,\frac{S^3}{T + S} \implies E(T + S) > \frac{8}{9} S^3.$$
 Substituting $S = \frac{s-4}{16\pi}\sigma(s)$, $E \le \frac{s-4}{16\pi}\sigma_{\mathrm{el}}(s)$, and $T = (s-4)B(s)S$ yields part 2.
 
-(3) Combine parts 1 and 2 with Theorem 1(2): $\sigma_{\mathrm{el}}(s) > \frac{c^2 (\log s)^4}{18\pi \cdot \frac{(n-1)^2}{16}(\log s)^2 (1+o(1))} = \frac{8 c^2}{9\pi (n-1)^2} (\log s)^2 (1 - o(1))$. $\square$
+(3) The hypothesis $\sigma(s) \ge c(\log s)^2$ implies $\sigma(s) \ge s^{-\delta}$ eventually for every $\delta > 0$, so Theorem 1(2)(b) applies. Combine parts 1 and 2 with Theorem 1(2)(b): $\sigma_{\mathrm{el}}(s) > \frac{c^2 (\log s)^4}{18\pi \cdot \frac{(n-1)^2}{16}(\log s)^2 (1+o(1))} = \frac{8 c^2}{9\pi (n-1)^2} (\log s)^2 (1 - o(1))$. $\square$
 
 ---
 
@@ -113,29 +131,29 @@ For $A \in \mathcal{A}$ and $s > 4$, define the $s$-channel absorptive part $A_s
 ### Theorem 3 (Exact Karplus–Mandelstam Boundary and Mahoux–Martin Positivity Domain on $\mathcal{A}$)
 For every $A \in \mathcal{A}$:
 1. **Elastic-strip Mandelstam equation and Karplus–Mandelstam support:** On the elastic strip $4 < s \le 16$, Property 4 forces $\rho(s,t)$ to satisfy the Mandelstam elastic-unitarity integral equation
-   $$\rho(s,t) = \frac{1}{\pi\sqrt{s(s-4)}} \iint_{\substack{t_1, t_2 \ge 4 \\ K(s;\, t, t_1, t_2) > 0}} \frac{A_t^*(s+i0, t_1)\, A_t(s+i0, t_2)}{\sqrt{K(s;\, t, t_1, t_2)}}\, dt_1\, dt_2,$$
-   where $K(s;\, t, t_1, t_2) := t^2 + t_1^2 + t_2^2 - 2(t t_1 + t t_2 + t_1 t_2) - \frac{4 t t_1 t_2}{s-4}$. Consequently $\rho(s,t) = 0$ for all $4 < s \le 16$ and $t < b_1(s) := \frac{16s}{s-4}$. By crossing (Property 3), $\rho(s,t) = \rho(t,s)$, so $\rho(s,t)$ vanishes identically below the symmetric Karplus–Mandelstam boundary
-   $$\partial \Omega_{\mathrm{KM}} = \left\{(s,t) : s > 4,\ t = \frac{16s}{s-4}\right\} \cup \left\{(s,t) : t > 4,\ s = \frac{16t}{t-4}\right\},$$
-   whose two branches intersect at $(20, 20)$ and meet $s = 16$, $t = 16$ at $(16, \frac{64}{3})$ and $(\frac{64}{3}, 16)$.
+   $\rho(s,t) = \frac{2}{\pi\sqrt{s(s-4)}} \iint_{\substack{t_1, t_2 \ge 4 \\ K(s;\, t, t_1, t_2) > 0}} \frac{A_t^*(s+i0, t_1)\, A_t(s+i0, t_2)}{\sqrt{K(s;\, t, t_1, t_2)}}\, dt_1\, dt_2,$$
+   where $K(s;\, t, t_1, t_2) := t^2 + t_1^2 + t_2^2 - 2(t t_1 + t t_2 + t_1 t_2) - \frac{4 t t_1 t_2}{s-4}$. (The prefactor $\frac{2}{\pi\sqrt{s(s-4)}}$ is the Froissart–Gribov constant of Theorem 4 in our normalization; Revision 1 had $\frac{1}{\pi\sqrt{s(s-4)}}$, which was wrong by a factor 2.) Consequently $\rho(s,t) = 0$ for all $4 < s \le 16$ and $4 < t < b_1(s) := \frac{16s}{s-4}$. By crossing (Property 3), $\rho(s,t) = \rho(t,s)$, so $\rho$ vanishes on
+   $V := \left\{4 < s \le 16,\ 4 < t < \tfrac{16s}{s-4}\right\} \cup \left\{4 < t \le 16,\ 4 < s < \tfrac{16t}{t-4}\right\}.$
+   The two branches $t = \frac{16s}{s-4}$ and $s = \frac{16t}{t-4}$ meet $s = 16$, $t = 16$ at $(16, \frac{64}{3})$ and $(\frac{64}{3}, 16)$; extended beyond the strips they would intersect at $(20, 20)$. **Restriction (Revision 2):** the argument uses elastic unitarity in one of the two channels, so vanishing is proved only on $V$, i.e. when $s \le 16$ or $t \le 16$. We make no claim about points with $s > 16$ and $t > 16$ below both extended branches, such as $(17, 17)$.
 2. **Exact rational Mahoux–Martin positivity domain:** Define
    $$b_2(s) := \frac{4(3s + 4)^2}{(s - 4)^2} = \left(\frac{6s + 8}{s - 4}\right)^2.$$
    Then $\rho(s,t) \ge 0$ everywhere on
    $$\Omega_+^{(s)} := \left\{(s,t) : 4 < s \le 16,\ b_1(s) < t < b_2(s)\right\}$$
-   and on its crossing mirror $\Omega_+^{(t)} := \{(s,t) : (t,s) \in \Omega_+^{(s)}\}$. In particular, for every energy $s > 36$, $\rho(s,t) \ge 0$ for all $t \in \bigl(4,\ t_*(s)\bigr)$, where
-   $$t_*(s) := 4 + \frac{32}{\sqrt{s} - 6}$$
-   is the exact inverse of $b_2(t) = s$ (and $\rho(s,t) = 0$ on $4 < t < \frac{4s}{s-16}$).
+   and on its crossing mirror $\Omega_+^{(t)} := \{(s,t) : (t,s) \in \Omega_+^{(s)}\} = \{4 < t \le 16,\ b_1(t) < s < b_2(t)\}$. In particular, for every energy $s > 36$, $\rho(s,t) \ge 0$ for all $t \in \bigl(4,\ \min(t_*(s), 16)\bigr)$, where
+   $t_*(s) := 4 + \frac{32}{\sqrt{s} - 6}$
+   is the exact inverse of $b_2(t) = s$. Since $b_2$ is decreasing and $b_2(16) = \frac{676}{9}$, we have $t_*(s) \le 16$ exactly when $s \ge \frac{676}{9}$: for $s \ge \frac{676}{9}$ the interval is $(4, t_*(s))$, while for $36 < s < \frac{676}{9}$ positivity is proved only up to $t = 16$. Moreover $\rho(s,t) = 0$ on $4 < t < \frac{4s}{s-16}$ (this interval lies in $t < 16$ because $s > \frac{64}{3}$). This interval is Eq. (15) of Martin and Roy [8] (positivity domain of Mahoux and Martin [9]). **Restriction (Revision 2):** Revision 1 stated the interval $(4, t_*(s))$ for all $s > 36$; for $36 < s < \frac{676}{9}$ the part $16 < t < t_*(s)$ is not covered by the argument and is withdrawn.
 
 *Proof.*
-(1) On $4 < s \le 16$, $\operatorname{Im} a_l(s) = |a_l(s)|^2$ for all $l \ge 0$ is equivalent via the Mandelstam–Lehmann partial-wave projection to the convolution integral for $\rho(s,t)$ with kernel $K(s;\, t, t_1, t_2)^{-1/2}$. Writing $\cosh \eta_i = 1 + \frac{2t_i}{s-4}$ and $\cosh \eta = 1 + \frac{2t}{s-4}$, the condition $K(s;\, t, t_1, t_2) > 0$ with $t > t_1, t_2 \ge 4$ is exactly $\eta > \eta_1 + \eta_2$. At threshold $t_1 = t_2 = 4$, let $\cosh(2\alpha) := 1 + \frac{8}{s-4} = \frac{s+4}{s-4}$. Then the minimum threshold for $K > 0$ is $\cosh(4\alpha) = 2\cosh^2(2\alpha) - 1 = 1 + \frac{32s}{(s-4)^2} = 1 + \frac{2 b_1(s)}{s-4}$, giving $b_1(s) = \frac{16s}{s-4}$.
+(1) On $4 < s \le 16$, $\operatorname{Im} a_l(s) = |a_l(s)|^2$ for all $l \ge 0$ is equivalent via the Mandelstam–Lehmann partial-wave projection to the convolution integral for $\rho(s,t)$ with kernel $K(s;\, t, t_1, t_2)^{-1/2}$. Writing $\cosh \eta_i = 1 + \frac{2t_i}{s-4}$ and $\cosh \eta = 1 + \frac{2t}{s-4}$, the condition $K(s;\, t, t_1, t_2) > 0$ with $t > t_1, t_2 \ge 4$ is exactly $\eta > \eta_1 + \eta_2$. At threshold $t_1 = t_2 = 4$, let $\cosh(2\alpha) := 1 + \frac{8}{s-4} = \frac{s+4}{s-4}$. Then the minimum threshold for $K > 0$ is $\cosh(4\alpha) = 2\cosh^2(2\alpha) - 1 = 1 + \frac{32s}{(s-4)^2} = 1 + \frac{2 b_1(s)}{s-4}$, giving $b_1(s) = \frac{16s}{s-4}$. *Prefactor (Revision 2).* With $z_i = 1 + \frac{2t_i}{s-4}$, the Froissart–Gribov representation $a_l(s) = \frac{2}{\pi\sqrt{s(s-4)}}\int_4^\infty A_t(s+i0,t_1)\, Q_l(z_1)\, dt_1$ (even $l$, both $t$- and $u$-cuts), the classical identity $Q_l(z_1)Q_l(z_2) = \int_{z_+}^\infty \frac{Q_l(z)\,dz}{\sqrt{\Delta}}$ with $\Delta := z^2 + z_1^2 + z_2^2 - 2zz_1z_2 - 1$ and $z_+ = z_1z_2 + \sqrt{(z_1^2-1)(z_2^2-1)}$, the exact relation $\Delta = \frac{4K(s;\,t,t_1,t_2)}{(s-4)^2}$ and $dz = \frac{2\,dt}{s-4}$ turn $\operatorname{Im} a_l = |a_l|^2$ into the Mandelstam equation with prefactor $\frac{2}{\pi\sqrt{s(s-4)}}$ (the Jacobian factors cancel).
 
 (2) For $4 < s \le 16$ and any $t' \in (4, b_1(s))$, we have $\rho(s, t') = 0$, so $A_t(s+i0, t')$ is real. By crossing, $A_t(s, t') = A_s(t', s)$. When $4 < t' \le 16$, $s \le 16 < \frac{64}{3} \le b_1(t')$; when $t' > 16$, $t' < \frac{16s}{s-4} \iff s < \frac{4t'}{t' - 16}$. In both cases $s$ lies strictly inside the convergence ellipse of the $t'$-channel partial-wave expansion $A_s(t', s) = 2\sqrt{\frac{t'}{t'-4}} \sum_{k=0}^\infty (4k+1)\operatorname{Im} a_{2k}(t') P_{2k}(1 + \frac{2s}{t'-4})$. Because $\operatorname{Im} a_{2k}(t') \ge 0$ (Properties 4–5) and $P_{2k}(z) \ge 1$ for $z > 1$, we have $A_t(s+i0, t') \ge 0$ on the entire interval $4 < t' < b_1(s)$.
 In the Mandelstam integral for $\rho(s,t)$, both $t_1$ and $t_2$ are forced below $b_1(s)$ whenever $\eta < 4\alpha + 2\alpha = 6\alpha$. Computing $\cosh(6\alpha) = 4\cosh^3(2\alpha) - 3\cosh(2\alpha) = 1 + \frac{2 b_2(s)}{s-4}$ gives
 $$b_2(s) = \frac{s-4}{2}\left(4\left(\frac{s+4}{s-4}\right)^3 - 3\left(\frac{s+4}{s-4}\right) - 1\right) = \frac{4(3s+4)^2}{(s-4)^2},$$
-which also satisfies $K(s;\, b_2(s), b_1(s), 4) = 0$ identically. Hence the integrand is everywhere non-negative on $\Omega_+^{(s)}$, and crossing gives $\Omega_+^{(t)}$. Inverting $\frac{6t + 8}{t - 4} = \sqrt{s}$ for $s > 36$ gives $t_*(s) = 4 + \frac{32}{\sqrt{s} - 6}$. $\square$
+which also satisfies $K(s;\, b_2(s), b_1(s), 4) = 0$ identically. Hence the integrand is everywhere non-negative on $\Omega_+^{(s)}$, and crossing gives $\Omega_+^{(t)}$. The Mandelstam equation is available only in the elastic strip of the first variable, so the mirror statement at a large energy $s$ covers only $4 < t \le 16$: there $\rho(s,t) = \rho(t,s) \ge 0$ whenever $s < b_2(t)$. Inverting $\frac{6t + 8}{t - 4} = \sqrt{s}$ for $s > 36$ gives $t_*(s) = 4 + \frac{32}{\sqrt{s} - 6}$, and $s < b_2(t) \iff t < t_*(s)$; intersecting with $t \le 16$ gives the interval $(4, \min(t_*(s), 16))$. $\square$
 
 ---
 
-## 5. Theorem 4: Quantitative Goebel–Martin Bound and Unconditional $(\log s)^3$ Negative-Spectral-Mass Cancellation Law
+## 5. Theorem 4: Quantitative Goebel–Martin Bound and $(\log s)^3$ Negative-Spectral-Mass Cancellation Law
 
 Let $A \in \mathcal{A}$ have polynomial exponent $n \ge 0$ in Property 2, and let $l_0 := 2\lfloor n/2 \rfloor + 2$ be the smallest even integer strictly greater than $n$.
 
@@ -157,15 +175,17 @@ As $z$ increases, $q$ strictly decreases. Both $q^{(L-l)/2}$ and $\mathbb{E}_{\m
 
 (3) Since $R_{l_0}(z) = \sum_{l \ge l_0,\ l\text{ even}} (2l+1) \frac{Q_l(z)}{Q_{l_0}(z)}$, it is strictly decreasing on $(1, \infty)$ and attains its supremum on $z \ge z_0(s) := 1 + \frac{8}{s-4}$ at $z = z_0(s)$. As $s \to \infty$, $\frac{z_0}{z_0^2 - 1} = \frac{s-4}{16}(1 + O(s^{-1}))$ while $Q_{l_0}(z_0) = \frac{1}{2}P_{l_0}(z_0)\log\frac{z_0+1}{z_0-1} - W_{l_0-1}(z_0) = \frac{1}{2}\log s - H_{l_0} - \log 2 + o(1)$ (using $W_{l_0-1}(1) = H_{l_0}$), giving $R_{l_0}(z_0) = \frac{s-4}{8\log s}(1 + o(1))$. $\square$
 
-### Theorem 4 (Quantitative Goebel–Martin Bound and Unconditional Negative-Spectral-Mass Cancellation Law)
+### Theorem 4 (Quantitative Goebel–Martin Bound and Negative-Spectral-Mass Cancellation Law)
+Part 1 is the Goebel–Martin bound, Eq. (18) of Kupsch [1, Sec. 3.2], with an explicit constant; part 2 needs no positivity assumption on $\rho$.
+
 Let $A \in \mathcal{A}$ have polynomial exponent $n \ge 0$ and $l_0 = 2\lfloor n/2 \rfloor + 2$. Decompose $\rho(s,t) = \rho_+(s,t) - \rho_-(s,t)$ with $\rho_\pm(s,t) := \max(0, \pm \rho(s,t)) \ge 0$, and define
 $$\operatorname{Im} a_{l_0}^{(\pm)}(s) := \frac{2}{\pi\sqrt{s(s-4)}} \int_4^\infty \rho_\pm(s,t)\, Q_{l_0}\!\left(1 + \frac{2t}{s-4}\right) dt.$$
 Then for every $s > 16$:
-1. **Exact energy-by-energy Goebel–Martin bound:** If $\rho(s,t) \ge 0$ for all $t \ge 4$ at energy $s$, then
+1. **Energy-by-energy Goebel–Martin bound with explicit constant (known up to the constant: [1, Eq. (18)]):** If $\rho(s,t) \ge 0$ for all $t \ge 4$ at energy $s$, then
    $$\sigma(s) \le \frac{16\pi}{s-4}\left(\frac{l_0(l_0-1)}{2} + R_{l_0}\!\left(1 + \frac{8}{s-4}\right)\right) = \frac{2\pi}{\log s}\bigl(1 + o(1)\bigr).$$
-2. **Unconditional Negative-Spectral-Mass Cancellation Law:** Without any positivity assumption on $\rho$,
+2. **Negative-Spectral-Mass Cancellation Law (no positivity assumption):** Without any positivity assumption on $\rho$,
    $$\operatorname{Im} a_{l_0}^{(-)}(s) \ge \frac{s-4}{16\pi\, R_{l_0}\!\left(1 + \frac{8}{s-4}\right)}\,\sigma(s) - 1 - \frac{l_0(l_0-1)}{2\, R_{l_0}\!\left(1 + \frac{8}{s-4}\right)} = \frac{\sigma(s)\,\log s}{2\pi}\bigl(1 - o(1)\bigr) - 1,$$
-   while $0 \le \operatorname{Im} a_{l_0}^{(+)}(s) - \operatorname{Im} a_{l_0}^{(-)}(s) = \operatorname{Im} a_{l_0}(s) \le 1$. Moreover, by Theorem 3, for every $s > 36$ the integral defining $\operatorname{Im} a_{l_0}^{(-)}(s)$ is supported strictly on $t \ge t_*(s) = 4 + \frac{32}{\sqrt{s}-6}$.
+   while $0 \le \operatorname{Im} a_{l_0}^{(+)}(s) - \operatorname{Im} a_{l_0}^{(-)}(s) = \operatorname{Im} a_{l_0}(s) \le 1$. Moreover, by the corrected Theorem 3(2), for every $s > 36$ the integral defining $\operatorname{Im} a_{l_0}^{(-)}(s)$ is supported on $t \ge \min(t_*(s), 16)$: on $t \ge t_*(s) = 4 + \frac{32}{\sqrt{s}-6}$ when $s \ge \frac{676}{9}$, and only on $t \ge 16$ when $36 < s < \frac{676}{9}$ (restricted in Revision 2).
 3. **Consequences for PC-90866 and Milestones 1–2:**
    - **Milestone 1** ($\sigma(s) \ge c_0 > 0$): $\operatorname{Im} a_{l_0}^{(-)}(s) \ge \frac{c_0}{2\pi}\log s\,(1 - o(1)) - 1 \to \infty$.
    - **Milestone 2** ($\sigma(s) \ge c_1 \log s$): $\operatorname{Im} a_{l_0}^{(-)}(s) \ge \frac{c_1}{2\pi}(\log s)^2(1 - o(1)) - 1 \to \infty$.
@@ -184,9 +204,11 @@ If $\rho_- \equiv 0$, the LHS is $0$, so $\frac{s-4}{16\pi}\sigma(s) \le \sum_{l
 ## 6. Theorem 5: Generalized Gribov–Froissart No-Go Theorem and Exact Conditional Reduction of PC-90866
 
 ### Theorem 5 (Generalized Gribov–Froissart No-Go Theorem from $t$-Channel Elastic Unitarity)
+This exclusion is known: it is Gribov's theorem and its extension to $s^p(\log s)^q f(t)$ with $q \ge -1$, as given by Kupsch [1, Sec. 3.3]. We include a self-contained proof in the class $\mathcal{A}$ for completeness.
+
 Let $A \in \mathcal{A}$. There do not exist real numbers $p \in \mathbb{R}$, $q \ge -1$, a non-empty open interval $(t_1, t_2) \subset (4, 16)$, and a real-analytic function $f(t)$ on a neighborhood of $(t_1, t_2)$ cut along $[4, \infty)$ with $f(t \pm i0) \not\equiv 0$ on $(t_1, t_2)$ such that
 $$A_s(s, t \pm i0) = s^p (\log s)^q\, f(t \pm i0)\bigl(1 + o(1)\bigr) \qquad (s \to \infty)$$
-uniformly on $(t_1, t_2)$. In particular, no amplitude $A \in \mathcal{A}$ achieving PC-90866 ($p=1, q=2$), Milestone 2 ($p=1, q=1$), or Milestone 1 ($p=1, q=0$) can have a fixed-$j$ leading singularity in the $t$-channel; its leading $j$-plane singularity must move with $t$.
+uniformly on $(t_1, t_2)$. In particular, no $A \in \mathcal{A}$ has an absorptive part of the factorized form $s(\log s)^2 f(t)$, $s\log s\, f(t)$ or $s f(t)$ on such an interval, i.e. the specific fixed-$j$ asymptotic forms with $q \ge -1$ are excluded. **Scope (Revision 2):** this does not exclude Froissart saturation (a statement at $t = 0$) by other asymptotic forms; as Kupsch notes [1, Sec. 3.3], factorized forms with $q < -1$ lead to no contradiction, and non-factorized forms are not addressed. Revision 1's conclusion that the leading $j$-plane singularity of any amplitude achieving PC-90866 or Milestones 1–2 must move with $t$ is withdrawn; it holds only in the sense that the factorized forms above are excluded.
 
 *Proof.* By crossing (Property 3), the $t$-channel partial waves $a_l(t)$ coincide with $a_l(s)$ evaluated at $s = t$, and for $l > \max(n, p)$ they admit the Froissart–Gribov continuation to complex angular momentum $\operatorname{Re} j > p$:
 $$a_j(t) = \frac{2}{\pi\sqrt{t(t-4)}} \int_4^\infty A_s(s, t)\, Q_j\!\left(1 + \frac{2s}{t-4}\right) ds.$$
@@ -196,13 +218,13 @@ for all $t \in (t_1, t_2)$ and $\operatorname{Re} j > p$. Since $Q_j(z) = \frac{
 $$a_j(t \pm i0) \sim C_p(t)\, f(t \pm i0) \int_{s_1}^\infty s^{p - j - 1} (\log s)^q\, ds, \qquad C_p(t) := \frac{2}{\pi\sqrt{t(t-4)}} \frac{\sqrt{\pi}\Gamma(p+1)}{2^{p+1}\Gamma(p+3/2)} \left(\frac{t-4}{2}\right)^{p+1} > 0.$$
 For $q > -1$, the integral equals $\frac{\Gamma(q+1)}{(j - p)^{q+1}}(1 + o(1)) \to +\infty$; for $q = -1$, it equals $\log\frac{1}{j-p} + O(1) \to +\infty$. Choosing $t \in (t_1, t_2)$ where $f(t + i0) \ne 0$ (hence also $f(t - i0) = \overline{f(t+i0)} \ne 0$ by reality), we obtain $|a_j(t \pm i0)| \to \infty$ as $j \downarrow p$. Taking $j \downarrow p$ in $\frac{1}{a_j(t-i0)} - \frac{1}{a_j(t+i0)} = 2i$ yields $0 - 0 = 2i$, a contradiction. $\square$
 
-### Exact Conditional Reduction of PC-90866 (Isolating the Remaining Open Gap)
-The five theorems above pinpoint the exact analytic obstruction separating existing rigorous constructions from a resolution of **PC-90866**:
-- **Without Property 4 (elastic unitarity):** Kupsch [1, Sec. 5.3] (reviewing Kupsch 1982) constructs $A$ satisfying Properties 1, 2, 3, and 5 with $\sigma(s) \asymp (\log s)^2$ via two moving complex-conjugate Regge cuts $\alpha_\pm(t) = 1 + \lambda\gamma(\pm\sqrt{t})$ meeting at $t = 0$.
-- **With Property 4 (elastic unitarity):** Kupsch [1, Sec. 6.2] (reviewing Kupsch 1977) solves the elastic-unitarity Regge fixed-point problem (Properties 1–4 and $|a_l(s)| \le 1$), but Lemma 1 of [1, Sec. 6.2] proves that elastic unitarity forces $\operatorname{Im} \beta(t+i0) = c_2 (t-4)^{\alpha(4)+1/2}\log(t-4) + O((t-4)^{\alpha(4)+1/2}) < 0$ just above $t = 4$, breaking positivity $\operatorname{Im} a_l(s) \ge 0$ for large $l$.
-- **Exact Conditional Bridge:** By Theorems 2, 3, 4, and 5, constructing a Froissart-saturating $A \in \mathcal{A}$ is **equivalent** to constructing a crossing-symmetric Mandelstam-analytic amplitude with moving $j$-plane singularities (escaping Theorem 5) whose double spectral function $\rho(s,t)$:
-  1. satisfies the exact elastic-strip Mandelstam integral equation on $4 < s \le 16$ (forcing $\rho = 0$ below $b_1(s) = \frac{16s}{s-4}$ and $\rho \ge 0$ on $\Omega_+^{(s)} \cup \Omega_+^{(t)}$),
-  2. carries a $(\log s)^3$-growing negative spectral integral $\operatorname{Im} a_{l_0}^{(-)}(s) \ge \frac{c}{2\pi}(\log s)^3 - O(1)$ supported strictly on $t \ge 4 + \frac{32}{\sqrt{s}-6}$ that cancels $\operatorname{Im} a_{l_0}^{(+)}(s)$ to within $[0, 1]$, and
+### Conditional Reduction of PC-90866 (Necessary Conditions)
+The five theorems above give necessary conditions that separate existing constructions from a resolution of **PC-90866**:
+- **Without Property 4 (elastic unitarity):** Kupsch [1, Sec. 5.3] constructs $A$ satisfying Properties 1, 2, 3, and 5 with $\sigma(s) \asymp (\log s)^2$ via two moving complex-conjugate Regge cuts $\alpha_\pm(t) = 1 + \lambda\gamma(\pm\sqrt{t})$ meeting at $t = 0$.
+- **With Property 4 (elastic unitarity):** Kupsch [1, Sec. 6.2] solves the elastic-unitarity Regge fixed-point problem (Properties 1–4 and $|a_l(s)| \le 1$), but Lemma 1 of [1, Sec. 6.2] proves that elastic unitarity forces $\operatorname{Im} \beta(t+i0) = c_2 (t-4)^{\alpha(4)+1/2}\log(t-4) + O((t-4)^{\alpha(4)+1/2}) < 0$ just above $t = 4$, breaking positivity $\operatorname{Im} a_l(s) \ge 0$ for large $l$.
+- **Necessary conditions (softened in Revision 2):** By Theorems 2, 3, 4, and 5, any Froissart-saturating $A \in \mathcal{A}$ must be a crossing-symmetric Mandelstam-analytic amplitude whose absorptive part avoids the factorized forms excluded by Theorem 5 and whose double spectral function $\rho(s,t)$ (these are necessary conditions, not an equivalence):
+  1. satisfies the exact elastic-strip Mandelstam integral equation on $4 < s \le 16$ (forcing $\rho = 0$ on the region $V$ of Theorem 3(1) and $\rho \ge 0$ on $\Omega_+^{(s)} \cup \Omega_+^{(t)}$),
+  2. carries a $(\log s)^3$-growing negative spectral integral $\operatorname{Im} a_{l_0}^{(-)}(s) \ge \frac{c}{2\pi}(\log s)^3 - O(1)$ supported on $t \ge \min(t_*(s), 16)$ (for $s > 36$) that cancels $\operatorname{Im} a_{l_0}^{(+)}(s)$ to within $[0, 1]$, and
   3. simultaneously maintains $\operatorname{Im} a_{2k}(s) \ge |a_{2k}(s)|^2 \ge 0$ for every $k \ge 0$ and every $s > 16$ with $\sigma_{\mathrm{el}}(s) \asymp (\log s)^2$ and $B(s) \asymp (\log s)^2$.
 
 ---
@@ -216,3 +238,7 @@ The five theorems above pinpoint the exact analytic obstruction separating exist
 5. P. Tourkine, A. Zhiboedov, "Scattering amplitudes from dispersive iterations of unitarity", *JHEP* **11** (2023) 005, `arXiv:2303.08839`.
 6. M. Correia, A. Georgoudis, A. L. Guerrieri, "Cross-Section Bootstrap: Unveiling the Froissart Amplitude", *Phys. Rev. Lett.* **137**, 231905 (2026), `arXiv:2506.04313`.
 7. M. A. Gümüş, D. Leflot, P. Tourkine, A. Zhiboedov, "Neural S-matrix Bootstrap II: Solvable 4D Amplitudes with Particle Production", *Prog. Theor. Exp. Phys.* **2026**, 113B10 (2026), `arXiv:2601.22145`.
+8. A. Martin, S. M. Roy, "A Lower Bound on Inelasticity in Pion-Pion Scattering", `arXiv:1710.07140v1` (2017). Opened in Revision 2: Eq. (13) (support boundary $s \ge \frac{16t}{t-4}$), Eq. (15) (positivity domain $4 \le t \le 16$, $\frac{16t}{t-4} \le s \le 4\left(\frac{3t+4}{t-4}\right)^2$, i.e. $4 + \frac{64}{s-16} \le t \le 4 + \frac{32}{\sqrt{s}-6}$).
+9. G. Mahoux, A. Martin, *Nuovo Cimento* **33**, 883 (1964), as cited by Martin and Roy [8, Ref. 5]; not opened by us.
+
+In Revision 2 we re-opened Kupsch [1] and checked: Sec. 3.1, Eq. (16) (Froissart bound); Sec. 3.2, Eq. (18) ($\operatorname{Im} A(s+i0,0) \le \mathrm{const}\, s(\log s)^{-1}$ for positive double spectral functions, due to Goebel and to Martin); Sec. 3.3 (Gribov's theorem; exclusion of $s^p(\log s)^q f(t)$ for $p \in \mathbb{R}$, $q \ge -1$; no contradiction for $q < -1$).
