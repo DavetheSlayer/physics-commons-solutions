@@ -24,3 +24,12 @@
 ## Stage 4 — Deliverable Assembly & Audit
 - Wrote `proof.md`, `RESULTS.md`, `log.md`, and `issue_draft.md` with full attribution to prior works [1]–[16] and explicit demarcation of open targets (Main Task, Milestone 1, nonlinear Milestone 2).
 - Verified clean workspace (no `_scratch/`, temporary `/tmp/probe*.py` removed).
+
+## 2026-12-28 Revision 2 (maintainer review, physics-commons #7985)
+
+- Checked both points independently; both are correct.
+- Theorem 2: $\mathcal{R}$ restricted to $n \neq 0$; added the explicit sheared example $B_\theta = r(r - 1/2)$, $B_z = 1 + r^2$ with $\iota_0(1/2) = 0$, $p_0' < 0$, where the rigid shift gives $\xi_{\pm 1, 0} = 1/2$ (verifier T2.7, NC11).
+- Theorem 4: separate pressure-interval index $j$ in the slices; example $P = (1-c)^3$ missed by the old family for every $M$ (NC12) and contained in the new one with $j = 4$ (T4.3).
+- Removed timing from the verifier; regenerated `check_output.txt` (byte-identical rerun, `-O` exits 2): 31 exact positive checks + 12/12 negative controls.
+- Softened "100% rigorous" / "rigorous partial progress" wording in the summaries and issue text.
+

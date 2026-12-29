@@ -3,13 +3,15 @@
 Exact pure-rational verification certificate for Physics Commons PC-90873 (Issue #7236):
 "Do smooth magnetic surfaces survive a generic change of shape?"
 
-Pure Python 3 standard library (fractions.Fraction, sys, time).
+Pure Python 3 standard library (fractions.Fraction, sys).
+Revision 2 (review on physics-commons #7985): n = 0 excluded from the resonant set of
+Theorem 2 (T2.7, NC11); slice decomposition of Theorem 4 with a separate pressure
+interval index j (T4.3, NC12). Output is deterministic (no timing).
 Zero floating-point arithmetic, zero math module.
 Refuses python3 -O with exit code 2.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -194,7 +196,6 @@ def solovev_pointwise_pde(R0: Fraction, a1: Fraction, a2: Fraction, F0: Fraction
 
 
 def main() -> None:
-    t0 = time.perf_counter()
     print("=== PC-90873 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===")
 
     # ------------------------------------------------------------------
@@ -319,8 +320,28 @@ def main() -> None:
         if gcd_int(m_i, n_i) == 1 and Fraction(1, 5) < Fraction(n_i, m_i) < Fraction(1, 1)
     ]
     check("T2.6 Resonant helical mode density on cylinder (1 <= m <= 20, iota in (1/5, 1))",
-          len(res_modes) == 102,
-          f"exact coprime resonant modes with m<=20: {len(res_modes)}")
+          len(res_modes) == 102 and all(n_i != 0 for _, n_i in res_modes),
+          f"exact coprime resonant modes with m<=20: {len(res_modes)}, all with n != 0")
+
+    # T2.7 (revision 2): a sheared cylindrical equilibrium with an interior zero of iota_0.
+    # B_theta = r(r - 1/2), B_z = 1 + r^2 on (0, 1): p0' = -r(5r^2 - 5r/2 + 5/2) < 0 (discriminant < 0),
+    # iota_0 = R0 (r - 1/2)/(1 + r^2) with iota_0' proportional to 1 + r - r^2 > 0 on [0, 1].
+    disc = Fraction(5, 2) ** 2 - 4 * 5 * Fraction(5, 2)
+    def p0p(r):
+        Bt, Bz = r * (r - Fraction(1, 2)), 1 + r * r
+        dBz = 2 * r
+        d_rBt = 3 * r * r - r  # d/dr (r * B_theta)
+        return -Bz * dBz - Bt * d_rBt / r
+    pts = [Fraction(k, 64) for k in range(1, 64)]
+    p0p_ok = all(p0p(r) == -r * (5 * r * r - Fraction(5, 2) * r + Fraction(5, 2)) for r in pts)
+    shear_ok = all(1 + r - r * r > 0 for r in pts + [Fraction(0), Fraction(1)])
+    r_star = Fraction(1, 2)
+    iota_star = (r_star - Fraction(1, 2)) / (1 + r_star * r_star)
+    k0, m1 = Fraction(0), 1
+    g_plus_star = 2 * k0 ** 2 * r_star ** 2 * p0p(r_star) / (k0 ** 2 * r_star ** 2 + m1 ** 2)
+    check("T2.7 Interior zero of iota_0 is compatible with all Theorem 2 hypotheses",
+          disc < 0 and p0p_ok and shear_ok and iota_star == 0 and g_plus_star == 0,
+          f"disc = {disc} < 0, p0' < 0, iota_0' > 0, iota_0(1/2) = {iota_star}, g_+(r*) = {g_plus_star} for n = 0")
 
     # ------------------------------------------------------------------
     # SECTION 3: THEOREM 3 (Explicit Real-Analytic Solov'ev Family in A(Omega))
@@ -530,11 +551,36 @@ def main() -> None:
               5 * iota_rat - 3 == 0,
               f"5*(3/5) - 3 = {5 * iota_rat - 3}")
 
-    dt = time.perf_counter() - t0
-    assert PASSED == 29, f"Expected 25 positive checks, got {PASSED}"
-    assert NEG_PASSED == 10, f"Expected 10 negative controls, got {NEG_PASSED}"
-    print(f"\nSUMMARY: {PASSED} exact positive checks passed, {NEG_PASSED}/10 negative controls passed.")
-    print(f"RUNTIME: {dt:.4f}s")
+    # T4.3 (revision 2): P(c) = (1 - c)^3 has P' = -3(1 - c)^2 < 0 on (0, 1) but P'(1) = P''(1) = 0.
+    # With a separate interval index j it lies in a slice: on [1/4, 3/4], max P' = -3/16 <= -1/M for M >= 6,
+    # and its C^3 data are bounded by 6 (sup|P| = 1, sup|P'| = 3, sup|P''| = 6, |P'''| = 6).
+    def Pp(c):
+        return -3 * (1 - c) ** 2
+    j4 = 4
+    grid = [Fraction(1, j4) + Fraction(k, 400) * (1 - Fraction(2, j4)) for k in range(401)]
+    maxPp = max(Pp(c) for c in grid)
+    check("T4.3 Separate-j slice contains P = (1-c)^3 (j = 4, M = 6)",
+          maxPp == Pp(1 - Fraction(1, j4)) == Fraction(-3, 16) and maxPp <= -Fraction(1, 6)
+          and all(Pp(c) < 0 for c in grid),
+          f"P'' = 6(1-c) >= 0, so max_[1/4,3/4] P' = P'(3/4) = {maxPp} <= -1/6")
+
+    # NC11 (revision 2): with n = 0 allowed, the rigid sideways shift gives a smooth nonzero resonant mode.
+    # p1 = -d_x p0 = -p0'(r) cos(theta), so xi = -p1/p0' = cos(theta) and xi_{+-1,0} = 1/2 for every r.
+    xi_mode = [(-(-p0p(r)) / p0p(r)) * Fraction(1, 2) for r in pts]
+    neg_check("NC11 n = 0 resonant mode (iota_0(1/2) = 0): rigid shift has constant xi_{1,0} = 1/2 != 0",
+              all(x == Fraction(1, 2) for x in xi_mode) and g_plus_star == 0,
+              "superseded Theorem 2(3) with n = 0 in R would force xi_{1,0} = 0")
+
+    # NC12 (revision 2): the superseded slice condition max_{[1/M, 1-1/M]} P' <= -1/M with C^3 bound M
+    # excludes P = (1-c)^3 for every M: the C^3 bound needs M >= 6, but P'(1 - 1/M) = -3/M^2 > -1/M for M > 3.
+    old_slices = [M for M in range(2, 2001) if M >= 6 and Pp(1 - Fraction(1, M)) <= -Fraction(1, M)]
+    neg_check("NC12 Superseded slice family E_{M,r,s} misses P = (1-c)^3 for all M in [2, 2000]",
+              old_slices == [] and all(-3 * Fraction(1, M * M) > -Fraction(1, M) for M in range(4, 2001)),
+              "P'(1 - 1/M) = -3/M^2 > -1/M for all M > 3, while the C^3 bound requires M >= 6")
+
+    if PASSED != 31 or NEG_PASSED != 12:
+        raise AssertionError(f"Expected 31 positive checks and 12 negative controls, got {PASSED}, {NEG_PASSED}")
+    print(f"\nSUMMARY: {PASSED} exact positive checks passed, {NEG_PASSED}/12 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 

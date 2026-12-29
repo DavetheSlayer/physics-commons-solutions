@@ -1,0 +1,11 @@
+# PC-90873 revisions
+
+## Revision 2 (2026-12-28), answering the review by @Schuture on OpenRSI-Foundation/physics-commons #7985
+
+Both points were checked independently and are correct.
+
+1. **Theorem 2(3)-(4), modes with n = 0 (fixed by restricting the resonant set).** If $\iota_0(r_*) = 0$ at an interior radius, the mode $(m, 0)$ has $k = 0$, hence $g_+(r_*) = 0$ and $D_S(r_*) = 0$, and the vanishing argument of part (3) (which needs $g_+(r_*) < 0$) does not apply. Indeed the rigid sideways shift $B_1 = -\partial_x B_0$, $p_1 = -\partial_x p_0$ solves the linearized equations with $p_1 = -p_0'(r)\cos\theta$, so $\xi_{\pm 1, 0} \equiv 1/2$. All other hypotheses can hold at the same time: $B_\theta = r(r - 1/2)$, $B_z = 1 + r^2$ on $(0, 1)$ gives $p_0' = -r(5r^2 - 5r/2 + 5/2) < 0$, $\iota_0' > 0$ and $\iota_0(1/2) = 0$. The resonant set is now $\mathcal{R} = \{(m, n) : m \neq 0, n \neq 0, \iota_0(r_*) = n/m \text{ for some } r_* \in (0, a)\}$; since $\iota_0((0,a))$ is an open interval it still contains infinitely many non-zero rationals, so the infinite-codimension, nowhere-dense conclusion of part (4) holds for these modes. Verifier: T2.6 (all counted modes have $n \neq 0$), T2.7 (the example), NC11 (the superseded statement).
+
+2. **Theorem 4(2)-(3), slice decomposition (fixed).** With one integer $M$ for both the $C^3$ bound and the pressure interval, $P(c) = (1-c)^3$ (which has $P' < 0$ on $(0,1)$ and $P'(1) = P''(1) = 0$) is in no slice: the $C^3$ bound needs $M \ge 6$, while $P'(1 - 1/M) = -3/M^2 > -1/M$ for $M > 3$. The slices are now $\mathcal{E}_{M, j, r, s}$ with $\max_{[1/j, 1-1/j]} P' \le -1/M$, and the union is taken over $M \ge 2$, $j \ge 3$ and rational $r < s$; every admissible witness lies in one (fix $j$, then $M \ge 1/\delta_j$ with $\delta_j = -\max_{[1/j,1-1/j]} P' > 0$). Part (3) is restated for rational surfaces with $c_* \in (1/j, 1-1/j)$ of limits of $\mathcal{E}_{M, j, r, s}$; RESULTS.md and the issue text now say that persistence is not claimed for every interior rational surface of each limit. Verifier: T4.3, NC12.
+
+Wording: "100% rigorous" and "rigorous partial progress" in the summaries and issue text are replaced by plainer statements. Verifier: timing removed (byte-reproducible output); 31 exact positive checks + 12/12 negative controls; `python3 -O` exits 2.
