@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91230: Projection-Area Bounds, Complete Resolution of Cones, Bodies of Revolution, and Infinite-Dimensional Rigidity of the Tapered Triangular Prism
+# Certified Partial Progress on PC-91230: Projection-Area Bounds, Complete Resolution of Cones, Partial Bounds for Bodies of Revolution, and Infinite-Dimensional Rigidity of the Tapered Triangular Prism
 
 ## 1. Problem Setup and Affine Reduction
 
@@ -24,9 +24,15 @@ and let
 $$
 B^2 = \frac{3t_0^4 + 20t_0^3 + 62t_0^2 + 92t_0 + 43}{2(t_0 + 2)(t_0^3 + 2t_0^2 + 3t_0 + 4)}.
 $$
-The candidate maximizer $K_0$ is the tapered triangular prism with fiber lengths proportional to $(t_0, 1, 1)$ over a triangle, which achieves $D(K_0)^2 = B^2 \approx 3.6697804557$. Previously known unconditional results were $B \le C_* < 3$ ($C_*^2 < 9$) and $D(K)^2 \le 11/3$ for all constant-thickness prisms.
+The candidate maximizer $K_0$ is the tapered triangular prism with fiber lengths proportional to $(t_0, 1, 1)$ over a triangle, which achieves $D(K_0)^2 = B^2 \approx 3.6697804557$. The proposal of Zhang and Cui had established $B \le C_* < 3$ ($C_*^2 < 9$), $D(K)^2 \le 11/3$ for all constant-thickness prisms, and $D(K)^2 \le B^2$ for 3-segment tapered triangular prisms.
 
-In this note we prove four unconditional theorems, all verified by a standalone pure-Python exact rational and 128-bit outward-rounded dyadic interval checker (`verify_certificate.py`, 286 exact checks + 8 adversarial negative controls, zero floating-point operations).
+### Earlier submissions and previously known results
+
+Before this package was submitted (#12321, 2026-12-28), [Qingyun Qian, #12089](https://github.com/OpenRSI-Foundation/physics-commons/issues/12089) (accepted) had proved more generally that a brightest view satisfies $R^2 \le \frac{27}{10}(1+3\delta^2)$, where $\delta$ measures the departure of the chord midpoint from an affine function; in particular, every brightest view with affine chord midpoint has $R^2 \le 27/10$ ([pinned proof](https://github.com/QingyunQian/OpenProblemHunter/blob/e034d9a1d4b1f9fb0b17bef49c5ef8f72118540e/problems/astrophysics/PC-091230-chord-envelope/proof.md), section "Curvature test"). Equatorial directions of a normalized body of revolution are mirror-symmetric, so their chord midpoints are zero; the equatorial bound in Theorem 3 is therefore also a special case of that result. [#12216](https://github.com/OpenRSI-Foundation/physics-commons/issues/12216) (DTitovAI, accepted), also posted earlier, states $R^2 \le B^2$ for the class of affine tapers over convex footprints with a transverse spanning chord described in that issue.
+
+The bound $D(K)^2 \le 27/10$ in Theorem 1(2) and the equatorial bound in Theorem 3 are **re-derivations of #12089**. This note additionally records the equality characterization for the projection-area bound $(A_K(u)/V)^2 \le 9/40$: equality holds if and only if $K$ is a symmetric double cone with base in $u^\perp$.
+
+In this note we give four theorems under the stated hypotheses, including the re-derivations identified above. The other results presented here are the separable-direction bound in Theorem 1(1) and its equality case, the non-separable tetrahedral witness in Theorem 1(3), the equality characterization in Theorem 1(2), the cone bound in Theorem 2, the other moment-projection bounds and the axial estimate in Theorem 3, and the first-order rigidity statement in Theorem 4. Theorem 3 settles the conjectured bound $D(K)^2 \le B^2$ for a body of revolution only when a maximizing direction is equatorial. The axial estimate $D(K)^2 < 81/20$ lies above $B^2$ and does not prove the conjecture in that case. Oblique maximizing directions are not covered: already for the normalized right circular cylinder every maximizing direction is oblique, about 48 degrees from its axis. Exact algebraic steps are checked by a standalone pure-Python exact rational and 128-bit outward-rounded dyadic interval checker (`verify_certificate.py`, 311 exact checks + 13 adversarial negative controls, zero floating-point operations).
 
 ---
 
@@ -47,7 +53,7 @@ with equality if and only if $K$ is a cone (pyramid) with base in a plane perpen
 $$
 D(K)^2 < \frac{81}{20} = 4.05 \qquad \left(D(K) < \frac{9}{2\sqrt{5}} \approx 2.012461\right).
 $$
-2. *(Affine-midpoint / mirror-symmetric directions)* Suppose $m(y)$ is affine on $P$ (in particular, if $K$ is reflection-symmetric across $u^\perp$). Then $m \equiv 0$ and
+2. *(Affine-midpoint / mirror-symmetric directions; bound re-derived from [Qingyun Qian, #12089](https://github.com/OpenRSI-Foundation/physics-commons/issues/12089))* Suppose $m(y)$ is affine on $P$ (in particular, if $K$ is reflection-symmetric across $u^\perp$). Then $m \equiv 0$ and
 $$
 \left(\frac{A_K(u)}{V}\right)^2 \le \frac{9}{40},
 $$
@@ -55,6 +61,7 @@ with equality if and only if $K$ is a symmetric double cone (bipyramid) with bas
 $$
 D(K)^2 \le \frac{27}{10} = 2.70 < B^2.
 $$
+The bound $D(K)^2 \le 27/10$ was proved earlier in #12089, which also covers near-affine midpoints. The argument below re-derives it; the characterization of equality in $(A_K(u)/V)^2 \le 9/40$ is recorded here in addition.
 3. *(Necessity of separability)* The regular tetrahedron viewed perpendicular to two opposite edges achieves $(A_K(u)/V)^2 = 9/20 > 27/80$, showing that the separability hypothesis in (1) cannot be dropped.
 
 ### Proof of Theorem 1
@@ -87,13 +94,13 @@ $$
 $$
 Equality requires $a = 0$, $\alpha \in \{0, 1\}$, and equality in 2D Berwald's inequality, i.e., $K$ is a cone with base perpendicular to $u$. Combining with $(A_K(v)/V)^2 \ge 1/12$ gives $D(K)^2 \le 12 \cdot (27/80) = 81/20 = 4.05$. Strict inequality holds because equality would force $K$ to be a right prism along $v$, whereas every right prism has $D(K)^2 \le 11/3 < 81/20$.
 
-**Part 2.** If $m(y) = a^\top y + b$ is affine, then $0 = \mathbb{E}[Z] = b$ and $0 = \operatorname{Cov}(Y, Z) = \operatorname{Cov}(Y) a = a$, so $m \equiv 0$. Then $1 = \operatorname{Var}(Z) = \frac{1}{12 V} \int_P l^3$. By 2D Berwald's inequality ($p = 1$ vs $p = 3$), $\frac{1}{V} \int_P l^3 \le \frac{27}{10} \frac{V^2}{A^2}$, giving $(A_K(u)/V)^2 \le \frac{27}{120} = \frac{9}{40}$, with equality iff $l$ is a conical roof over $P$ and $m \equiv 0$ (a symmetric double cone). Dividing by $(A_K(v)/V)^2 \ge 1/12$ yields $D(K)^2 \le 12 \cdot (9/40) = 27/10 = 2.70 < B^2$.
+**Part 2 (re-derivation of the bound in #12089).** If $m(y) = a^\top y + b$ is affine, then $0 = \mathbb{E}[Z] = b$ and $0 = \operatorname{Cov}(Y, Z) = \operatorname{Cov}(Y) a = a$, so $m \equiv 0$. Then $1 = \operatorname{Var}(Z) = \frac{1}{12 V} \int_P l^3$. By 2D Berwald's inequality ($p = 1$ vs $p = 3$), $\frac{1}{V} \int_P l^3 \le \frac{27}{10} \frac{V^2}{A^2}$, giving $(A_K(u)/V)^2 \le \frac{27}{120} = \frac{9}{40}$, with equality iff $l$ is a conical roof over $P$ and $m \equiv 0$ (a symmetric double cone). Dividing by $(A_K(v)/V)^2 \ge 1/12$ yields $D(K)^2 \le 12 \cdot (9/40) = 27/10 = 2.70 < B^2$.
 
 **Part 3.** Verified directly in exact rational arithmetic on the standard simplex $\operatorname{conv}((0,0,0),(1,0,0),(0,1,0),(0,0,1))$ (`verify_certificate.py`, checks T1.10-T1.12): along $(1, 1, -1)$ we have $(A/V)^2 = 9/20 > 27/80$. $\square$
 
 ---
 
-## 3. Theorem 2: Complete Unconditional Resolution of All Cones Over Arbitrary Convex Planar Bases
+## 3. Theorem 2: Complete Resolution of All Cones Over Arbitrary Convex Planar Bases
 
 **Theorem 2.** Let $K = \operatorname{conv}(D \times \{0\} \cup \{p\}) \subset \mathbb{R}^3$ be any compact convex cone (pyramid) over any compact convex planar base $D \subset \mathbb{R}^2$ with nonempty interior and any apex $p \notin \mathbb{R}^2 \times \{0\}$. Then
 $$
@@ -182,7 +189,9 @@ which is convex in $1/A$ and attains its maximum on $[12, 4\pi]$ at $A = 12$, gi
 $$
 4 \le r_{\max}^2 \le \frac{20}{3}, \qquad \frac{1}{\sqrt{12}} \le \frac{A_K(e_3)}{V} \le \sqrt{\frac{27}{80}}, \qquad \frac{1}{\pi} \le \frac{A_K(w)}{V} \le \sqrt{\frac{9}{40}},
 $$
-and all six constants are sharp (attained by the right circular cylinder, circular cone, and symmetric circular double cone). Moreover, if a maximizing direction of $K$ is equatorial ($w \perp e_3$), then $D(K)^2 \le 27/10 < B^2$; if a maximizing direction is axial ($e_3$), then $D(K)^2 < 81/20$.
+The other five constants are attained by the right circular cylinder and the circular cone (the radius upper bound is also attained by the symmetric circular double cone). The equatorial upper constant $\sqrt{9/40}$ gives a valid bound, but no body of revolution attains it; the claim that all six constants are sharp for bodies of revolution is withdrawn (Remark 3.2). Moreover, if a maximizing direction of $K$ is equatorial ($w \perp e_3$), then $D(K)^2 \le 27/10 < B^2$; if a maximizing direction is axial ($e_3$), then $D(K)^2 < 81/20$. The equatorial bound re-derives a special case of [Qingyun Qian, #12089](https://github.com/OpenRSI-Foundation/physics-commons/issues/12089).
+
+Theorem 3 settles the conjectured bound $D(K)^2 \le B^2$ for a body of revolution only when a maximizing direction is equatorial. The axial estimate $D(K)^2 < 81/20$ lies above $B^2$ and does not prove the conjecture in that case. Oblique maximizing directions are not covered: already for the normalized right circular cylinder every maximizing direction is oblique, about 48 degrees from its axis.
 
 ### Proof of Theorem 3
 
@@ -194,7 +203,34 @@ We have $V = \pi \int_a^b r^2\, dz$, $A_K(e_3) = \pi r_{\max}^2$, $A_K(w) = 2 \i
 $$
 \frac{V}{\pi} = \int_a^b r^{2/3} r^{4/3}\, dz \le \left(\int_a^b r\, dz\right)^{2/3} \left(\int_a^b r^4\, dz\right)^{1/3} = \left(\frac{A_K(w)}{2}\right)^{2/3} \left(\frac{4V}{\pi}\right)^{1/3},
 $$
-which simplifies to $A_K(w)/V \ge 1/\pi > 1/\sqrt{12}$ (sharp for the cylinder). Since $K$ is reflection-symmetric across $w^\perp$, Theorem 1(2) gives $(A_K(w)/V)^2 \le 9/40$ (sharp for the symmetric double cone). The $D(K)^2$ consequences follow directly from Theorem 1 (`verify_certificate.py`, T3.1-T3.7). $\square$
+which simplifies to $A_K(w)/V \ge 1/\pi > 1/\sqrt{12}$ (sharp for the cylinder). Since $K$ is reflection-symmetric across $w^\perp$, Theorem 1(2) (re-deriving #12089) gives $(A_K(w)/V)^2 \le 9/40$; see Remark 3.2 on sharpness. The $D(K)^2$ consequences follow directly from Theorem 1 (`verify_certificate.py`, T3.1-T3.7). $\square$
+
+### Remark 3.1: Scope for bodies of revolution and the normalized cylinder
+
+Since $B^2 < 81/20$, the axial estimate does not imply $D(K)^2 \le B^2$.
+
+Consider the normalized right circular cylinder of radius $2$ and height $2\sqrt{3}$. For a direction at angle $\theta \in [0, \pi/2]$ to its axis, the projection area is the sum of the projected cap and side contributions,
+$$
+A(\theta) = 4\pi \cos\theta + 8\sqrt{3}\,\sin\theta.
+$$
+By Cauchy-Schwarz, $A(\theta) \le \sqrt{16\pi^2 + 192}$, with equality exactly when $\tan\theta = 2\sqrt{3}/\pi$. Here $A''(\theta) = -A(\theta) < 0$, so this is the only maximum on $[0,\pi/2]$. The minimum is at an endpoint: $A(0) = 4\pi < 8\sqrt{3} = A(\pi/2)$, because $\pi^2 < 12$. The checker certifies $47^\circ < \arctan(2\sqrt{3}/\pi) < 48^\circ$. For this cylinder,
+$$
+D(K)^2 = 1 + \frac{12}{\pi^2}.
+$$
+Thus its maximizing directions are neither axial nor equatorial and fall under neither consequence of Theorem 3. This particular cylinder does satisfy the conjectured bound by this separate computation; that computation says nothing about other bodies with oblique maximizers.
+
+### Remark 3.2: The equatorial upper bound is not attained by a body of revolution
+
+The symmetric circular double cone attains $(A_K/V)^2 = 9/40$ along its **axis**. For its equatorial direction, $r_{\max}^2 = 20/3$, $A_K(w) = r_{\max} L$ and $V = \pi r_{\max}^2 L/3$, so
+$$
+\left(\frac{A_K(w)}{V}\right)^2 = \frac{27}{20\pi^2} < \frac{9}{40},
+$$
+where the last inequality holds because $\pi > 3$ gives $27/(20\pi^2) < 27/180 = 3/20 < 9/40$.
+
+More generally, suppose a normalized body of revolution attained $(A_K(w)/V)^2 = 9/40$ for an equatorial $w$. By the equality case of Theorem 1(2), $K = \operatorname{conv}(P \cup \{a_+, a_-\})$, where $P = K \cap w^\perp$ and $a_\pm = c \pm \frac{H}{2}w$, with $c \in P$, are the unique points of maximal and minimal $w$-coordinate. By rotational symmetry, $H/2 = r_{\max}$. Since $a_+$ has $w$-coordinate $r_{\max}$, its distance from the axis is exactly $r_{\max}$, so $c$ lies on the axis, say at height $z_0$. Rotating $a_+$ about the axis and taking convex combinations shows that the horizontal slice at $z_0$ is a disk of radius $r_{\max}$.
+On the other hand, write a point of that slice as $X = \lambda_1 p + \lambda_2 a_+ + \lambda_3 a_-$ with $p \in P$. Both apexes have height $z_0$, so either $\lambda_1 = 0$ or $p$ has height $z_0$. With $w'$ the equatorial unit vector perpendicular to $w$, the segment $P \cap \{z=z_0\}$ lies between $-r_{\max}w'$ and $r_{\max}w'$. Hence the slice lies in the square $\operatorname{conv}\{\pm r_{\max}w, \pm r_{\max}w'\}$ at height $z_0$, where $|x_w| + |x_{w'}| \le r_{\max}$. The disk point $r_{\max}(w+w')/\sqrt{2}$ violates this inequality, a contradiction.
+
+Thus the inequality remains valid and is in fact strict for every body of revolution. The earlier statement in Theorem 3 that this equatorial constant is sharp for bodies of revolution was incorrect and is withdrawn. We do not determine here whether $9/40$ is approached by a sequence of bodies of revolution, or what the optimal equatorial constant is. This does not affect the bound $D(K)^2 \le 27/10$ for equatorial maximizers, which is due to #12089.
 
 ---
 
@@ -250,7 +286,15 @@ where 128-bit interval arithmetic certifies $c_0(t_0) \in [-1.4465662102, -1.446
 |---|---|---|
 | Theorem 1 (Berwald separable & mirror-symmetric bounds + exact polytope witnesses) | `T1.1`-`T1.14` | 14 |
 | Theorem 2 (Lemma 2.2, $21/4 - \sqrt{3} < 11/3 < B^2$, Regime A, 64-cell Regime B + monotonicity) | `T2.1`-`T2.6`, `T2.B1` (64), `T2.B2` (64) | 134 |
-| Theorem 3 (Sharp constants for cylinder, cone, double cone, $1/\pi > 1/\sqrt{12}$) | `T3.1`-`T3.7` | 7 |
+| Theorem 3 (Constants for cylinder, cone, double cone, $1/\pi > 1/\sqrt{12}$) | `T3.1`-`T3.7` | 7 |
 | Theorem 4 (128-bit $t_0, B^2$, exact rational $\Phi_{\text{top}}, \Phi_{\text{bot}}$ identities, double-root mod $P_5$, 64-cell $I_{\text{bot}}$, benchmark prisms) | `T4.1`-`T4.20` (incl. 54 interpolation + 64 cells) | 131 |
-| Adversarial negative controls (non-separability, false bounds, perturbed $P_5$, twisted 6-vertex hull, zero-div) | `NC1`-`NC8` | 8 |
-| **Total** | `python3 -I -B verify_certificate.py` | **286 + 8** |
+| Revision 2 (#12089 correspondence, cylinder scope, double-cone equatorial value, attribution wording) | `R2.1`-`R2.23` (`R2.22`, `R2.23` on two files) | 25 |
+| Adversarial negative controls (non-separability, false bounds, perturbed $P_5$, twisted 6-vertex hull, zero-div, superseded revision claims) | `NC1`-`NC13` | 13 |
+| **Total** | `python3 -I -B verify_certificate.py` | **311 + 13** |
+
+---
+
+## 7. Earlier submissions
+
+- Qingyun Qian, Physics Commons [#12089](https://github.com/OpenRSI-Foundation/physics-commons/issues/12089) (accepted), *Excluding large lightcurves by midpoint regression and the curvature of a single shadow*, [proof](https://github.com/QingyunQian/OpenProblemHunter/blob/e034d9a1d4b1f9fb0b17bef49c5ef8f72118540e/problems/astrophysics/PC-091230-chord-envelope/proof.md), section "Curvature test".
+- DTitovAI, Physics Commons [#12216](https://github.com/OpenRSI-Foundation/physics-commons/issues/12216) (accepted), sharp bound for a class of affine tapers over convex footprints with a transverse spanning chord.

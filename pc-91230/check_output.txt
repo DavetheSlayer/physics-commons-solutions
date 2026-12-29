@@ -12,8 +12,11 @@ Theorem 4 (Exact enclosure & infinite-dimensional concave-roof rigidity of K_0):
 Theorem 2 (Complete resolution of all cones over 2D convex bases): PASS
   Exact bound 21/4 - sqrt(3) in [3.517949192431, 3.517949192432] < 11/3 < B^2
   Certified on 64 contiguous dyadic cells covering [6*sqrt(3), 12] plus closed-form [12, 4*pi]
-Theorem 3 (Sharp moment-projection bounds for all bodies of revolution): PASS
+Theorem 3 (Moment-projection bounds for bodies of revolution; partial scope for the conjectured bound): PASS
   4 <= r_max^2 <= 20/3, 1/sqrt(12) <= A(e3)/V <= sqrt(27/80), 1/pi <= A(w)/V <= sqrt(9/40)
-Adversarial negative controls: 8/8 PASS
+Revision 2 (correspondence with #12089, cylinder scope, double-cone sharpness correction): PASS
+  Cylinder maximizing angles: strictly between 47 and 48 degrees from the axis
+  Circular double cone equatorial (A/V)^2 = 27/(20*pi^2) < 9/40
+Adversarial negative controls: 13/13 PASS
 ==============================================
-ALL CHECKS PASSED: 286 exact checks + 8 adversarial negative controls.
+ALL CHECKS PASSED: 311 exact checks + 13 adversarial negative controls.

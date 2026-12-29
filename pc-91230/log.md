@@ -32,3 +32,12 @@
 6. **Standalone Exact Verification & Hygiene Audit.**
    - Built `verify_certificate.py` (stdlib-only, zero floats, 128-bit outward-rounded dyadic intervals).
    - Verified `python3 -I -B verify_certificate.py` exits `0` in `0.06 s` with `286` exact checks + `8` adversarial negative controls passing; verified `python3 -I -B -O verify_certificate.py` fails closed with exit `2`.
+
+## 2026-12-29 Revision 2
+
+In response to the review by @Schuture on #12321. The entries above are retained as the history of the original submission; their attribution and scope wording is superseded by this revision.
+
+1. **Fixed.** Opened accepted submission #12089 (Qingyun Qian) and its pinned proof. It was posted before this package and already proves $R^2 \le 27/10$ for a brightest view with affine chord midpoint. Presented Theorem 1(2) and the equatorial bound in Theorem 3 as re-derivations of #12089, noting the equality characterization for the projection-area bound as an addition. Updated the earlier submissions and previously known results, and also listed the earlier accepted submission #12216.
+2. **Weakened.** Narrowed the claim about bodies of revolution in the proposed title, proof and summaries. Theorem 3 settles $D(K)^2 \le B^2$ only for an equatorial maximizing direction. The axial estimate $81/20$ exceeds $B^2$. The normalized cylinder has maximizing directions strictly between 47 and 48 degrees from its axis, with $\tan\theta = 2\sqrt{3}/\pi$.
+3. **Additional correction.** Found that the equatorial upper constant $\sqrt{9/40}$ in Theorem 3 is not attained by any body of revolution. The circular double cone attains it axially; equatorially its squared ratio is $27/(20\pi^2)$. Withdrew the claim that all six constants in Theorem 3 are sharp for bodies of revolution (Remark 3.2); the inequality itself remains valid.
+4. **Verification.** Added exact checks and negative controls; replaced `math.isqrt` with an exact integer Newton square root and removed unused imports. Result: 311 exact checks + 13 adversarial negative controls.

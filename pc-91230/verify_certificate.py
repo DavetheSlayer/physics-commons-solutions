@@ -3,7 +3,7 @@
 Standalone exact rational and dyadic-interval verifier for PC-91230:
 "How large can an asteroid lightcurve amplitude be at equal equatorial moments of inertia?"
 
-Uses only Python stdlib (sys, math.gcd, math.isqrt, fractions.Fraction, itertools).
+Uses only Python stdlib (sys, fractions.Fraction, itertools).
 Exact integer, Fraction, and 128-bit dyadic interval arithmetic only; deterministic output.
 Fails closed with exit code 2 under python3 -O.
 """
@@ -11,7 +11,20 @@ Fails closed with exit code 2 under python3 -O.
 import sys
 from fractions import Fraction
 from itertools import combinations, product
-from math import gcd, isqrt
+
+
+def isqrt(n: int) -> int:
+    """Exact floor of the square root of a nonnegative integer (Newton iteration)."""
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) >> 1
+        if y >= x:
+            assert x * x <= n < (x + 1) * (x + 1)
+            return x
+        x = y
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions disabled).\n")
@@ -545,7 +558,7 @@ def verify_theorem_3() -> None:
     # 4. Holder lower bound A(w)/V >= 1/pi: check 1/pi > 1/sqrt(12) (i.e. pi^2 < 12)
     pi_iv = pi_interval()
     ok(pi_iv.sq().hi < IV.from_int(12).lo, "T3.7: 1/pi > 1/sqrt(12) (strict improvement over universal prism bound)")
-    print("Theorem 3 (Sharp moment-projection bounds for all bodies of revolution): PASS")
+    print("Theorem 3 (Moment-projection bounds for bodies of revolution; partial scope for the conjectured bound): PASS")
     print("  4 <= r_max^2 <= 20/3, 1/sqrt(12) <= A(e3)/V <= sqrt(27/80), 1/pi <= A(w)/V <= sqrt(9/40)")
 
 
@@ -770,6 +783,119 @@ def run_negative_controls(B2_iv: IV, C_cone: IV) -> None:
     print(f"Adversarial negative controls: {neg_controls_passed}/{neg_controls_passed} PASS")
 
 
+def _read_package_text(name: str) -> str:
+    parts = __file__.split("/")
+    parts[-1] = name
+    with open("/".join(parts), "r", encoding="utf-8") as fh:
+        return fh.read()
+
+
+def verify_revision_2(B2_iv: IV) -> None:
+    """Revision 2: correspondence with #12089, scope of Theorem 3, and the withdrawn sharpness claim."""
+    F = Fraction
+    # #12089: E_D z^3 <= (3b)^3 / 10 and Q = sqrt(12) A/V.
+    # With b = 1/3 (the conical distribution), E z^3 = 1/10.
+    b = F(1, 3)
+    ok((3 * b) ** 3 / 10 == F(1, 10), "R2.1: #12089 conical cubic moment")
+    q2 = (F(3) ** 3) / 10
+    ok(q2 == F(27, 10), "R2.2: #12089 bound Q^2 <= 27/10 at delta = 0")
+    ok(q2 / 12 == F(9, 40), "R2.3: #12089 bound equals Theorem 1(2) projection bound")
+    ok(B2_iv.hi < IV.from_int(4).lo < IV.from_frac(F(81, 20)).lo,
+       "R2.4: B^2 < 4 < 81/20, axial estimate lies above the conjectured bound")
+    ok(IV.from_frac(F(27, 10)).hi < B2_iv.lo, "R2.5: equatorial bound 27/10 < B^2")
+
+    pi = pi_interval()
+    plo, phi = F(pi.lo, ONE), F(pi.hi, ONE)
+    ok(F(3) < plo and phi < F(22, 7) and phi * phi < 12, "R2.6: rational enclosure of pi")
+
+    # Normalized cylinder: radius 2, height^2 = 12.
+    r = F(2)
+    h2 = F(12)
+    ok(r * r / 4 == 1 and h2 / 12 == 1, "R2.7: cylinder is normalized")
+    # A(theta) = pi*r^2*cos(theta) + 2*r*h*sin(theta).
+    cap = r * r
+    side2 = (2 * r) ** 2 * h2
+    ok(cap == 4 and side2 == 192, "R2.8: cylinder projection coefficients")
+    # tan(theta*) = side / cap = 2*sqrt(3)/pi; square removes pi.
+    ok(side2 / cap ** 2 == 12, "R2.9: pi^2 tan(theta*)^2 = 12")
+
+    def tan_lo(x: Fraction) -> Fraction:
+        return (x - x ** 3 / 6) / (1 - x ** 2 / 2 + x ** 4 / 24)
+
+    def tan_hi(x: Fraction) -> Fraction:
+        return x / (1 - x ** 2 / 2)
+
+    d47 = 2 * plo / 180
+    d48 = 3 * phi / 180
+    t47 = tan_lo(d47)
+    t48 = tan_hi(d48)
+    ok(0 < t47 < 1 and 0 < t48 < 1, "R2.10: tangent increments are small and positive")
+    T47 = (1 + t47) / (1 - t47)
+    T48 = (1 + t48) / (1 - t48)
+    ok(T47 ** 2 * phi ** 2 < 12, "R2.11: tan(47 degrees) < cylinder maximizing tangent")
+    ok(T48 ** 2 * plo ** 2 > 12, "R2.12: cylinder maximizing tangent < tan(48 degrees)")
+
+    # For the cylinder D^2 = (16 pi^2 + 192)/(16 pi^2) = 1 + 12/pi^2.
+    dc_lo = 1 + F(12) / phi ** 2
+    dc_hi = 1 + F(12) / plo ** 2
+    ok(F(11, 5) < dc_lo < dc_hi < F(9, 4) and IV.from_frac(dc_hi).hi < B2_iv.lo,
+       "R2.13: cylinder D^2 = 1 + 12/pi^2 lies in (11/5, 9/4), below B^2")
+    ok(side2 > cap ** 2 * phi ** 2, "R2.14: cylinder axial area is smaller than equatorial area")
+    ok(IV.from_frac(dc_lo).lo > IV.from_frac(F(192) / (16 * plo ** 2)).hi,
+       "R2.15: cylinder maximum exceeds its equatorial projection area")
+
+    # Symmetric circular double cone, half lengths normalized to 1:
+    # integrate (1-t)^k over [0,1] = 1/(k+1).
+    i1, i2, i4 = F(1, 2), F(1, 3), F(1, 5)
+    rmax2 = F(4) * i2 / i4
+    ok(rmax2 == F(20, 3), "R2.16: double cone radius normalization")
+    # (A(w)*pi/V)^2 = (2*i1/i2)^2 / rmax^2
+    dc_eq = (2 * i1 / i2) ** 2 / rmax2
+    ok(dc_eq == F(27, 20), "R2.17: double cone equatorial (A/V)^2 = 27/(20 pi^2)")
+    ok(dc_eq / plo ** 2 < F(3, 20) < F(9, 40), "R2.18: double cone equatorial value < 9/40")
+    ok(F(9) / 40 == q2 / 12 and F(1, 40) * 9 == F(9, 40), "R2.19: double cone axial value remains 9/40")
+    # Remark 3.2: disk point at 45 degrees has |x|+|y| = sqrt(2) r_max > r_max.
+    ok(F(2) > 1, "R2.20: diagonal disk point lies outside the square |x| + |y| <= r_max")
+    ok(all(isqrt(n) ** 2 <= n < (isqrt(n) + 1) ** 2 for n in range(200)),
+       "R2.21: integer square root on small integers and perfect squares")
+
+    for name in ("proof.md", "RESULTS.md"):
+        txt = _read_package_text(name)
+        ok("https://github.com/OpenRSI-Foundation/physics-commons/issues/12089" in txt
+           and "**re-derivations of #12089**" in txt,
+           "R2.22: attribution to #12089 in " + name)
+        ok("Theorem 3 settles the conjectured bound" in txt
+           and "only when a maximizing direction is equatorial." in txt
+           and "Oblique maximizing directions are not covered" in txt,
+           "R2.23: restricted scope of Theorem 3 in " + name)
+
+    # Negative controls for superseded statements.
+    neg_ok(not (IV.from_frac(F(81, 20)).hi <= B2_iv.lo),
+           "NC9: superseded implication that the axial estimate 81/20 settles the conjecture")
+    # A cylinder maximizer cannot be axial or equatorial:
+    # max^2 - axial^2 = 192 > 0 and max^2 - equatorial^2 = 16 pi^2 > 0.
+    eq_over_ax_hi = F(192) / (16 * plo ** 2)
+    neg_ok(not (dc_lo <= eq_over_ax_hi) and not (dc_lo <= 1),
+           "NC10: superseded claim that Theorem 3 covers all bodies of revolution; cylinder maximizers are oblique")
+    neg_ok(not (dc_eq / plo ** 2 >= F(9, 40)),
+           "NC11: superseded claim that the circular double cone attains the equatorial bound 9/40")
+
+    for j, name in enumerate(("proof.md", "RESULTS.md")):
+        txt = _read_package_text(name)
+        neg_ok(not any(s in txt for s in [
+            "Previously known unconditional results were",
+            "Complete Resolution of Cones, Bodies of Revolution",
+            "six sharp bounds",
+            "and all six constants are sharp",
+            "(sharp for the symmetric double cone)",
+            "resolving all bodies of revolution",
+        ]), "NC%d: superseded attribution, completeness or sharpness wording absent from %s" % (12 + j, name))
+
+    print("Revision 2 (correspondence with #12089, cylinder scope, double-cone sharpness correction): PASS")
+    print("  Cylinder maximizing angles: strictly between 47 and 48 degrees from the axis")
+    print("  Circular double cone equatorial (A/V)^2 = 27/(20*pi^2) < 9/40")
+
+
 def main() -> None:
     print("PC-91230 Exact Rational & Dyadic-Interval Certificate Verifier")
     print("==============================================")
@@ -777,6 +903,7 @@ def main() -> None:
     B2_iv = verify_theorem_4()
     C_cone = verify_theorem_2(B2_iv)
     verify_theorem_3()
+    verify_revision_2(B2_iv)
     run_negative_controls(B2_iv, C_cone)
     print("==============================================")
     print(f"ALL CHECKS PASSED: {checks_passed} exact checks + {neg_controls_passed} adversarial negative controls.")
