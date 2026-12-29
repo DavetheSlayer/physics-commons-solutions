@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Exact pure-Python rational verifier for PC-91257 (circular atomic transition energies).
 
-Uses only Python standard library exact arithmetic (int, fractions.Fraction, math.factorial,
-math.isqrt). Zero floats anywhere in verification logic.
+Uses only Python standard library exact arithmetic (int, fractions.Fraction).
+Zero floats anywhere in verification logic.
 Fails closed with exit code 2 if invoked with -O (__debug__ is False).
 """
 
@@ -12,8 +12,13 @@ if not __debug__:
     sys.exit(2)
 
 from fractions import Fraction
-import math
-import time
+
+
+def factorial(n: int) -> int:
+    result = 1
+    for k in range(2, n + 1):
+        result *= k
+    return result
 
 
 class CheckCounter:
@@ -81,7 +86,7 @@ def icbrt_floor(n: int) -> int:
 
 
 def I_n_exact(n: int) -> Fraction:
-    return Fraction(math.factorial(2 * n)) * (Fraction(n, 2) ** (2 * n + 1))
+    return Fraction(factorial(2 * n)) * (Fraction(n, 2) ** (2 * n + 1))
 
 
 def B_n_exact(n: int) -> Fraction:
@@ -111,7 +116,6 @@ def check_contraction_params(r0: Fraction, a_hi: int, eta: Fraction, lam: Fracti
 
 
 def main() -> None:
-    t0_ns = time.perf_counter_ns()
     cc = CheckCounter()
 
     # =========================================================================
@@ -137,7 +141,7 @@ def main() -> None:
     # =========================================================================
     # Verify u_low(r) = sum_{k=0}^infty a_k r^(k+1), a_k = (-2)^k / (k!(k+1)!),
     # solves u_low'' + (2/r) u_low = 0 coefficient-by-coefficient.
-    a_coeff = [Fraction((-2) ** k, math.factorial(k) * math.factorial(k + 1)) for k in range(26)]
+    a_coeff = [Fraction((-2) ** k, factorial(k) * factorial(k + 1)) for k in range(26)]
     cc.require(a_coeff[0] == 1, "u_low'(0) = 1")
     for k in range(25):
         # Coefficient of r^k in u_low'' + (2/r) u_low is (k+2)(k+1) a_{k+1} + 2 a_k
@@ -251,12 +255,12 @@ def main() -> None:
         prod_a = Fraction(1)
         for k in range(1, 13):
             prod_a *= (a_f + 2 * k - 1)
-            f_expected = Fraction(1) / ((2 ** k) * math.factorial(k) * prod_a)
+            f_expected = Fraction(1) / ((2 ** k) * factorial(k) * prod_a)
             # Gronwall step: f_k = f_{k-1} / ((a + 2k - 1) * 2k)
             f_step = f_prev / ((a_f + 2 * k - 1) * 2 * k)
             cc.require(f_step == f_expected, f"Gronwall recursion exact at a={a_int}, k={k}")
             # Also verify weaker clean bound <= 1 / ((a+1)^k * 2^k * k!)
-            f_clean = Fraction(1) / (((a_f + 1) ** k) * (2 ** k) * math.factorial(k))
+            f_clean = Fraction(1) / (((a_f + 1) ** k) * (2 ** k) * factorial(k))
             cc.require(f_step <= f_clean, f"Clean Gronwall bound at a={a_int}, k={k}")
             f_prev = f_step
 
@@ -339,9 +343,153 @@ def main() -> None:
     good_step = Fraction(1) / (2 * 1 * (Fraction(2) + 2 * 1 - 1))
     cc.require_reject(bad_step == good_step, "NC8: Missing 1/(2k) factor in Gronwall recursion must be rejected")
 
-    elapsed_ns = time.perf_counter_ns() - t0_ns
-    sec = elapsed_ns // 1_000_000_000
-    msec = (elapsed_ns % 1_000_000_000) // 1_000_000
+    # =========================================================================
+    # SECTION 8: Revision 2 (maintainer review on issue #12127)
+    # =========================================================================
+    e_lb = exp_lower(Fraction(1), terms=20)
+    e_ub2 = exp_upper(Fraction(1), terms=20)
+
+    # 8a. Theorem 3(1): counterexample p = T_57, K = 30, n = 7 (j = 11)
+    def chebyshev(kmax: int) -> list:
+        prev = [1]
+        cur = [0, 1]
+        if kmax == 0:
+            return prev
+        for _ in range(1, kmax):
+            nxt = [0] * (len(cur) + 1)
+            for i, c in enumerate(cur):
+                nxt[i + 1] += 2 * c
+            for i, c in enumerate(prev):
+                nxt[i] -= c
+            prev, cur = cur, nxt
+        return cur
+
+    T57 = chebyshev(57)
+    K_c = 30
+    j_c = 2 * 7 - 3
+    c7 = abs(T57[j_c])
+    cc.require(len(T57) - 1 == 2 * K_c - 3, "deg T_57 == 2K-3 at K=30")
+    cc.require(all(T57[i] == 0 for i in range(0, len(T57), 2)), "T_57 is odd")
+    cc.require(c7 == 491145707520, "Coefficient of z^11 in T_57 has absolute value 491145707520")
+    cc.require(sum(abs(T57[2 * n - 3]) * B_n_exact(n) for n in range(2, K_c + 1)) <= 1,
+               "T_57 satisfies the weighted coefficient constraint of Theorem 3 at K=30")
+    cc.require_reject(c7 <= 2 * K_c * (e_ub2 * K_c / j_c) ** j_c,
+                      "NC9: superseded |c_n| <= 2K(eK/j)^j must fail for T_57, K=30, n=7")
+
+    odd_indices = [k for k in range(1, 2 * K_c - 2) if k % 2 == 1]
+    cc.require(len(odd_indices) == K_c - 1 <= K_c and odd_indices[-1] == len(T57) - 1,
+               "Odd Chebyshev degrees up to 2K-3: K-1 terms")
+    cc.require(Fraction(2718, 1000) < e_lb, "2718/1000 < e")
+    for K in (8, 12, 20, 30):
+
+        m = icbrt_floor(K)
+        # Test p = T_{2K-3}; |T_k| <= 1 on [-1,1] since T_k(cos t) = cos(kt)
+        poly = chebyshev(2 * K - 3)
+        cc.require(all((2 * n - 3) ** 3 >= K for n in range(m + 1, K + 1)), f"j >= K^(1/3) for high-order n at K={K}")
+        for n in range(2, K + 1):
+            j = 2 * n - 3
+            cc.require(abs(poly[j]) <= 2 * K * (2 * Fraction(2718, 1000) * K / j) ** j,
+                       f"Corrected coefficient bound for T_(2K-3), K={K}, n={n}")
+
+    # Upper edge of |z|: at z = (1/12) / m^2 and K = m^3, check the combined factor.
+    for m in (2, 3, 4, 6):
+        K = m ** 3
+        z = Fraction(1, 12 * m * m)
+        cc.require(all(2 * e_ub2 * K / (2 * n - 3) * z <= e_ub2 / 6 < Fraction(1, 2)
+                       for n in range(m + 1, K + 1)),
+                   f"Corrected high-order factor <= e/6 < 1/2 for all high-order n at K={K}")
+
+    # The looser estimate |z| < (1/6) j/K no longer gives a factor <= 1/2 after correction.
+    cc.require_reject(2 * e_lb / 6 <= Fraction(1, 2),
+                      "NC10: combining the corrected bound with the loose factor 1/6 does not give <= 1/2")
+
+    # 8b. Conditional back-substitution: corrected upper bound for B_n
+    for n in range(1, 21):
+        bn = B_n_exact(n)
+        # Use a rational lower bound for e, which makes the tested inequality stronger.
+        lower_new = (e_lb / (n * n)) ** (2 * n)
+        cc.require(bn <= Fraction(6, 5 * n * n * (2 * n + 1)) * lower_new,
+                   f"Corrected B_{n} <= 6/(5 n^2 (2n+1)) (e/n^2)^(2n)")
+        # Rational identity used in the derivation: (2n/e)^(2n) (n/2)^(2n+1) = (n/2) (n^2/e)^(2n)
+        cc.require(Fraction(2 * n) ** (2 * n) * Fraction(n, 2) ** (2 * n + 1)
+                   == Fraction(n, 2) * Fraction(n * n) ** (2 * n),
+                   f"Scaling identity for I_{n} at n={n}")
+        cc.require(Fraction(3, 5 * n * (2 * n + 1)) * Fraction(2, n) == Fraction(6, 5 * n * n * (2 * n + 1))
+                   and Fraction(6, 5 * n * n * (2 * n + 1)) <= 1, f"Prefactor <= 1 at n={n}")
+
+    # Old claim fails for every constant C': R_n = B_n / (e/(2n^2))^(2n) grows by at least 2 per step.
+    # R_(n+1)/R_n = (B_(n+1)/B_n) * 4 (n+1)^4 ((n+1)/n)^(4n) / e^2.
+    for n in range(1, 21):
+        rat_e2 = B_n_exact(n + 1) / B_n_exact(n) * 4 * (n + 1) ** 4 * Fraction(n + 1, n) ** (4 * n)
+        cc.require(rat_e2 == Fraction(8 * n, 2 * n + 3) * Fraction(n + 1, n) ** (2 * n - 1),
+                   f"Exact ratio identity for R_(n+1)/R_n at n={n}")
+        if n >= 6:
+            cc.require(rat_e2 / e_ub2 ** 2 >= Fraction(8 * n, 2 * n + 3) * Fraction(n, n + 1) ** 3 >= 2,
+                       f"R_(n+1)/R_n >= 2 at n={n}")
+    for n in (6, 10, 20):
+        cc.require_reject(B_n_exact(n) <= (e_ub2 / (2 * n * n)) ** (2 * n),
+                          f"NC11: superseded B_n <= (e/(2n^2))^(2n) must fail at n={n}")
+
+    # 8c. Conditional back-substitution: absorption of C_1, C_2 and full product, including both tails
+    # In this test C0 * K = t^3, and K > 2t so that the geometric tail is nonempty.
+    for t in (2, 3, 4):
+        K = 4 * t + 4 if t == 2 else 3 * t + 1
+        S = Fraction(t ** 3)
+        product = Fraction(1)
+        middle = Fraction(1)
+        tail_sum = Fraction(0)
+        middle_ok = True
+        tail_ok = True
+        for n in range(2, K + 1):
+            u = (S / n ** 3) ** (2 * n)
+            product *= 1 + u
+            if t < n <= 2 * t:
+                middle_ok = middle_ok and u < 1
+                middle *= 1 + u
+            elif n > 2 * t:
+                tail_ok = tail_ok and u < Fraction(1, 64) ** n
+                tail_sum += u
+        cc.require(middle_ok and middle <= 2 ** t, f"Middle product <= 2^t at t={t}")
+        cc.require(tail_ok and tail_sum < Fraction(1, 63), f"Tail u_n < 64^(-n) and sum < 1/63 at t={t}")
+        cc.require(product <= exp_lower(Fraction(6), terms=40) ** (t * t), f"Full product <= exp(6 t^2) at t={t}")
+
+    for C1, C2 in ((Fraction(1), Fraction(1)), (Fraction(5), Fraction(2)),
+                   (Fraction(1, 3), Fraction(1, 2)), (Fraction(0), Fraction(2))):
+        C0 = max(Fraction(1), 3 * max(Fraction(1), C1) * C2)
+        cc.require(C0 >= e_ub2 * max(Fraction(1), C1) * C2, f"Choice of C0 valid at C1={C1}, C2={C2}")
+        K = 12
+        for n in range(2, K + 1):
+            factor = C1 * B_n_exact(n) * (C2 * K / n) ** (2 * n)
+            u = (C0 * K / n ** 3) ** (2 * n)
+            cc.require(factor <= u, f"Absorbed factor at C1={C1}, C2={C2}, n={n}")
+
+    # Direct solution of the triangular system for a small admissible matrix
+    K = 6
+    C1 = Fraction(2)
+    C2 = Fraction(1)
+    C0 = Fraction(6)
+    idx = list(range(2, K + 1))
+    M = {(n, j): (C1 * B_n_exact(n) * (C2 * K / j) ** (2 * j) * (-1 if (n + j) % 2 else 1)
+                  if j > n and n <= 4 else Fraction(0)) for n in idx for j in idx}
+    c = {n: (C2 * K / n) ** (2 * n) for n in idx}
+    # Solve (I + M)^T w = c: w_j + sum_n M_(n,j) w_n = c_j
+    w = {}
+    for j in idx:
+        w[j] = c[j] - sum((M[(n, j)] * w[n] for n in idx if n < j), Fraction(0))
+    prod6 = Fraction(1)
+    for n in idx:
+        prod6 *= 1 + (C0 * K / n ** 3) ** (2 * n)
+    for j in idx:
+        cc.require(w[j] + sum((M[(n, j)] * w[n] for n in idx), Fraction(0)) == c[j],
+                   f"Triangular solve residual zero at j={j}")
+        cc.require(abs(w[j]) <= (C2 * K / j) ** (2 * j) * prod6,
+                   f"Back-substituted vector obeys full product bound at j={j}")
+
+    cc.require(Fraction(1, 64) / (1 - Fraction(1, 64)) == Fraction(1, 63), "Geometric tail sum = 1/63")
+    cc.require(2 * Fraction(7, 10) + Fraction(1, 63) + Fraction(6, 1) / e_lb < 6 and exp_lower(Fraction(7, 10), terms=10) > 2,
+               "6/e + 2 log 2 + 1/63 < 6 (using log 2 < 7/10)")
+    cc.require_reject(2 ** 512 <= exp_upper(Fraction(3), terms=20) ** 64,
+                      "NC12: assigning log 2 to every term up to K=512 exceeds exp(3 K^(2/3))")
 
     print("PC-91257 EXACT RATIONAL VERIFICATION: PASS")
     print(f"Positive checks passed: {cc.passed}")
@@ -352,7 +500,6 @@ def main() -> None:
     print(f"  Sturm lower bound: w_{{mu,1}}(r) >= 5/18 (sharper: 191/675) on [0, 1]")
     print(f"  Weighted contraction (a=2): r0 = 1/13, a_hi = 68, eta = 1/100, lambda = 6500")
     print(f"  Barrier threshold: theta(36^3) < 1/2 on |z| <= (1/12) K^(-2/3), low coeff < 590")
-    print(f"Elapsed time: {sec}.{msec:03d} s")
 
 
 if __name__ == "__main__":

@@ -1,10 +1,9 @@
 PC-91257 EXACT RATIONAL VERIFICATION: PASS
-Positive checks passed: 586
-Adversarial negative controls rejected as required: 8
-Total checks: 594
+Positive checks passed: 830
+Adversarial negative controls rejected as required: 14
+Total checks: 844
 Key certified constants:
   B_1 = 4/5, B_2 = 1/400, E_1(mu) <= -1/5
   Sturm lower bound: w_{mu,1}(r) >= 5/18 (sharper: 191/675) on [0, 1]
   Weighted contraction (a=2): r0 = 1/13, a_hi = 68, eta = 1/100, lambda = 6500
   Barrier threshold: theta(36^3) < 1/2 on |z| <= (1/12) K^(-2/3), low coeff < 590
-Elapsed time: 0.029 s

@@ -36,3 +36,10 @@ Dissected the proposer's upper bound $\omega(\varepsilon) \le C'/N^{2/3}$ and id
 - Ran `python3 -I -B verify_certificate.py`: **586 positive checks + 8/8 adversarial negative controls = 594 checks PASSED in 0.029 s** (exit code 0).
 - Ran `python3 -I -B -O verify_certificate.py`: exited with code `2` as required.
 - Captured exact stdout to `check_output.txt`.
+
+## 5. 2026-12-28 — Revision 2 (review on issue #12127)
+
+- Point 1: restated Theorem 4(3) as a conditional lemma and withdrew the claim that the perturbed moment system of Theorem 4(2) has sub-exponential back-substitution. This supersedes the corresponding conclusion in Route F above. Replaced the false bound $B_n \le C'(e/(2n^2))^{2n}$ by $B_n \le (e/n^2)^{2n}$ and proved the estimate for all terms with $n > (C_0 K)^{1/3}$.
+- Point 2: corrected the proof of Theorem 3(1) by expanding $p$ up to degree $2K-3$, obtaining $|c_n| \le 2K(2eK/j)^j$. Combined with $|z| \le \frac1{12} j/K$, this gives the same high-order estimate and the same $\theta(K)$.
+- Removed the \`math\` and \`time\` imports and the timing output from \`verify_certificate.py\`; added checks for the corrected statements and negative controls for the superseded ones.
+- Ran \`GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt\`: **830 positive checks + 14/14 adversarial negative controls = 844 checks PASSED** (exit code 0). A rerun produced identical output; \`python3 -O verify_certificate.py\` exited with code \`2\`. See \`REVISIONS.md\`.

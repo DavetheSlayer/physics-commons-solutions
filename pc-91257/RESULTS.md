@@ -1,7 +1,7 @@
 # PC-91257 Results Summary
 
 **Problem:** Physics Commons PC-91257 (Issue `#11253`) — *How well do circular atomic transition energies resolve a nuclear charge profile at fixed rms radius?*
-**Result type:** Partial progress (rigorous, certified analytic advances on the asymptotic upper bound and obstruction structure; the full global conjecture $\omega(\varepsilon) \le C / N$ over all $\mu,\nu \in \mathcal{P}$ remains open).
+**Result type:** Partial progress (analytic advances, with certified numerical constants, on the asymptotic upper bound and obstruction structure; the full global conjecture $\omega(\varepsilon) \le C / N$ over all $\mu,\nu \in \mathcal{P}$ remains open).
 
 ## Proved Theorems and Exact Certified Constants
 
@@ -21,15 +21,15 @@
    - Implies the **near-sharp global bound** $W(\mu,\nu) \le C \exp(c(\log N)^{2/3}) / N$ whenever $H = r(V_\mu - V_\nu)$ does not change sign on $(0, b)$.
 
 3. **Theorem 3 (Point-Coulomb Substitution Barrier):**
-   - Proves elementarily (via $|z \pm \sqrt{z^2-1}| \le 1 + \rho + \rho^2/2 \le e^\rho$, Cauchy's estimate $|c_n| \le 2K(eK/j)^j$, and $B_n \ge 6/(5 n^2(2n+1)n^{4n})$) that every odd polynomial $p(z) = \sum_{n=2}^K c_n z^{2n-3}$ with $\|p\|_{[-1,1]} \le 1$ and $\sum |c_n| B_n \le 1$ satisfies $|p(z)| \le \theta(K) = 590 K^{-2/3} + \frac{8}{3} K \cdot 2^{-(2\lfloor K^{1/3}\rfloor - 1)}$ on $|z| \le \frac{1}{12} K^{-2/3}$, with $\theta(36^3) < 1/2$.
+   - Proves elementarily (via $|z \pm \sqrt{z^2-1}| \le 1 + \rho + \rho^2/2 \le e^\rho$, Cauchy's estimate $|c_n| \le 2K(2eK/j)^j$, and $B_n \ge 6/(5 n^2(2n+1)n^{4n})$) that every odd polynomial $p(z) = \sum_{n=2}^K c_n z^{2n-3}$ with $\|p\|_{[-1,1]} \le 1$ and $\sum |c_n| B_n \le 1$ satisfies $|p(z)| \le \theta(K) = 590 K^{-2/3} + \frac{8}{3} K \cdot 2^{-(2\lfloor K^{1/3}\rfloor - 1)}$ on $|z| \le \frac{1}{12} K^{-2/3}$, with $\theta(36^3) < 1/2$.
    - Deduces via Hahn–Banach a signed measure $\eta$ on $[0, 1]$ with $\|\eta\|_{\mathrm{TV}} \le 1$, $|\int_0^1 z^{2n-3}\,d\eta(z)| \le B_n$ for all $2 \le n \le K$, and $\eta(\{z_0\}) > 1/3$ at any $z_0 \in (0, \frac{1}{12} K^{-2/3}]$.
 
-4. **Theorem 4 (Exact $\delta_n$-Series Expansion and Sub-Exponential Back-Substitution):**
+4. **Theorem 4 (Exact $\delta_n$-Series Expansion and Conditional Back-Substitution):**
    - Proves the exact entire power-series expansion $w_\mu(r; -1/n^2 + \delta) = \sum_{k=0}^\infty (-\delta)^k w_{\mu,n}^{(k)}(r)$ with exact Gronwall bound $\|P_r^{\mu,(k)}\|_a \le \frac{r^{2k}}{2^k k! \prod_{j=1}^k (a+2j-1)} e^{C_a r}$.
-   - Proves that upper-triangular back-substitution $(I + M)^{-T}$ for the perturbed moment system has strictly sub-exponential amplification $\exp(O(K^{2/3}))$.
+   - Gives the perturbed moment system. A conditional lemma proves that back-substitution $(I + M)^{-T}$ has strictly sub-exponential amplification $\exp(O(K^{2/3}))$ **if** $M$ is strictly upper triangular with the entry bounds assumed in Theorem 4(3). It is not proved that the perturbed moment system admits such a matrix; the previous claim about the perturbed system's back-substitution is withdrawn.
 
 ## Exact Verification Summary
 
-- Verifier: `verify_certificate.py` (pure Python stdlib only: `int`, `fractions.Fraction`, `math.factorial`; **zero floats** anywhere).
-- Result: **586 positive checks passed + 8/8 adversarial negative controls rejected = 594 total checks** in `0.029 s` (`python3 -I -B verify_certificate.py`, exit code `0`).
+- Verifier: `verify_certificate.py` (pure Python stdlib only: `sys` and `fractions.Fraction`, using `int` and exact rationals; **zero floats** anywhere).
+- Result: **830 positive checks passed + 14/14 adversarial negative controls rejected = 844 total checks** (`GOMAXPROCS=1 python3 verify_certificate.py`, exit code `0`).
 - Fail-closed check: `python3 -I -B -O verify_certificate.py` exits with code `2`.

@@ -1,4 +1,4 @@
-# Partial Resolution of PC-91257: Near-Sharp Outer Resolution, Core Localization, Exact $n=1$ Core Control, Point-Coulomb Substitution Barrier, and Perturbed-Basis Back-Substitution
+# Partial Resolution of PC-91257: Near-Sharp Outer Resolution, Core Localization, Exact $n=1$ Core Control, Point-Coulomb Substitution Barrier, and Conditional Back-Substitution
 
 ## 1. Setup, Notation, and Scope
 
@@ -50,7 +50,7 @@ satisfies $\int_0^1 z^{2n-3} g(z)\,dz = \int_0^1 r^{2n} h(r) w^0_{\mu,n}(r) w^0_
 
 ### Summary of Scope (Partial Progress)
 
-Zhang and Cui established $c/N \le \omega(\varepsilon) \le C'/N^{2/3}$ for small $\varepsilon > 0$. The full global conjecture $\omega(\varepsilon) \le C/N$ over all $\mu,\nu \in \mathcal{P}$ remains open. Here we prove four self-contained theorems that resolve the outer-region bottleneck, localize the entire gap to a shrinking core $[0, b]$ ($b \asymp N^{-2/3}$), extract the exact $n=1$ core constraint to achieve near-sharp $O(\exp(c(\log N)^{2/3})/N)$ resolution for core-sign-definite pairs, prove an exact barrier theorem showing why the $E_n \mapsto -1/n^2$ substitution cannot break $b \asymp N^{-2/3}$, and establish the exact $\delta_n$-series and sub-exponential $\exp(O(K^{2/3}))$ back-substitution bound for the perturbed moment system.
+Zhang and Cui established $c/N \le \omega(\varepsilon) \le C'/N^{2/3}$ for small $\varepsilon > 0$. The full global conjecture $\omega(\varepsilon) \le C/N$ over all $\mu,\nu \in \mathcal{P}$ remains open. Here we give four theorems that address the outer-region bottleneck, localize the entire gap to a shrinking core $[0, b]$ ($b \asymp N^{-2/3}$), extract the exact $n=1$ core constraint to achieve near-sharp $O(\exp(c(\log N)^{2/3})/N)$ resolution for core-sign-definite pairs, prove an exact barrier theorem showing why the $E_n \mapsto -1/n^2$ substitution cannot break $b \asymp N^{-2/3}$, and establish the exact $\delta_n$-series and the perturbed moment system, together with a conditional sub-exponential $\exp(O(K^{2/3}))$ back-substitution bound for matrices assumed to be strictly upper triangular with prescribed entry bounds. We do not show that the perturbed moment system admits such a matrix.
 
 ---
 
@@ -287,15 +287,15 @@ $$
 $$
 Summing over $n \ge 2$ (certified in exact rational arithmetic in `verify_certificate.py`) yields $\sum_{n=2}^m |c_n| |z|^{2n-3} < 590 K^{-2/3}$.
 
-*High-order sum ($m+1 \le n \le K$):* Expand $p(z) = \sum_{k=1}^K a_k T_k(z)$ in Chebyshev polynomials $T_k(z) = \frac{1}{2}((z+\sqrt{z^2-1})^k + (z-\sqrt{z^2-1})^k)$. By cosine orthogonality, $|a_k| \le 2$. For any $\rho > 0$ and $|z| = \rho$,
+*High-order sum ($m+1 \le n \le K$):* The polynomial $p$ is odd and has degree at most $2K-3$. Expand it as $p(z) = \sum_{k=1}^{2K-3} a_k T_k(z)$ in Chebyshev polynomials $T_k(z) = \frac{1}{2}((z+\sqrt{z^2-1})^k + (z-\sqrt{z^2-1})^k)$. By parity, $a_k = 0$ for every even $k$, so at most the $K-1$ odd indices $k = 1, 3, \dots, 2K-3$ occur. By cosine orthogonality, $|a_k| \le 2$. For any $\rho > 0$ and $|z| = \rho$,
 $$
 |z \pm \sqrt{z^2 - 1}| \le \rho + \sqrt{1 + \rho^2} \le 1 + \rho + \frac{\rho^2}{2} \le e^\rho,
 $$
-so $\max_{|z|=\rho} |T_k(z)| \le e^{k\rho} \le e^{K\rho}$ and $\max_{|z|=\rho} |p(z)| \le 2 K e^{K\rho}$. By Cauchy's integral formula at $\rho = j/K$ ($j = 2n-3$),
+so $\max_{|z|=\rho} |T_k(z)| \le e^{k\rho} \le e^{2K\rho}$ for $k \le 2K-3$, and $\max_{|z|=\rho} |p(z)| \le 2 K e^{2K\rho}$. By Cauchy's integral formula at $\rho = j/(2K)$ ($j = 2n-3$),
 $$
-|c_n| \le 2 K \left(\frac{e K}{j}\right)^j.
+|c_n| \le \rho^{-j} \, 2K e^{2K\rho} = 2 K \left(\frac{2 e K}{j}\right)^j.
 $$
-For $K \ge 8$ and $m = \lfloor K^{1/3} \rfloor$, we have $2m - 1 \ge K^{1/3}$ (verified directly for $8 \le K \le 26$ and algebraically via $2m - 1 > 2 K^{1/3} - 3 \ge K^{1/3}$ for $K \ge 27$). Thus for every $j = 2n - 3 \ge 2m - 1$ and $|z| \le \frac{1}{12} K^{-2/3} < \frac{1}{6} \frac{2m-1}{K}$,
+For $K \ge 8$ and $m = \lfloor K^{1/3} \rfloor$, we have $2m - 1 \ge K^{1/3}$ (verified directly for $8 \le K \le 26$ and algebraically via $2m - 1 > 2 K^{1/3} - 3 \ge K^{1/3}$ for $K \ge 27$). Thus for every $j = 2n - 3 \ge 2m - 1$ and $|z| \le \frac{1}{12} K^{-2/3} = \frac{1}{12} \frac{K^{1/3}}{K} \le \frac{1}{12} \frac{j}{K}$, the product of the two factors satisfies $\frac{2eK}{j}|z| \le \frac{2e}{12} = \frac{e}{6}$, hence
 $$
 |c_n| |z|^j \le 2 K \left(\frac{e}{6}\right)^j \le 2 K \cdot 2^{-j}
 $$
@@ -309,11 +309,11 @@ Setting $\eta := \frac{1}{1+\theta(K)}(\delta_{z_0} - \nu)$ gives $\|\eta\|_{\ma
 
 ---
 
-## 5. Theorem 4: Exact $\delta_n$-Series Expansion and Sub-Exponential Back-Substitution
+## 5. Theorem 4: Exact $\delta_n$-Series Expansion and Conditional Back-Substitution
 
-Theorem 3 shows that breaking $N^{-2/3}$ requires working with the **exact** energy-dependent basis $w_\mu(r; E_n(\mu)) w_\nu(r; E_n(\nu))$ rather than dropping $\delta_n(\mu) = E_n(\mu) + 1/n^2$ as unstructured noise. We establish the exact analytic structure of this perturbation.
+Theorem 3 shows that breaking $N^{-2/3}$ requires working with the **exact** energy-dependent basis $w_\mu(r; E_n(\mu)) w_\nu(r; E_n(\nu))$ rather than dropping $\delta_n(\mu) = E_n(\mu) + 1/n^2$ as unstructured noise. Parts (1) and (2) give the analytic expansion and the perturbed moment system in this basis. Part (3) is a separate conditional lemma about abstract triangular matrices.
 
-**Theorem 4 (Exact $\delta_n$-Series and Sub-Exponential Upper-Triangular Back-Substitution).**
+**Theorem 4 (Exact $\delta_n$-Series, Perturbed Moment System, and Conditional Upper-Triangular Back-Substitution).**
 1. *(Exact power series in $\delta_n$)* *For every $\mu \in \mathcal{P}$, define recursively the multiplicative-convolution measure families $P_r^{\mu,(k)}$ on $(0, 1]$ ($k \ge 0$) by $P_r^{\mu,(0)} = P_r^\mu$ and, for $k \ge 1$,*
    $$
    P_r^{\mu,(k)} = \int_0^r dt \int_0^1 du\, t\, \delta_u * P_{tu}^{\mu,(k-1)} + \int_0^r dt \int_0^1 du\, \delta_u * \big[t V_\mu(tu)\delta_1 + t J\big] * P_{tu}^{\mu,(k)}.
@@ -331,11 +331,13 @@ Theorem 3 shows that breaking $N^{-2/3}$ requires working with the **exact** ene
    \int_0^1 \big(z^{2n-3} + \psi_n(z)\big) g_0(z)\,dz = \eta_n, \qquad |\eta_n| \le 2 M \varepsilon e^{4n\log n + Cn} + C M \varepsilon,
    $$
    *where $\psi_n(z) = \sum_{k=1}^\infty (-\delta_n(\mu))^k (\mathcal{S}_k^* z^{2n-3})(z)$.*
-3. *(Sub-exponential upper-triangular back-substitution)* *Suppose $M = (M_{n,j})_{2 \le n,j \le K}$ is a strictly upper-triangular matrix ($M_{n,j} = 0$ for $j \le n$ and for $n > m_1$) satisfying $|M_{n,j}| \le C_1 B_n (C_2 K / j)^{2j}$ for $2 \le n \le m_1$ and $j > n$. Then for every vector $c = (c_n)_{n=2}^K$ with $|c_n| \le (C_2 K / n)^{2n}$, the back-substituted vector $\tilde{c} = (I + M)^{-T} c$ satisfies*
+3. *(Conditional lemma: sub-exponential upper-triangular back-substitution)* *Let $K \ge 2$ and $m_1$ be integers and let $C_1, C_2 \ge 0$. Suppose $M = (M_{n,j})_{2 \le n,j \le K}$ is a strictly upper-triangular matrix ($M_{n,j} = 0$ for $j \le n$ and for $n > m_1$) satisfying $|M_{n,j}| \le C_1 B_n (C_2 K / j)^{2j}$ for $2 \le n \le m_1$ and $j > n$. Then for every vector $c = (c_n)_{n=2}^K$ with $|c_n| \le (C_2 K / n)^{2n}$, the back-substituted vector $\tilde{c} = (I + M)^{-T} c$ satisfies*
    $$
    |\tilde{c}_j| \le \exp\big(C_3 K^{2/3}\big) \left(\frac{C_2 K}{j}\right)^{2j} \qquad (2 \le j \le K),
    $$
-   *where $C_3$ depends only on $C_1, C_2$. In particular, the back-substitution amplification $\exp(O(K^{2/3}))$ is strictly sub-exponential in $K$.*
+   *where $C_3$ depends only on $C_1, C_2$. Thus, under these assumptions on $M$, the amplification $\exp(O(K^{2/3}))$ is strictly sub-exponential in $K$.*
+
+*Part (3) is not derived from part (2). We do not construct a matrix $M$ satisfying these hypotheses for the perturbed functions $z^{2n-3}+\psi_n(z)$ of part (2), and we make no claim that solving the perturbed moment system of part (2) has sub-exponential amplification.*
 
 ### Proof of Theorem 4
 
@@ -356,18 +358,65 @@ $$
 |c_{n_1}| \prod_{i=1}^{r-1} |M_{n_i, n_{i+1}}| \cdot |M_{n_r, j}|
 \le C_1^r \left(\frac{C_2 K}{j}\right)^{2j} \prod_{i=1}^r \left[B_{n_i} \left(\frac{C_2 K}{n_i}\right)^{2 n_i}\right].
 $$
-Since $B_n \le C' (e / (2 n^2))^{2n}$, each factor $C_1 B_n (C_2 K / n)^{2n}$ is bounded by $(C_0 K / n^3)^{2n}$ for a constant $C_0$ depending only on $C_1, C_2$. Summing over all subsets $\{n_1, \dots, n_r\} \subset \{2, \dots, m_1\}$ gives
+We first bound $B_n$. Since $\exp(2n) = \sum_{k \ge 0} (2n)^k/k! \ge (2n)^{2n}/(2n)!$, we have $(2n)! \ge (2n/e)^{2n}$, and therefore
 $$
-|\tilde{c}_j| \le \left(\frac{C_2 K}{j}\right)^{2j} \prod_{n=2}^{m_1} \left(1 + \left(\frac{C_0 K}{n^3}\right)^{2n}\right).
+I_n = (2n)! \left(\frac n2\right)^{2n+1} \ge \frac n2 \left(\frac{n^2}{e}\right)^{2n},
+\qquad
+B_n \le \frac{6}{5n^2(2n+1)}\left(\frac{e}{n^2}\right)^{2n} \le \left(\frac{e}{n^2}\right)^{2n}.
 $$
-For $n \le (C_0 K)^{1/3}$, setting $x = n / (C_0 K)^{1/3} \in (0, 1]$, we have $2n \log(C_0 K / n^3) = 6 (C_0 K)^{1/3} x \log(1/x) \le \frac{6}{e} (C_0 K)^{1/3}$. Since there are at most $(C_0 K)^{1/3}$ such terms (and the remaining terms with $n > (C_0 K)^{1/3}$ each contribute at most $\log 2$), the product is bounded by $\exp(C_3 K^{2/3})$. $\square$
+Set $C_0 := \max\left(1,\ 3\max(1,C_1)\,C_2\right) \ge 1$. Since $\max(1,C_1)^{2n} \ge C_1$ and $e<3$, each factor satisfies
+$$
+C_1 B_n \left(\frac{C_2 K}{n}\right)^{2n}
+\le C_1 \left(\frac{e C_2 K}{n^3}\right)^{2n}
+\le \left(\frac{C_0 K}{n^3}\right)^{2n}.
+$$
+(The earlier bound $B_n \le C'(e/(2n^2))^{2n}$ is false for every constant $C'$; a proof is recorded at the end of this section.) Summing over all subsets $\{n_1, \dots, n_r\} \subset \{2, \dots, \min(m_1,K)\}$ and writing $u_n := (C_0 K/n^3)^{2n}$, we obtain
+$$
+|\tilde{c}_j| \le \left(\frac{C_2 K}{j}\right)^{2j} \prod_{n=2}^{K} \left(1 + u_n\right).
+$$
+Let $t := (C_0 K)^{1/3} \ge 1$, so that $u_n = (t/n)^{6n}$. We split the logarithm of the product into three ranges.
+
+*Range $n \le t$.* Setting $x = n/t \in (0,1]$, we have $\log u_n = 2n\log(C_0K/n^3) = 6t\, x\log(1/x) \le \frac{6}{e}t$. Since $1+u_n \le 2\max(1,u_n)$,
+$$
+\log(1+u_n) \le \log 2 + \frac{6}{e}t.
+$$
+There are at most $t$ such integers, so their total contribution is at most $t\log 2 + \frac{6}{e}t^2$.
+
+*Range $t < n \le 2t$.* Here $0 < u_n < 1$, so $\log(1+u_n) < \log 2$. There are at most $t+1$ such integers, because $\lfloor 2t\rfloor - \lfloor t\rfloor < 2t - (t-1) = t+1$. Their total contribution is at most $(t+1)\log 2$.
+
+*Range $n > 2t$.* Here $t/n < 1/2$, so $u_n < 2^{-6n} = 64^{-n}$. Since $\log(1+u_n) \le u_n$,
+$$
+\sum_{2t < n \le K} \log(1+u_n) \le \sum_{n \ge 1} 64^{-n} = \frac{1}{63}.
+$$
+
+Combining the three ranges and using $t \ge 1$,
+$$
+\log \prod_{n=2}^{K}(1+u_n)
+\le \frac{6}{e}t^2 + (2t+1)\log 2 + \frac{1}{63}
+< 6t^2 = 6\,C_0^{2/3} K^{2/3}.
+$$
+Hence the claim holds with $C_3 = 6\,C_0^{2/3}$. $\square$
+
+*Remark (the superseded bound for $B_n$).* Define $R_n := B_n \big/ \bigl(e/(2n^2)\bigr)^{2n}$ for $n \ge 1$. Directly from the definition,
+$$
+\frac{B_{n+1}}{B_n} = \frac{2n}{(2n+3)(n+1)^4}\left(\frac{n}{n+1}\right)^{2n+1},
+$$
+and $\bigl[(2(n+1)^2/e)^{2n+2}\bigr]\big/\bigl[(2n^2/e)^{2n}\bigr] = 4(n+1)^4 e^{-2}\bigl((n+1)/n\bigr)^{4n}$, so
+$$
+\frac{R_{n+1}}{R_n} = \frac{8n}{e^2(2n+3)}\left(1+\frac1n\right)^{2n-1}.
+$$
+Since $1-x \le e^{-x}$ with $x=1/(n+1)$, we have $(1+1/n)^{n+1}\ge e$, and therefore
+$$
+\frac{R_{n+1}}{R_n} \ge \frac{8n}{2n+3}\left(\frac{n}{n+1}\right)^3.
+$$
+The right-hand side is increasing in $n$ and equals $3456/1715 > 2$ at $n=6$. Thus $R_n \ge 2^{n-6}R_6 \to \infty$, and no constant $C'$ satisfies $B_n \le C'(e/(2n^2))^{2n}$ for all $n$.
 
 ---
 
 ## 6. What Remains Open
 
-The global conjecture $\omega(\varepsilon) \le C / N$ over all $\mu,\nu \in \mathcal{P}$ remains open, and is now sharply localized by Theorems 1–4:
+The global conjecture $\omega(\varepsilon) \le C / N$ over all $\mu,\nu \in \mathcal{P}$ remains open, and is localized by Theorems 1–3:
 1. By Theorem 1, the outer transport distance on $[b, 1]$ ($b \asymp N^{-2/3}$) is already $O(\exp(c(\log N)^{2/3}) / N)$, and on every fixed $[r_0, 1]$ it is $O(1/N)$.
 2. By Theorem 2, any violation of the near-sharp rate must have $H(r)$ changing sign inside the shrinking core $(0, b)$.
 3. By Theorem 3, the point-Coulomb substitution $E_n \mapsto -1/n^2$ cannot resolve $(0, b)$ below $c_0 K^{-2/3}$.
-4. By Theorem 4, solving in the exact perturbed basis incurs only sub-exponential amplification $\exp(O(K^{2/3}))$, so the remaining obstruction for arbitrary measures with shells is controlling the $C^{2,1}$ regularity of $\psi_n$ at shell kinks without polynomial-approximation loss.
+4. Theorem 4(1)–(2) gives the exact series and the perturbed moment system. It remains open whether this system can be reduced to a triangular matrix satisfying the hypotheses of the conditional lemma in Theorem 4(3), or admits sub-exponential amplification $\exp(O(K^{2/3}))$ by another argument. For arbitrary measures with shells, controlling the $C^{2,1}$ regularity of $\psi_n$ at shell kinks without polynomial-approximation loss also remains open.
