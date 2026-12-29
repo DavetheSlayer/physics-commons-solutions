@@ -4,14 +4,16 @@ Exact rational arithmetic verification certificate for PC-90843:
 "Can collapsing gravitational waves with smooth data radiate all but an
 arbitrarily small fraction of their mass and still form a black hole?"
 
-Uses ONLY Python 3 standard library (fractions.Fraction, math.isqrt, sys, time).
-ZERO external packages. ZERO floating-point arithmetic in any pass/fail check.
+Uses ONLY the Python 3 standard library (fractions.Fraction, sys).
+No external packages, no floating-point arithmetic, no timing output.
+Revision 2 (2026-12-28): Theorem 6(2) restated without the obstruction claim
+(POS-15, NEG-12, NEG-13); the claim that Theorem 2 supplies (H1) on the
+initial-trapped subclass is withdrawn (NEG-14); Theorem 7B(6) restated under
+(H2) alone (POS-17).
 """
 
 from fractions import Fraction
-import math
 import sys
-import time
 
 
 def assert_exact(cond: bool, msg: str) -> None:
@@ -19,27 +21,42 @@ def assert_exact(cond: bool, msg: str) -> None:
         raise AssertionError(msg)
 
 
+def int_isqrt(n: int) -> int:
+    """Exact integer square root floor(sqrt(n)) for n >= 0 (Newton iteration, ints only)."""
+    assert_exact(isinstance(n, int) and n >= 0, "int_isqrt requires an int n >= 0")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    assert_exact(x * x <= n < (x + 1) * (x + 1), "int_isqrt invariant failed")
+    return x
+
+
 def rat_sqrt_lower(q: Fraction, prec: int = 10**6) -> Fraction:
-    """Exact rational lower bound L <= sqrt(q) using integer isqrt."""
+    """Exact rational lower bound L <= sqrt(q) using int_isqrt."""
     assert_exact(q >= 0, "rat_sqrt_lower requires q >= 0")
     if q == 0:
         return Fraction(0)
     # L = isqrt(floor(q * prec^2)) / prec
     num = (q.numerator * prec * prec) // q.denominator
-    s = math.isqrt(num)
+    s = int_isqrt(num)
     L = Fraction(s, prec)
     assert_exact(L * L <= q, "rat_sqrt_lower internal invariant failed")
     return L
 
 
 def rat_sqrt_upper(q: Fraction, prec: int = 10**6) -> Fraction:
-    """Exact rational upper bound U >= sqrt(q) using integer isqrt."""
+    """Exact rational upper bound U >= sqrt(q) using int_isqrt."""
     assert_exact(q >= 0, "rat_sqrt_upper requires q >= 0")
     if q == 0:
         return Fraction(0)
     # U = ceil(sqrt(q * prec^2)) / prec
     num = (q.numerator * prec * prec + q.denominator - 1) // q.denominator
-    s = math.isqrt(num)
+    s = int_isqrt(num)
     if s * s < num:
         s += 1
     U = Fraction(s, prec)
@@ -435,20 +452,36 @@ def pos_14_raychaudhuri_focal_barrier() -> str:
 
 
 def pos_15_holder_zoom_scaling() -> str:
-    """Theorem 6: Exact subcritical C^{1,alpha} x C^{0,alpha} zoom-in scaling obstruction."""
+    """Theorem 6 (Revision 2): zoom-in scaling estimates and thin-pulse bounds, no obstruction claimed.
+
+    alpha = p/q is handled through q-th powers so that only rationals appear.
+    Pulse of width s with [k]_{C^{0,alpha}} <= B and k = 0 on the boundary sphere:
+      amplitude          |k| <= B s^alpha
+      integral           I(s) := s * int_0^s |k|^2 dr <= s * s * (B s^alpha)^2 = B^2 s^(2+2alpha)
+      normalised         I(s)/s^2 <= B^2 s^(2 alpha)
+    """
     B = Fraction(5)
-    # Test rational scales s and rational exponents alpha = p/q via integer powers (s^q)
-    # Dimensionless pulse focusing integral: I(s) = s * int_0^s |k|^2 dr <= B^2 * s^(2 + 2*alpha)
-    # Compare (I(s) / (B^2 s^2))^q <= s^(2p) < 1 for all s < 1 and p >= 1!
     for s in [Fraction(1, 2), Fraction(1, 4), Fraction(1, 10), Fraction(1, 100)]:
-        # Scale-invariant k_s norm <= B * s (exponent 1)
-        assert_exact(B * s < B, "||k_s||_C0 decays linearly in s")
-        for p, q in [(1, 4), (1, 2), (3, 4)]:
-            # (s^{1+p/q})^q = s^{q+p} < s^q
-            assert_exact(s ** (q + p) < s ** q, "C^{1,alpha} seminorm decays as s^{1+alpha}")
-            # Focusing compactness ratio raised to q: s^{2p} < 1
-            assert_exact(s ** (2 * p) < 1, "pulse focusing decays as s^{2*alpha}")
-    return "subcritical C^{1,alpha} x C^{0,alpha} zoom-in decay verified for alpha in {1/4, 1/2, 3/4}"
+        assert_exact(B * s < B, "||k_s||_C0 <= C s decays linearly in s")
+        for p, q in [(0, 1), (1, 4), (1, 2), (3, 4)]:
+            amp_q = (B ** q) * (s ** p)                  # (B s^alpha)^q
+            integral_q = (s * s) ** q * amp_q * amp_q    # (s * s * (B s^alpha)^2)^q
+            assert_exact(integral_q == (B * B) ** q * s ** (2 * q + 2 * p),
+                         "I(s) bound equals B^2 s^(2+2alpha) (q-th powers)")
+            # the integral bound is <= B^2 s^2 for EVERY alpha in [0, 1), including alpha = 0
+            assert_exact(integral_q <= (B * B * s * s) ** q, "I(s) <= B^2 s^2 for all alpha >= 0")
+            if p > 0:
+                assert_exact(s ** (q + p) < s ** q, "C^{1,alpha} seminorm decays as s^{1+alpha}")
+                assert_exact(amp_q < B ** q, "amplitude bound B s^alpha < B for alpha > 0")
+                assert_exact((B * B) ** q * s ** (2 * p) < (B * B) ** q,
+                             "normalised bound B^2 s^(2 alpha) < B^2 for alpha > 0")
+            else:
+                assert_exact(amp_q == B, "amplitude bound equals B at alpha = 0")
+    # the alpha = 0 integral bound B^2 s^2 still tends to 0: below 10^-6 at s = 10^-4
+    s0 = Fraction(1, 10**4)
+    assert_exact(B * B * s0 * s0 < Fraction(1, 10**6), "alpha = 0: B^2 s^2 -> 0")
+    return ("zoom-in decay s^{1+alpha}; I(s) <= B^2 s^(2+2alpha) <= B^2 s^2 -> 0 for all alpha in [0,1); "
+            "only amplitude B s^alpha (normalised B^2 s^(2alpha)) separates alpha > 0 from alpha = 0")
 
 
 def pos_16_conditional_reduction_theorem() -> str:
@@ -470,6 +503,27 @@ def pos_16_conditional_reduction_theorem() -> str:
         for M in [Fraction(1, 100), Fraction(1, 20), Fraction(1, 10)]:
             assert_exact(M - m_lb <= (1 - delta_lb) * M, "E_rad <= (1 - delta) M")
     return "Exact Conditional Reduction (H1)+(H2) => delta(B) = 5*sqrt(A_*)/(2*sqrt(pi)) in (0, 1]"
+
+
+def pos_17_h2_small_horizon_area() -> str:
+    """Theorem 7B(6) (Revision 2): under (H2) alone, Area(A_u) <= 16 pi M_B^2 <= 16 pi m^2 -> 0.
+
+    With m_k(u_k) <= eps_k M and M <= 1/10, Area <= 16 pi eps_k^2 / 100, which drops below any fixed
+    A_* > 0; so (H1) with A_* > 0 on a subclass would exclude that subclass for large k (conditional only).
+    """
+    pi_ub = Fraction(22, 7)
+    M = Fraction(1, 10)
+    for A_star in [Fraction(1, 10**4), Fraction(1, 10**8), Fraction(1, 10**12)]:
+        k = 1
+        while True:
+            eps = Fraction(1, 10**k)
+            bound = 16 * pi_ub * (eps * M) ** 2
+            if bound < A_star:
+                break
+            k += 1
+            assert_exact(k < 100, "area bound must eventually drop below A_*")
+        assert_exact(bound < A_star, "16 pi (eps M)^2 < A_*")
+    return "(H2) gives Area(A_u_k) <= 16 pi m_k(u_k)^2 -> 0, below every fixed A_* > 0"
 
 
 # =============================================================================
@@ -598,15 +652,52 @@ def neg_12_alpha_zero_pulse_non_decay() -> str:
     for s in [Fraction(1, 10), Fraction(1, 1000), Fraction(1, 10**6)]:
         amp_factor = s ** 0
         assert_exact(amp_factor == 1, "at alpha = 0, s^0 == 1 does not decay")
-    return "alpha = 0 gives s^0 = 1 (no pulse-amplitude decay); Milestone 1 requires alpha in (0, 1)"
+    return "alpha = 0 gives s^0 = 1: the amplitude bound does not decay (the only alpha-dependent contrast; no obstruction claimed)"
+
+
+def neg_13_integral_bound_gives_no_alpha_zero_contrast() -> str:
+    """Superseded Revision 1 claim: s*int|k|^2 <= B^2 s^(2+2alpha) -> 0 'contrasts with alpha = 0'.
+
+    At alpha = 0 the same bound is B^2 s^2, which also tends to 0, so the claimed contrast is false.
+    """
+    B = Fraction(5)
+    for tau in [Fraction(1, 10**3), Fraction(1, 10**9), Fraction(1, 10**15)]:
+        s = Fraction(1, 2)
+        while B * B * s * s >= tau:
+            s = s / 2
+        assert_exact(B * B * s * s < tau, "alpha = 0 integral bound goes below tau")
+    return "alpha = 0 integral bound B^2 s^2 also -> 0; Revision 1 'contrast with alpha = 0' rejected"
+
+
+def neg_14_enclosing_surface_smaller_area() -> str:
+    """Superseded Revision 1 step Area(A_u) >= Area(Sigma) for a cut A_u enclosing Sigma.
+
+    Euclidean illustration: Sigma = boundary of the unit cube with a slot of width w and depth 1/2 cut in
+    the top face; the enclosing cube boundary has area 6 < 7 - w = Area(Sigma). Enclosure does not
+    bound area from below, and Hawking's area theorem compares horizon cuts with each other, not with Sigma.
+    """
+    w = Fraction(1, 10)
+    half = Fraction(1, 2)
+    faces = [
+        1,                    # bottom z = 0
+        1 - w,                # top z = 1 minus slot opening
+        w,                    # slot floor z = 1/2
+        half, half,           # slot walls y = 1/2 -/+ w/2
+        1, 1,                 # faces y = 0 and y = 1
+        1 - w * half,         # face x = 0 minus slot cross-section
+        1 - w * half,         # face x = 1 minus slot cross-section
+    ]
+    area_sigma = sum(faces, Fraction(0))
+    assert_exact(area_sigma == 7 - w, "slotted cube area = 7 - w")
+    area_enclosing = Fraction(6)
+    assert_exact(area_enclosing < area_sigma, "enclosing surface has smaller area")
+    return "slotted cube: Area(Sigma) = 69/10 > 6 = Area(enclosing cube); enclosure gives no area floor"
 
 
 def main() -> int:
     if not __debug__:
         print("ERROR: verify_certificate.py must not be run with -O (__debug__ is False).", file=sys.stderr)
         return 2
-
-    t0_ns = time.perf_counter_ns()
 
     pos_checks = [
         ("POS-01", pos_01_ks_radius_and_grad_r),
@@ -625,6 +716,7 @@ def main() -> int:
         ("POS-14", pos_14_raychaudhuri_focal_barrier),
         ("POS-15", pos_15_holder_zoom_scaling),
         ("POS-16", pos_16_conditional_reduction_theorem),
+        ("POS-17", pos_17_h2_small_horizon_area),
     ]
 
     neg_checks = [
@@ -640,6 +732,8 @@ def main() -> int:
         ("NEG-10", neg_10_equatorial_radiation_refutes_naive_hemisphere_bound),
         ("NEG-11", neg_11_wrong_raychaudhuri_sign_no_blowup),
         ("NEG-12", neg_12_alpha_zero_pulse_non_decay),
+        ("NEG-13", neg_13_integral_bound_gives_no_alpha_zero_contrast),
+        ("NEG-14", neg_14_enclosing_surface_smaller_area),
     ]
 
     print("PC-90843 Exact Rational Verification Certificate")
@@ -653,13 +747,10 @@ def main() -> int:
         detail = fn()
         print(f"[PASS] {name} (adversarial negative control): {detail}")
 
-    elapsed_us = (time.perf_counter_ns() - t0_ns) // 1000
-    ms_whole, ms_frac = divmod(elapsed_us, 1000)
     print("=" * 60)
     print(f"Summary: {len(pos_checks)}/{len(pos_checks)} positive certificates passed, "
           f"{len(neg_checks)}/{len(neg_checks)} adversarial negative controls passed "
-          f"({len(pos_checks) + len(neg_checks)}/{len(pos_checks) + len(neg_checks)} total) "
-          f"in {ms_whole}.{ms_frac:03d} ms.")
+          f"({len(pos_checks) + len(neg_checks)}/{len(pos_checks) + len(neg_checks)} total).")
     print("ALL_CHECKS_PASSED")
     return 0
 

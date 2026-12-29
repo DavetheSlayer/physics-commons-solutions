@@ -2,7 +2,7 @@
 
 **Problem:** Physics Commons **PC-90843** (Issue #6873): *Can collapsing gravitational waves with smooth data radiate all but an arbitrarily small fraction of their mass and still form a black hole?*
 
-**Status:** Rigorous **Partial progress** (six unconditional theorems plus an Exact Conditional Reduction and Dichotomy Theorem). We do **not** claim an unconditional resolution of the full Task or of Milestones 1–2; rather, we establish explicit quantitative geometric, analytic, and causal barriers directly on the exact class $\mathcal{D}(B)$ and isolate the exact minimal analytical inputs required to settle the Task.
+**Status:** **Partial progress** (Theorems 1-6 and a conditional reduction and dichotomy theorem, Theorem 7). We do **not** claim a resolution of the Task or of Milestones 1-2. Revision 2 (2026-12-28) withdraws the claim that Theorem 2 supplies (H1) for initially trapped data and the thin-pulse obstruction claim of Theorem 6, and presents Theorem 3(3) and Theorem 7B(1)-(2) as written-out versions of remarks in the PC-90843 statement (Section 1a, `REVISIONS.md`). What remains are explicit quantitative bounds on the class $\mathcal{D}(B)$ and two analytical hypotheses, (H1) and (H2), under which the affirmative bound would follow.
 
 ---
 
@@ -28,6 +28,25 @@ We adopt the exact definitions and conventions of **PC-90843** ($G = c = 1$):
 5. **The Task.** Prove or disprove: for every $B$, there exists $\delta = \delta(B) > 0$ such that $E_{\mathrm{rad}}(D) \le (1 - \delta) M$ for every $D \in \mathcal{D}_{\mathrm{trap}}(B)$.
 
 Throughout, for vectors $u, v \in \mathbb{R}^3$, $u \cdot v := \delta(u, v)$ and $|u|_\delta := \sqrt{u \cdot u}$. Every rational inequality cited below is independently machine-checked in exact `fractions.Fraction` arithmetic in `verify_certificate.py` (`POS-01` through `POS-16`, plus 12 adversarial negative controls `NEG-01` through `NEG-12`).
+
+---
+
+## 1a. Relation to the Remarks of the PC-90843 Statement, and Revision 2 Changes
+
+*Attribution.* Several results below are written-out versions of remarks that already appear, with a proof sketch, in the PC-90843 problem statement (issue #6873, "Remarks (not part of the definitions)"):
+- **Theorem 3(3)** (uniform mass floor $M(D) \ge m_0(B) > 0$ on $\mathcal{D}_{\mathrm{trap}}(B)$), together with the compactness and rigidity steps of Theorem 3(1)-(2) used in its proof, is the remark "The mass cannot go to zero" of the statement, which gives the same argument (smooth subsequential convergence on the unit ball, rigidity in the positive mass theorem, Cauchy stability with a change of slice in the Kerr exterior, stability of Minkowski space [1], and Penrose's theorem [2]). We present it as a written-out version of that remark, not as a new result.
+- **Theorem 7B(1)-(2)** (smooth convergence of a disproof sequence to a limit $D_* \in \mathcal{D}(B)$ and non-stability of the dispersal of $D_*$) is the remark "What a counterexample looks like" of the statement, again written out, not new.
+- **Theorem 2** makes quantitative the qualitative remarks of the statement that under Condition 2 "the data cannot contain a trapped surface of small size" (see also the text of Milestone 1); what is added are the explicit constants $\rho_{\min}^{\mathbb{Q}}$, $A_{\min}$ and the small-data threshold.
+- **Theorem 6(2)** is an elementary upper bound in the setting of the Milestone 1 remark on thin pulses (which speaks of focusing "only to compactness of order $s^{2\alpha}$"); it is not an obstruction (see below).
+
+What this package adds beyond those remarks: the explicit exterior bounds of Theorem 1, the explicit constants of Theorem 2, the Bondi energy/recoil/cap inequalities of Theorem 4, the shielding statement of Theorem 5, the conditional reduction of Theorem 7A, and Theorem 7B(3)-(6), together with the exact rational checks.
+
+*Revision 2 (2026-12-28) changes, in response to the maintainer review of issue #8425.*
+1. The claim that Theorem 2 supplies **(H1)** on the initial-trapped subclass (abstract, Theorem 7A, Theorem 7B(6)) is **withdrawn**: the step $\operatorname{Area}(\mathcal{A}_u) \ge \operatorname{Area}_g(\Sigma)$ for an initial trapped surface $\Sigma$ is not Hawking's area theorem, which compares event-horizon cross-sections with each other, and a horizon cut can have smaller area than a surface it encloses (`NEG-14`). (H1) remains an open hypothesis on all of $\mathcal{D}_{\mathrm{trap}}(B)$, including $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$. Theorem 7B(6) is restated under (H2) alone.
+2. Theorem 6(2) is **corrected**: the bound $s\int_0^s |k|^2\,dr \le B^2 s^{2+2\alpha}$ tends to zero also at $\alpha = 0$, so it gives no contrast with $\alpha = 0$; only the pointwise amplitude bound $B s^\alpha$ stops decaying at $\alpha = 0$. No link between these quantities and trapped-surface formation is proved, and the "focusing obstruction" claim is **withdrawn** (`POS-15`, `NEG-12`, `NEG-13`).
+3. Attribution of Theorem 3(3) and Theorem 7B(1)-(2) to the statement's remarks, as above.
+
+The point-by-point record is in `REVISIONS.md`.
 
 ---
 
@@ -116,6 +135,8 @@ $$\rho_{\min}^{\mathbb{Q}}(B_0, B_1) := \frac{2}{\Lambda_+ B_0\bigl(16\Lambda_+ 
 
 *Remark.* Theorem 2 depends **only** on $B_0$ and $B_1$ (no second-derivative bound $B_2$ is used), so Parts 1, 3, and 4 also hold verbatim for the Hölder class $\|g - \delta\|_{C^{1,\alpha}(B_1)} + \|k\|_{C^{0,\alpha}(B_1)} \le B$ of Milestone 1.
 
+*Scope and attribution (Revision 2).* Theorem 2 is a quantitative form of the statement's remark that under Condition 2 the data cannot contain a small trapped surface. It concerns surfaces in the initial slice $\Sigma_0$ only; by itself it gives **no** lower bound on the area of later horizon cross-sections (see the Revision 2 remark after Theorem 7A).
+
 ### Proof of Theorem 2
 
 **Global bounds.** On $\{|x| \le 1\}$, $|g_{ij} - \delta_{ij}| \le B_0$ implies $g(v, v) \le |v|_\delta^2 + B_0(\sum_i |v^i|)^2 \le (1 + 3B_0)|v|_\delta^2 = \Lambda_+ |v|_\delta^2$, and by Theorem 1 on $\{|x| \ge 1\}$, $\delta \le g \le \tfrac{119}{99}\delta \le \Lambda_+\delta$ (since $B_0 \ge 1 \implies \Lambda_+ \ge 4$) and $|\partial_m g_{ij}| < \tfrac{11}{10}$. Thus $B_0^{-1}\delta \le g \le \Lambda_+\delta$ and $|\partial_m g_{ij}| \le \widetilde{B}_1$ hold on all of $\mathbb{R}^3$.
@@ -164,6 +185,8 @@ Define the $M = 0$ boundary $\mathcal{D}_0(B)$ to be the set of smooth vacuum in
 3. *(Uniform mass gap.)* There exists $m_0(B) > 0$ such that every $D \in \mathcal{D}_{\mathrm{trap}}(B)$ satisfies
    $$M(D) \ge m_0(B) > 0.$$
 
+*Attribution (Revision 2).* Part 3, and the compactness and rigidity steps of Parts 1-2 used for it, are a written-out version of the remark "The mass cannot go to zero" in the PC-90843 statement (issue #6873), which already gives this argument as a proof sketch. They are not new results.
+
 ### Proof of Theorem 3
 
 **Part 1.** Let $D_n = (g_n, k_n) \in \mathcal{D}(B)$ have Kerr exterior parameters $(M_n, J_n)$ with $M_n \in (0, \tfrac{1}{10}]$ and $|J_n| \le M_n^2$. On $\{|x| \le 1\}$, Condition 2 provides uniform $C^{j+1}$ bounds for every $j \ge 0$; by Arzelà–Ascoli and diagonal extraction, a subsequence converges in $C^\infty(\{|x| \le 1\})$ to smooth $(g_*, k_*)$ with $g_* \ge B_0^{-1}\delta$. Passing to a further subsequence, $(M_n, J_n) \to (M_*, J_*)$ with $M_* \in [0, \tfrac{1}{10}]$ and $|J_*| \le M_*^2$.
@@ -204,7 +227,7 @@ Rearranging gives $(1 + \cos\theta)\, E(C_\theta(e)) \le E_{\mathrm{rad}}(u) + \
 
 ---
 
-## 6. Theorem 5: Unconditional Horizon Shielding of Closed Future-Trapped Surfaces for Partial Null Infinities
+## 6. Theorem 5: Horizon Shielding of Closed Future-Trapped Surfaces for Partial Null Infinities
 
 **Theorem 5 (Causal Shielding Behind $\partial J^-(\mathcal{I})$).**
 *For every $D \in \mathcal{D}(B)$, every closed future-trapped surface $\Sigma \subset \mathcal{M}(D)$, and every partial null infinity $\mathcal{I} \cong (-\infty, u_1) \times S^2$ of $\mathcal{M}(D)$,*
@@ -221,9 +244,11 @@ However, $\Sigma$ is compact and future-trapped, so $\theta_0 := -\max_\Sigma \m
 $$\frac{d\theta}{ds} = -\frac{1}{2}\theta^2 - |\hat{\chi}|^2 \le -\frac{1}{2}\theta^2, \qquad \theta(0) \le -\theta_0 < 0.$$
 Setting $w(s) := -1/\theta(s) > 0$, we have $w'(s) = \theta'(s)/\theta(s)^2 \le -\tfrac{1}{2}$, so $w(s) \le \theta_0^{-1} - \tfrac{1}{2} s$ (`POS-14`). Thus $\theta(s) \to -\infty$ at a focal point at finite affine parameter $s_* \le 2/\theta_0 < \infty$, beyond which $\gamma$ ceases to be achronal and leaves $\partial J^+(\Sigma)$—contradicting $q \in \mathcal{I} \cap \partial J^+(\Sigma)$. Hence $\mathcal{I} \cap J^+(\Sigma) = \emptyset$, i.e., $\Sigma \cap J^-(\mathcal{I}) = \emptyset$. $\blacksquare$
 
+*Remark (Revision 2).* The step from $\mathcal{I} \cap J^+(\Sigma) \ne \emptyset$ to a point $q \in \mathcal{I}$ on a null generator of $\partial J^+(\Sigma)$ emanating orthogonally from $\Sigma$ uses a limit-curve argument in $\mathcal{M}(D) \cup \mathcal{I}$ of the kind used in the textbook proof that trapped surfaces do not meet $J^-(\mathcal{I})$ (which assumes a form of asymptotic predictability). This revision did not re-audit that step; the word "unconditional" has been removed from the title of this section.
+
 ---
 
-## 7. Theorem 6: Subcritical Hölder / $C^{1,\alpha}$ Zoom-In Scaling Obstruction
+## 7. Theorem 6: Hölder / $C^{1,\alpha}$ Zoom-In Scaling Estimates (Revision 2: no obstruction claimed)
 
 To clarify the analytical role of Condition 2 and of the Hölder regularity exponent $\alpha \in (0, 1)$ in **Milestone 1**, we record the exact vacuum scaling behavior under zoom-in at any point $x_0 \in B_1$.
 
@@ -231,21 +256,21 @@ To clarify the analytical role of Condition 2 and of the Hölder regularity expo
 *Let $(g, k)$ satisfy $g \ge B^{-1}\delta$ and $\|g - \delta\|_{C^{1,\alpha}(B_1)} + \|k\|_{C^{0,\alpha}(B_1)} \le B$ for some $\alpha \in (0, 1)$ and $B \ge 1$ (which holds in particular for every $D \in \mathcal{D}(B)$ with every $\alpha \in (0, 1)$). Fix $x_0 \in B_1$ and scale $s \in (0, 1 - |x_0|)$, and pass to quadratic-normal coordinates at $x_0$ (where $\tilde{g}(0) = \delta$ and $\partial\tilde{g}(0) = 0$) followed by the vacuum Einstein rescaling $\tilde{g}_s(y) := \tilde{g}(sy)$, $\tilde{k}_s(y) := s\,\tilde{k}(sy)$ on $B_1$. Then:*
 1. *(Subcritical decay of rescaled data.)* There exists $C = C(B) > 0$ independent of $s$ such that
    $$\|\tilde{g}_s - \delta\|_{C^{1,\alpha}(B_1)} \le C s^{1 + \alpha}, \qquad \|\tilde{k}_s\|_{C^0(B_1)} \le C s, \qquad [\tilde{k}_s]_{C^{0,\alpha}(B_1)} \le C s^{1 + \alpha}.$$
-2. *(Localized thin-pulse focusing obstruction.)* For any pulse of width $s$ supported in a ball $B_s(x_0) \subset B_1$ on a flat background ($k = 0$ on $\partial B_s(x_0)$), $|k(x)| \le B s^\alpha$ on $B_s(x_0)$, and the dimensionless Christodoulou/Raychaudhuri focusing integral satisfies
-   $$s \int_0^s |k|^2\, dr \le B^2 s^{2 + 2\alpha} \xrightarrow{s \to 0^+} 0,$$
-   whereas at the critical boundary $\alpha = 0$, the pulse amplitude bound $s^\alpha = 1$ does not decay as $s \to 0$ (`POS-15`, `NEG-12`).
+2. *(Thin-pulse amplitude and integral bounds; Revision 2.)* Let $\alpha \in [0, 1)$, where for $\alpha = 0$ the hypothesis on $k$ is read as $[k]_{C^{0,0}} := \sup_{x \ne y}|k(x) - k(y)| \le B$. For any pulse of width $s$ supported in a ball $B_s(x_0) \subset B_1$ ($k = 0$ on $\partial B_s(x_0)$), $|k(x)| \le B s^\alpha$ on $B_s(x_0)$, and along any segment of length $s$ in $B_s(x_0)$
+   $$s \int_0^s |k|^2\, dr \le B^2 s^{2 + 2\alpha} \le B^2 s^2, \qquad \frac{1}{s}\int_0^s |k|^2\, dr \le B^2 s^{2\alpha}.$$
+   The first bound tends to $0$ as $s \to 0^+$ for **every** $\alpha \in [0, 1)$, including $\alpha = 0$, so it does not distinguish $\alpha > 0$ from $\alpha = 0$. The only $\alpha$-dependent contrast is in the pointwise amplitude bound $B s^\alpha$ (equivalently the normalised bound $B^2 s^{2\alpha}$, the order $s^{2\alpha}$ of the Milestone 1 remark), which tends to $0$ for $\alpha > 0$ and is constant at $\alpha = 0$ (`POS-15`, `NEG-12`, `NEG-13`). These are upper bounds only: **no link between these quantities and the formation or non-formation of trapped surfaces is proved**, and the description of Part 2 as a focusing obstruction in Revision 1 is withdrawn.
 
 ### Proof of Theorem 6
 
 Let $A = g(x_0)^{1/2}$ and apply the $C^{2,\alpha}$ quadratic coordinate change $x^i = x_0^i + (A^{-1} y)^i - \tfrac{1}{2}\hat{\Gamma}^i_{jk}(0)(A^{-1} y)^j (A^{-1} y)^k$ (where $\hat{\Gamma}$ are the Christoffel symbols of $g$ at $x_0$); in $y$-coordinates on a small ball around $0$, $\tilde{g}(0) = \delta$, $\partial\tilde{g}(0) = 0$, and $[\partial\tilde{g}]_{C^{0,\alpha}} \le C_1(B)$. Under $\tilde{g}_s(y) = \tilde{g}(sy)$, $\partial_y \tilde{g}_s(y) = s\,\partial\tilde{g}(sy)$ satisfies $|\partial_y\tilde{g}_s(y)| \le C_1(B) s^{1+\alpha}|y|^\alpha$, $|\tilde{g}_s(y) - \delta| \le C_1(B) s^{1+\alpha}|y|^{1+\alpha}$, and $[\partial_y\tilde{g}_s]_{C^{0,\alpha}(B_1)} = s^{1+\alpha}[\partial\tilde{g}]_{C^{0,\alpha}(B_s)} \le C_1(B) s^{1+\alpha}$. For $\tilde{k}_s(y) = s\,\tilde{k}(sy)$, $\|\tilde{k}_s\|_{C^0(B_1)} \le C_2(B) s$ and $[\tilde{k}_s]_{C^{0,\alpha}(B_1)} = s^{1+\alpha}[\tilde{k}]_{C^{0,\alpha}(B_s)} \le C_2(B) s^{1+\alpha}$.
 
-For Part 2, if $k = 0$ on $\partial B_s(x_0)$, then for every $x \in B_s(x_0)$ picking $x' \in \partial B_s(x_0)$ with $|x - x'| \le s$ gives $|k(x)| = |k(x) - k(x')| \le B s^\alpha$, whence $s \int_0^s |k|^2\, dr \le s \cdot s \cdot (B s^\alpha)^2 = B^2 s^{2+2\alpha}$ (`POS-15`). $\blacksquare$
+For Part 2, if $k = 0$ on $\partial B_s(x_0)$, then for every $x \in B_s(x_0)$ picking $x' \in \partial B_s(x_0)$ with $|x - x'| \le s$ gives $|k(x)| = |k(x) - k(x')| \le B s^\alpha$, whence $s \int_0^s |k|^2\, dr \le s \cdot s \cdot (B s^\alpha)^2 = B^2 s^{2+2\alpha}$ and $\frac{1}{s}\int_0^s |k|^2\, dr \le B^2 s^{2\alpha}$; since $s^{2\alpha} \le 1$, the first is at most $B^2 s^2$ (`POS-15`). The same argument applies verbatim at $\alpha = 0$ with $[k]_{C^{0,0}} \le B$. $\blacksquare$
 
 ---
 
 ## 8. Theorem 7: Exact Conditional Reduction and Dichotomy Theorem for PC-90843
 
-We now combine Theorems 1–6 into an exact conditional reduction isolating the minimal remaining analytical inputs for the full Task of **PC-90843**.
+We now combine Theorems 1–6 into a conditional reduction isolating two analytical inputs, (H1) and (H2), under which the affirmative direction of the Task of **PC-90843** would follow.
 
 **Analytical Hypotheses (for a given smoothness sequence $B = (B_0, B_1, \dots)$):**
 - **(H1) Uniform Dynamical Horizon-Area Floor:** *There exists $A_*(B) > 0$ such that for every $D \in \mathcal{D}_{\mathrm{trap}}(B)$, every partial null infinity $\mathcal{I} \cong (-\infty, u_1) \times S^2$ of $\mathcal{M}(D)$, and every Bondi cut $\{u\} \times S^2$ ($u < u_1$), there exists a spacelike or asymptotically null hypersurface $\Sigma_u$ connecting an enclosing apparent horizon / event-horizon cross-section $\mathcal{A}_u \subset \mathcal{M}(D) \setminus J^-(\mathcal{I})$ to $\{u\} \times S^2$ with $\operatorname{Area}(\mathcal{A}_u) \ge A_*(B)$.*
@@ -257,7 +282,7 @@ We now combine Theorems 1–6 into an exact conditional reduction isolating the 
 **Part A (Sufficient Reduction to (H1)+(H2)).**
 *If **(H1)** and **(H2)** hold for $B$, then the affirmative bound of **PC-90843** holds for $B$ with the explicit constant*
 $$\delta(B) := \frac{5\sqrt{A_*(B)}}{2\sqrt{\pi}} \in (0, 1], \qquad E_{\mathrm{rad}}(D) \le \bigl(1 - \delta(B)\bigr) M(D) \quad \forall\, D \in \mathcal{D}_{\mathrm{trap}}(B).$$
-*Moreover, on the initial-trapped subclass $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$, Theorem 2 unconditionally supplies $A_*(B) = A_{\min}(B_0, B_1) = \pi R_0^2 e^{-\Lambda_* R_0}$ assuming only **(H2)** and Hawking area monotonicity $\operatorname{Area}(\mathcal{A}_u) \ge \operatorname{Area}_g(\Sigma_0)$ (Hawking 1971).*
+*Remark (Revision 2: claim withdrawn).* Revision 1 asserted here that on $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ Theorem 2 supplies **(H1)** with $A_*(B) = A_{\min}(B_0, B_1)$, assuming (H2) and Hawking area monotonicity in the form $\operatorname{Area}(\mathcal{A}_u) \ge \operatorname{Area}_g(\Sigma_0)$. That claim is **withdrawn**. The inequality between a horizon cross-section $\mathcal{A}_u$ and an initial trapped surface $\Sigma$ that it encloses is not Hawking's area theorem [3], which compares cross-sections of the event horizon with each other; and a surface enclosing $\Sigma$ can have smaller area than $\Sigma$ (`NEG-14`). So (H1) remains an open hypothesis on $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ as on all of $\mathcal{D}_{\mathrm{trap}}(B)$. A possible route, suggested in the review and **not verified here**: bound from below the area of the minimal-area enclosure of $\Sigma$ in $(\Sigma_0, g)$ (the monotonicity argument of Theorem 2(3) needs only $|H| \le 6B_0^2$ and enough regularity, which would have to be established for that enclosure), and then justify area monotonicity of the relevant horizon cross-sections when null infinity is not assumed complete.
 
 **Part B (Exact Necessary Profile of Any Disproof Sequence).**
 *Conversely, if the affirmative bound fails for $B$—that is, if there exists a sequence $D_n \in \mathcal{D}_{\mathrm{trap}}(B)$ with $E_{\mathrm{rad}}(D_n)/M(D_n) \to 1$—then there exists a subsequence $D_{n_k}$, partial null infinities $\mathcal{I}_k$, and Bondi times $u_k$ such that ALL SIX of the following hold simultaneously:*
@@ -266,7 +291,9 @@ $$\delta(B) := \frac{5\sqrt{A_*(B)}}{2\sqrt{\pi}} \in (0, 1], \qquad E_{\mathrm{
 3. *(Simultaneous vanishing of Bondi energy and recoil.)* $m_k(u_k) \to 0$, $M_{B,k}(u_k) \to 0$, and $|\vec{P}_{B,k}(u_k)| \to 0$, while $E_{\mathrm{rad},k}(u_k) \to M(D_*) \ge m_0(B) > 0$.
 4. *(Non-beamed radiation.)* For every $e \in S^2$ and every $\theta \in [0, \pi/2]$, $\limsup_{k\to\infty} E_k(C_\theta(e)) \le \frac{M(D_*)}{1 + \cos\theta}$.
 5. *(Hidden trapping.)* For every $k$, every closed future-trapped surface $\Sigma_k \subset \mathcal{M}(D_{n_k})$ satisfies $\Sigma_k \cap J^-(\mathcal{I}_k) = \emptyset$.
-6. *(Purely dynamical small-area collapse under (H2)+area monotonicity.)* If **(H2)** and Hawking area monotonicity hold, then for all sufficiently large $k$, $D_{n_k} \notin \mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ (no closed future-trapped surface can exist on $\Sigma_0$), and the dynamical horizon areas must collapse to zero: $\operatorname{Area}(\mathcal{A}_{u_k}) \le 16\pi\, m_k(u_k)^2 \to 0$.
+6. *(Small horizon area under (H2).)* If **(H2)** holds, then $\operatorname{Area}(\mathcal{A}_{u_k}) \le 16\pi M_{B,k}(u_k)^2 \le 16\pi m_k(u_k)^2 \to 0$ (`POS-17`). *(Revision 2: the further conclusion of Revision 1 that $D_{n_k} \notin \mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ for large $k$ is withdrawn, since it rested on the withdrawn step above. It would follow if (H1) were known on $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ with some $A_* > 0$.)*
+
+*Attribution (Revision 2).* Parts B(1)-(2) are a written-out version of the remark "What a counterexample looks like" in the PC-90843 statement (issue #6873), using the mass floor of Theorem 3(3), itself from the remark "The mass cannot go to zero". They are not new results. Parts B(3)-(6) combine them with Theorems 4 and 5.
 
 ### Proof of Theorem 7
 
@@ -274,15 +301,15 @@ $$\delta(B) := \frac{5\sqrt{A_*(B)}}{2\sqrt{\pi}} \in (0, 1], \qquad E_{\mathrm{
 $$m(u) \ge M_B(u) \ge \sqrt{\frac{\operatorname{Area}(\mathcal{A}_u)}{16\pi}} \ge \sqrt{\frac{A_*(B)}{16\pi}} = \frac{\sqrt{A_*(B)}}{4\sqrt{\pi}}.$$
 Since $M(D) \le \tfrac{1}{10}$, we have $1 \ge 10 M(D)$, hence
 $$m(u) \ge \frac{10\sqrt{A_*(B)}}{4\sqrt{\pi}}\, M(D) = \frac{5\sqrt{A_*(B)}}{2\sqrt{\pi}}\, M(D) = \delta(B)\, M(D).$$
-Because $m(u) \le M(D)$, necessarily $\delta(B) \in (0, 1]$ (equivalently $A_*(B) \le 16\pi M(D)^2 \le \frac{4\pi}{25}$). Thus $M(D) - m(u) \le (1 - \delta(B)) M(D)$ for all $u < u_1$ and all $\mathcal{I}$; taking the supremum over $u$ and $\mathcal{I}$ yields $E_{\mathrm{rad}}(D) \le (1 - \delta(B)) M(D)$ (`POS-16`). For $D \in \mathcal{D}_{\mathrm{init\text{-}trap}}(B)$, Theorem 2(3) gives $\operatorname{Area}_g(\Sigma_0) \ge A_{\min}(B_0, B_1)$, so Hawking area monotonicity supplies **(H1)** with $A_*(B) = A_{\min}(B_0, B_1)$.
+Because $m(u) \le M(D)$, necessarily $\delta(B) \in (0, 1]$ (equivalently $A_*(B) \le 16\pi M(D)^2 \le \frac{4\pi}{25}$). Thus $M(D) - m(u) \le (1 - \delta(B)) M(D)$ for all $u < u_1$ and all $\mathcal{I}$; taking the supremum over $u$ and $\mathcal{I}$ yields $E_{\mathrm{rad}}(D) \le (1 - \delta(B)) M(D)$ (`POS-16`). (Revision 2: the sentence of Revision 1 deriving (H1) on $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ from Theorem 2(3) is withdrawn; see the remark after Part A.)
 
-**Part B.** Suppose $D_n \in \mathcal{D}_{\mathrm{trap}}(B)$ satisfies $E_{\mathrm{rad}}(D_n)/M(D_n) \to 1$. By Theorem 3(3), $M(D_n) \ge m_0(B) > 0$. By Theorem 3(1), a subsequence $D_{n_k}$ converges in $C^\infty(\mathbb{R}^3)$ to $D_* \in \overline{\mathcal{D}}(B)$ with $M(D_*) = \lim M(D_{n_k}) \in [m_0(B), \tfrac{1}{10}]$ (so $D_* \in \mathcal{D}(B)$) and $|J(D_*)| \le M(D_*)^2$, proving (1). If $D_*$ had a stably dispersing development, every nearby $D_{n_k}$ would be future null geodesically complete, contradicting Penrose's theorem and $D_{n_k} \in \mathcal{D}_{\mathrm{trap}}(B)$, proving (2). By definition of $E_{\mathrm{rad}}$, there exist $\mathcal{I}_k$ and $u_k$ with $M(D_{n_k}) - m_k(u_k) \ge (1 - \varepsilon_k) M(D_{n_k})$ where $\varepsilon_k \to 0^+$; Theorem 4(2)–(3) then immediately yield (3) and (4). Theorem 5 gives (5). Finally, under **(H2)** and Hawking area monotonicity, if infinitely many $D_{n_k}$ lay in $\mathcal{D}_{\mathrm{init\text{-}trap}}(B)$, then Theorem 2(3) would force $m_k(u_k) \ge \sqrt{A_{\min}(B_0, B_1)/(16\pi)} > 0$, contradicting $m_k(u_k) \to 0$; hence for all large $k$, $D_{n_k} \notin \mathcal{D}_{\mathrm{init\text{-}trap}}(B)$ and $\operatorname{Area}(\mathcal{A}_{u_k}) \le 16\pi M_{B,k}(u_k)^2 \le 16\pi m_k(u_k)^2 \to 0$, proving (6). $\blacksquare$
+**Part B.** Suppose $D_n \in \mathcal{D}_{\mathrm{trap}}(B)$ satisfies $E_{\mathrm{rad}}(D_n)/M(D_n) \to 1$. By Theorem 3(3), $M(D_n) \ge m_0(B) > 0$. By Theorem 3(1), a subsequence $D_{n_k}$ converges in $C^\infty(\mathbb{R}^3)$ to $D_* \in \overline{\mathcal{D}}(B)$ with $M(D_*) = \lim M(D_{n_k}) \in [m_0(B), \tfrac{1}{10}]$ (so $D_* \in \mathcal{D}(B)$) and $|J(D_*)| \le M(D_*)^2$, proving (1). If $D_*$ had a stably dispersing development, every nearby $D_{n_k}$ would be future null geodesically complete, contradicting Penrose's theorem and $D_{n_k} \in \mathcal{D}_{\mathrm{trap}}(B)$, proving (2). By definition of $E_{\mathrm{rad}}$, there exist $\mathcal{I}_k$ and $u_k$ with $M(D_{n_k}) - m_k(u_k) \ge (1 - \varepsilon_k) M(D_{n_k})$ where $\varepsilon_k \to 0^+$; Theorem 4(2)–(3) then immediately yield (3) and (4). Theorem 5 gives (5). Finally, under **(H2)**, Theorem 4(1) gives $\operatorname{Area}(\mathcal{A}_{u_k}) \le 16\pi M_{B,k}(u_k)^2 \le 16\pi m_k(u_k)^2 \to 0$, proving (6). $\blacksquare$
 
 ---
 
 ## 9. Summary of Exact Rational Verification
 
-All quantitative rational bounds, algebraic identities, monotonicity constants, and conditional reduction implications in Theorems 1–7 are verified in `verify_certificate.py` using pure Python 3 standard library exact rational arithmetic (`fractions.Fraction`, `math.isqrt`, zero floats, zero external packages). Running `python3 -I -B verify_certificate.py` passes **16/16 positive certificates** and **12/12 adversarial negative controls** (**28/28 total**) in **42.713 ms** (recorded verbatim in `check_output.txt`), and running under `python3 -O` is rejected with exit code 2.
+The rational bounds, algebraic identities, monotonicity constants and conditional implications used in Theorems 1-7 are checked in `verify_certificate.py` with exact rational arithmetic from the Python 3 standard library only (`fractions.Fraction`, `sys`; integer square roots by an integer Newton iteration; no floats, no timing). These checks cover the arithmetic steps, not the analytic arguments. Running `python3 verify_certificate.py` passes **17/17 positive certificates** and **14/14 adversarial negative controls** (**31/31 total**), exit code 0, recorded verbatim in `check_output.txt`; running under `python3 -O` exits with code 2. Revision 2 adds `POS-17` (Theorem 7B(6) under (H2)), rewrites `POS-15` (Theorem 6 without the obstruction claim), and adds `NEG-13` and `NEG-14`, which reject the two withdrawn Revision 1 claims.
 
 ---
 
@@ -295,3 +322,4 @@ All quantitative rational bounds, algebraic identities, monotonicity constants, 
 5. R. Schoen, S.-T. Yau, "Proof That the Bondi Mass is Positive", *Phys. Rev. Lett.* **48**, 369–371 (1982), doi:10.1103/PhysRevLett.48.369.
 6. I. Rodnianski, Y. Shlapentokh-Rothman, "Naked singularities for the Einstein vacuum equations: The exterior solution", *Ann. of Math.* **198**, 231–391 (2023), doi:10.4007/annals.2023.198.1.3, arXiv:1912.08478.
 7. Y. Shlapentokh-Rothman, "Weak cosmic censorship, trapped surfaces, and naked singularities for the Einstein vacuum equations", *C. R. Mécanique* **353**, 379–410 (2025), doi:10.5802/crmeca.284.
+8. PC-90843 problem statement, OpenRSI-Foundation/physics-commons issue #6873 (remarks "The mass cannot go to zero" and "What a counterexample looks like", and the text of Milestone 1), https://github.com/OpenRSI-Foundation/physics-commons/issues/6873.
