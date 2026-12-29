@@ -2,7 +2,10 @@
 """Exact rational/integer certificate verifier for PC-90899 (Quantum LMN / QAC^0).
 
 Pure Python 3 standard library only. Zero floating-point arithmetic in any
-pass/fail check (strictly int, fractions.Fraction, math.comb, math.gcd).
+pass/fail check (strictly int and fractions.Fraction; no math, time or random
+imports). Revision 2 (2026-12-28): adds POS-19..21 and NEG-13..14, relabels
+Theorem 3 as an explicit-constant re-derivation of NPVY Theorem 18 and Theorem 6
+as a Pauli-truncation reformulation, and removes the timing output.
 """
 import sys
 
@@ -12,8 +15,19 @@ if not __debug__:
 
 from fractions import Fraction
 import itertools
-import math
-import time
+
+
+def comb(n, k):
+    """Exact integer binomial coefficient (0 outside 0 <= k <= n)."""
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    num = 1
+    den = 1
+    for i in range(1, k + 1):
+        num *= n - k + i
+        den *= i
+    return num // den
 
 # ---------------------------------------------------------------------------
 # Exact Q[i] linear algebra helpers (pairs of Fractions)
@@ -130,6 +144,27 @@ def mat_frob2_norm(M, m):
     return total * Fraction(1, 1 << m)
 
 
+def mat_add(A, B):
+    return [[cadd(A[i][j], B[i][j]) for j in range(len(A))] for i in range(len(A))]
+
+
+def mat_sub(A, B):
+    return [[csub(A[i][j], B[i][j]) for j in range(len(A))] for i in range(len(A))]
+
+
+def mat_scale(c, A):
+    return [[cmul(c, A[i][j]) for j in range(len(A))] for i in range(len(A))]
+
+
+def mat_lin(terms, m):
+    """Exact linear combination sum_c c * pauli_mat(s) of m-qubit Pauli strings."""
+    d = 1 << m
+    out = [[C0] * d for _ in range(d)]
+    for c, s in terms:
+        out = mat_add(out, mat_scale(c, pauli_mat(s)))
+    return out
+
+
 # ---------------------------------------------------------------------------
 # Theorem 1 closed-form formulas
 # ---------------------------------------------------------------------------
@@ -138,7 +173,7 @@ def thm1_deg_weight(k, t, z, m):
     assert k >= 1 and 1 <= t <= k and 0 <= z <= k - t and 0 <= m <= k
     if m < t:
         return F0
-    base = Fraction(math.comb(k - t, m - t), 1 << (2 * k - t - 3)) if (2 * k - t - 3) >= 0 else Fraction(math.comb(k - t, m - t) << (t + 3 - 2 * k), 1)
+    base = Fraction(comb(k - t, m - t), 1 << (2 * k - t - 3)) if (2 * k - t - 3) >= 0 else Fraction(comb(k - t, m - t) << (t + 3 - 2 * k), 1)
     delta = (F1 - Fraction(1, 1 << (k - 3))) if k >= 3 else (F1 - Fraction(1 << (3 - k), 1))
     return base + (delta if m == t + z else F0)
 
@@ -277,7 +312,7 @@ def run_positive_certificates():
                 phi_w_1b[m + 1] += Fraction(1, 4) * dw[m]
         for k_cut in range(2, k_in + 2):
             actual_tail = sum(phi_w_1b[m] for m in range(k_cut + 1, k_in + 2))
-            exact_pred = Fraction(2 * sum(math.comb(k_in - 1, j) for j in range(k_cut - 1, k_in)), 1 << (2 * (k_in - 1)))
+            exact_pred = Fraction(2 * sum(comb(k_in - 1, j) for j in range(k_cut - 1, k_in)), 1 << (2 * (k_in - 1)))
             assert actual_tail == exact_pred
             assert actual_tail <= Fraction(4, 1 << k_cut)
 
@@ -300,7 +335,7 @@ def run_positive_certificates():
                 phi_w_1a[m + 1] += Fraction(1, 4) * dw[m]
         for k_cut in range(1, k_in + 2):
             actual_tail = sum(phi_w_1a[m] for m in range(k_cut + 1, k_in + 2))
-            exact_pred = Fraction(sum(math.comb(k_in, j) for j in range(k_cut, k_in + 1)), 1 << (2 * k_in))
+            exact_pred = Fraction(sum(comb(k_in, j) for j in range(k_cut, k_in + 1)), 1 << (2 * k_in))
             assert actual_tail == exact_pred
             assert actual_tail <= Fraction(1, 1 << k_cut)
     results.append(("POS-06", "Thm 2: Exact Depth-1 QAC^0 closed-form tails (Subcases 1a & 1b) verified for k_in=3,4 and bounded by 2^{2-k}"))
@@ -308,8 +343,8 @@ def run_positive_certificates():
     # POS-07: Theorem 2 universal ancilla-independent Depth-1 bound W^{>k}[Phi_E] <= 2^{2-k} for large k_in (up to 40)
     for k_in in (10, 25, 40):
         for k_cut in (2, 5, 10, k_in):
-            tail_1b = Fraction(2 * sum(math.comb(k_in - 1, j) for j in range(k_cut - 1, k_in)), 1 << (2 * (k_in - 1)))
-            tail_1a = Fraction(sum(math.comb(k_in, j) for j in range(k_cut, k_in + 1)), 1 << (2 * k_in))
+            tail_1b = Fraction(2 * sum(comb(k_in - 1, j) for j in range(k_cut - 1, k_in)), 1 << (2 * (k_in - 1)))
+            tail_1a = Fraction(sum(comb(k_in, j) for j in range(k_cut, k_in + 1)), 1 << (2 * k_in))
             assert tail_1b <= Fraction(4, 1 << k_cut)
             assert tail_1a <= Fraction(1, 1 << k_cut)
     results.append(("POS-07", "Thm 2: Universal ancilla-independent Depth-1 bound W^{>k} <= 2^{2-k} certified for k_in up to 40"))
@@ -352,7 +387,7 @@ def run_positive_certificates():
         assert w_exp ** d_circ <= k_cut - 1 < (w_exp + 1) ** d_circ
         bound = Fraction(6 * G_circ * G_circ, 1) * (Fraction(1 << a_circ, 1 << w_exp))
         assert bound < Fraction(1, 1000)
-    results.append(("POS-10", "Thm 3: Explicit bounded-ancilla quantum LMN bound 6 G^2 2^{a - floor((k-1)^{1/d})} certified in nontrivial regimes"))
+    results.append(("POS-10", "Thm 3 (explicit-constant re-derivation of NPVY Thm 18): bound 6 G^2 2^{a - floor((k-1)^{1/d})} certified in nontrivial regimes"))
 
     # POS-11: Theorem 4 exact Parity obstruction W^{>n}[Phi_E] >= eps^2 / 4 (exact & noisy Parity for n=2,3,4)
     for n_p in (2, 3, 4):
@@ -444,7 +479,7 @@ def run_positive_certificates():
         # Exact Parseval & block-decomposition variance check
         var_actual = sum(deg_w[1:])
         var_block = sum(
-            Fraction(4 * math.comb(a_val, b)) * (p0 ** (2 * a_val - b)) * Fraction(1, 1 << (r_val * b))
+            Fraction(4 * comb(a_val, b)) * (p0 ** (2 * a_val - b)) * Fraction(1, 1 << (r_val * b))
             for b in range(1, a_val + 1)
         )
         var_closed = Fraction(4) * (p0 ** a_val) * (F1 - (p0 ** a_val))
@@ -475,7 +510,7 @@ def run_positive_certificates():
     k_cut = 32
     b_min = (k_cut + r_val - 1) // r_val  # = 8
     block_tail = sum(
-        Fraction(4 * math.comb(a_val, b)) * (p0 ** (2 * a_val - b)) * Fraction(1, 1 << (r_val * b))
+        Fraction(4 * comb(a_val, b)) * (p0 ** (2 * a_val - b)) * Fraction(1, 1 << (r_val * b))
         for b in range(b_min, a_val + 1)
     )
     phi_tail_bound = Fraction(1, 4) * block_tail
@@ -493,7 +528,7 @@ def run_positive_certificates():
     # Adding any degree-<=1 perturbation can only increase ||Q3 - M||_{2,norm}^2 above W^{>1}[Q3]
     M_perturbed_err2 = approx_err2 + Fraction(1, 16)
     assert dw3[2] + dw3[3] <= M_perturbed_err2
-    results.append(("POS-17", "Thm 6: Exact Conditional Reduction (<=) orthogonality bound W^{>w^d}[E^dag(Q)] <= ||E^dag(Q) - M||_{2,norm}^2 certified"))
+    results.append(("POS-17", "Prop 6 (reformulation): (<=) orthogonality bound W^{>w^d}[E^dag(Q)] <= ||E^dag(Q) - M||_{2,norm}^2 certified"))
 
     # POS-18: Theorem 6 Exact Conditional Reduction (=> direction): quantum LMN tail implies degree-<=w^d approximation with exact factor 4
     # If W^{>w^d}[Phi_E] <= B, then since W^{>w^d}[Phi_E] = (1/4) sum_{Q in X,Y,Z} W^{>w^d - 1}[E^dag(Q)] >= (1/4) W^{>w^d}[E^dag(Q)],
@@ -502,13 +537,76 @@ def run_positive_certificates():
     w_heis_Z = F1  # W^{>1}[Z^{otimes 2}] = 1
     w_phi_gt1 = Fraction(1, 4) * w_heis_Z  # W^{>2}[Phi_E] = 1/4
     assert w_heis_Z == 4 * w_phi_gt1
-    results.append(("POS-18", "Thm 6: Exact Conditional Reduction (=>) factor-4 tightness W^{>w^d}[E^dag(Q)] <= 4 W^{>w^d+1}[Phi_E] certified"))
+    results.append(("POS-18", "Prop 6 (reformulation): (=>) factor-4 tightness W^{>w^d}[E^dag(Q)] <= 4 W^{>w^d+1}[Phi_E] certified"))
+
+    # POS-19 (Revision 2): Prop 6 is a reformulation because Pauli truncation is the best
+    # degree-<=D L^2 approximation. Exact Pythagoras ||M - N||^2 = W^{>D}[M] + ||T_D M - N||^2
+    # computed from explicit 8x8 matrices for M = CZ_3 (X I I) CZ_3 + (1/3) Z Z I, D = 1,
+    # and several degree-<=1 operators N.
+    M19 = mat_add(conj_cz(pauli_mat("XII")), mat_scale((Fraction(1, 3), F0), pauli_mat("ZZI")))
+    co19, dw19 = pauli_spectrum(M19, 3)
+    tail19 = sum(dw19[2:], F0)
+    assert tail19 > F0
+    T19 = mat_lin([(c, s) for s, c in co19.items() if pauli_degree(s) <= 1], 3)
+    assert mat_frob2_norm(mat_sub(M19, T19), 3) == tail19
+    deltas19 = [
+        [((Fraction(1, 2), F0), "XII")],
+        [((F0, Fraction(-1, 3)), "IZI"), ((Fraction(1, 5), F0), "III")],
+        [((Fraction(2, 7), Fraction(1, 7)), "IIY"), ((FM1, F0), "XII")],
+    ]
+    for dl in deltas19:
+        Dm = mat_lin(dl, 3)
+        N19 = mat_add(T19, Dm)
+        assert mat_frob2_norm(mat_sub(M19, N19), 3) == tail19 + mat_frob2_norm(Dm, 3)
+    results.append(("POS-19", "Prop 6: Pauli truncation is the optimal degree-<=D L^2 approximation (exact Pythagoras on explicit 8x8 operator, 3 competitors)"))
+
+    # POS-20 (Revision 2): Thm 5 circuit is the read-once CNF version of the read-once DNF (TRIBES-type)
+    # example of Joshi-Tal-Vasconcelos-Wright Sec. 2.4: AND_a o OR_r (x) = 1 - OR_a o AND_r (not x),
+    # equal activation probability of the layer-2 gate and equal total influence, by brute force.
+    for (a20, r20) in [(2, 2), (3, 2), (2, 3), (4, 2)]:
+        n20 = a20 * r20
+        cnt_g = 0
+        infl_g = 0
+        infl_h = 0
+        def g20(x):
+            return 1 if all(any((x >> (j * r20 + i)) & 1 for i in range(r20)) for j in range(a20)) else 0
+        def h20(y):
+            return 1 if any(all((y >> (j * r20 + i)) & 1 for i in range(r20)) for j in range(a20)) else 0
+        mask = (1 << n20) - 1
+        for x in range(1 << n20):
+            gx = g20(x)
+            assert gx == 1 - h20(x ^ mask)
+            cnt_g += gx
+            for i in range(n20):
+                if g20(x ^ (1 << i)) != gx:
+                    infl_g += 1
+                if h20(x ^ (1 << i)) != h20(x):
+                    infl_h += 1
+        assert Fraction(cnt_g, 1 << n20) == (1 - Fraction(1, 1 << r20)) ** a20
+        assert infl_g == infl_h
+        assert Fraction(infl_g, 1 << n20) == a20 * r20 * Fraction(1, 1 << (r20 - 1)) * (1 - Fraction(1, 1 << r20)) ** (a20 - 1)
+    results.append(("POS-20", "Thm 5: AND_a o OR_r = NOT OR_a o AND_r(NOT x) (JTVW Sec. 2.4 DNF dual), activation prob (1-2^{-r})^a and equal influence, brute force (a,r)=(2,2),(3,2),(2,3),(4,2)"))
+
+    # POS-21 (Revision 2): concentration of the Thm 5 family at a = 2^r: C(a,b) 2^{-rb} <= 1/b!,
+    # so the block-tail bound sum_{b>=b0} C(a,b)(1-2^{-r})^{2a-b} 2^{-rb} <= sum_{b>=b0} 1/b! <= 2/b0!.
+    for r21 in range(2, 6):
+        a21 = 1 << r21
+        p21 = 1 - Fraction(1, 1 << r21)
+        fact = [1] * (a21 + 1)
+        for i in range(1, a21 + 1):
+            fact[i] = fact[i - 1] * i
+        for b in range(0, a21 + 1):
+            assert Fraction(comb(a21, b), 1 << (r21 * b)) <= Fraction(1, fact[b])
+        for b0 in range(1, a21 + 1):
+            tail = sum((Fraction(comb(a21, b)) * p21 ** (2 * a21 - b) * Fraction(1, 1 << (r21 * b)) for b in range(b0, a21 + 1)), F0)
+            assert tail <= Fraction(2, fact[b0])
+    results.append(("POS-21", "Thm 5: at a=2^r (r=2..5) block tail <= sum_{b>=b0} 1/b! <= 2/b0! (super-exponential concentration in k/r)"))
 
     return results
 
 
 # ---------------------------------------------------------------------------
-# Adversarial Negative Controls (12)
+# Adversarial Negative Controls (14)
 # ---------------------------------------------------------------------------
 def run_negative_controls():
     results = []
@@ -533,7 +631,7 @@ def run_negative_controls():
     results.append(("NEG-03", "Rejected false Bloch-sphere bound sum_{Q in X,Y,Z} c_perp(Q)^2 <= 1 (exact value is 2)"))
 
     # NEG-04: Theorem 2 Depth-1 Subcase 1b tail W^{>2} at k_in=3 is 3/8, rejecting false Subcase 1a bound 2^{-k}=1/4
-    tail_1b_k3 = Fraction(2 * (math.comb(2, 1) + math.comb(2, 2)), 1 << 4)
+    tail_1b_k3 = Fraction(2 * (comb(2, 1) + comb(2, 2)), 1 << 4)
     assert tail_1b_k3 == Fraction(3, 8) and tail_1b_k3 > Fraction(1, 4)
     results.append(("NEG-04", "Rejected applying Subcase 1a bound 2^{-k} to Subcase 1b (k_in=3, k=2: 3/8 > 1/4)"))
 
@@ -587,16 +685,47 @@ def run_negative_controls():
     # NEG-12: Theorem 6 Choi-Heisenberg factor 4 in (=>) FAILS if claimed to be factor 2
     # Classical Parity_2 has W^{>1}[E^dag(Z)] = 1 while W^{>2}[Phi_E] = 1/4, so 1 > 2 * (1/4)
     assert F1 > Fraction(2, 4)
-    results.append(("NEG-12", "Rejected understated factor 2 in Thm 6 (=>) reduction (1 > 2 * 1/4 on Parity_2)"))
+    results.append(("NEG-12", "Rejected understated factor 2 in Prop 6 (=>) direction (1 > 2 * 1/4 on Parity_2)"))
+
+    # NEG-13 (Revision 2): rejects the Revision-1 framing of Thm 6 as a reduction to a distinct lemma.
+    # No degree-<=1 operator on a rational grid beats the Pauli truncation of M19; the minimum
+    # error equals W^{>1}[M19] and is attained only at the truncation.
+    M13 = mat_add(conj_cz(pauli_mat("XII")), mat_scale((Fraction(1, 3), F0), pauli_mat("ZZI")))
+    co13, dw13 = pauli_spectrum(M13, 3)
+    tail13 = sum(dw13[2:], F0)
+    T13 = mat_lin([(c, s) for s, c in co13.items() if pauli_degree(s) <= 1], 3)
+    grid = [Fraction(j, 2) for j in range(-2, 3)]
+    best = None
+    best_at = []
+    for u in grid:
+        for w_ in grid:
+            N13 = mat_add(T13, mat_lin([((u, F0), "XII"), ((F0, w_), "IIZ")], 3))
+            e13 = mat_frob2_norm(mat_sub(M13, N13), 3)
+            if best is None or e13 < best:
+                best = e13
+                best_at = [(u, w_)]
+            elif e13 == best:
+                best_at.append((u, w_))
+    assert not (best < tail13)
+    assert best == tail13 and best_at == [(F0, F0)]
+    results.append(("NEG-13", "Rejected 'AP(d,c) is a lemma distinct from LMN': no degree-<=1 operator on a 25-point grid beats Pauli truncation (min = W^{>1}, unique)"))
+
+    # NEG-14 (Revision 2): rejects the fan-in-only activation estimate (valid without ancillae)
+    # for the layer-2 gate of AND_4 o OR_2: brute-force activation probability is 81/256, not <= 2^{-4}.
+    act = 0
+    for x in range(1 << 8):
+        if all(((x >> (2 * j)) & 3) != 0 for j in range(4)):
+            act += 1
+    assert Fraction(act, 256) == Fraction(81, 256)
+    assert not (Fraction(act, 256) <= Fraction(1, 16))
+    results.append(("NEG-14", "Rejected fan-in-only gate-activation estimate 2^{-a} for layer-2 gate of AND_4 o OR_2 (actual 81/256 > 1/16; JTVW Sec. 2.4 phenomenon)"))
 
     return results
 
 
 def main():
-    t0 = time.perf_counter()
     pos = run_positive_certificates()
     neg = run_negative_controls()
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     print("=== PC-90899 Exact Rational/Integer Certificate Verification ===")
     print(f"Positive certificates passed: {len(pos)}/{len(pos)}")
@@ -606,7 +735,6 @@ def main():
     for cid, desc in neg:
         print(f"  [PASS] {cid}: {desc}")
     print(f"Total checks passed: {len(pos) + len(neg)}/{len(pos) + len(neg)}")
-    print(f"Elapsed time: {elapsed_ms:.3f} ms")
     print("VERDICT: ALL CERTIFICATES VERIFIED EXACTLY (ZERO FLOATING-POINT IN CHECKS)")
 
 

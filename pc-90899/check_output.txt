@@ -1,5 +1,5 @@
 === PC-90899 Exact Rational/Integer Certificate Verification ===
-Positive certificates passed: 18/18
+Positive certificates passed: 21/21
   [PASS] POS-01: Thm 1: Exact CZ_k P CZ_k spectrum, deg weights & influence verified for all 20 (k,t,z) classes (k=1..4)
   [PASS] POS-02: Thm 1: Exact ||CZ_k P CZ_k - P||_{2,norm}^2 = 2^{3-k} (t>=1) and 0 (t=0) for k=1..4
   [PASS] POS-03: Thm 1: Exact large-k (k=10,20) tail W^{>|P|} <= 2^{3-k} and influence jump <= (k-1)2^{2-k}
@@ -9,16 +9,19 @@ Positive certificates passed: 18/18
   [PASS] POS-07: Thm 2: Universal ancilla-independent Depth-1 bound W^{>k} <= 2^{2-k} certified for k_in up to 40
   [PASS] POS-08: Thm 3: Exact single-gate error ||CZ_k - I||_{2,norm}^2 = 2^{2-k} certified for k=1..5
   [PASS] POS-09: Thm 3: Exact ancilla-projection amplification ||M_0||_{2,norm}^2 <= 2^a ||M||_{2,norm}^2 with sharp equality witness
-  [PASS] POS-10: Thm 3: Explicit bounded-ancilla quantum LMN bound 6 G^2 2^{a - floor((k-1)^{1/d})} certified in nontrivial regimes
+  [PASS] POS-10: Thm 3 (explicit-constant re-derivation of NPVY Thm 18): bound 6 G^2 2^{a - floor((k-1)^{1/d})} certified in nontrivial regimes
   [PASS] POS-11: Thm 4: Exact Parity obstruction W^{>n}[Phi_E] >= eps^2 / 4 certified for n=2,3,4 and noisy Parity
   [PASS] POS-12: Thm 4: Exact GHZ_n weight 2^n W^{=n} = 1/2 + 1_{n even}/2^n and fidelity bound (2F-1)^2/2 certified for n=2,3,4
   [PASS] POS-13: Thm 4: Exact Pauli Markov bound W^{>k} <= I/(k+1) and noise-stability tail bound certified
   [PASS] POS-14: Thm 5: Exact depth-2 AND_a o OR_r Fourier spectrum, influence & block-variance identity certified
   [PASS] POS-15: Thm 5: Exact exponential truncation-error amplification R(2^r, r) = 2^{a+1}(1-2^{-r})^a > 2^{a-1} for r=3,4,5
   [PASS] POS-16: Thm 5: Actual depth-2 AND_16 o OR_4 Pauli tail W^{>32}[Phi] < 10^{-3} (b>=8) despite > 2^{15}x full-space truncation failure
-  [PASS] POS-17: Thm 6: Exact Conditional Reduction (<=) orthogonality bound W^{>w^d}[E^dag(Q)] <= ||E^dag(Q) - M||_{2,norm}^2 certified
-  [PASS] POS-18: Thm 6: Exact Conditional Reduction (=>) factor-4 tightness W^{>w^d}[E^dag(Q)] <= 4 W^{>w^d+1}[Phi_E] certified
-Adversarial negative controls passed: 12/12
+  [PASS] POS-17: Prop 6 (reformulation): (<=) orthogonality bound W^{>w^d}[E^dag(Q)] <= ||E^dag(Q) - M||_{2,norm}^2 certified
+  [PASS] POS-18: Prop 6 (reformulation): (=>) factor-4 tightness W^{>w^d}[E^dag(Q)] <= 4 W^{>w^d+1}[Phi_E] certified
+  [PASS] POS-19: Prop 6: Pauli truncation is the optimal degree-<=D L^2 approximation (exact Pythagoras on explicit 8x8 operator, 3 competitors)
+  [PASS] POS-20: Thm 5: AND_a o OR_r = NOT OR_a o AND_r(NOT x) (JTVW Sec. 2.4 DNF dual), activation prob (1-2^{-r})^a and equal influence, brute force (a,r)=(2,2),(3,2),(2,3),(4,2)
+  [PASS] POS-21: Thm 5: at a=2^r (r=2..5) block tail <= sum_{b>=b0} 1/b! <= 2/b0! (super-exponential concentration in k/r)
+Adversarial negative controls passed: 14/14
   [PASS] NEG-01: Rejected applying t>=1 CZ_k formula to diagonal Pauli t=0 (Z^{otimes 3})
   [PASS] NEG-02: Rejected understated ||CZ_3(XII)CZ_3 - XII||_{2,norm}^2 = 2^{2-3} (actual is 2^{3-3} = 1)
   [PASS] NEG-03: Rejected false Bloch-sphere bound sum_{Q in X,Y,Z} c_perp(Q)^2 <= 1 (exact value is 2)
@@ -30,7 +33,8 @@ Adversarial negative controls passed: 12/12
   [PASS] NEG-09: Rejected non-trivial X/Y weight-n lower bound at GHZ fidelity F=1/2 (|000><000| has 0 X/Y weight)
   [PASS] NEG-10: Rejected over-tightened Markov bound W^{>k} <= I/(k+2) on Z^{otimes 2} (1 > 2/3)
   [PASS] NEG-11: Rejected naive full-space L^2 truncation on clean-ancilla AND_8 o OR_3 (actual error > 100x full-space error)
-  [PASS] NEG-12: Rejected understated factor 2 in Thm 6 (=>) reduction (1 > 2 * 1/4 on Parity_2)
-Total checks passed: 30/30
-Elapsed time: 838.903 ms
+  [PASS] NEG-12: Rejected understated factor 2 in Prop 6 (=>) direction (1 > 2 * 1/4 on Parity_2)
+  [PASS] NEG-13: Rejected 'AP(d,c) is a lemma distinct from LMN': no degree-<=1 operator on a 25-point grid beats Pauli truncation (min = W^{>1}, unique)
+  [PASS] NEG-14: Rejected fan-in-only gate-activation estimate 2^{-a} for layer-2 gate of AND_4 o OR_2 (actual 81/256 > 1/16; JTVW Sec. 2.4 phenomenon)
+Total checks passed: 35/35
 VERDICT: ALL CERTIFICATES VERIFIED EXACTLY (ZERO FLOATING-POINT IN CHECKS)

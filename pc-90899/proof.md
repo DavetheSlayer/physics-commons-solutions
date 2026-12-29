@@ -1,8 +1,23 @@
-# PC-90899: Exact Pauli-Spectrum Theorems, Ancilla-Amplification Barriers, and Conditional Reduction for the Quantum LMN Conjecture on QAC^0
+# PC-90899: Exact Pauli-Spectrum Theorems, an Explicit-Constant Bounded-Ancilla Bound, a Depth-2 Ancilla-Amplification Example, and a Pauli-Truncation Reformulation of the Quantum LMN Conjecture on QAC^0
 
 **Problem.** PC-90899 ([OpenRSI-Foundation/physics-commons#7735](https://github.com/OpenRSI-Foundation/physics-commons/issues/7735)): *Is the Pauli spectrum of every constant-depth $\mathsf{QAC}^0$ circuit concentrated at polylogarithmic degree? Prove or disprove the quantum LMN conjecture.*
 
-**Scope and status.** This note establishes **five unconditional theorems** (Theorems 1--5) and an **Exact Conditional Reduction Theorem** (Theorem 6) for the Pauli spectrum of $\mathsf{QAC}^0$ circuits. All exact algebraic identities, degree-weight formulas, and sharp inequalities are machine-verified with zero floating-point arithmetic in `verify_certificate.py` (`18/18` positive certificates and `12/12` adversarial negative controls). This is **partial progress**: it resolves the full quantum LMN conjecture unconditionally at depth $d=1$ for arbitrary ancilla count $a \ge 0$, gives a self-contained explicit-constant proof of the bounded-ancilla bound at all depths $d \ge 1$, proves exact single-gate, Parity/GHZ, and depth-2 ancilla-amplification theorems, and isolates the exact minimal ancilla-independent approximation lemma equivalent to the full conjecture for $a = \operatorname{poly}(n)$.
+**Scope and status (Revision 2, 2026-12-28).** This note gives exact Pauli-spectrum results for $\mathsf{QAC}^0$ circuits. Theorems 1, 2 and 4 and the exact closed forms of Theorem 5 are proved here, and every exact identity, degree-weight formula and sharp inequality is checked with exact rational arithmetic in `verify_certificate.py` (`21/21` positive checks and `14/14` negative controls). Theorem 3 is **not a new result**: it is an explicit-constant re-derivation of Theorem 18 of Nadimpalli, Parham, Vasconcelos and Yuen [1]. Theorem 5 quantifies exactly, on a depth-$2$ read-once CNF circuit, the failure of gate deletion with ancillae that Joshi, Tal, Vasconcelos and Wright already describe on a depth-$2$ read-once DNF circuit [8, Section 2.4]. Theorem 6 (now called Proposition 6) is a **reformulation** of the quantum LMN conjecture, not a reduction to a new lemma: the best low-degree $L^2$ approximation of an operator is its Pauli truncation. A substantive earlier equivalence, between quantum LMN and Parity lower bounds, is Theorem 1.1 of Gretta, Gupta and Joshi [7]. This is **partial progress**: it proves the depth-$d=1$ case for arbitrary ancilla count $a \ge 0$, and it does not settle quantum LMN for any $d \ge 2$ with $a = \operatorname{poly}(n)$. See `REVISIONS.md` for the point-by-point record of Revision 2.
+
+### Prior work and attribution (added in Revision 2)
+
+- **Theorem 3 (bounded-ancilla bound).** Nadimpalli, Parham, Vasconcelos and Yuen [1, Theorem 18] prove $\mathbf{W}^{>k}[\Phi_{C,\psi}] \le O(s^2 2^{-k^{1/d}}) \cdot 2^a \|\psi\|_F^2$ for depth-$d$, size-$s$ QAC circuits with an $a$-qubit auxiliary state $\psi$. Their proof deletes the wide Toffoli gates (Lemma 23), uses a light-cone argument for the remaining narrow-gate circuit (Lemma 22), and pays a factor $2^a\|\psi\|_F^2$ for the auxiliary state (Proposition 29). Our Theorem 3 follows the same route: Part 1 is the single-gate error, Part 2 is the pure-state ($\|\psi\|_F^2 = 1$) case of the $2^a$ blow-up of [1, Proposition 29], stated for operators, and Part 3 is [1, Theorem 18] with $\psi = |0^a\rangle\langle 0^a|$ and size $s = G$. **What is added** is only the explicit constant: $\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le 6\,G^2\, 2^{a - \lfloor (k-1)^{1/d} \rfloor}$ in place of the $O(\cdot)$ of [1]. The Parity correlation bound in Theorem 4(1) is likewise an explicit-constant form of [1, Theorem 33] (informally [1, Theorem 2]).
+- **Theorem 5 (depth-2 example).** Joshi, Tal, Vasconcelos and Wright [8, Section 2.4] already explain why deleting high-fan-in gates fails once ancillae are present. Their example is the depth-$2$ read-once DNF circuit for TRIBES with $s+1$ ancillae: the layer-$2$ gate has fan-in $O(n/\log n)$ but is activated with constant probability on a uniformly random input, because the ancillae are biased towards $|0\rangle$ after layer $1$. Our circuit $C_{a,r}$ computes the read-once CNF $\mathrm{AND}_a \circ \mathrm{OR}_r$, which is the same construction up to negating the inputs and the output. **What is added** is the exact Fourier spectrum, total influence, block-weight decomposition and amplification ratio $R(a,r)$ for this family. The same section of [8] proves that every depth-$2$ $\mathsf{QAC}^0$ circuit has total influence $O(\log n)$ regardless of the number of ancillae, so the low-degree concentration of $C_{a,r}$ is also an instance of their theorem.
+- **Theorem 6 (now Proposition 6).** Since the Pauli strings are orthonormal for the normalized Hilbert-Schmidt inner product, the best $L^2$ approximation of an operator by operators of Pauli degree $\le D$ is its Pauli truncation, with error exactly $\mathbf{W}^{>D}$. The "approximation property" $\mathsf{AP}(d,c)$ is therefore the quantum LMN conjecture restated with rearranged constants; it does not isolate a weaker or independent lemma. The earlier and substantive equivalence is [7, Theorem 1.1]: quantum LMN, in the parametrisation $\mathrm{QLMN}(\gamma)$ of [7] for the output function $f_C$, holds if and only if $\mathrm{PARITY}_n$ is not computable by QAC circuits of depth $\Theta(d)$ and size of order $\gamma(d,n)$ (up to the factors stated in [7]).
+
+### References
+
+- [1] S. Nadimpalli, N. Parham, F. Vasconcelos, H. Yuen, "On the Pauli Spectrum of $\mathsf{QAC}^0$", STOC 2024, arXiv:2311.09631v4 (https://arxiv.org/abs/2311.09631).
+- [2] D. Grier, J. Morris, F. Vasconcelos, "How OpenAI Proved $\mathrm{Parity} \notin \mathsf{QAC}^0$ and the State of Quantum Circuit Complexity", arXiv:2612.13040v1 (https://arxiv.org/abs/2612.13040).
+- [3]-[6]: Rosenthal (arXiv:2008.07470), Moore (arXiv:quant-ph/9903046), Tal (ECCC TR14-174), Linial-Mansour-Nisan (J. ACM 1993), as listed in the issue.
+- [7] L. Gretta, M. Gupta, M. R. Joshi, "Parity $\notin \mathsf{QAC}^0 \iff \mathsf{QAC}^0$ is Fourier-Concentrated", arXiv:2604.02793v2 (https://arxiv.org/abs/2604.02793); Theorem 1.1 (Equivalence of QLMN and Hardness of Parity) checked in the PDF.
+- [8] M. R. Joshi, A. Tal, F. Vasconcelos, J. Wright, "Improved Lower Bounds for QAC$^0$", arXiv:2512.14643v4 (https://arxiv.org/abs/2512.14643); Section 2.4 ("Depth-2 QAC0 Circuits have O(log n) Total Influence") checked in the PDF.
+- [1, Theorem 18], [1, Lemmas 22-23], [1, Proposition 29] and [1, Theorem 33] were checked in the PDF of arXiv:2311.09631v4.
 
 ---
 
@@ -85,7 +100,7 @@ Since $1 \le t \le k$ and $0 \le z \le k - t$, we have $-(k-1) \le k - t - 2z \l
    - *If $\mathrm{out}$ is an input qubit (Subcase 1b), let $p_{\mathrm{anc}} := \prod_{j \in S_1 \setminus [n]} p_j$. Then for every $k \ge 2$:*
      $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] = 2\, p_{\mathrm{anc}}^2 \cdot 2^{-2(k_{\mathrm{in}} - 1)} \sum_{j = k - 1}^{k_{\mathrm{in}} - 1} \binom{k_{\mathrm{in}} - 1}{j} \le 2^{2-k}.$$
    - *If $\mathrm{out}$ is in no multi-qubit gate, $\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] = 0$ for all $k \ge 2$.*
-3. *(Unconditional resolution of quantum LMN at depth $d = 1$.) For **every** depth-$1$ $\mathsf{QAC}^0$ circuit $C$ on $n \ge 1$ inputs and **arbitrarily many** ancillas $a \ge 0$ (independent of $a$ and $G$), and every $k \in \{0, 1, \dots, n+1\}$:*
+3. *(Depth-$1$ case of quantum LMN.) For **every** depth-$1$ $\mathsf{QAC}^0$ circuit $C$ on $n \ge 1$ inputs and **arbitrarily many** ancillas $a \ge 0$ (independent of $a$ and $G$), and every $k \in \{0, 1, \dots, n+1\}$:*
    $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le 2^{2-k}.$$
 
 ### Proof of Theorem 2
@@ -116,7 +131,9 @@ Write the Bloch rotation $W_{\mathrm{out}}^\dagger Q W_{\mathrm{out}} = R_{1,Q} 
 
 ---
 
-## 3. Theorem 3: Exact Large-Gate $L^2$-Truncation & Explicit-Constant Bounded-Ancilla Quantum LMN Bound
+## 3. Theorem 3: Explicit-Constant Re-derivation of the Bounded-Ancilla Bound of Nadimpalli-Parham-Vasconcelos-Yuen
+
+*Attribution (Revision 2).* The bound in Part 3 is [1, Theorem 18] (proved there by deleting wide gates, [1, Lemma 23], and a light-cone argument, [1, Lemma 22]); Part 2 is the pure-state case of [1, Proposition 29]. We present Theorem 3 only as a self-contained re-derivation with the explicit constant $6$; it is not a new result.
 
 **Theorem 3.** *Let $C$ be any depth-$d$ $\mathsf{QAC}^0$ circuit on $n$ input qubits and $a \ge 0$ clean ancilla qubits with $G$ generalized $\mathrm{CZ}$ gates. For any integer width cutoff $w \ge 1$, let $C_{\le w}$ be obtained by replacing every $\mathrm{CZ}_r$ gate of arity $r > w$ by $I$, and let $G_{>w} \le G$ be the number of replaced gates.*
 
@@ -124,11 +141,11 @@ Write the Bloch rotation $W_{\mathrm{out}}^\dagger Q W_{\mathrm{out}} = R_{1,Q} 
 2. *(Exact ancilla-projection norm-amplification inequality.) For every operator $M$ on $n + a$ qubits, defining $M_0 := \langle 0^a | M | 0^a \rangle$ on $n$ qubits:*
    $$\|M_0\|_{2,\mathrm{norm}}^2 \le 2^a \,\|M\|_{2,\mathrm{norm}}^2,$$
    *with sharp equality attained by $M = I_n \otimes |0^a\rangle\langle 0^a|$.*
-3. *(Explicit-constant bounded-ancilla quantum LMN theorem.) For every $d \ge 1$, $a \ge 0$, $w \ge 1$, and every $k \ge w^d + 1$:*
+3. *(Explicit-constant form of [1, Theorem 18].) For every $d \ge 1$, $a \ge 0$, $w \ge 1$, and every $k \ge w^d + 1$:*
    $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le 6\, G_{>w}^2 \cdot 2^{a - w}.$$
    *In particular, setting $w = \lfloor (k-1)^{1/d} \rfloor \ge 1$ yields, for every $k \in \{2, \dots, n+1\}$:*
    $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le 6\, G^2 \cdot 2^{a - \lfloor (k-1)^{1/d} \rfloor}.$$
-   *(For $k = 1$, $\mathbf{W}^{>1}[\Phi_{\mathcal{E}}] \le \frac{3}{4}$ unconditionally; note that $w = 0$ is excluded because even a $0$-gate circuit has light-cone size $1 > 0^d$.)*
+   *(For $k = 1$, $\mathbf{W}^{>1}[\Phi_{\mathcal{E}}] \le \frac{3}{4}$ always holds; note that $w = 0$ is excluded because even a $0$-gate circuit has light-cone size $1 > 0^d$.)*
 
 ### Proof of Theorem 3
 
@@ -157,7 +174,7 @@ $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] = \frac{1}{4}\sum_{Q \in \{X,Y,Z\}} \mathb
 1. *(Exact Parity obstruction and LMN consequence.) Let $f_C(x) = \langle x | \mathcal{E}^\dagger(Z) | x \rangle$ be the randomized Boolean function of $\mathcal{E}$, and let $\varepsilon := 2^{-n}\sum_{x \in \{0,1\}^n} f_C(x)(-1)^{\sum_{i=1}^n x_i} = \widehat{f_C}([n])$ be its correlation with $\mathrm{Parity}_n$. Then:*
    $$\mathbf{W}^{>n}[\Phi_{\mathcal{E}}] = \mathbf{W}^{=n+1}[\Phi_{\mathcal{E}}] \ge |\widehat{\Phi_{\mathcal{E}}}(Z^{\otimes n} \otimes Z)|^2 = \frac{\varepsilon^2}{4}.$$
    *Consequently:*
-   - *(Unconditional bounded-ancilla Parity correlation bound.) By Theorem 3, every depth-$d$ $\mathsf{QAC}^0$ circuit with $G$ gates and $a$ ancillas satisfies*
+   - *(Bounded-ancilla Parity correlation bound; an explicit-constant form of [1, Theorem 33].) By Theorem 3, every depth-$d$ $\mathsf{QAC}^0$ circuit with $G$ gates and $a$ ancillas satisfies*
      $$|\varepsilon| \le 2\sqrt{6}\, G \cdot 2^{(a - \lfloor (n-1)^{1/d} \rfloor)/2} \qquad (n \ge 2).$$
    - *(Conditional $\exp(\Omega_d(n^{1/d}))$ Parity size lower bound.) If the quantum LMN conjecture holds ($\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le K(G+1)^\alpha 2^{-\beta k^{1/d}}$), then any depth-$d$ $\mathsf{QAC}^0$ circuit achieving Parity correlation $|\varepsilon| > 0$ must have $G + 1 \ge \big(\frac{\varepsilon^2}{4K}\big)^{1/\alpha} 2^{(\beta/\alpha) n^{1/d}}$.*
 2. *(Exact GHZ/Cat-state weight-$n$ identity and fidelity lower bound.) Let $|\mathrm{GHZ}_n\rangle = \frac{1}{\sqrt{2}}(|0^n\rangle + |1^n\rangle)$ for $n \ge 1$.*
@@ -184,7 +201,9 @@ $$(k+1)\mathbf{W}^{>k}[M] \le \sum_{|P| > k} |P|\,|\widehat{M}(P)|^2 \le \mathbf
 
 ---
 
-## 5. Theorem 5: Exact Depth-2 Clean-Ancilla Spectrum for $\mathrm{AND}_a \circ \mathrm{OR}_r$ and Exponential Failure of Full-Space $L^2$ Truncation
+## 5. Theorem 5: Exact Depth-2 Clean-Ancilla Spectrum for $\mathrm{AND}_a \circ \mathrm{OR}_r$ and an Exact Quantification of the Known Failure of Gate Deletion with Ancillae
+
+*Attribution (Revision 2).* Joshi, Tal, Vasconcelos and Wright [8, Section 2.4] already describe why gate deletion fails with ancillae, on the depth-$2$ read-once DNF (TRIBES) circuit: its layer-$2$ gate has large fan-in but is activated with constant probability. $C_{a,r}$ below is the read-once CNF version of the same construction ($\mathrm{AND}_a \circ \mathrm{OR}_r(x) = 1 - \mathrm{OR}_a \circ \mathrm{AND}_r(\bar{x})$). Theorem 5 adds exact closed forms for this family; the phenomenon itself is not new. The low-degree concentration in Part 2 is also implied, up to constants, by the depth-$2$ total-influence bound of [8, Section 2.4].
 
 **Theorem 5.** *For integers $a \ge 1$ and $r \ge 1$, let $n = a r$ and consider the depth-$2$ $\mathsf{QAC}^0$ circuit $C_{a,r}$ on $n$ input qubits, $a$ clean ancillas $|0^a\rangle$, and $1$ clean output qubit $\mathrm{out}$ initialized in $|0\rangle$:*
 - *Layer 1 applies $a$ disjoint $\mathrm{TOF}_{r+1}$ gates (each equivalent to $\mathrm{CZ}_{r+1}$ up to single-qubit $X$ and $H$ gates), writing $u_j(x) = \mathrm{OR}_r(x^{(j)}) \in \{0, 1\}$ into the $j$-th ancilla ($j = 1, \dots, a$).*
@@ -198,7 +217,7 @@ $$(k+1)\mathbf{W}^{>k}[M] \le \sum_{|P| > k} |P|\,|\widehat{M}(P)|^2 \le \mathbf
    $$\mathbf{I}[f_{a,r}] = a r \cdot 2^{-(r-1)} (1 - 2^{-r})^{a-1}, \qquad \sum_{S : \mathrm{blocks}(S) = b} |\widehat{f}_{a,r}(S)|^2 = 4\binom{a}{b}(1 - 2^{-r})^{2a - b} 2^{-r b} \quad (1 \le b \le a).$$
    *In particular, for every $k \ge 1$, every subset $S$ contributing to $\mathbf{W}^{>k}[\Phi_{\mathcal{E}_{a,r}}] = \frac{1}{4}\mathbf{W}^{>k-1}[f_{a,r}]$ has $|S| \ge k$ and hence touches at least $b_{\min} = \lceil k/r \rceil$ blocks, so*
    $\mathbf{W}^{>k}[\Phi_{\mathcal{E}_{a,r}}] \le \sum_{b = \lceil k/r \rceil}^{a} \binom{a}{b}(1 - 2^{-r})^{2a - b} 2^{-r b}.$
-3. *(Exact exponential failure of full-space $L^2$ truncation.) Let $C_{a,r}^{\mathrm{trunc}}$ be obtained by replacing the layer-$2$ $\mathrm{CZ}_{a+1}$ gate by $I$. Then:*
+3. *(Exact size of the gate-deletion error.) Let $C_{a,r}^{\mathrm{trunc}}$ be obtained by replacing the layer-$2$ $\mathrm{CZ}_{a+1}$ gate by $I$. Then:*
    - *Full-space normalized Hilbert-Schmidt error of the dropped gate:* $\|\mathrm{CZ}_{a+1} - I\|_{2,\mathrm{norm}}^2 = 2^{1 - a}$.
    - *Actual clean-ancilla channel error:* $\|\mathcal{E}_{a,r}^\dagger(Z) - \mathcal{E}_{a,r}^{\mathrm{trunc}\,\dagger}(Z)\|_{2,\mathrm{norm}}^2 = 4(1 - 2^{-r})^a$.
    - *Exact amplification ratio:*
@@ -215,21 +234,25 @@ $$(k+1)\mathbf{W}^{>k}[M] \le \sum_{|P| > k} |P|\,|\widehat{M}(P)|^2 \le \mathbf
 
 ---
 
-## 6. Theorem 6: Exact Conditional Reduction Theorem
+## 6. Proposition 6 (formerly Theorem 6): Pauli-Truncation Reformulation of Quantum LMN
 
-**Theorem 6 (Exact Conditional Reduction).** *Fix constant depth $d \ge 1$ and polynomial ancilla exponent $c \ge 1$. Consider the following **Clean-Ancilla Low-Degree Operator Approximation Property $\mathsf{AP}(d, c)$**:*
+*Status (Revision 2).* Revision 1 called this an "Exact Conditional Reduction Theorem" isolating a minimal lemma. That description is withdrawn. Because the Pauli basis is orthonormal, the best $L^2$ approximation by operators of degree $\le D$ is the Pauli truncation, whose error is exactly $\mathbf{W}^{>D}$; so $\mathsf{AP}(d,c)$ below is the quantum LMN conjecture itself with rearranged constants. The statement is kept only as a bookkeeping lemma (it records the factor $4$ and the $w \mapsto c_1 w^d$ change of variables). For a substantive equivalence, between quantum LMN and lower bounds for Parity, see Gretta, Gupta and Joshi [7, Theorem 1.1].
+
+**Proposition 6 (Pauli-truncation reformulation).** *Fix constant depth $d \ge 1$ and polynomial ancilla exponent $c \ge 1$. Consider the following **Clean-Ancilla Low-Degree Operator Approximation Property $\mathsf{AP}(d, c)$**:*
 
 > *There exist constants $K_0, \alpha_0, \beta_0, c_1 > 0$ such that for every $n \ge 1$, every depth-$d$ $\mathsf{QAC}^0$ circuit $C$ on $n$ input qubits and $a \le n^c$ clean ancillas $|0^a\rangle$ with $G$ generalized $\mathrm{CZ}$ gates, every cutoff $w \ge 1$, and every $Q \in \{X, Y, Z\}$, there exists a linear operator $M_Q^{(w)}$ on $n$ qubits supported exclusively on Pauli strings of degree $\le c_1 w^d$ (not required to be implemented by a unitary circuit) satisfying*
 > $$\|\mathcal{E}^\dagger(Q) - M_Q^{(w)}\|_{2,\mathrm{norm}}^2 \le K_0 (G + 1)^{\alpha_0} 2^{-\beta_0 w}.$$
 
-*Then $\mathsf{AP}(d, c)$ is **logically equivalent** to the quantum LMN conjecture of PC-90899 (at depth $d$ and ancilla bound $a \le n^c$):*
+*Then $\mathsf{AP}(d, c)$ is equivalent, by Pauli truncation, to the quantum LMN conjecture of PC-90899 (at depth $d$ and ancilla bound $a \le n^c$):*
 
 1. *($\mathsf{AP}(d, c) \implies$ Quantum LMN.) If $\mathsf{AP}(d, c)$ holds with constants $(K_0, \alpha_0, \beta_0, c_1)$, then for every $k \in \{1, \dots, n+1\}$,*
    $$\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le \frac{3}{4} K_0 (G + 1)^{\alpha_0} \, 2^{-\beta_0 \lfloor ((k-1)/c_1)^{1/d} \rfloor} \quad (\text{for } k \ge c_1 + 1),$$
    *giving $\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le K (G + 1)^{\alpha_0} 2^{-\beta k^{1/d}}$ for all $k \in \{0, \dots, n+1\}$ with $\beta = \beta_0 / (2 c_1^{1/d})$ and $K = \max(1, \frac{3}{4} K_0) \cdot 2^{\beta_0 + \beta c_1^{1/d}}$.*
 2. *(Quantum LMN $\implies \mathsf{AP}(d, c)$.) Conversely, if $\mathbf{W}^{>k}[\Phi_{\mathcal{E}}] \le K (G + 1)^\alpha 2^{-\beta k^{1/d}}$ holds for all $k \in \{0, \dots, n+1\}$, then $\mathsf{AP}(d, c)$ holds with $c_1 = 1$, $K_0 = 4K$, $\alpha_0 = \alpha$, $\beta_0 = \beta$, witnessed by the exact Pauli truncation $M_Q^{(w)} := \sum_{|P| \le w^d} \widehat{\mathcal{E}^\dagger(Q)}(P) P$.*
 
-### Proof of Theorem 6
+### Proof of Proposition 6
+
+**(Optimality of Pauli truncation.)** For any operator $N$ of Pauli degree $\le D$, write $T_D M := \sum_{|P| \le D}\widehat{M}(P)P$. Then $M - T_D M$ and $T_D M - N$ have disjoint Pauli supports, so $\|M - N\|_{2,\mathrm{norm}}^2 = \mathbf{W}^{>D}[M] + \|T_D M - N\|_{2,\mathrm{norm}}^2 \ge \mathbf{W}^{>D}[M]$, with equality only at $N = T_D M$ (checked exactly in `POS-19` and `NEG-13`). The two directions below are this fact with constants tracked.
 
 **($\Rightarrow$)** For any $k \ge c_1 + 1$, let $w := \lfloor ((k-1)/c_1)^{1/d} \rfloor \ge 1$, so $c_1 w^d \le k - 1$. Since $M_Q^{(w)}$ has zero Pauli weight above degree $c_1 w^d$, orthogonality of the Pauli basis gives
 $$\mathbf{W}^{>k-1}[\mathcal{E}^\dagger(Q)] \le \mathbf{W}^{>c_1 w^d}[\mathcal{E}^\dagger(Q)] = \mathbf{W}^{>c_1 w^d}[\mathcal{E}^\dagger(Q) - M_Q^{(w)}] \le \|\mathcal{E}^\dagger(Q) - M_Q^{(w)}\|_{2,\mathrm{norm}}^2 \le K_0 (G+1)^{\alpha_0} 2^{-\beta_0 w}.$$
@@ -239,6 +262,6 @@ Summing over $Q \in \{X, Y, Z\}$ via Theorem 2 Part 1 yields $\mathbf{W}^{>k}[\P
 $$\|\mathcal{E}^\dagger(Q) - M_Q^{(w)}\|_{2,\mathrm{norm}}^2 = \mathbf{W}^{>w^d}[\mathcal{E}^\dagger(Q)] = 4 \cdot \frac{1}{4}\mathbf{W}^{>w^d}[\mathcal{E}^\dagger(Q)] \le 4\,\mathbf{W}^{>w^d + 1}[\Phi_{\mathcal{E}}] \le 4\,\mathbf{W}^{>w^d}[\Phi_{\mathcal{E}}] \le 4 K (G+1)^\alpha 2^{-\beta w}.$$
 Note that the factor $4$ is exact and sharp on classical channels where $\mathcal{E}^\dagger(X) = \mathcal{E}^\dagger(Y) = 0$. $\square$
 
-### Structural Diagnosis of the Remaining Open Gap
+### Structural Diagnosis of the Remaining Open Gap (revised in Revision 2)
 
-Theorem 3 proves $\mathsf{AP}(d, c)$ with an extra multiplicative factor $2^a$ via naive full-space $L^2$ gate truncation ($C \mapsto C_{\le w}$). Theorem 5 proves that this $2^a$ loss is **intrinsic to full-space $L^2$ gate truncation** (failing by $> 2^{a-1}$ even on depth-$2$ $\mathrm{AND}_a \circ \mathrm{OR}_r$), yet the target operator $\mathcal{E}^\dagger(Q)$ *still* satisfies $\mathsf{AP}(d, c)$ because clean-ancilla circuits can be approximated in $L^2$ by low-degree operators *without* preserving full-space Frobenius proximity of intermediate gates. Meanwhile, OpenAI's product-projection localization [2, 3] avoids the $2^a$ barrier and achieves $\mathbf{W}^{>N^t}[\Phi_{\mathcal{E}}] \le e^{-N^s}$ for fixed $0 < s < t < 1$, leaving only the quantitative tightening from polynomial degree $N^t$ to polylogarithmic degree $O_d((\log N)^d)$ (equivalently, proving $\mathsf{AP}(d, c)$ for $w = \Theta(\log(G+1))$).
+By Proposition 6, proving quantum LMN at depth $d$ with $a = \operatorname{poly}(n)$ ancillae is the same as bounding the Pauli-truncation error of $\mathcal{E}^\dagger(Q)$; Proposition 6 does not make this easier. Theorem 3 (the explicit-constant form of [1, Theorem 18]) bounds it with an extra factor $2^a$ coming from full-space gate deletion. Theorem 5 shows on one explicit depth-$2$ family that the per-gate full-space error of the deleted gate understates the channel error by the factor $R(a,r) = 2^{a+1}(1-2^{-r})^a$, even though the Pauli spectrum of that family is concentrated; this is an exact instance of the obstruction described in [8, Section 2.4], not a new barrier, and it says nothing about other approximation schemes. For the current state of the problem after OpenAI's proof of $\mathrm{Parity} \notin \mathsf{QAC}^0$ (product-projection localization), see the exposition and Open Problem 8.1 of [2]; this note does not restate their quantitative bounds.
