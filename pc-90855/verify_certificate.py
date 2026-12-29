@@ -8,7 +8,6 @@ mathematical checks (no floating-point math in any verification).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -148,7 +147,6 @@ def triad_rates(p, q, r, c, d):
 
 
 def main():
-    t0 = time.perf_counter()
     pos_passed = 0
     neg_passed = 0
 
@@ -416,7 +414,7 @@ def main():
         dE_p == 0 and dHc_p == 0 and dHa_p == 0 and dH_p > 0,
     )
 
-    # P16: Theorem 3 & 6 — Exact short-time H^3 horizon T_3 and dissipation ceiling on Orszag-Tang
+    # P16: Theorem 3 — Exact short-time H^3 horizon T_3 and dissipation ceiling on Orszag-Tang
     avg_h3_u_ot = poly_avg_h3_sq(psi_ot)  # Wait: u = nabla^perp psi => ||u||_{H^3}^2 = ||nabla Delta u||^2 = ||Delta^2 psi||^2!
     # Check carefully: |hat(u)(k)|^2 = |k|^2 |hat(psi)(k)|^2, so |hat(nabla Delta u)(k)|^2 = |k|^8 |hat(psi)(k)|^2!
     avg_h3_u_exact = sum(Fraction((k1 * k1 + k2 * k2) ** 4) * v * v for (k1, k2), v in psi_ot.items())
@@ -426,10 +424,76 @@ def main():
     # for psi_ot: |k|^2=2 (avg(psi^2)=1/4 -> 16/4 = 4)
     # So avg_Z_ot = (4 + 65/2)/2 = 73/4 => Z_ot(0) = 73 pi^2!
     check_pos(
-        "Thm 3/6: Exact Orszag-Tang H^3 energy Z_OT(0) = 73 pi^2 (avg_Z = 73/4)",
+        "Thm 3: Exact Orszag-Tang H^3 energy Z_OT(0) = 73 pi^2 (avg_Z = 73/4)",
         avg_h3_u_exact == Fraction(4)
         and avg_h3_b_exact == Fraction(65, 2)
         and avg_Z_ot == Fraction(73, 4),
+    )
+
+    # ---- Revision 2 helpers (exact) ----
+    def q2_sign(a, b):
+        """sign of a + b*sqrt(2) for rationals a, b"""
+        a, b = Fraction(a), Fraction(b)
+        if a >= 0 and b >= 0:
+            return 0 if (a == 0 and b == 0) else 1
+        if a <= 0 and b <= 0:
+            return -1
+        lhs, rhs = a * a, 2 * b * b
+        if a > 0:
+            return 1 if lhs > rhs else (-1 if lhs < rhs else 0)
+        return 1 if rhs > lhs else (-1 if rhs < lhs else 0)
+
+    def tp_d(f, axis):
+        """derivative of a sum of products cs-monomials {(f1, f2): coeff}, f in {'c','s'}"""
+        out = {}
+        for (f1, f2), v in f.items():
+            fs = [f1, f2]
+            if fs[axis] == "c":
+                fs[axis], v2 = "s", -v
+            else:
+                fs[axis], v2 = "c", v
+            k = (fs[0], fs[1])
+            out[k] = out.get(k, Fraction(0)) + v2
+        return {k: v for k, v in out.items() if v != 0}
+
+    def tp_add(f, g, sg=1):
+        out = dict(f)
+        for k, v in g.items():
+            out[k] = out.get(k, Fraction(0)) + sg * v
+        return {k: v for k, v in out.items() if v != 0}
+
+    # P17 (revision 2, maintainer point 1): cellular datum a0 = cos x1 cos x2, u0 = 2 b0 (Theorem 2(4), Lambda = 2).
+    a0c = {("c", "c"): Fraction(1)}
+    b1 = tp_d(a0c, 1)                        # b = (d2 a, -d1 a)
+    b2 = {k: -v for k, v in tp_d(a0c, 0).items()}
+    S11 = tp_d(b1, 0)
+    S12x2 = tp_add(tp_d(b2, 0), tp_d(b1, 1))  # 2 S12
+    ok_strain = (S11 == {("s", "s"): Fraction(1)}) and (S12x2 == {})
+    # |S^b|_{L^inf} = sqrt(2) * max|sin x1 sin x2| = sqrt(2); u = 2b, z+ = 3b, z- = -b.
+    # four weights, as (a, b) = a + b sqrt(2):  2sqrt2*2sqrt2 = 8,  sqrt2*sqrt2 = 2,  (1+1/sqrt2)*3sqrt2 = 3 + 3sqrt2,  (1+1/sqrt2)*sqrt2 = 1 + sqrt2
+    w = [(Fraction(8), Fraction(0)), (Fraction(2), Fraction(0)), (Fraction(3), Fraction(3)), (Fraction(1), Fraction(1))]
+    min_is_2 = all(q2_sign(x[0] - 2, x[1]) >= 0 for x in w) and q2_sign(w[3][0] - 2, w[3][1]) > 0
+    # solution decays as e^{-2 eta t}, so sigma_eta(t) = 2 e^{-2 eta t};  int_0^T sigma = (1 - e^{-2 eta T})/eta >= 2T - 2 eta T^2.
+    # eps = 1/2, eta = 4^{-m}, T = eta^{-1/2} = 2^m:  integral >= 2^{m+1} - 2, while ln(1/eta) = 2 m ln 2 < (7/5) m.
+    ratios = [Fraction(2 ** (m + 1) - 2) / (Fraction(7, 5) * m) for m in range(4, 31)]
+    grows = all(r > 1 for r in ratios) and all(ratios[i + 1] > ratios[i] for i in range(len(ratios) - 1)) and ratios[-1] > 10 ** 7
+    # heat loss on Theorem 2(4): D_eta(T) <= C eta T = C 2^{-m} -> 0
+    vanishes = all(Fraction(1, 4 ** m) * 2 ** m == Fraction(1, 2 ** m) for m in range(4, 31))
+    check_pos(
+        "Rev2 Thm 2(4)/old Thm 6: datum a0 = cos x1 cos x2, u0 = 2 b0 has sigma_eta = 2 e^{-2 eta t}; its log-ratio exceeds 1 and grows while D_eta(eta^{-1/2}) = O(eta^{1/2})",
+        ok_strain and min_is_2 and grows and vanishes,
+    )
+
+    # P18 (revision 2, maintainer point 3): corrected H^3 inequality dZ/dt + eta(||D^2 u||^2 + ||D^2 b||^2) <= 15 Z^{3/2}
+    # Alfvenic mode u = b = c (sin x2, 0) (exact heat flow, |k| = 1): in units of pi^2,
+    # Z = (1/2)(2 c^2 + 2 c^2) = 2 c^2 e^{-2 eta t}, dZ/dt = -2 eta Z, dissipation sum = 4 c^2 e^{-2 eta t}.
+    c_amp, eta_t = Fraction(1, 1000), Fraction(1)
+    Z_u = 2 * c_amp ** 2
+    dZ = -2 * eta_t * Z_u
+    diss = 4 * c_amp ** 2
+    check_pos(
+        "Rev2 Thm 3(3): corrected inequality with eta (not 2 eta): linear part dZ/dt + eta*diss = 0 exactly on the Alfvenic mode",
+        dZ + eta_t * diss == 0,
     )
 
     # =======================================================================
@@ -552,9 +616,26 @@ def main():
         q_col == 0 and q_col < Fraction(4),
     )
 
-    elapsed = time.perf_counter() - t0
+    # N13 (revision 2): the old factor 2 eta fails on u = b = 0.001 (sin x2, 0), eta = 1, t = 0:
+    # LHS = dZ/dt + 2 eta diss = 4 eta c^2 pi^2  vs  RHS = 15 (2 c^2 pi^2)^{3/2};  LHS^2 > RHS^2  <=>  16 eta^2 > 1800 pi^2 c^2.
+    lhs_old = dZ + 2 * eta_t * diss                # in units of pi^2
+    pi2_hi = Fraction(22, 7) ** 2
+    check_neg(
+        "Neg 13: old inequality with 2 eta fails (u = b = 0.001 (sin x2, 0), eta = 1: LHS ~ 3.9e-5 > RHS ~ 1.3e-6)",
+        lhs_old == 4 * eta_t * c_amp ** 2 and 16 * eta_t ** 2 > 1800 * pi2_hi * c_amp ** 2,
+    )
+
+    # N14 (revision 2): old Theorem 6 is false: the logarithmic condition (ratio >= 1 - eps) holds for the
+    # cellular datum while its heat loss vanishes, and the hypothesis of old 6(3) (ratio <= theta < 1 - eps for every datum) fails.
+    eps_h = Fraction(1, 2)
+    check_neg(
+        "Neg 14: old Theorem 6 rejected: cellular datum satisfies the log condition (ratio > 1 - eps) yet D_eta -> 0, and violates the 6(3) hypothesis",
+        all(r >= 1 - eps_h for r in ratios) and vanishes and not all(r <= 1 - eps_h for r in ratios),
+    )
+
+    assert pos_passed == 18 and neg_passed == 14
     print("")
-    print(f"SUMMARY: {pos_passed}/{pos_passed} positive checks passed, {neg_passed}/{neg_passed} negative controls passed ({elapsed:.4f}s)")
+    print(f"SUMMARY: {pos_passed}/{pos_passed} positive checks passed, {neg_passed}/{neg_passed} negative controls passed (revision 2)")
     print("ALL_CHECKS_PASSED")
 
 

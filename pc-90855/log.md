@@ -29,3 +29,10 @@
    - Authored `verify_certificate.py` with 16 positive checks, 12 negative controls, zero floats, and `-O` guard.
    - Fixed escape sequence in Neg 08 string literal so stderr is completely empty on normal run.
    - Captured `check_output.txt`: `16/16` positive checks passed, `12/12` negative controls passed (`0.0014s`), `ALL_CHECKS_PASSED`; `python3 -O -I -B verify_certificate.py` exited with code `2`.
+
+## 2026-12-28 Revision 2 (maintainer review on issue #8138)
+- Point 1: verified the counterexample (cellular datum $a_0 = \cos x_1\cos x_2$, $u_0 = 2b_0$: $\sigma_\eta = 2e^{-2\eta t}$, strain integral $\sim 2\eta^{-\varepsilon}$, heat loss $O(\eta^{1-\varepsilon})$). Theorem 6 withdrawn, "exact conditional reduction" and "necessary and sufficient" wording removed. New checks P17, Neg 14.
+- Point 2: added `proof.md` Section 0.1 crediting Remarks 1--3 of #7071; Theorem 3(3) no longer claims Milestone 3; "unconditional" labels removed from summaries.
+- Point 3: corrected the dissipation coefficient in Theorem 3(3) from $2\eta$ to $\eta$ (statement and proof). New checks P18, Neg 13.
+- Verifier: removed wall-clock timing (and `import time`); 18 positive checks, 14/14 negative controls. Earlier entries above are kept as history.
+

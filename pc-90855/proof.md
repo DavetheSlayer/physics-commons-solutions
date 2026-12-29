@@ -1,4 +1,4 @@
-# Complete Proofs for PC-90855: Structural Dissipation Ceilings, Invariant Subspaces, Uniform Short-Time Regularity, and Four-Field Strain Barriers in 2D Resistive MHD
+# Proofs for PC-90855 (revision 2): Structural Dissipation Ceilings, Invariant Subspaces, Uniform Short-Time Regularity, and Four-Field Strain Barriers in 2D Resistive MHD
 
 ## 0. Setup and Exact PDE System
 
@@ -61,6 +61,16 @@ Using the elementary bounds $\pi > 3$ and $\sqrt{2} < 3/2$, we obtain
 $$
 \frac{1}{4\pi^2} + \frac{\sqrt{2}}{2\pi} + \frac{1}{2} < \frac{1}{36} + \frac{3}{12} + \frac{1}{2} = \frac{28}{36} = \frac{7}{9}. \qquad \square
 $$
+
+
+## 0.1 Relation to the Remarks of the problem statement #7071 (revision 2)
+
+Several headline statements below restate or follow from the Remarks of the problem statement (issue #7071):
+- the Orszag--Tang ceiling $7/12$ of Theorem 1(4) is exactly the magnetic floor $\frac{1}{2}\|a_0\|^2$ of **Remark 3** ($E_{\mathrm{OT}}(0) = 3\pi^2$, $\frac{1}{2}\|a_0\|^2 = \frac{5}{4}\pi^2$); for this datum the Ladyzhenskaya term of Theorem 1(3) does not improve it (negative control Neg 03);
+- the cases $b_0 = 0$ and $u_0 = \pm b_0$ of Theorem 2(1)--(2) are **Remark 2**;
+- short-time no-loss already follows from **Remark 1** together with local existence of smooth solutions of ideal 2D MHD. Theorem 3(3) adds an explicit $\eta$-independent time $T_3 = 2/(15 Z(0)^{1/2})$ and quantitative bounds on $[0, T_3)$; it does not prove Milestone 3, which requires every finite $T$.
+
+What goes beyond the Remarks: the explicit finite-$\eta$ form of the ceilings and the Ladyzhenskaya floor of Theorem 1(3) (strictly better than Remark 3's floor on the $N = 5$ witness of Theorem 1(4)); the invariant subspaces (3) and (4) of Theorem 2 with their exact solutions; the $H^1$ identity and inequalities of Theorem 3(1)--(2) and the explicit horizon $T_3$; the strain-rate barrier of Theorem 4; and the algebraic certificates of Theorem 5. Theorem 6 of the first version is withdrawn (Section "Theorem 6").
 
 ---
 
@@ -215,15 +225,15 @@ Since $S_4 < 8$ and $\pi > 3$, $\frac{S_4}{4\pi^2} < \frac{8}{36} = \frac{2}{9} 
    Consequently:
    - $H(t) \le H(0)\exp\!\left(\frac{1}{6\eta^2} D_\eta(t)\right) \le H(0)\exp\!\left(\frac{E(0)}{6\eta^2}\right)$ for all $t \ge 0$;
    - whenever $H(0) \le 3\eta^2$, $H(t)$ is non-increasing for all $t \ge 0$ and $D_\eta(T) \le 2\eta T H(0)$ for all $T \ge 0$.
-3. *(Uniform-in-$\eta$ $\dot{H}^3$ bound and unconditional short-time no-loss theorem)* The $\dot{H}^3$ energy $Z(t) = \frac{1}{2}(\|\nabla \Delta u(t)\|^2 + \|\nabla \Delta b(t)\|^2)$ satisfies
+3. *(Uniform-in-$\eta$ $\dot{H}^3$ bound and explicit short-time no-loss bounds)* The $\dot{H}^3$ energy $Z(t) = \frac{1}{2}(\|\nabla \Delta u(t)\|^2 + \|\nabla \Delta b(t)\|^2)$ satisfies
    $$
-   \frac{d}{dt} Z(t) + 2\eta\left(\|\Delta^2 u(t)\|^2 + \|\Delta^2 b(t)\|^2\right) \le 15 Z(t)^{3/2} \qquad \forall t \ge 0, \ \forall \eta > 0.
+   \frac{d}{dt} Z(t) + \eta\left(\|\Delta^2 u(t)\|^2 + \|\Delta^2 b(t)\|^2\right) \le 15 Z(t)^{3/2} \qquad \forall t \ge 0, \ \forall \eta > 0.
    $$
    Define the $\eta$-independent smoothness horizon $T_3 := \frac{2}{15 Z(0)^{1/2}} > 0$ (for $Z(0) > 0$). Then for every $\eta > 0$ and every $T \in [0, T_3)$,
    $$
    Z(T) \le \frac{Z(0)}{(1 - T/T_3)^2}, \qquad D_\eta(T) \le \frac{2\eta T Z(0)}{1 - T/T_3} \xrightarrow{\eta \to 0^+} 0.
    $$
-   In particular, Milestone 3 holds unconditionally on $[0, T_3)$ for every $(u_0, b_0) \in \mathcal{D}$, and the $\delta$-dissipation time $\tau_\eta(\delta) := \inf\{T \ge 0 : D_\eta(T) \ge \delta\}$ satisfies
+   In particular, no energy is lost in the limit on the explicit $\eta$-independent interval $[0, T_3)$ for every $(u_0, b_0) \in \mathcal{D}$ (short-time no-loss itself already follows from Remark 1 of #7071 and local existence of smooth ideal solutions; Milestone 3, which needs every finite $T$, is not proved), and the $\delta$-dissipation time $\tau_\eta(\delta) := \inf\{T \ge 0 : D_\eta(T) \ge \delta\}$ satisfies
    $$
    \tau_\eta(\delta) \ge \frac{\delta T_3}{\delta + 2\eta Z(0) T_3}, \qquad \liminf_{\eta \to 0^+} \tau_\eta(\delta) \ge T_3 = \frac{2}{15 Z(0)^{1/2}} > 0.
    $$
@@ -286,7 +296,7 @@ Averaging $+$ and $-$ with $a = \|z^+\|_{\dot{H}^3}$, $b' = \|z^-\|_{\dot{H}^3}$
 $$
 \frac{1}{2}\left(a b'^2 + b' a^2\right) = \frac{1}{2} a b'(a + b') \le \frac{1}{2}\cdot \frac{a^2+b'^2}{2}\cdot \sqrt{2(a^2+b'^2)} = 2\sqrt{2} Z^{3/2},
 $$
-so $\frac{d}{dt}Z + 2\eta(\|\Delta^2 u\|^2 + \|\Delta^2 b\|^2) \le 10\sqrt{2} Z^{3/2} < 15 Z^{3/2}$ (since $\sqrt{2} < 3/2$). Integrating $\frac{d}{dt}(Z^{-1/2}) \ge -\frac{15}{2}$ gives $Z(t)^{-1/2} \ge Z(0)^{-1/2} - \frac{15}{2}t = Z(0)^{-1/2}(1 - t/T_3)$ for $t \in [0, T_3)$. Since $H(t) \le Z(t)$ by Poincaré,
+so, since $Z = \frac{1}{2}(Z^+ + Z^-)$ and $\frac{1}{2}(\|\Delta^2 z^+\|^2 + \|\Delta^2 z^-\|^2) = \|\Delta^2 u\|^2 + \|\Delta^2 b\|^2$, $\frac{d}{dt}Z + \eta(\|\Delta^2 u\|^2 + \|\Delta^2 b\|^2) \le 10\sqrt{2} Z^{3/2} < 15 Z^{3/2}$ (since $\sqrt{2} < 3/2$; revision 2: the first version wrote $2\eta$ here, which is false, e.g. for $u = b = 0.001(\sin x_2, 0)$, $\eta = 1$; the later bounds never used this term). Integrating $\frac{d}{dt}(Z^{-1/2}) \ge -\frac{15}{2}$ gives $Z(t)^{-1/2} \ge Z(0)^{-1/2} - \frac{15}{2}t = Z(0)^{-1/2}(1 - t/T_3)$ for $t \in [0, T_3)$. Since $H(t) \le Z(t)$ by Poincaré,
 $$
 D_\eta(T) = 2\eta \int_0^T H(t)\,dt \le 2\eta Z(0) \int_0^T \frac{dt}{(1 - t/T_3)^2} = \frac{2\eta T Z(0)}{1 - T/T_3}.
 $$
@@ -351,22 +361,6 @@ Taking the minimum of all four upper bounds gives $\frac{d}{dt} H(t) \le \sigma_
 
 ---
 
-## Theorem 6 (Exact Conditional Reduction of the PC-90855 Task)
+## Theorem 6 (withdrawn in revision 2)
 
-**Statement.** Consider the PC-90855 Task: whether there exist $(u_0, b_0) \in \mathcal{D}$ and $\delta > 0$ such that $\liminf_{\eta \to 0^+} D_\eta(\eta^{-\varepsilon}) \ge \delta$ for every $\varepsilon > 0$.
-
-1. *(Exact necessary profile for an affirmative resolution)* Any pair $((u_0, b_0), \delta)$ witnessing an affirmative answer MUST satisfy all three conditions simultaneously:
-   - *(Subspace exclusion)* $(u_0, b_0)$ lies outside all four closed invariant subspaces of Theorem 2;
-   - *(Dual-floor excess energy)* $E(0) - \frac{1}{2}\max\left(\|a_0\|^2, \frac{9}{7}\|a_0\|_{L^4}^4/\|a_0\|^2\right) \ge \delta$;
-   - *(Critical logarithmic strain blow-up)* For every $\varepsilon \in (0, 1)$,
-     $$
-     \liminf_{\eta \to 0^+} \frac{1}{\ln(1/\eta)} \int_0^{\eta^{-\varepsilon}} \sigma_\eta(t) \, dt \ge 1 - \varepsilon.
-     $$
-2. *(Exact sufficient criterion for an affirmative resolution)* Conversely, the Task holds for $(u_0, b_0) \in \mathcal{D}$ with margin $\delta > 0$ if and only if $\liminf_{\eta \to 0^+} 2\eta \int_0^{\eta^{-\varepsilon}} H^\eta(t)\,dt \ge \delta$ for every $\varepsilon > 0$; in particular, it holds if there exist times $T_\eta$ with $\ln T_\eta / \ln(1/\eta) \to 0$ and windows $[T_\eta - \tau_\eta, T_\eta] \subset [0, T_\eta]$ with $\liminf_{\eta \to 0^+} 2\eta \tau_\eta \inf_{t \in [T_\eta - \tau_\eta, T_\eta]} H^\eta(t) \ge \delta$.
-3. *(Exact sufficient criterion for a negative resolution)* If for every $(u_0, b_0) \in \mathcal{D}$ there exist $\varepsilon_0 \in (0, 1)$ and $\theta < 1 - \varepsilon_0$ such that
-   $$
-   \liminf_{\eta \to 0^+} \frac{1}{\ln(1/\eta)} \int_0^{\eta^{-\varepsilon_0}} \sigma_\eta(t)\,dt \le \theta,
-   $$
-   then $\liminf_{\eta \to 0^+} D_\eta(\eta^{-\varepsilon_0}) = 0$ for all $(u_0, b_0) \in \mathcal{D}$, which disproves the PC-90855 Task.
-
-**Proof.** Parts (1), (2), and (3) follow directly by combining Theorems 1, 2, 3, and 4 with the exact identity $D_\eta(T) = 2\eta \int_0^T H^\eta(t)\,dt$ and the equivalence noted in the problem statement between $T = \eta^{-\varepsilon}$ ($\forall \varepsilon > 0$) and $T_\eta$ with $\ln T_\eta / \ln(1/\eta) \to 0$. $\square$
+The first version stated an "exact conditional reduction" of the Task with "necessary and sufficient" criteria. It is **withdrawn**. Counterexample (from the review): for $a_0 = \cos x_1 \cos x_2$ and $u_0 = 2 b_0$, covered by Theorem 2(4) with $\Lambda = 2$, the solution is $u = 2 e^{-2\eta t} b_0$, $b = e^{-2\eta t} b_0$. Here $S^{b_0}_{11} = \sin x_1 \sin x_2$, $S^{b_0}_{12} = 0$, so $\|S^{b_0}\|_{L^\infty} = \sqrt{2}$ and the four weights in $\sigma_\eta$ are $8$, $2$, $3 + 3\sqrt{2}$ and $1 + \sqrt{2}$ times $e^{-2\eta t}$; hence $\sigma_\eta(t) = 2 e^{-2\eta t}$ and $\int_0^{\eta^{-\varepsilon}} \sigma_\eta = (1 - e^{-2\eta^{1-\varepsilon}})/\eta \sim 2\eta^{-\varepsilon}$, which grows faster than $\ln(1/\eta)$. So the hypothesis of the old part (3) fails for every $\varepsilon \in (0,1)$ (it was required for every datum), and the logarithmic condition of the old part (1) holds although $D_\eta(\eta^{-\varepsilon}) \le 4E(0)\eta^{1-\varepsilon} \to 0$. The condition of Theorem 4(1) therefore remains a necessary condition only, and no sufficient criterion is claimed. The identity $D_\eta(T) = 2\eta\int_0^T H^\eta(t)\,dt$ (Section 0) is unchanged. Checks: Rev2 positive check P17 and negative control Neg 14.

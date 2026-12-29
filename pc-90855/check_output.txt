@@ -13,7 +13,9 @@
 [PASS +13] Thm 5: Exact triad conservation dE = dHc = dHa = 0 on p=(1,0), q=(1,2), r=(-2,-2)
 [PASS +14] Thm 5: Pure hydrodynamic triad (A=0) conserves enstrophy identically (dH = 0)
 [PASS +15] Thm 5: Exact MHD triad breaks 2D enstrophy barrier with dH = 450/7 > 0
-[PASS +16] Thm 3/6: Exact Orszag-Tang H^3 energy Z_OT(0) = 73 pi^2 (avg_Z = 73/4)
+[PASS +16] Thm 3: Exact Orszag-Tang H^3 energy Z_OT(0) = 73 pi^2 (avg_Z = 73/4)
+[PASS +17] Rev2 Thm 2(4)/old Thm 6: datum a0 = cos x1 cos x2, u0 = 2 b0 has sigma_eta = 2 e^{-2 eta t}; its log-ratio exceeds 1 and grows while D_eta(eta^{-1/2}) = O(eta^{1/2})
+[PASS +18] Rev2 Thm 3(3): corrected inequality with eta (not 2 eta): linear part dZ/dt + eta*diss = 0 exactly on the Alfvenic mode
 [PASS -01] Neg 01: Poincare floor (25pi^2 < 12100/49) is strictly weaker than Ladyzhenskaya floor (31329/112) on N=5 witness
 [PASS -02] Neg 02: Orszag-Tang cannot lose 3/5 of its energy in time eta^{-eps} (3/5 > 7/12)
 [PASS -03] Neg 03: Ladyzhenskaya floor does NOT beat Poincare on low-mode Orszag-Tang (891/560 < 45/2 < 5/2 pi^2)
@@ -26,6 +28,8 @@
 [PASS -10] Neg 10: Sub-threshold strain integral (theta = 1/2 < 1 - eps = 3/4) forces D_eta = O(eta^{1/4}) -> 0
 [PASS -11] Neg 11: Non-monotone E+ violates |Hc(T)-Hc(0)| <= D_eta(T) (3/2 > 1/2)
 [PASS -12] Neg 12: Collinear strain tensors S^u = S^b yield Q = 0 (strictly below 2|S^u||S^b| = 4)
+[PASS -13] Neg 13: old inequality with 2 eta fails (u = b = 0.001 (sin x2, 0), eta = 1: LHS ~ 3.9e-5 > RHS ~ 1.3e-6)
+[PASS -14] Neg 14: old Theorem 6 rejected: cellular datum satisfies the log condition (ratio > 1 - eps) yet D_eta -> 0, and violates the 6(3) hypothesis
 
-SUMMARY: 16/16 positive checks passed, 12/12 negative controls passed (0.0014s)
+SUMMARY: 18/18 positive checks passed, 14/14 negative controls passed (revision 2)
 ALL_CHECKS_PASSED
