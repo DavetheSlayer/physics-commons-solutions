@@ -413,7 +413,8 @@ SQRT3 = THREE.sqrt()
 TWO_1_6 = TWO.sixth_root()          # 2^(1/6)
 TWO_5_6 = TWO / TWO_1_6             # 2^(5/6)
 TWO_M1_6 = TWO_1_6.inv()            # 2^(-1/6)
-TWO_M7_3 = (IV.from_int(4) * TWO.cbrt()).inv()   # 2^(-7/3)
+TWO_M5_3 = (TWO * IV.from_int(4).cbrt()).inv()   # 2^(-5/3)
+TWO_M7_3 = (IV.from_int(4) * TWO.cbrt()).inv()   # 2^(-7/3), superseded; negative controls only
 TWO_M8_3 = (IV.from_int(4) * (IV.from_int(4).cbrt())).inv()  # 2^(-8/3)
 
 GAMMA_1_6 = compute_gamma_rational(1, 6, PI)
@@ -514,6 +515,57 @@ def eval_DeltaK(d: IV, N: int = 30) -> IV:
     return dh - C2 * IV.from_frac(25, 9) * iv_pow_m1_3(d)
 
 
+def scaled_Kprime(d: IV, N: int = 36) -> IV:
+    """Certified enclosure of K'(d) / d^(2/3) for d > 0, extended continuously to d = 0.
+    K'(d) = (5/24) A0 d Re[i exp(-i 5 pi/12) 1F1(1/6; 2; -i d^2/8)] - (5/3) C2 d^(2/3).
+    """
+    assert d.lo >= 0
+    x = d.sqr() / IV.from_int(8)
+    a = Fraction(1, 6)
+    re_s = IV(ONE, ONE)
+    im_s = IV(0, 0)
+    term = IV(ONE, ONE)
+    x_hi = IV(x.hi, x.hi)
+    t_mag = IV(ONE, ONE)
+    # Term m: (1/6)_m / ((m+1)! m!) * (-i x)^m
+    for m in range(1, N):
+        fac = IV.from_fraction((a + m - 1) / (m * (m + 1)))
+        term = term * x * fac
+        t_mag = t_mag * x_hi * fac
+        r4 = m & 3
+        if r4 == 0:
+            re_s = re_s + term
+        elif r4 == 1:
+            im_s = im_s - term
+        elif r4 == 2:
+            re_s = re_s - term
+        else:
+            im_s = im_s + term
+    t_N = t_mag * x_hi * IV.from_fraction(abs(a + N - 1) / (N * (N + 1)))
+    # For m >= N, (1/6 + m) / ((m+1)(m+2)) < 1/(N+1).
+    rho = x_hi / IV.from_int(N + 1)
+    assert rho.hi < ONE, "Derivative series did not contract"
+    tail = t_N / (IV(ONE, ONE) - rho)
+    err = IV(-tail.hi, tail.hi)
+    re_s = re_s + err
+    im_s = im_s + err
+    return A0 * IV.from_frac(5, 24) * d.cbrt() * (SIN_5PI_12 * re_s - COS_5PI_12 * im_s) - C2 * IV.from_frac(5, 3)
+
+
+def check_partition(cells, start: Fraction, end: Fraction, msg: str):
+    """Check that rational cells are contiguous and cover [start, end]."""
+    ok = len(cells) > 0 and cells[0][0] == start and cells[-1][1] == end
+    for i, (a, b) in enumerate(cells):
+        ok = ok and a < b
+        if i + 1 < len(cells):
+            ok = ok and b == cells[i + 1][0]
+    record_check(ok, msg)
+
+
+def hull_frac(a: Fraction, b: Fraction) -> IV:
+    return IV(IV.from_fraction(a).lo, IV.from_fraction(b).hi)
+
+
 # ---------------------------------------------------------------------------
 # Verification suite
 # ---------------------------------------------------------------------------
@@ -541,8 +593,9 @@ def main():
     # --- SECTION 1: Fundamental constants & Theorem 1 (Lipschitz + RKHS constants) ---
     # Verify Gamma reflection identity Gamma(1/6)*Gamma(5/6) = 2*pi and Gamma(2/3)
     k0 = eval_K(IV.from_int(0), N=10)
-    # Global Lipschitz constant L_K = 3 * pi * sqrt(3) * 2^(-7/3) * Gamma(2/3)
-    L_K = THREE * PI * SQRT3 * TWO_M7_3 * GAMMA_2_3
+    # Global Lipschitz upper bound L_K = 3 * pi * sqrt(3) * 2^(-5/3) * Gamma(2/3)
+    L_K = THREE * PI * SQRT3 * TWO_M5_3 * GAMMA_2_3
+    L_K_old = THREE * PI * SQRT3 * TWO_M7_3 * GAMMA_2_3
 
     record_check(PI.lo > IV.from_frac(314159265, 100000000).lo and PI.hi < IV.from_frac(314159266, 100000000).hi,
                  "pi enclosure")
@@ -552,14 +605,29 @@ def main():
                  "Gamma(2/3) enclosure")
     record_check(k0.lo > IV.from_frac(4838642, 1000000).lo and k0.hi < IV.from_frac(4838643, 1000000).hi,
                  "K(0) enclosure")
-    record_check(L_K.lo > IV.from_frac(4386164, 1000000).lo and L_K.hi < IV.from_frac(439, 100).lo,
-                 "L_K < 439/100")
+    record_check(L_K.lo > IV.from_frac(696260226, 100000000).hi and L_K.hi < IV.from_frac(696260227, 100000000).lo
+                 and L_K.hi < IV.from_frac(697, 100).lo,
+                 "L_K enclosure and L_K < 697/100")
+    # u = 2 k^2: k^(-5/3) dk = 2^(5/6) * 2^(-3/2) * u^(-4/3) du.
+    # The remaining factors contribute half the integral coefficient, i.e. one factor 2^(-1).
+    subst_exp = Fraction(5, 6) - Fraction(3, 2)
+    final_exp = subst_exp - 1
+    record_check(subst_exp == Fraction(-2, 3) and final_exp == Fraction(-5, 3), "Lipschitz substitution exponents")
+    # Independent assembly: pi * 2^(-2/3) * (-Gamma(-1/3)) * cos(pi/6),
+    # with Gamma(-1/3) = -3 Gamma(2/3).
+    gamma_m1_3 = IV.from_int(-3) * GAMMA_2_3
+    two_m2_3 = (IV.from_int(4).cbrt()).inv()
+    L_K_direct = PI * two_m2_3 * (-gamma_m1_3) * (SQRT3 / TWO)
+    record_check(L_K_direct.lo > IV.from_frac(696260226, 100000000).hi
+                 and L_K_direct.hi < IV.from_frac(696260227, 100000000).lo
+                 and L_K_direct.lo <= L_K.hi and L_K.lo <= L_K_direct.hi,
+                 "L_K agrees with direct substitution assembly")
 
     print(f"[T1] pi           in {PI.to_dec_str(8)}")
     print(f"[T1] Gamma(1/6)   in {GAMMA_1_6.to_dec_str(8)}")
     print(f"[T1] Gamma(2/3)   in {GAMMA_2_3.to_dec_str(8)}")
     print(f"[T1] K(0)         in {k0.to_dec_str(8)}")
-    print(f"[T1] L_K          in {L_K.to_dec_str(8)} < 439/100")
+    print(f"[T1] L_K          in {L_K.to_dec_str(8)} < 697/100")
 
     # --- SECTION 2: Theorem 2 (Small-pupil rim-only threshold L_0 = 21/20 = 1.05) ---
     # Step 2a: Near-origin analytic bound on (0, 1/4]:
@@ -581,13 +649,25 @@ def main():
         if dk_cell.hi > max_dk_hi:
             max_dk_hi = dk_cell.hi
 
-    # Step 2c: Certify first zero of Delta K(d) lies in [212/100, 213/100]
+    # Step 2c: Extend negativity over [21/10, 212/100] with 4 cells of width 1/200
+    dk_extra_cells = [(Fraction(j, 200), Fraction(j + 1, 200)) for j in range(420, 424)]
+    check_partition(dk_extra_cells, Fraction(21, 10), Fraction(212, 100), "Delta K extension covers [21/10, 212/100]")
+    dk_extra_hi = None
+    for a, b in dk_extra_cells:
+        dk_cell = eval_DeltaK(hull_frac(a, b), N=24)
+        record_check(dk_cell.hi < 0, f"Delta K < 0 on [{a}, {b}]")
+        if dk_extra_hi is None or dk_cell.hi > dk_extra_hi:
+            dk_extra_hi = dk_cell.hi
+    record_check(dk_extra_hi < IV.from_frac(-7, 10000).lo, "Delta K < -0.0007 on [21/10, 212/100]")
+
+    # Step 2d: Certify first zero of Delta K(d) lies in [212/100, 213/100]
     dk_212 = eval_DeltaK(IV.from_frac(212, 100), N=24)
     dk_213 = eval_DeltaK(IV.from_frac(213, 100), N=24)
     record_check(dk_212.hi < 0 and dk_213.lo > 0, "First zero of Delta K in [212/100, 213/100]")
 
     print(f"[T2] Delta K < 0 certified on (0, 21/10]: max upper bound = {IV(max_dk_hi, max_dk_hi).to_dec_str(6)}")
     print(f"[T2] Small-pupil rim-only theorem certified for ALL 0 < L <= 21/20 = 1.05")
+    print(f"[T2] Delta K < 0 certified on [2.10, 2.12] (4 exact cells): max upper bound = {IV(dk_extra_hi, dk_extra_hi).to_dec_str(6)}")
     print(f"[T2] First zero of Delta K bracketed in [2.12, 2.13]: {dk_212.to_dec_str(6)} to {dk_213.to_dec_str(6)}")
 
     # --- SECTION 3: Theorem 3 (Universal negative-covariance tail d >= 23 & W_max = 46) ---
@@ -701,35 +781,43 @@ def main():
     # First zero of K(d) in [293/100, 294/100]
     k_293 = eval_K(IV.from_frac(293, 100), N=30)
     k_294 = eval_K(IV.from_frac(294, 100), N=30)
-    record_check(k_293.lo > 0 and k_294.hi < 0, "First zero of K(d) in [293/100, 294/100]")
+    record_check(k_293.lo > 0 and k_294.hi < 0, "Sign change of K(d) in [293/100, 294/100]")
 
-    # Strict negativity on [3, 55/10] via Theorem 1 Lipschitz cover:
+    # K is strictly decreasing on [0, 293/100], hence K(d) >= K(293/100) > 0 there.
+    mono_edges = [Fraction(j, 2) for j in range(6)] + [Fraction(293, 100)]
+    mono_cells = list(zip(mono_edges[:-1], mono_edges[1:]))
+    check_partition(mono_cells, Fraction(0), Fraction(293, 100), "Derivative cells cover [0, 293/100]")
+    mono_hi = None
+    for a, b in mono_cells:
+        sv = scaled_Kprime(hull_frac(a, b), N=36)
+        record_check(sv.hi < 0, f"K'(d) < 0 on [{a}, {b}] (excluding d=0)")
+        if mono_hi is None or sv.hi > mono_hi:
+            mono_hi = sv.hi
+
+    # Strict negativity on [3, 55/10] via corrected Theorem 1 Lipschitz cover:
     # K(d) <= K(mid) + L_K * half_width on each cell [a, b].
-    # Use 100 cells of width 1/40 on [3, 55/10] (half_width = 1/80 => L_K/80 < 0.055)
-    # Wait: near d=3.0, K(3.0) ~ -0.061, so use width 1/100 on [3.0, 3.2] (20 cells)
-    # and width 1/20 on [3.2, 5.5] (46 cells) = 66 exact cells total!
-    for j in range(300, 320):
-        mid = IV.from_frac(2 * j + 1, 200)
-        km = eval_K(mid, N=36)
-        ub = km + L_K * IV.from_frac(1, 200)
-        record_check(ub.hi < 0, f"K(d) < 0 on [{j}/100, {j+1}/100]")
-    for j in range(64, 104):
-        mid = IV.from_frac(2 * j + 1, 40)
-        km = eval_K(mid, N=48)
-        ub = km + L_K * IV.from_frac(1, 40)
-        record_check(ub.hi < 0, f"K(d) < 0 on [{j}/20, {j+1}/20]")
-    for j in range(520, 550):
-        mid = IV.from_frac(2 * j + 1, 200)
-        km = eval_K(mid, N=52)
-        ub = km + L_K * IV.from_frac(1, 200)
-        record_check(ub.hi < 0, f"K(d) < 0 on [{j}/100, {j+1}/100]")
+    neg_cells = []
+    neg_cells += [(Fraction(j, 100), Fraction(j + 1, 100)) for j in range(300, 320)]   # [3, 32/10], width 1/100
+    neg_cells += [(Fraction(j, 40), Fraction(j + 1, 40)) for j in range(128, 200)]    # [32/10, 5], width 1/40
+    neg_cells += [(Fraction(j, 100), Fraction(j + 1, 100)) for j in range(500, 550)]  # [5, 55/10], width 1/100
+    check_partition(neg_cells, Fraction(3), Fraction(55, 10), "Negative cells cover [3, 55/10]")
+    neg_hi = None
+    for a, b in neg_cells:
+        mid = (a + b) / 2
+        km = eval_K(IV.from_fraction(mid), N=52)
+        ub = km + L_K * IV.from_fraction((b - a) / 2)
+        record_check(ub.hi < 0, f"K(d) < 0 on [{a}, {b}]")
+        if neg_hi is None or ub.hi > neg_hi:
+            neg_hi = ub.hi
 
     # Return to strict positivity at d = 64/10 = 6.4 (proving K(d) is NOT monotone negative after first zero!)
     k_64 = eval_K(IV.from_frac(64, 10), N=56)
     record_check(k_64.lo > 0, "K(64/10) > 0 (second positive lobe)")
 
+    print(f"[T4] K'(d) < 0 certified on (0, 2.93] ({len(mono_cells)} exact cells): max upper bound of K'(d)/d^(2/3) = {IV(mono_hi, mono_hi).to_dec_str(6)}")
+    print(f"[T4] K(d) > 0 certified on [0, 2.93]")
     print(f"[T4] First zero of K(d) bracketed in [2.93, 2.94]: {k_293.to_dec_str(6)} to {k_294.to_dec_str(6)}")
-    print(f"[T4] K(d) < 0 certified on [3, 5.5] (90 exact Lipschitz cells)")
+    print(f"[T4] K(d) < 0 certified on [3, 5.5] ({len(neg_cells)} exact Lipschitz cells): max upper bound = {IV(neg_hi, neg_hi).to_dec_str(6)}")
     print(f"[T4] Second positive lobe certified: K(6.4) in {k_64.to_dec_str(6)} > 0")
 
     # --- SECTION 5: Adversarial negative controls (must FAIL their opposite claims) ---
@@ -752,6 +840,36 @@ def main():
                        "NC5: K(0) strictly inside (4.83, 4.84)")
     # NC6: L_K is strictly above 438/100 (cannot claim L_K <= 4.38)
     record_neg_control(L_K.lo > IV.from_frac(438, 100).hi, "NC6: L_K > 4.38 rejects tighter false Lipschitz bound")
+
+    # NC7: the superseded exponent is wrong by 2/3.
+    record_neg_control(final_exp != Fraction(-7, 3) and final_exp - Fraction(-7, 3) == Fraction(2, 3),
+                       "NC7: substitution exponent rejects superseded 2^(-7/3)")
+    # NC8: the corrected integral differs from the superseded expression.
+    # This rejects the use of that expression's old value as a consequence of the integral;
+    # it does not claim that K itself violates the numerical bound 439/100.
+    record_neg_control(L_K.lo > L_K_old.hi and L_K.lo > IV.from_frac(439, 100).hi,
+                       "NC8: corrected integral exceeds superseded expression and 439/100")
+    # NC9-NC10: the two superseded cells fail the midpoint test with the corrected constant.
+    for idx, j in enumerate((102, 103)):
+        a, b = Fraction(j, 20), Fraction(j + 1, 20)
+        old_cell_ub = eval_K(IV.from_fraction((a + b) / 2), N=52) + L_K * IV.from_fraction((b - a) / 2)
+        old_const_ub = eval_K(IV.from_fraction((a + b) / 2), N=52) + L_K_old * IV.from_fraction((b - a) / 2)
+        record_neg_control(old_cell_ub.lo > 0 and old_const_ub.hi < 0,
+                           f"NC{9 + idx}: superseded cell [{a}, {b}] no longer certifies K < 0")
+        print(f"[NC{9 + idx}] Superseded cell [{j}/20, {j + 1}/20] with corrected L_K: upper-bound enclosure {old_cell_ub.to_dec_str(6)}")
+    # NC11: K is not positive up to 2.94.
+    record_neg_control(k_294.hi < 0, "NC11: K(2.94) < 0 rejects positivity on [0, 2.94]")
+    # NC12: K is not decreasing everywhere; the derivative changes sign later.
+    record_neg_control(scaled_Kprime(IV.from_int(5)).lo > 0, "NC12: K'(5) > 0 rejects global decrease of K")
+    # NC13: Delta K is not negative throughout [2.10, 2.13].
+    record_neg_control(eval_DeltaK(hull_frac(Fraction(210, 100), Fraction(213, 100)), N=24).hi > 0
+                       and dk_213.lo > 0,
+                       "NC13: Delta K(2.13) > 0 rejects extending negativity to 2.13")
+    # NC14: a partition with a gap is not a cover.
+    gapped = mono_cells[:2] + mono_cells[3:]
+    record_neg_control(any(gapped[i][1] != gapped[i + 1][0] for i in range(len(gapped) - 1)),
+                       "NC14: derivative partition with a missing cell is not contiguous")
+
 
     print("==========================================================================")
     print(f"SUMMARY: {checks_passed}/{checks_passed} exact checks PASSED, "

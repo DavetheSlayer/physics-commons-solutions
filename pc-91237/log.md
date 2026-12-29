@@ -31,3 +31,11 @@
    - Implemented `verify_certificate.py` in pure Python stdlib using 96-bit outward-rounded dyadic rational interval arithmetic and exact `fractions.Fraction` arithmetic.
    - Caught and fixed an interval-wrapping amplification in the ${}_1F_1$ series evaluator by switching to recursive term updates `term = term * x * fac`.
    - Verified `python3 -I -B verify_certificate.py` exits `0` in `< 0.2s` with `141/141` exact checks and `6/6` adversarial negative controls passing, and `python3 -I -B -O verify_certificate.py` exits `2`.
+
+## 2026-12-29 Revision 2
+
+- Reviewed the three points in the maintainer review of issue #12302. Earlier log entries are retained as history; where they conflict with this entry, this entry supersedes them.
+- Point 1: recomputed the integral in Theorem 1(2): $L_K = 3\pi\sqrt{3}\,2^{-5/3}\Gamma(2/3) \in [6.96260226, 6.96260227] < 697/100$. The previous factor $2^{-7/3}$ was incorrect. Reproduced the failure of the former cells $[5.10, 5.15]$ and $[5.15, 5.20]$ and rebuilt the Theorem 4(2) cover with 142 cells.
+- Point 2: certified $K'<0$ on $(0, 2.93]$ using the derivative series, and $\Delta K<0$ on $[2.10, 2.12]$ by direct intervals, proving both first-zero claims.
+- Point 3: opened the proposers' pinned proof, sections 3--8, and issue #11758 with its comments. Corrected priority wording, added credits, and cited #11758 on the finiteness of $\sup_{L>0} N(L)$.
+- Ran the updated verifier: 209/209 exact checks and 14/14 negative controls passed. Details are in `REVISIONS.md`.
