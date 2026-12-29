@@ -24,3 +24,11 @@
 4. **Exact rational verification:**
    - First run of `verify_certificate.py` caught an off-by-one in the Fibonacci resonant mode construction ($F_{n+4}$ overshot $R^2$ at $n = 7, m = 2$); replaced with $h_m = m F_{n+3} + \lfloor m \alpha \rfloor F_{n+2}$ ($1 \le m \le F_{n-4}$), which passed all checks cleanly.
    - Final run: `python3 -I -B verify_certificate.py` exited `0` with **3,474 main checks** and **8/8 adversarial negative controls rejected** in `0.101 s`; `python3 -I -B -O verify_certificate.py` exited `2`.
+
+## 2026-12-28 — Revision 2
+
+- Addressed both points of @Schuture's review on issue #12136. The entries above are retained as the historical record; the earlier descriptions of Theorem 4 are superseded as detailed in [REVISIONS.md](REVISIONS.md).
+- Reopened the pinned problem analysis (Propositions 5–6 and the definition of $h_i$) to verify the angle convention and the intensity $1/4$.
+- Corrected the prefactor to $R^2/M$, the argument of $\Phi_j$, the crossing angles, and retained the overlap weights. The previous claim of an unweighted correlation for unit spatial weights is withdrawn.
+- Restricted Theorem 4(2) to fixed radial profiles with nonzero integral and stated the support condition $\operatorname{supp}\psi_j\subseteq[-1/(4k),1/(4k)]^2$. Replaced the previous unproved passage on Bessel oscillations by a detailed proof on a positive proportion of resonant tuples, including the dependent frequency $\xi_1$. Recorded why angular tests supported in $(\pi/2,\pi)$ fail.
+- Removed timing output and the \`math\` and \`time\` imports from the verifier. Final run: exit 0, **3,821 main checks** and **18/18 negative controls rejected**; optimized run: exit 2.

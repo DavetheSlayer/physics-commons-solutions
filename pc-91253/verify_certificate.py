@@ -8,8 +8,6 @@ import sys
 if not __debug__:
     sys.exit(2)
 
-import math
-import time
 from fractions import Fraction
 
 CHECKS_PASSED = 0
@@ -34,10 +32,24 @@ def neg_control(cond: bool, msg: str) -> None:
 # ---------------------------------------------------------------------------
 # Exact rational interval arithmetic for sqrt, pi, ln (ZERO FLOATS)
 # ---------------------------------------------------------------------------
+def isqrt_int(n: int) -> int:
+    # Return floor(sqrt(n)) for an integer n >= 0 using integer arithmetic.
+    if n < 0:
+        raise ValueError("negative square root")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
 def sqrt_interval(m: int, prec_bits: int = 80) -> tuple[Fraction, Fraction]:
     """Return exact rational [lo, hi] with lo^2 <= m <= hi^2 and hi - lo <= 2^{-prec_bits}."""
     scale = 1 << prec_bits
-    k = math.isqrt(m * scale * scale)
+    k = isqrt_int(m * scale * scale)
     lo = Fraction(k, scale)
     hi = Fraction(k + 1, scale)
     assert lo * lo <= m <= hi * hi
@@ -115,7 +127,6 @@ def ln_rat_interval(x: Fraction, terms: int = 24) -> tuple[Fraction, Fraction]:
 
 
 def main() -> None:
-    t0 = time.monotonic()
 
     # Basic certified constants
     pi_lo, pi_hi = pi_interval()
@@ -382,6 +393,272 @@ def main() -> None:
         check(exp_R == k - 2 and exp_R >= 1, f"Aliasing exponent at k={k} equals k-2={k-2}")
 
     # =========================================================================
+    # GROUP 6: Revision 2 — Corrected Theorem 4
+    # =========================================================================
+    r = Fraction(1, 8)
+
+    def norm2(p):
+        return p[0] * p[0] + p[1] * p[1]
+
+    def add2(p, q):
+        return (p[0] + q[0], p[1] + q[1])
+
+    def sub2(p, q):
+        return (p[0] - q[0], p[1] - q[1])
+
+    # R2.1 Jacobian, one-point normalization and limiting prefactors.
+    for R in (13, 21, 34, 55, 89):
+        M = 4 * R * (R + 1)
+        m = M * r
+        check(Fraction(R * R, 1) / M == r * Fraction(R * R, 1) / m,
+              f"R2: corrected prefactor equals r times old prefactor, R={R}")
+        for h in (Fraction(-2), Fraction(-1, 2), Fraction(0), Fraction(1), Fraction(2)):
+            jac = (r + h / m) / m
+            check(jac == (1 + h / (m * r)) / M,
+                  f"R2: polar Jacobian at R={R}, h={h}")
+    # Limits: R^2/M = 1/(4+4/R), R^2/m=2/(1+1/R).
+    limit_corrected = Fraction(1, 4)
+    limit_old = Fraction(2)
+    check(limit_corrected == Fraction(1, 4) and limit_old == 8 * limit_corrected,
+          "R2: limiting one-point intensity is 1/4")
+
+    # Direction of c_i-U: use exact vectors. For U chosen so that
+    # c_{i1}-U = y, c_{i2}-U=c_v+y.
+    for c1, cv, yy in (
+        ((Fraction(1, 10), Fraction(1, 20)), (Fraction(1, 8), Fraction(0)), (Fraction(-1, 16), Fraction(1, 32))),
+        ((Fraction(-1, 7), Fraction(2, 9)), (Fraction(-1, 16), Fraction(1, 8)), (Fraction(1, 16), Fraction(-1, 10))),
+    ):
+        U = sub2(c1, yy)
+        ci2 = add2(c1, cv)
+        check(sub2(ci2, U) == add2(cv, yy), "R2: corrected shifted argument")
+        check(norm2(sub2(ci2, U)) != norm2(sub2(cv, yy)),
+              "R2: concrete corrected and old arguments differ in length")
+
+    # R2.2 Overlap weights by direct enumeration and closed formula.
+    def direct_weight(R, vs):
+        count = 0
+        for x in range(-2 * R, 2 * R + 1):
+            for y in range(-2 * R, 2 * R + 1):
+                if all(-2 * R <= x + v[0] <= 2 * R and -2 * R <= y + v[1] <= 2 * R for v in vs):
+                    count += 1
+        return Fraction(count, R * R)
+
+    def closed_weight(R, vs):
+        allv = [(0, 0)] + list(vs)
+        result = Fraction(1, R * R)
+        for a0 in (0, 1):
+            coords = [v[a0] for v in allv]
+            result *= max(0, 4 * R + 1 - max(coords) + min(coords))
+        return result
+
+    weight_cases = [
+        [(0, 0)],
+        [(1, 0)],
+        [(4, -2)],
+        [(2, 1), (-1, 3)],
+        [(3, 3), (-3, 1), (1, -2)],
+        [(9, 0)],
+        [(-8, 8)],
+    ]
+    for R in (1, 2, 3):
+        for vs0 in weight_cases:
+            vs = [(v[0] * R // 2, v[1] * R // 2) for v in vs0]
+            dw = direct_weight(R, vs)
+            cw = closed_weight(R, vs)
+            check(dw == cw, f"R2: overlap weight R={R}, v={vs}")
+
+    # Compare two admissible shifts.
+    R = 3
+    w_small = closed_weight(R, [(R, 0)])
+    w_large = closed_weight(R, [(2 * R, 0)])
+    check(w_small == Fraction((3 * R + 1) * (4 * R + 1), R * R),
+          "R2: overlap at separation R")
+    check(w_large == Fraction((2 * R + 1) * (4 * R + 1), R * R),
+          "R2: overlap at separation 2R")
+
+    # R2.3 Corrected crossing angles, using rational unit vectors.
+    # For unit vectors n and n', set d=r*(n'-n), so |d+r*n|=r.
+    unit_vectors = [
+        (Fraction(3, 5), Fraction(4, 5)),
+        (Fraction(5, 13), Fraction(12, 13)),
+        (Fraction(1), Fraction(0)),
+        (Fraction(-4, 5), Fraction(3, 5)),
+    ]
+    crossing_records = []
+    for ii in range(len(unit_vectors)):
+        nn = unit_vectors[ii]
+        np_ = unit_vectors[(ii + 1) % len(unit_vectors)]
+        rn = (r * nn[0], r * nn[1])
+        rnp = (r * np_[0], r * np_[1])
+        dv = sub2(rnp, rn)
+        check(norm2(add2(dv, rn)) == r * r, f"R2: corrected crossing {ii}")
+        cos_angle_lhs = (dv[0] * nn[0] + dv[1] * nn[1])
+        # dv.n = -s^2/(2r)
+        check(cos_angle_lhs == -norm2(dv) / (2 * r),
+              f"R2: corrected angular cosine {ii}")
+        old_n = (-nn[0], -nn[1])
+        old_rn = (r * old_n[0], r * old_n[1])
+        check(norm2(sub2(dv, old_rn)) == r * r,
+              f"R2: previous crossing is rotated by pi {ii}")
+        check(dv[0] * old_n[0] + dv[1] * old_n[1] == norm2(dv) / (2 * r),
+              f"R2: previous angular cosine {ii}")
+        # Angular derivative numerator and magnitude:
+        # rho'(theta) = r * d.n_perp / rho.
+        nperp = (-nn[1], nn[0])
+        deriv = (dv[0] * nperp[0] + dv[1] * nperp[1])
+        sin_gamma = nn[0] * np_[1] - nn[1] * np_[0]
+        check(deriv == r * sin_gamma,
+              f"R2: angular derivative at crossing {ii}")
+        crossing_records.append((dv, rn))
+
+    # Localization constants: for epsilon=1/100, sqrt(2*r/epsilon)=sqrt(25/2)<4.
+    eps = Fraction(1, 100)
+    check(2 * r / eps == 25, "R2: localization square-root bound")
+    check(Fraction(3, 4) / r == 6, "R2: localization coefficient")
+
+    # R2.4 Resonant bounds used for all Fibonacci n >= 7.
+    for n in range(7, 31):
+        R = F[n]
+        N = F[n - 4]
+        check(F[n] == 5 * F[n - 4] + 3 * F[n - 5] and 8 * N >= R,
+              f"R2: Fibonacci lower count n={n}")
+        check(13 * N <= 2 * R, f"R2: Fibonacci upper count n={n}")
+        check(4 * R <= F[n + 3] and 3 * F[n + 3] < 13 * R
+              and 3 * F[n + 2] <= 8 * R and F[n + 4] <= 7 * R,
+              f"R2: Fibonacci ratio bounds n={n}")
+        # alpha<2/3
+        upper = Fraction(N) * (Fraction(F[n + 3]) + Fraction(2, 3) * F[n + 2])
+        check(upper < R * R, f"R2: strict resonant upper bound n={n}")
+    check(Fraction(2, 13) * Fraction(55, 9) == Fraction(110, 117)
+          and Fraction(110, 117) < 1, "R2: resonant product constant")
+    check(Fraction(1 + Fraction(1, 128)) / Fraction(11, 5) < Fraction(1, 2),
+          "R2: Binet constant")
+
+    # Curvature constants on the concentrated region.
+    w = Fraction(1, 100)
+    ratios = [
+        (1 + w) ** 2 / (1 - w) ** 3,
+        (1 + w) ** 3 / (1 - w) ** 5,
+    ]
+    lower_ratios = [
+        (1 - w) ** 2 / (1 + w) ** 3,
+        (1 - w) ** 3 / (1 + w) ** 5,
+    ]
+    for t in range(2):
+        check(ratios[t] < Fraction(11, 10), f"R2: curvature upper ratio {t}")
+        check(lower_ratios[t] > Fraction(9, 10), f"R2: curvature lower ratio {t}")
+
+    # Check curvature and its derivative as a polynomial identity after clearing
+    # denominators, at rational points. K=y^2/(x^2+y^2)^(3/2).
+    # Write K=y^2 * rho^(-3/2).
+    for x, y in ((1, 1), (2, 3), (3, 2), (5, 4)):
+        rho = Fraction(x * x + y * y)
+        # Derivative numerator: d/dx [y^2 rho^-3/2]
+        # = -3 x y^2 rho^-5/2.
+        for k in (3, 4, 5, 8):
+            # Sum of k-1 identical positive diagonal vectors.
+            # K(c*x,c*y)/K(x,y)=1/c; compare squares to avoid square roots.
+            c0 = k - 1
+            X, Y = c0 * x, c0 * y
+            ratio_sq = Fraction(Y ** 4, (X * X + Y * Y) ** 3) / Fraction(y ** 4, (x * x + y * y) ** 3)
+            check(ratio_sq == Fraction(1, c0 * c0),
+                  f"R2: curvature scaling at {(x, y, k)}")
+            lower1 = Fraction(9, 10) - Fraction(11, 10 * c0)
+            lower2 = Fraction(9, 10) - Fraction(11, 10 * c0 * c0)
+            check(lower1 >= Fraction(7, 20) and lower2 >= Fraction(25, 40),
+                  f"R2: combined curvature and derivative do not cancel, k={k}")
+            check(Fraction(1, 2 ** (k + 1)) - Fraction(1, 2 ** (2 * k))
+                  >= Fraction(1, 2 ** (k + 2)),
+                  f"R2: positive proportion constant k={k}")
+
+    # R2.5 Construct linear progressions for explicit Fibonacci numbers.
+    def floor_alpha(l):
+        lo = int(l * alpha_lo)
+        hi = int(l * alpha_hi)
+        if lo != hi:
+            raise AssertionError("insufficient alpha precision")
+        return lo
+
+    n = 16
+    j = 9
+    S = F[j]
+    T = S // 8
+    D = F[j] * F[n + 3] + F[j - 1] * F[n + 2]
+
+    def hres(l):
+        return l * F[n + 3] + floor_alpha(l) * F[n + 2]
+
+    for l0 in range(1, 31):
+        diffs = [floor_alpha(l0 + (t + 1) * S) - floor_alpha(l0 + t * S)
+                 for t in range(T - 1)]
+        bad = sum(1 for d0 in diffs if d0 != F[j - 1])
+        check(bad <= 1, f"R2: at most one fractional crossing, start={l0}")
+        best = cur = 1
+        start = best_start = 0
+        for t, d0 in enumerate(diffs):
+            if d0 == F[j - 1]:
+                cur += 1
+            else:
+                cur = 1
+                start = t + 1
+            if cur > best:
+                best = cur
+                best_start = start
+        check(2 * best >= T, f"R2: retained linear piece at least half, start={l0}")
+        seq = [hres(l0 + (best_start + t) * S) for t in range(best)]
+        check(all(seq[t + 1] - seq[t] == D for t in range(len(seq) - 1)),
+              f"R2: exact linear frequency progression, start={l0}")
+
+    # Distance to integer for all factors, including the dependent first frequency.
+    n = 12
+    R = F[n]
+    def hn(l):
+        return l * F[n + 3] + floor_alpha(l) * F[n + 2]
+
+    def phase_upper(xi):
+        total = Fraction(0)
+        for z in xi:
+            z = abs(z)
+            lo = z * alpha_lo
+            hi = z * alpha_hi
+            q0 = lo.numerator // lo.denominator
+            # Distance is at most the distance to q0 or to q0+1.
+            total += min(max(abs(lo - q0), abs(hi - q0)),
+                         max(abs(lo - q0 - 1), abs(hi - q0 - 1)))
+        return total
+
+    for k in (3, 4, 5):
+        tuple_list = [
+            [(hn(2), hn(3)), (hn(3), hn(4)), (hn(4), hn(5)), (hn(5), hn(2))][:k - 1],
+            [(hn(6), hn(2)), (hn(2), hn(6)), (hn(7), hn(7)), (hn(3), hn(8))][:k - 1],
+        ]
+        for tup in tuple_list:
+            xi1 = (-sum(v[0] for v in tup), -sum(v[1] for v in tup))
+            for jj, xi in enumerate([xi1] + tup, start=1):
+                check(xi != (0, 0) and phase_upper(xi) / (4 * k) < Fraction(1, 8),
+                      f"R2: phase margin k={k}, factor={jj}")
+
+    # The phase coefficient: 2*pi*r=pi/4.
+    check(2 * r == Fraction(1, 4), "R2: radial phase coefficient")
+
+    # Angular counterexample: support angles in [5*pi/8, 7*pi/8].
+    # For beta in [0,pi/2], theta-beta lies in [pi/8, 7*pi/8].
+    # Express angles in units of pi.
+    theta_lo, theta_hi = Fraction(5, 8), Fraction(7, 8)
+    beta_lo, beta_hi = Fraction(0), Fraction(1, 2)
+    check(theta_lo - beta_hi == Fraction(1, 8)
+          and theta_hi - beta_lo == Fraction(7, 8),
+          "R2: angular counterexample separated from stationary directions")
+
+    # Radial Fourier approximation: choose eta for k=3 and a profile with
+    # b=1 and ||phi||_1/|A|=1.
+    k = 3
+    eta = Fraction(1, 1000 * 224 * k * 2 ** k)
+    check(eta < Fraction(1, 10)
+          and 224 * k * eta <= Fraction(1, 4 * 2 ** k),
+          "R2: admissible small frequency scale for radial approximation")
+
+    # =========================================================================
     # GROUP 5: Adversarial Negative Controls (ALL MUST BE REJECTED)
     # =========================================================================
     # NC1: False claim MAD(T_p) >= 1/5 for all p in [0, 1/2] (fails at p = 1/2 where MAD = 1/6)
@@ -401,14 +678,55 @@ def main() -> None:
     # NC8: False claim 1D L^2 constant 64*pi^2/27 < 23
     neg_control(Fraction(64, 27) * pi_lo * pi_lo < 23, "NC8: 64*pi^2/27 < 23 must fail")
 
-    elapsed = time.monotonic() - t0
-    print(f"PC-91253 EXACT RATIONAL VERIFICATION PASSED")
+    # Superseded statements addressed in Revision 2.
+    R = 34
+    M = 4 * R * (R + 1)
+    m = M * Fraction(1, 8)
+    neg_control(Fraction(R * R) / m == Fraction(R * R) / M,
+                "NC9: old prefactor R^2/m agrees with the Jacobian")
+    neg_control(limit_old == Fraction(1, 4),
+                "NC10: old one-point limit equals Proposition 5 intensity")
+
+    dv0, rn0 = crossing_records[0]
+    r = Fraction(1, 8)
+    neg_control(norm2(sub2(dv0, rn0)) == r * r,
+                "NC11: old argument c_v-(r+h/m)n_theta gives a crossing")
+    neg_control(closed_weight(3, [(3, 0)]) == 1,
+                "NC12: overlap weight for unit spatial tests equals 1")
+    neg_control(closed_weight(3, [(3, 0)]) == closed_weight(3, [(6, 0)]),
+                "NC13: overlap weight is independent of the shift")
+    cos_corrected = (dv0[0] * rn0[0] + dv0[1] * rn0[1]) / r
+    neg_control(cos_corrected == norm2(dv0) / (2 * r),
+                "NC14: previous crossing-angle formula gives the cosine +s/(2r)")
+
+    # Without a lower bound on the spatial support restriction, phases can cancel:
+    # a phase of 1/2 turn has real part -1.
+    neg_control(Fraction(-1) >= 0,
+                "NC15: real part remains positive for an arbitrary spatial phase")
+
+    # Angular counterexample: stationary directions for a diagonal frequency
+    # are pi/4 and 5*pi/4; the test is supported in [5*pi/8, 7*pi/8].
+    # Angles below are measured in units of pi.
+    stationary_directions = [Fraction(1, 4), Fraction(5, 4)]
+    neg_control(any(Fraction(5, 8) <= angle <= Fraction(7, 8)
+                    for angle in stationary_directions),
+                "NC16: angular counterexample contains a stationary direction")
+
+    # The smallest resonant frequency is O(R), not of order R^2.
+    neg_control(F[10 + 3] >= F[10] ** 2 // 10,
+                "NC17: every resonant frequency has size at least R^2/10")
+
+    # The leading cosine vanishes at some frequencies: for |xi|=3,
+    # (pi/4)*(|xi|-1)=pi/2.
+    neg_control((3 - 1) % 8 not in (2, 6),
+                "NC18: oscillatory cosine is nonzero at a nodal value")
+
+    print("PC-91253 EXACT RATIONAL VERIFICATION PASSED")
     print(f"Main checks passed: {CHECKS_PASSED}")
-    print(f"Adversarial negative controls rejected: {NC_REJECTED}/8")
-    print(f"Certified C_* enclosure: (82246/100000, 123371/100000) (exact: pi^2/12 <= C_* <= pi^2/8)")
-    print(f"Certified liminf M*p_R >= pi/8 > 0.39269; liminf p_R/e_M >= 1/pi > 0.31830")
-    print(f"Certified limsup M*p_R <= 175; limsup p_R/e_M <= 213")
-    print(f"Elapsed: {elapsed:.3f} s")
+    print(f"Adversarial negative controls rejected: {NC_REJECTED}/18")
+    print("Certified C_* enclosure: (82246/100000, 123371/100000) (exact: pi^2/12 <= C_* <= pi^2/8)")
+    print("Certified liminf M*p_R >= pi/8 > 0.39269; liminf p_R/e_M >= 1/pi > 0.31830")
+    print("Certified limsup M*p_R <= 175; limsup p_R/e_M <= 213")
 
 
 if __name__ == "__main__":

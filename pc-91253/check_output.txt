@@ -1,7 +1,6 @@
 PC-91253 EXACT RATIONAL VERIFICATION PASSED
-Main checks passed: 3474
-Adversarial negative controls rejected: 8/8
+Main checks passed: 3821
+Adversarial negative controls rejected: 18/18
 Certified C_* enclosure: (82246/100000, 123371/100000) (exact: pi^2/12 <= C_* <= pi^2/8)
 Certified liminf M*p_R >= pi/8 > 0.39269; liminf p_R/e_M >= 1/pi > 0.31830
 Certified limsup M*p_R <= 175; limsup p_R/e_M <= 213
-Elapsed: 0.101 s

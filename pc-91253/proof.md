@@ -16,9 +16,9 @@ $$
 $$
 where $C \subset \mathbb{R}^2$ is the zero cell (containing the origin) of the isotropic Poisson line process $\mathcal{P}$ of intensity $d\theta\,dh$ on $[0, 2\pi) \times \mathbb{R}$ (equivalently outward normal intensity $2\,d\theta\,dt$ on $[0, 2\pi) \times (0, \infty)$, distance arrival rate $4\pi$), $F_C(s) = |C \cap \{z_1 \le s\}| / |C|$, and $b_C$ is a median of the first coordinate $Z_1$ of a uniform point in $C$.
 
-**Scope of this work (Partial progress).** The full scalar limit $\lim_{R \to \infty} p_R / e_{4R(R+1)} = 1$ remains open. We establish four self-contained, rigorously certified theorems for the exact literal problem ($\alpha = (\sqrt{5}-1)/2$, $r = 1/8$, no noise, no radius averaging, no extra phase information):
+**Scope of this work (Partial progress).** The full scalar limit $\lim_{R \to \infty} p_R / e_{4R(R+1)} = 1$ remains open. Building on the problem analysis, we establish four theorems for the exact literal problem ($\alpha = (\sqrt{5}-1)/2$, $r = 1/8$, no noise, no radius averaging, no extra phase information):
 
-1. **Theorem 1 (Exact Zero-Cell Breadth and Certified Two-Sided Enclosure of $C_*$):** We prove $\mathbb{E}[U(C)] = \pi^2/4$ and $\mathbb{E}[w_1(C)] = \pi/4$ from first principles, prove the sharp universal concave-density inequality $\frac{1}{6} w_1(K) \le \mathrm{MAD}(Z_1 \mid K) \le \frac{1}{4} w_1(K)$ for every planar convex body $K \subset \mathbb{R}^2$, and deduce the exact closed-form enclosure
+1. **Theorem 1 (Exact Zero-Cell Breadth and Certified Two-Sided Enclosure of $C_*$):** Using Mecke's formula and Cauchy's formula, we prove $\mathbb{E}[U(C)] = \pi^2/4$ and $\mathbb{E}[w_1(C)] = \pi/4$, prove the sharp universal concave-density inequality $\frac{1}{6} w_1(K) \le \mathrm{MAD}(Z_1 \mid K) \le \frac{1}{4} w_1(K)$ for every planar convex body $K \subset \mathbb{R}^2$, and deduce the exact closed-form enclosure
    $$
    \frac{\pi^2}{12} \le C_* \le \frac{\pi^2}{8} \qquad (0.82246 < C_* < 1.23371).
    $$
@@ -30,9 +30,9 @@ where $C \subset \mathbb{R}^2$ is the zero cell (containing the origin) of the i
    $$
    \limsup_{R \to \infty} M p_R \le 175, \qquad \limsup_{R \to \infty} \frac{p_R}{e_{4R(R+1)}} \le 213.
    $$
-4. **Theorem 4 (Palm Reduction to 1D Crossing-Angle Correlations and Fixed-$\alpha$ Fourier Aliasing Obstruction):** We prove that for every $k \ge 2$, the transverse $k$-th factorial moment of the marked process $\Xi_R$ reduces to the $(k-1)$-point correlation at scale $1/M$ of the 1D crossing-angle set $\Theta_R = \{\theta_\pm(c_v) : 0 < \|v\|_\infty \le 4R,\, |c_v| < 2r\} \subset S^1$, and we prove that for every $k \ge 3$ the absolute Fourier sum over nonzero modes $\xi_1 + \cdots + \xi_k = 0$ diverges at least as $\Omega(R^{k-2})$ due to explicit Fibonacci resonant dual frequencies.
+4. **Theorem 4 (Palm Reduction to Weighted 1D Crossing-Angle Correlations and Fixed-$\alpha$ Fourier Aliasing Obstruction):** We prove that for every $k \ge 2$, the transverse $k$-th factorial moment of the marked process $\Xi_R$ equals a weighted $(k-1)$-point correlation at scale $O(1/M)$ of the crossing-angle set $\Theta_R=\{\theta_\pm(c_v):0<\|v\|_\infty\le4R,\ |c_v|<2r\}\subset S^1$, with prefactor $R^2/M$ and explicit overlap weights $W_R$. For fixed radial profiles with nonzero integral and spatial weights supported in $[-1/(4k),1/(4k)]^2$, we prove that for every $k\ge3$ the absolute Fourier sum over nonzero modes $\xi_1+\cdots+\xi_k=0$ diverges at least as $\Omega(R^{k-2})$, due to explicit Fibonacci resonant dual frequencies.
 
-All load-bearing algebraic, Diophantine, derivative, and numerical inequalities are verified in pure-Python exact rational arithmetic (zero floats) by `verify_certificate.py`.
+Selected algebraic, Diophantine, and numerical identities and inequalities are checked in pure-Python exact rational arithmetic (zero floats) by `verify_certificate.py`; the analytic arguments are given in the proofs.
 
 ---
 
@@ -354,39 +354,992 @@ Exact rational interval evaluation in `verify_certificate.py` at $\lambda = 9/50
 
 ---
 
-## 6. Theorem 4: Palm Reduction to 1D Crossing-Angle Correlations and Fixed-$\alpha$ Fourier Aliasing Obstruction
+## 6. Theorem 4: Palm Reduction to Weighted 1D Crossing-Angle Correlations and Fixed-$\alpha$ Fourier Aliasing Obstruction
 
 ### Theorem 4
-Consider the marked point process $\Xi_R = \sum_{\|i\|_\infty \le 2R} \delta_{(i/R, \theta_i, h_i)}$ on $[-2, 2]^2 \times S^1 \times [-b, b]$ from Proposition 5 of the problem analysis.
+Consider the marked point process
+$$
+\Xi_R=\sum_{i\in I_R}\delta_{(i/R,\,\theta_i,\,h_i)},\qquad I_R=\{i\in\mathbb Z^2:\ \|i\|_\infty\le 2R\},
+$$
+of Proposition 5 of the problem analysis, where $\theta_i$ is the angle of the shortest lift of $c_i-U$, $h_i=m\bigl(d(c_i,U)-r\bigr)$, and $n_\theta=(\cos\theta,\sin\theta)$. Fix $b>0$. Below, $R$ is large enough that $m>16b$, so that every point with $|h_i|\le b$ has a unique shortest lift of length less than $1/4$. For a bounded measurable function $\phi_j$ on $S^1\times\mathbb R$ supported where $|h|\le b$, write $\Phi_{j,R}(y)=\phi_j\bigl(\arg y,\,m(|y|-r)\bigr)$ on this band of the torus and $\Phi_{j,R}(y)=0$ elsewhere. For $v\in\mathbb Z^2$, write $d_v$ for the shortest lift of $c_v$ whenever $|c_v|<1/2$.
 
-1. **(Palm reduction to 1D crossing-angle correlations.)** For every integer $k \ge 2$ and any product test function $G = \prod_{j=1}^k \psi_j(x_j) \phi_j(\theta_j, h_j)$ supported on the transverse separation regime $\varepsilon \le d(c_{i_a}, c_{i_b}) \le 2r - \varepsilon$ ($a \ne b$), the $k$-th factorial moment of $\Xi_R$ satisfies
+1. **(Palm reduction to weighted 1D crossing-angle correlations.)** Fix an integer $k\ge2$ and $\varepsilon\in(0,r)$. Let $\psi_j$ be bounded measurable functions on $\mathbb R^2$, and let
    $$
-   \mathbb{E}\left[\sum_{\substack{i_1, \dots, i_k \in [-2R, 2R]^2 \\ \text{transverse}}} G\right] = \left(\frac{R^2}{m}\right) \int_{S^1} \int_{-b}^b \phi_1(\theta, h)\, \mathbb{E}_{\mathrm{Palm}}\Big[\sum_{\substack{v_2, \dots, v_k \ne 0 \\ \text{distinct}}} W_R(v_2, \dots, v_k) \prod_{j=2}^k \Phi_j\big(c_{v_j} - (r + h/m) n_\theta\big)\Big]\, dh\, d\theta + o(1),
+   G=\prod_{j=1}^k\psi_j(x_j)\phi_j(\theta_j,h_j).
    $$
-   where $W_R(v_2, \dots, v_k) = R^{-2} \sum_{i_1} \psi_1(i_1/R) \prod_{j=2}^k \psi_j((i_1 + v_j)/R)$. In particular, for $\psi_j \equiv 1$ and $\phi_j = \mathbf{1}_{[-b, b]}$, the $k$-th factorial moment equals $(1 + o(1))$ times the $(k-1)$-point correlation at scale $O(1/M)$ of the 1D crossing-angle set
+   Let $\mathcal M_{R,k}(G)$ be the expected sum of $G$ over ordered tuples of pairwise distinct $i_1,\ldots,i_k\in I_R$ satisfying
    $$
-   \Theta_R := \Big\{\theta_\pm(c_v) = \arg(c_v) \pm \arccos\left(\frac{|c_v|}{2r}\right) \;:\; 0 < \|v\|_\infty \le 4R,\; |c_v| < 2r\Big\} \subset S^1.
+   \varepsilon\le d(c_{i_a},c_{i_b})\le 2r-\varepsilon\qquad(1\le a<b\le k).
    $$
-2. **(Fixed-$\alpha$ Fourier aliasing obstruction for all $k \ge 3$.)** Let $R = F_n$ ($n \ge 7$) be a Fibonacci radius, and let $\Phi_j(v) = \phi(\theta(v), m(|v| - r))$ be a smooth nonnegative radial bump of width $O(1/m)$ and $\psi_j$ a smooth nonnegative spatial bump on $[-2, 2]^2$ with $\widehat{\psi}_j(0) > 0$. Then there exist at least $\frac{1}{64} R^2$ distinct resonant dual frequencies $\xi \in \mathbb{Z}^2$ with $|\xi| \asymp R^2$ and $\|\alpha \xi_1\|, \|\alpha \xi_2\| < \frac{1}{4R}$, constructed explicitly from
+   Set $v_1=0$, and let $\mathcal V_R$ be the set of tuples $(v_2,\ldots,v_k)\in(\mathbb Z^2)^{k-1}$ such that $v_1,v_2,\ldots,v_k$ are pairwise distinct, $0<\|v_j\|_\infty\le4R$, and $\varepsilon\le d(c_{v_a},c_{v_b})\le2r-\varepsilon$ for all $1\le a<b\le k$. Define
    $$
-   h_m = m F_{n+3} + \lfloor m \alpha \rfloor F_{n+2}, \qquad 1 \le m \le F_{n-4}.
+   W_R(v_2,\ldots,v_k)
+   =
+   R^{-2}\sum_{\substack{i\in I_R\\ i+v_j\in I_R\ (2\le j\le k)}}
+   \psi_1(i/R)\prod_{j=2}^k\psi_j\bigl((i+v_j)/R\bigr).
    $$
-   On these resonant modes, $|D_R^{(j)}(\alpha \xi)| \asymp R^2$ and $|\widehat{\Phi}_j(\xi)| \asymp R^{-3}$ (off the nodal circles of the Bessel oscillation), so for every $k \ge 3$ the absolute Fourier sum over nonzero frequency tuples $\xi_1 + \cdots + \xi_k = 0$ diverges:
+   Then, exactly,
    $$
-   \sum_{\substack{\xi_1 + \cdots + \xi_k = 0 \\ \xi_j \ne 0}} \prod_{j=1}^k \big|\widehat{\Phi}_j(\xi_j)\, D_R^{(j)}(\alpha \xi_j)\big| \gtrsim R^{2(k-1)} \cdot (R^{-3})^k \cdot (R^2)^k = R^{k - 2} \longrightarrow \infty.
+   \mathcal M_{R,k}(G)
+   =
+   \frac{R^2}{M}\int_{S^1}\int_{-b}^{b}
+   \left(1+\frac{h}{mr}\right)\phi_1(\theta,h)
+   \sum_{(v_2,\ldots,v_k)\in\mathcal V_R}
+   W_R(v_2,\ldots,v_k)
+   \prod_{j=2}^k
+   \Phi_{j,R}\left(c_{v_j}+(r+h/m)n_\theta\right)
+   \,dh\,d\theta .
    $$
+   In particular, if $\psi_j=\mathbf 1_{[-2,2]^2}$ for every $j$, the same identity holds with the overlap weight
+   $$
+   W_R^{(1)}(v_2,\ldots,v_k)
+   =
+   R^{-2}\prod_{a=1}^{2}
+   \max\left(0,\ 
+   4R+1-\max_{1\le j\le k}v_{j,a}+\min_{1\le j\le k}v_{j,a}
+   \right),
+   $$
+   and, if in addition $\phi_j(\theta,h)=\mathbf 1_{[-b,b]}(h)$ for every $j$,
+   $$
+   \mathcal M_{R,k}
+   =
+   \frac{R^2}{M}\int_{S^1}\int_{-b}^{b}
+   \left(1+\frac{h}{mr}\right)
+   \sum_{(v_2,\ldots,v_k)\in\mathcal V_R}
+   W_R^{(1)}(v_2,\ldots,v_k)
+   \prod_{j=2}^{k}
+   \mathbf 1\left\{
+   \left|\,d\bigl(c_{v_j},\ -(r+h/m)n_\theta\bigr)-r\,\right|\le\frac bm
+   \right\}
+   \,dh\,d\theta .
+   $$
+   Define the labelled crossing-angle set
+   $$
+   \Theta_R:=
+   \Big\{
+   (v,\sigma,\theta_\sigma(c_v)):\ 
+   0<\|v\|_\infty\le4R,\quad |c_v|<2r,\quad\sigma\in\{-1,+1\}
+   \Big\},
+   $$
+   $$
+   \theta_\sigma(c_v)
+   =
+   \arg(d_v)+\sigma\arccos\left(-\frac{|d_v|}{2r}\right)
+   \pmod{2\pi}.
+   $$
+   Every $(\theta,h)$ contributing to this last integral satisfies, for each $j=2,\ldots,k$,
+   $$
+   \min_{\sigma=\pm1}
+   \operatorname{dist}_{S^1}\bigl(\theta,\theta_\sigma(c_{v_j})\bigr)
+   \le
+   \frac{C_\varepsilon\,b}{m},
+   \qquad
+   C_\varepsilon=\frac{12}{\varepsilon}
+   \left(1+2\sqrt{\frac{2r}{\varepsilon}}\right).
+   $$
+   Thus the transverse moment is a **weighted** $(k-1)$-point correlation of $\Theta_R$ at scale $O(1/M)$; the weight depends on $v_j/R$ and is not identically $1$.
+
+2. **(Fixed-$\alpha$ Fourier aliasing obstruction for radial test functions, all $k\ge3$.)** Fix an integer $k\ge3$, and let $R=F_n$ with $n\ge7$. Let $\phi\in C^\infty(\mathbb R)$ be a fixed real-valued function, independent of the angle, supported in $[-b,b]$, such that
+   $$
+   A:=\int_{\mathbb R}\phi(h)\,dh\ne0.
+   $$
+   For $R$ large enough that $m>16b$, set $\Phi_R(v)=\phi\bigl(m(|v|-r)\bigr)$ near the circle $|v|=r$, extended by zero to $\mathbb T^2$, and let $\Phi_j=\Phi_R$ for all $j=1,\ldots,k$. For each $j$, let $\psi_j:\mathbb R^2\to[0,\infty)$ be a fixed continuous function satisfying
+   $$
+   \operatorname{supp}\psi_j\subseteq
+   \left[-\frac1{4k},\frac1{4k}\right]^2,
+   \qquad
+   I_j:=\int_{\mathbb R^2}\psi_j(x)\,dx>0.
+   $$
+   Write $e(t)=\exp(2\pi i t)$ and define
+   $$
+   \widehat\Phi_R(\xi)=\int_{\mathbb T^2}\Phi_R(v)\,e(-\xi\cdot v)\,dv,
+   \qquad
+   D_R^{(j)}(\alpha\xi)
+   =
+   \sum_{i\in I_R}\psi_j(i/R)\,e\bigl(\alpha\,\xi\cdot i\bigr),
+   \qquad \xi\in\mathbb Z^2.
+   $$
+   These are the coefficients of the unrestricted Fourier expansion
+   $$
+   \mathbb E\left[
+   \sum_{i_1,\ldots,i_k\in I_R}
+   \prod_{j=1}^k\psi_j(i_j/R)\,\Phi_R(c_{i_j}-U)
+   \right]
+   =
+   \sum_{\xi_1+\cdots+\xi_k=0}
+   \prod_{j=1}^k
+   \widehat\Phi_R(\xi_j)\,D_R^{(j)}(\alpha\xi_j),
+   $$
+   in which the sum on the left also includes tuples with repeated indices; the transverse restriction of part 1 is not imposed here.
+
+   Define, for $1\le\ell\le F_{n-4}$,
+   $$
+   h_\ell=\ell F_{n+3}+\lfloor\ell\alpha\rfloor F_{n+2},
+   \qquad
+   \mathcal R_n=\bigl\{(h_{\ell_1},h_{\ell_2}):\ 1\le\ell_1,\ell_2\le F_{n-4}\bigr\}.
+   $$
+   Then $|\mathcal R_n|=F_{n-4}^2\ge R^2/64$, and every $\xi\in\mathcal R_n$ satisfies
+   $$
+   1\le\xi_a<R^2,
+   \qquad
+   \|\alpha\xi_a\|<\frac1{5R}<\frac1{4R}
+   \qquad(a=1,2).
+   $$
+   There exist constants $c>0$, $c_0>0$, and $n_0$, depending only on $k$, $\phi$, and $\psi_1,\ldots,\psi_k$, such that for all $n\ge n_0$ the following holds. There is a set $\mathcal G_n$ of tuples $(\xi_2,\ldots,\xi_k)\in(\mathcal R_n)^{k-1}$ with
+   $$
+   |\mathcal G_n|
+   \ge
+   c_0\,|\mathcal R_n|^{k-1},
+   $$
+   such that, writing $\xi_1=-(\xi_2+\cdots+\xi_k)$, **every** factor $j=1,\ldots,k$, including $j=1$, satisfies
+   $$
+   \xi_j\ne0,\qquad
+   c_{\min}R^2\le|\xi_j|\le c_{\max}R^2,\qquad
+   \left|\cos\left(\frac\pi4(|\xi_j|-1)\right)\right|\ge2^{-k},
+   $$
+   $$
+   |\widehat\Phi_R(\xi_j)|\ge c\,R^{-3},
+   \qquad
+   |D_R^{(j)}(\alpha\xi_j)|\ge c\,R^2,
+   $$
+   where $c_{\min}=4\eta$ and $c_{\max}=14k\eta$, with $\eta=\eta(k,\phi)>0$ fixed in step (c) of the proof. Consequently,
+   $$
+   \sum_{\substack{\xi_1+\cdots+\xi_k=0\\ \xi_j\ne0\ (1\le j\le k)}}
+   \prod_{j=1}^k
+   \left|\widehat\Phi_R(\xi_j)\,D_R^{(j)}(\alpha\xi_j)\right|
+   \ge
+   C_{k,\phi,\psi}\,R^{k-2}
+   \longrightarrow\infty,
+   \qquad C_{k,\phi,\psi}>0.
+   $$
+   On the same set the matching upper bounds $|\widehat\Phi_R(\xi_j)|=O(R^{-3})$ and $|D_R^{(j)}(\alpha\xi_j)|=O(R^2)$ hold. This statement concerns only the sum of absolute values; it does not assert divergence of the Fourier series with its phases retained.
 
 **Proof.**
-*(Part 1)* Make the shift $U \mapsto c_{i_1} - U$ in the $U$-integral $\int_{\mathbb{T}^2} \prod_{j=1}^k \Phi_j(c_{i_j} - U)\, dU$, set $v_j = i_j - i_1$ for $j = 2, \dots, k$, and pass to polar coordinates $U = (r + h/m) n_\theta$ with Jacobian $\frac{r + h/m}{m} dh\, d\theta = \frac{1 + O(1/m)}{M} dh\, d\theta$. For fixed $v$, the set of $\theta \in S^1$ with $|d(c_v, r n_\theta) - r| \le b/m$ consists (on the transverse regime) of two intervals of width $\frac{2b}{m r |\sin\gamma_v|}$ centered at $\theta_\pm(c_v) = \arg(c_v) \pm \arccos(|c_v|/(2r))$, identifying the $(k-1)$-fold product over $v_2, \dots, v_k$ with the $(k-1)$-point correlation of $\Theta_R$ at scale $O(1/M)$.
+*(Part 1.)* Fix $i_1,\ldots,i_k$ and substitute $Y=c_{i_1}-U$. This map preserves Haar measure on $\mathbb T^2$. With $v_j=i_j-i_1$,
+$$
+c_{i_j}-U
+=
+c_{i_j}-c_{i_1}+Y
+=
+c_{v_j}+Y.
+$$
+On the support of $\phi_1$, write $Y=(r+h/m)n_\theta$. Since $m=Mr$,
+$$
+dY
+=
+\frac{r+h/m}{m}\,dh\,d\theta
+=
+\frac1M\left(1+\frac{h}{mr}\right)\,dh\,d\theta .
+$$
+The transverse conditions depend only on the differences $v_j$. Summing over $i_1$ and $v_2,\ldots,v_k$ gives the exact identity; tuples with $\|v_j\|_\infty>4R$ do not occur.
 
-*(Part 2)* Using $F_{n+2}\alpha - F_{n+1} = (-1)^{n+1} \alpha^{n+2}$ and $F_{n+3}\alpha - F_{n+2} = (-1)^{n+2} \alpha^{n+3}$ (opposite signs!), for every $1 \le m \le F_{n-4}$ we have
+For $\psi_j=\mathbf 1_{[-2,2]^2}$, the first-index coordinate $i_a$ must satisfy, simultaneously for all $j$,
 $$
-\|h_m \alpha\| = \big|m \alpha^{n+3} - \lfloor m\alpha \rfloor \alpha^{n+2}\big| = \alpha^{n+2} (m\alpha - \lfloor m\alpha \rfloor) < \alpha^{n+2}.
+-2R-v_{j,a}\le i_a\le 2R-v_{j,a}.
 $$
-Since $F_n \alpha^n < \frac{1 + \alpha^{14}}{\sqrt{5}} < \frac{1}{2}$ for all $n \ge 7$ and $\alpha^2 < \frac{2}{5}$, we have $\alpha^{n+2} < \frac{1}{5 F_n} < \frac{1}{4 R}$. Moreover, $h_m \le F_{n-4}(F_{n+3} + \alpha F_{n+2}) < F_n^2 = R^2$ (since $F_{n-4}/F_n \to \alpha^4 < 1/6$ while $(F_{n+3} + \alpha F_{n+2})/F_n \to \phi^3 + \phi < 6$), and $h_m$ is strictly increasing in $m$ with $F_{n-4} \ge R/8$ for all $n \ge 7$. Taking $\xi = (h_{m_1}, h_{m_2})$ yields a resonant set $\mathcal{R}_n \subset \mathbb{Z}^2$ of cardinality $|mathcal{R}_n| = F_{n-4}^2 \ge R^2/64$. For any $(k-1)$-tuple $(\xi_2, \dots, \xi_k) \in (\mathcal{R}_n)^{k-1}$ with $\xi_1 = -(\xi_2 + \cdots + \xi_k)$, we have $|\xi_1| \le (k-1)\sqrt{2} R^2$ and $\|\alpha \xi_{1,a}\| \le (k-1)/(4R)$. Choosing $\psi_j$ supported on $[-1/(4k), 1/(4k)]^2$ keeps $\mathrm{Re}\, e(\alpha \xi_j \cdot i) \ge \cos(\pi/4) = 1/\sqrt{2}$ on the entire support of $\psi_j$, giving $|D_R^{(j)}(\alpha \xi_j)| \asymp R^2$ for all $j = 1, \dots, k$, while the Bessel asymptotic $|\widehat{\Phi}_j(\xi_j)| \asymp (R^2 \sqrt{|\xi_j|})^{-1} \asymp R^{-3}$ holds on a positive proportion of $(\mathcal{R}_n)^{k-1}$. Multiplying $R^{2(k-1)} \cdot R^{-3k} \cdot R^{2k} = R^{k-2}$ proves divergence for all $k \ge 3$. $\square$
+Hence
+$$
+-2R-\min_jv_{j,a}
+\le i_a\le
+2R-\max_jv_{j,a}.
+$$
+Counting the integers in this interval and multiplying over $a=1,2$ gives $W_R^{(1)}$. For $k=2$,
+$$
+W_R^{(1)}(v)
+=
+R^{-2}\prod_{a=1}^2
+\max\bigl(0,4R+1-|v_a|\bigr).
+$$
+For example, this equals $(4R+1)(2R+1)/R^2$ at $v=(2R,0)$ and $(4R+1)^2/R^2$ at the excluded zero shift, so it is neither $1$ nor independent of $v$.
+
+To identify the crossing angles, fix $v$ with $s=|d_v|\in[\varepsilon,2r-\varepsilon]$. At radius $r$,
+$$
+|d_v+rn_\theta|^2=r^2
+\iff
+d_v\cdot n_\theta=-\frac{s^2}{2r}
+\iff
+\cos\bigl(\theta-\arg d_v\bigr)=-\frac{s}{2r},
+$$
+which yields $\theta_\pm(c_v)$. (The angles previously obtained with the opposite sign are these angles shifted by $\pi$.)
+
+Now let $|h|\le b$, $a=r+h/m$, and suppose
+$$
+\rho:=\left|d_v+a n_\theta\right|
+\quad\text{satisfies}\quad
+|\rho-r|\le b/m.
+$$
+For each fixed $a$, $\rho$ is strictly monotone in $u\in[0,\pi]$ and symmetric under $u\mapsto-u$, where $u=\theta-\arg d_v\in[-\pi,\pi]$. Thus the contributing angles form at most two intervals, one on each side.
+Set $u_*=\arccos(-s/(2r))\in(0,\pi)$. From
+$$
+\rho^2=s^2+a^2+2sa\cos u,
+\qquad
+r^2=s^2+r^2+2sr\cos u_*,
+$$
+we obtain
+$$
+2sr\bigl(\cos u-\cos u_*\bigr)
+=
+(\rho^2-r^2)-(a^2-r^2)-2s(a-r)\cos u.
+$$
+Because $a,\rho<1/4$ and $s<1/4$, for $m>16b$ the right-hand side has absolute value at most
+$$
+\frac{b}{2m}+\frac{b}{2m}+\frac{b}{2m}
+=
+\frac{3b}{2m}.
+$$
+Therefore, with $\bar u=|u|$,
+$$
+\delta:=\left|\cos\bar u-\cos u_*\right|
+\le
+\frac{3b}{4sr\,m}
+=
+\frac{6b}{s\,m}
+\le
+\frac{6b}{\varepsilon m}.
+$$
+Both $\bar u$ and $u_*$ lie in $[0,\pi]$, so their sines are nonnegative. Also
+$$
+\sin u_*=\sqrt{\frac{(2r-s)(2r+s)}{4r^2}}
+\ge\sqrt{\frac{\varepsilon}{2r}},
+\qquad
+\left|\sin\bar u-\sin u_*\right|
+=
+\frac{\left|\cos^2u_*-\cos^2\bar u\right|}
+{\sin\bar u+\sin u_*}
+\le
+\frac{2\delta}{\sin u_*}.
+$$
+The chordal distance is at most the sum of the differences of coordinates, and arc length is at most $\pi/2<2$ times chordal distance. Hence
+$$
+|\bar u-u_*|
+\le
+2\delta\left(1+\frac{2}{\sin u_*}\right)
+\le
+\frac{C_\varepsilon b}{m}.
+$$
+The sign of $u$ selects the corresponding branch. Finally, with $\theta=\arg(d_v)+u$,
+$$
+\frac{\partial}{\partial u}\left|d_v+r n_\theta\right|
+=
+\frac{r\,d_v\cdot n_\theta^{\perp}}{|d_v+r n_\theta|},
+\qquad n_\theta^\perp=(-\sin\theta,\cos\theta).
+$$
+At either crossing its absolute value equals $s\sin u_*=r|\sin\gamma_v|$, where $\gamma_v$ is the angle between $n_\theta$ and $d_v+rn_\theta$. Linearizing therefore gives the approximate angular width $2b/(mr|\sin\gamma_v|)$ for each branch; only the localization bound above is needed.
+
+As a consistency check, apply the same change of variables to $k=1$, with empty product and empty weight $W_R=R^{-2}\sum_{i\in I_R}\psi_1(i/R)$. Then
+$$
+\frac{R^2}{M}=\frac{R}{4(R+1)}\longrightarrow\frac14,
+$$
+and for continuous compactly supported $\psi_1$ supported in $(-2,2)^2$, the Riemann sum $W_R$ tends to $\int\psi_1$. This agrees with the intensity $\frac14\,dx\,d\theta\,dh$ of Proposition 5.
+
+
+*(Part 2.)* **(a) Resonant frequencies and spatial sums.** Write $R=F_n$ and use $\ell$ for the index defining $\mathcal R_n$, to distinguish it from $m=Mr$. From Lemma 2.1,
+$$
+F_{n+2}\alpha-F_{n+1}=(-1)^{n+1}\alpha^{n+2},
+\qquad
+F_{n+3}\alpha-F_{n+2}=(-1)^{n+2}\alpha^{n+3}.
+$$
+Hence
+$$
+\|h_\ell\alpha\|
+=
+\alpha^{n+2}\bigl(\ell\alpha-\lfloor\ell\alpha\rfloor\bigr)
+<
+\alpha^{n+2}.
+$$
+We have $\alpha<2/3$ because $\sqrt5<7/3$, and $\alpha^2=(3-\sqrt5)/2<2/5$ because $\sqrt5>11/5$. By Binet's formula, for $n\ge7$,
+$$
+F_n\alpha^n
+=
+\frac{1-(-\alpha^2)^n}{\sqrt5}
+\le
+\frac{1+\alpha^{14}}{\sqrt5}
+<
+\frac{1+2^{-7}}{11/5}
+<
+\frac12.
+$$
+Thus $\alpha^{n+2}<1/(5F_n)=1/(5R)$.
+
+For completeness, the Fibonacci bounds used below hold for every $n\ge7$. Since
+$$
+F_n=5F_{n-4}+3F_{n-5},
+\qquad
+F_{n-5}\le F_{n-4},
+$$
+we have $F_{n-4}\ge R/8$. The sequence $u_n=2F_n-13F_{n-4}$ satisfies the Fibonacci recurrence, with $u_7=0$ and $u_8=3$, so $F_{n-4}\le 2R/13$ for $n\ge7$. Also,
+$$
+F_{n+2}=2F_n+F_{n-1},
+\qquad
+F_{n+3}=3F_n+2F_{n-1},
+\qquad
+F_{n+4}=5F_n+3F_{n-1}.
+$$
+For $n\ge5$, $2F_n-3F_{n-1}=F_{n-4}\ge0$, and $F_{n-1}\ge F_n/2$, whence
+$$
+4R\le F_{n+3}<\frac{13}{3}R,
+\qquad
+F_{n+2}\le\frac83R,
+\qquad
+F_{n+4}\le7R.
+$$
+Therefore
+$$
+F_{n+3}+\alpha F_{n+2}
+<
+\left(\frac{13}{3}+\frac23\cdot\frac83\right)R
+=
+\frac{55}{9}R,
+$$
+and
+$$
+h_\ell
+<
+F_{n-4}\frac{55}{9}R
+\le
+\frac{2}{13}\frac{55}{9}R^2
+=
+\frac{110}{117}R^2
+<
+R^2.
+$$
+Furthermore $h_{\ell+1}-h_\ell\ge F_{n+3}>0$, so the $h_\ell$ are distinct and $|\mathcal R_n|=F_{n-4}^2\ge R^2/64$.
+
+The Fourier expansion stated in part 2 follows by inserting the absolutely convergent Fourier series of the smooth functions $\Phi_R$ and integrating over $U$: the integral of $e(-(\xi_1+\cdots+\xi_k)\cdot U)$ is $1$ if $\xi_1+\cdots+\xi_k=0$ and $0$ otherwise.
+
+Take any $(\xi_2,\ldots,\xi_k)\in(\mathcal R_n)^{k-1}$ and $\xi_1=-(\xi_2+\cdots+\xi_k)$. Then $\xi_1\ne0$, both of its components are negative, and for each component
+$$
+\|\alpha\xi_{1,a}\|<\frac{k-1}{4R}.
+$$
+Thus, for every $j=1,\ldots,k$ and every $i$ in the support of $\psi_j(i/R)$, the distance to an integer of $\alpha\xi_j\cdot i$ is less than
+$$
+2\cdot\frac{k-1}{4R}\cdot\frac{R}{4k}
+=
+\frac{k-1}{8k}
+<
+\frac18.
+$$
+Consequently,
+$$
+\operatorname{Re}\,e(\alpha\xi_j\cdot i)>\cos(\pi/4)=\frac1{\sqrt2}.
+$$
+By continuity and compact support of $\psi_j$,
+$$
+R^{-2}\sum_{i\in I_R}\psi_j(i/R)\longrightarrow I_j>0.
+$$
+For all sufficiently large $R$, therefore,
+$$
+\frac{I_j}{2\sqrt2}R^2
+\le
+|D_R^{(j)}(\alpha\xi_j)|
+\le
+2I_jR^2,
+\qquad j=1,\ldots,k.
+$$
+
+**(b) Fourier asymptotics for a radial profile.** Define, for $z\ge1$,
+$$
+\mathcal B(z)=\int_0^{2\pi}\exp(-iz\cos\theta)\,d\theta .
+$$
+We first prove
+$$
+\mathcal B(z)
+=
+2\sqrt{\frac{2\pi}{z}}\,\cos\left(z-\frac\pi4\right)
++
+O(z^{-1}).
+\tag{4.1}
+$$
+
+For $\sigma=\pm1$, the improper integral
+$$
+\mathcal F_\sigma=\lim_{L\to\infty}\int_{-L}^{L}e^{i\sigma t^2}\,dt
+$$
+converges: for $0<x<y$, integration by parts gives
+$$
+\int_x^y e^{i\sigma t^2}\,dt
+=
+\left[\frac{e^{i\sigma t^2}}{2i\sigma t}\right]_x^y
++
+\int_x^y\frac{e^{i\sigma t^2}}{2i\sigma t^2}\,dt,
+$$
+whose absolute value is at most $3/(2x)$. Let
+$$
+G_\sigma(q)=\int_{\mathbb R}e^{-qt^2}e^{i\sigma t^2}\,dt,
+\qquad q>0.
+$$
+Squaring and using polar coordinates,
+$$
+G_\sigma(q)^2
+=
+2\pi\int_0^\infty e^{-(q-i\sigma)\rho^2}\rho\,d\rho
+=
+\frac{\pi}{q-i\sigma}.
+$$
+Let $A_\sigma(x)=\int_0^x e^{i\sigma t^2}\,dt$, a bounded convergent function. Integration by parts yields
+$$
+\int_0^\infty e^{-qt^2}e^{i\sigma t^2}\,dt
+=
+\int_0^\infty 2qt\,e^{-qt^2}A_\sigma(t)\,dt.
+$$
+The weight on the right is a probability density. Its mass on $[0,q^{-1/4}]$ tends to zero as $q\to0$, and $A_\sigma(t)$ tends uniformly to $A_\sigma(\infty)$ for $t>q^{-1/4}$. Hence $G_\sigma(q)\to\mathcal F_\sigma$ as $q\to0$, and
+$$
+\mathcal F_\sigma^2=i\sigma\pi.
+$$
+To choose the square root, use the continuous branch
+$$
+\sqrt{x+iy}
+=
+\sqrt{\frac{\sqrt{x^2+y^2}+x}{2}}
++
+i\,\operatorname{sgn}(y)\sqrt{\frac{\sqrt{x^2+y^2}-x}{2}}
+$$
+for $x\ge0$. The number $\pi/(q-i\sigma)$ has nonnegative real part and imaginary part of sign $\sigma$. This branch of the square root, and likewise $G_\sigma(q)$, is continuous and nonzero for $q>0$. As $q\to\infty$,
+$$
+\sqrt q\,G_\sigma(q)
+=
+\int_{\mathbb R}e^{-u^2}e^{i\sigma u^2/q}\,du
+\longrightarrow\sqrt\pi>0
+$$
+by dominated convergence, and the chosen branch has the same limit. Therefore
+$$
+\mathcal F_\sigma=\sqrt\pi\,e^{i\sigma\pi/4}.
+$$
+
+Choose a fixed smooth even function $\chi$ on the circle with $0\le\chi\le1$, $\chi(\theta)=1$ for $|\theta|\le\pi/4$, and $\chi(\theta)=0$ for $|\theta|\ge\pi/3$. Let $\chi_0(\theta)=\chi(\theta)$, $\chi_\pi(\theta)=\chi(\theta-\pi)$, and $\chi_{\rm ns}=1-\chi_0-\chi_\pi$. The supports of $\chi_0$ and $\chi_\pi$ are disjoint. On the support of $\chi_{\rm ns}$, $|\sin\theta|\ge\sin(\pi/4)$. Since
+$$
+\frac{d}{d\theta}e^{-iz\cos\theta}=iz\sin\theta\,e^{-iz\cos\theta},
+$$
+one integration by parts shows that the contribution of $\chi_{\rm ns}$ to $\mathcal B(z)$ is $O(z^{-1})$.
+
+Near $\theta=0$, substitute $u=2\sin(\theta/2)$. Then $1-\cos\theta=u^2/2$, $|u|\le1$ for $|\theta|\le\pi/3$, and
+$$
+d\theta=\frac{du}{\sqrt{1-u^2/4}}.
+$$
+Near $\pi$, substitute $\theta=\pi+\eta$; then $\cos\theta=-\cos\eta$. Define
+$$
+a(u)=\frac{\chi(\theta(u))}{\sqrt{1-u^2/4}}
+$$
+on $|u|\le1$, extended by zero; this is smooth, even, and compactly supported, with $a(0)=1$. Thus
+$$
+\mathcal B(z)
+=
+e^{-iz}\int_{\mathbb R}e^{izu^2/2}a(u)\,du
++
+e^{iz}\int_{\mathbb R}e^{-izu^2/2}a(u)\,du
++
+O(z^{-1}).
+$$
+
+Let $\eta_0$ be a fixed smooth cutoff with $\eta_0(u)=1$ for $|u|\le1/4$ and $\eta_0(u)=0$ for $|u|\ge1/2$. On $|u|\le1/2$, the corresponding angle satisfies $|\theta|=2\arcsin(|u|/2)\le\pi/4$, because $\sin(\pi/8)>1/4$. Hence there $a(u)=(1-u^2/4)^{-1/2}$, and
+$$
+a(u)-1=u^2g(u),
+\qquad
+g(u)=\int_0^1(1-s)a''(su)\,ds.
+$$
+For $q=z/2$ and a function $f$ for which the integrations below are justified,
+$$
+\int_{\mathbb R}e^{i\sigma qu^2}f(u)\,du
+=
+-
+\int_{\mathbb R}e^{i\sigma qu^2}
+\frac{d}{du}\left(\frac{f(u)}{2i\sigma qu}\right)\,du.
+$$
+Split
+$$
+a(u)
+=
+\eta_0(u)
++
+\eta_0(u)u^2g(u)
++
+(1-\eta_0(u))a(u).
+$$
+For the second term, $f(u)/u=\eta_0(u)ug(u)$ is smooth and compactly supported. The third term vanishes near zero and is smooth and compactly supported. Both contributions are therefore $O(z^{-1})$. For the first term, compare with the full Fresnel integral. The function $1-\eta_0$ vanishes near zero, and
+$$
+\frac{d}{du}\left(\frac{1-\eta_0(u)}{u}\right)
+$$
+is integrable at infinity; the boundary terms vanish at zero and at infinity. Integrating on the positive and negative half-lines separately gives another $O(z^{-1})$. With $t=\sqrt{z/2}\,u$,
+$$
+\int_{\mathbb R}e^{i\sigma zu^2/2}\,du
+=
+\sqrt{\frac2z}\,\mathcal F_\sigma.
+$$
+Adding the two stationary contributions proves (4.1).
+
+Now fix constants $0<c_-<c_+$ and consider $c_-R^2\le|\xi|\le c_+R^2$. Set $\lambda=2\pi|\xi|$. In polar coordinates,
+$$
+\widehat\Phi_R(\xi)
+=
+\frac1m\int_{-b}^{b}
+\phi(h)\,(r+h/m)\,
+\mathcal B\bigl(\lambda(r+h/m)\bigr)\,dh.
+$$
+For large $R$, $r+h/m\in[1/16,3/16]$. Replacing
+$$
+\frac{r+h/m}{\sqrt{\lambda(r+h/m)}}
+=
+\sqrt{\frac{r+h/m}{\lambda}}
+$$
+by $\sqrt{r/\lambda}$ changes this quantity by $O_b(m^{-1}\lambda^{-1/2})$. The error in (4.1), multiplied by $1/m$, is $O(R^{-4})$. Since $\phi$ is real and $2\pi r=\pi/4$,
+$$
+\widehat\Phi_R(\xi)
+=
+\mathcal C_R(\xi)
+\int_{-b}^{b}\phi(h)
+\cos\left(
+\frac\pi4(|\xi|-1)+\frac{2\pi|\xi|}{m}h
+\right)\,dh
++
+O(R^{-4}),
+$$
+$$
+\mathcal C_R(\xi)
+=
+\frac2m\sqrt{\frac{r}{|\xi|}}
+\asymp R^{-3},
+\tag{4.2}
+$$
+uniformly in this range of $\xi$.
+
+**(c) Selection of a fixed subregion.** Let $\|\phi\|_1=\int|\phi(h)|\,dh$. Choose a fixed $\eta>0$ such that
+$$
+\eta<\frac1{10},
+\qquad
+224\,k\,\eta\,
+\frac{b\|\phi\|_1}{|A|}
+\le
+\frac1{4\cdot2^{k}}.
+$$
+Consider indices
+$$
+\eta R\le\ell\le\left(1+\frac1{200}\right)\eta R.
+$$
+These lie in $[1,F_{n-4}]$. Set $Q=F_{n+3}+\alpha F_{n+2}$, so $4R\le Q<8R$, and
+$$
+h_\ell=\ell Q-\{\ell\alpha\}F_{n+2}.
+$$
+Let $U=\eta R Q$. Then $4\eta R^2\le U<8\eta R^2$. For large $R$, every such $h_\ell$ satisfies
+$$
+\frac{99}{100}U\le h_\ell\le\frac{101}{100}U,
+$$
+because the interval width is $U/200$ and $F_{n+2}=O(R)$. Every vector $\xi$ with both coordinates in this set, and every sum of $k-1$ such vectors, satisfies
+$$
+4\eta R^2\le|\xi|\le 14k\eta R^2,
+$$
+where for a single vector the upper bound improves to $14\eta R^2$. Since $m\ge R^2/2$ and $\pi<4$,
+$$
+\frac{2\pi|\xi|}{m}
+\le
+16\frac{|\xi|}{R^2}
+\le
+224k\eta.
+$$
+Using $|\cos(x+y)-\cos x|\le|y|$ in (4.2), we obtain, uniformly for all these vectors, including $\xi_1$,
+$$
+\frac{\widehat\Phi_R(\xi)}{\mathcal C_R(\xi)\,A}
+=
+\cos\left(\frac\pi4(|\xi|-1)\right)
++
+\mathcal E_R(\xi),
+\qquad
+|\mathcal E_R(\xi)|\le\frac1{2\cdot2^k},
+\tag{4.3}
+$$
+for all sufficiently large $R$.
+
+**(d) Linear progressions inside the resonant set.** For large $n$, let $j\ge3$ be the largest integer such that $F_j^{12}\le R$, and set
+$$
+S=F_j,\qquad
+T=\left\lfloor\frac S8\right\rfloor,\qquad
+\tau=\left\lfloor\frac T2\right\rfloor.
+$$
+Then $S\to\infty$, $S^{12}\le R$, and $\tau\asymp S$; explicitly, $\tau\ge S/64$ for $S\ge16$. Also
+$$
+F_j\alpha^j
+=
+\frac{1-(-\alpha^2)^j}{\sqrt5}
+<
+\frac{2}{\sqrt5}<1,
+$$
+so $T\alpha^j<1/8$.
+
+Partition the positive integers $\ell$ into cycles indexed by integers $c\ge0$. Cycle $c$ consists of the $TS$ integers
+$$
+1+cTS,\ldots,(c+1)TS.
+$$
+It contains $S$ blocks, one for each residue $0\le a<S$,
+$$
+\ell_{c,a,t}=1+a+cTS+tS,
+\qquad t=0,\ldots,T-1.
+$$
+Retain every cycle contained entirely in $[\eta R,(1+1/200)\eta R]$. At most two cycles are discarded at the two ends. The number $N_c$ of retained cycles satisfies
+$$
+N_c
+\ge
+\frac{\eta R}{200S^2}-2,
+\qquad
+N_c=O\left(\frac{\eta R}{S^2}\right),
+$$
+because $S^2/16\le TS\le S^2$ for $S\ge16$.
+
+Along a block,
+$$
+(\ell_0+tF_j)\alpha
+=
+\ell_0\alpha
++
+tF_{j-1}
++
+t(-1)^{j-1}\alpha^j.
+$$
+The total variation of the last term is less than $1/8$, so the fractional part crosses an integer at most once. Consequently the block splits into at most two contiguous pieces on each of which
+$$
+\lfloor(\ell_0+tF_j)\alpha\rfloor
+$$
+increases by exactly $F_{j-1}$ when $t$ increases by one. Retain the first $\tau$ elements of a longest piece. On this retained progression,
+$$
+h_{\ell_0+(t+1)S}-h_{\ell_0+tS}
+=
+D,
+\qquad
+D=F_jF_{n+3}+F_{j-1}F_{n+2},
+\qquad
+4SR\le D\le7SR.
+$$
+Let $\mathcal X$ be the set of all $h_\ell$ belonging to retained progressions, and let
+$$
+\mathcal Q=\mathcal X\times\mathcal X\subseteq\mathcal R_n.
+$$
+Each retained cycle contributes $S\tau$ elements, so
+$$
+|\mathcal X|=N_cS\tau
+\ge
+\frac{\eta R}{25600}
+$$
+for large $R$. Thus $|\mathcal Q|\asymp_{\eta}R^2$, and $|\mathcal Q|$ is a fixed positive proportion of $|\mathcal R_n|$.
+
+**(e) Averaging over the oscillatory factors.** Define
+$$
+c(\xi)=\cos\left(\frac\pi4(|\xi|-1)\right),
+\qquad
+P(\xi_2,\ldots,\xi_k)=\prod_{j=1}^k c(\xi_j)^2.
+$$
+Expand
+$$
+c(\xi)^2
+=
+\frac12
++
+\frac14\exp\left(i\frac\pi2(|\xi|-1)\right)
++
+\frac14\exp\left(-i\frac\pi2(|\xi|-1)\right).
+$$
+The product expands into a constant term $2^{-k}$ and finitely many terms indexed by $\varepsilon=(\varepsilon_1,\ldots,\varepsilon_k)\in\{-1,0,1\}^k\setminus\{0\}$, each a constant multiple of
+$$
+\exp\left(
+2\pi i\cdot\frac14
+\sum_{j=1}^k\varepsilon_j|\xi_j|
+\right).
+$$
+We show that the average of every such nonconstant term over $(\xi_2,\ldots,\xi_k)\in\mathcal Q^{k-1}$ tends to zero.
+
+Fix a nonconstant $\varepsilon$. Choose $q\in\{2,\ldots,k\}$ with $\varepsilon_q\ne0$ if one exists, and choose $q=2$ otherwise. Fix $\xi_j\in\mathcal Q$ for all $j\in\{2,\ldots,k\}\setminus\{q\}$, and fix the second coordinate $Y$ of $\xi_q$. Let the first coordinate of $\xi_q$ run through a retained progression:
+$$
+\xi_q(t)=(X+tD,\ Y),\qquad 0\le t<\tau.
+$$
+Let $V=\sum_{j\ge2,\,j\ne q}\xi_j$. There are $k-2\ge1$ summands in $V$. Up to an additive constant independent of $t$, the phase in cycles is
+$$
+f(t)
+=
+\frac14
+\left[
+\varepsilon_q\,|\xi_q(t)|
++
+\varepsilon_1\,|V+\xi_q(t)|
+\right].
+$$
+For a vector $(x+tD,y)$, writing $r(t)=\sqrt{(x+tD)^2+y^2}$,
+$$
+r''(t)=D^2K(x+tD,y),
+\qquad
+K(x,y)=\frac{y^2}{(x^2+y^2)^{3/2}},
+$$
+$$
+|r'''(t)|\le\frac{3D^3}{r(t)^2},
+\qquad
+\partial_xK(x,y)=-\frac{3xy^2}{(x^2+y^2)^{5/2}}.
+$$
+Set
+$$
+K_0=\frac1{2\sqrt2\,U},
+\qquad
+K_0'=\frac{3}{4\sqrt2\,U^2}.
+$$
+If both coordinates of $(x,y)$ lie in $[99U/100,101U/100]$, then
+$$
+\frac9{10}K_0\le K(x,y)\le\frac{11}{10}K_0,
+\qquad
+\frac9{10}K_0'\le-\partial_xK(x,y)\le\frac{11}{10}K_0'.
+$$
+Indeed,
+$$
+\frac{(101/100)^2}{(99/100)^3}<\frac{11}{10},
+\quad
+\frac{(99/100)^2}{(101/100)^3}>\frac9{10},
+\quad
+\frac{(101/100)^3}{(99/100)^5}<\frac{11}{10},
+\quad
+\frac{(99/100)^3}{(101/100)^5}>\frac9{10}.
+$$
+The coordinates of $V+\xi_q$ lie in $(k-1)[99U/100,101U/100]$. Since
+$$
+K(cx,cy)=c^{-1}K(x,y),
+\qquad
+\partial_xK(cx,cy)=c^{-2}\partial_xK(x,y),
+$$
+the corresponding bounds for $V+\xi_q$ are divided by $k-1$ and $(k-1)^2$, respectively.
+Write
+$$
+C(X,Y)=\varepsilon_qK(X,Y)+\varepsilon_1K\bigl((X,Y)+V\bigr).
+$$
+Using $k-1\ge2$, in all cases $\varepsilon_q\ne0$ or $\varepsilon_q=0$ (when necessarily $\varepsilon_1\ne0$),
+$$
+|C(X,Y)|
+\ge
+\min\left(
+\frac9{10}-\frac{11}{20},\ 
+\frac9{10(k-1)}
+\right)K_0
+\ge
+\frac{7}{20(k-1)}K_0
+>0.
+$$
+Likewise $\partial_xC$ has a constant sign throughout the region and
+$$
+\frac{c_k}{U^2}
+\le
+|\partial_xC(X,Y)|
+\le
+\frac{C'}{U^2},
+\qquad c_k>0,
+$$
+because the coefficient of the difference in the case $\varepsilon_q\ne0$ is at least
+$$
+\frac9{10}-\frac{11}{10(k-1)^2}
+\ge
+\frac9{10}-\frac{11}{40}>0.
+$$
+These estimates remain valid at every point of the progression.
+
+Taylor expansion gives
+$$
+f(t)=f(0)+f'(0)t+Bt^2+E(t),
+\qquad
+B=\frac{D^2}{8}C(X,Y),
+$$
+where
+$$
+|E(t)|
+\le
+\frac{\tau^3}{6}\sup|f'''|
+\le
+C_{\eta}\,
+\frac{S^6}{R}
+\le
+C_{\eta}R^{-1/2}.
+$$
+Thus replacing $e(f(t))$ by $e(f(0)+f'(0)t+Bt^2)$ changes the sum over the progression by $o(\tau)$, uniformly.
+
+**(f) Quadratic exponential sums.** Let
+$$
+z_t=e(Bt^2+at),\qquad a=f'(0),\qquad
+Z=\sum_{t=0}^{\tau-1}z_t,
+$$
+and set $z_t=0$ outside $0\le t<\tau$. Then
+$$
+\tau Z=\sum_{u\in\mathbb Z}\sum_{a=0}^{\tau-1}z_{u+a},
+$$
+with fewer than $2\tau$ values of $u$ contributing. Cauchy–Schwarz and expansion give
+$$
+|Z|^2
+\le
+\frac{2}{\tau}
+\sum_{|h|<\tau}
+(\tau-|h|)
+\left|
+\sum_t z_{t+h}\overline{z_t}
+\right|.
+$$
+Here
+$$
+z_{t+h}\overline{z_t}
+=
+e(2Bht+Bh^2+ah).
+$$
+For any real $\theta$,
+$$
+\left|\sum_{t=0}^{L-1}e(\theta t)\right|
+\le
+\min\left(L,\frac1{2\|\theta\|}\right),
+$$
+since $|1-e(\theta)|=2|\sin(\pi\theta)|\ge4\|\theta\|$. The term $h=0$ is at most $\tau$. Therefore
+$$
+\frac{|Z|^2}{\tau^2}
+\le
+\frac2\tau+
+\frac2\tau
+\sum_{0<|h|<\tau}g_h(B),
+\qquad
+g_h(B)=
+\min\left(1,\frac1{\tau\|2hB\|}\right).
+\tag{4.4}
+$$
+
+It remains to average $g_h(B)$ over the retained progressions, with $Y$ and all other vectors fixed. Treat $B=B(X,Y)$ as a function of real $X$. For each retained cycle $c$, use the auxiliary starting frequency
+$$
+X_c^*=h_{\ell_c^*},
+\qquad
+\ell_c^*=1+cTS.
+$$
+For integers $\ell'>\ell$,
+$$
+4R(\ell'-\ell)
+\le
+h_{\ell'}-h_\ell
+\le
+7R(\ell'-\ell),
+$$
+because
+$$
+0\le\lfloor\ell'\alpha\rfloor-\lfloor\ell\alpha\rfloor\le\ell'-\ell.
+$$
+Every retained progression in cycle $c$ starts fewer than $TS$ indices after $\ell_c^*$, and consecutive auxiliary starts differ by $TS$. As $B$ is monotone in $X$,
+$$
+c_{k,\eta}\frac{S^4}{R}
+\le
+\left|B(X_{c+1}^*,Y)-B(X_c^*,Y)\right|
+\le
+C_{k,\eta}\frac{S^4}{R},
+$$
+and the value of $B$ for every progression in cycle $c$ differs from $B(X_c^*,Y)$ by at most $C_{k,\eta}S^4/R$. These bounds follow from $D\asymp SR$, $T\asymp S$, $U\asymp_\eta R^2$, and the bounds on $\partial_xC$. The lower and upper constants here are uniform for all fixed choices of the other parameters. Over the whole range of $X$, which has length at most $O(\eta R^2)$, the range of $B$ has length $O_{k,\eta}(S^2)$.
+
+Fix $0<|h|<\tau$ and $\delta>0$. Consider
+$$
+\theta(X)=2hB(X,Y).
+$$
+Its range has length $L_\theta=O_{k,\eta}(|h|S^2)$. Associate to each retained cycle, except the last one, the interval of $\theta$-values between its auxiliary point and that of the next cycle. These intervals have disjoint interiors and length at least
+$$
+c'_{k,\eta}\,|h|\frac{S^4}{R}.
+$$
+If some progression in the cycle satisfies $\|2hB\|<\delta$, the entire associated interval is contained in
+$$
+\{\theta:\ \|\theta\|<\delta'\},
+\qquad
+\delta'
+=
+\delta+C''_{k,\eta}|h|\frac{S^4}{R}.
+$$
+If $\delta'<1$, the total length of this set within an interval of length $L_\theta$ is at most $2\delta'(L_\theta+4)$: at most $L_\theta+4$ integers lie within distance less than $1$ of an interval of length $L_\theta$. Hence the number of such cycles is at most
+$$
+1+
+C'''_{k,\eta}\frac{R}{S^2}\delta',
+$$
+where $|h|\ge1$ was used. Dividing by $N_c\ge c\eta R/S^2$ gives a fraction at most
+$$
+C_{k,\eta}^{(4)}
+\left(\frac{S^2}{R}+\delta'\right).
+$$
+If $\delta'\ge1$, the same bound holds after increasing the constant to at least $1$. Every retained cycle contains exactly $S$ progressions, so this is also the fraction of progressions.
+
+Use
+$$
+g_h(B)=\int_0^1\mathbf 1\{g_h(B)>t\}\,dt.
+$$
+If $g_h(B)>t>0$, then $\|2hB\|<1/(\tau t)$. Integrate the preceding estimate with $\delta=1/(\tau t)$, bounding the fraction by $1$ on $0<t<\tau^{-1/2}$. Since $|h|<\tau\le S$ and $S^{12}\le R$,
+$$
+\operatorname{Avg}_{\rm progressions}g_h(B)
+\le
+\tau^{-1/2}
++
+C_{k,\eta}^{(5)}
+\left(
+\frac{S^5}{R}
++
+\frac{\log\tau}{2\tau}
+\right)
+\longrightarrow0,
+$$
+uniformly in $h$ and in the fixed other parameters. Averaging (4.4), then applying Cauchy–Schwarz to pass from the average of $|Z|^2/\tau^2$ to the average of $|Z|/\tau$, shows that each nonconstant term has average tending to zero. The chosen progressions and the fixed other coordinates partition all of $\mathcal Q^{k-1}$.
+
+Therefore
+$$
+\operatorname{Avg}_{\mathcal Q^{k-1}}P
+\longrightarrow 2^{-k}.
+$$
+Let $\mathcal G_n$ be the set of tuples in $\mathcal Q^{k-1}$ for which $P\ge2^{-2k}$. Since $0\le P\le1$, for large $R$
+$$
+\frac{|\mathcal G_n|}{|\mathcal Q|^{k-1}}
+\ge
+2^{-k-1}-2^{-2k}
+\ge
+2^{-k-2}.
+$$
+As $|\mathcal Q|/|\mathcal R_n|$ is bounded below by a positive constant depending only on $k$ and $\phi$, this proves the asserted positive proportion. For every tuple in $\mathcal G_n$ and every $j=1,\ldots,k$,
+$$
+|c(\xi_j)|
+\ge
+\prod_{j'=1}^k|c(\xi_{j'})|
+=
+\sqrt P
+\ge
+2^{-k},
+$$
+because each factor $|c|\le1$. Equation (4.3) then gives
+$$
+|\widehat\Phi_R(\xi_j)|
+\ge
+\frac{|A|}{2^{k+1}}\,\mathcal C_R(\xi_j)
+\ge
+cR^{-3},
+$$
+including for $\xi_1$. The matching upper bound also follows from (4.3).
+
+Distinct tuples in $\mathcal G_n$ determine distinct full tuples $(\xi_1,\ldots,\xi_k)$. Summing over $\mathcal G_n$,
+$$
+\sum_{\rm good}
+\prod_{j=1}^k
+\left|\widehat\Phi_R(\xi_j)D_R^{(j)}(\alpha\xi_j)\right|
+\ge
+c'\,R^{2(k-1)}\,R^{-3k}\,R^{2k}
+=
+c'\,R^{k-2}.
+$$
+This completes the proof. $\square$
+
+**Remark (angular dependence).** The radial hypothesis in part 2 cannot be omitted. Suppose $\phi(\theta,h)$ is smooth and supported where $\theta\in[\pi/2+\delta,\pi-\delta]$ for some $\delta\in(0,\pi/4)$. For every $\xi\in\mathcal R_n$, write $\xi=|\xi|(\cos\beta,\sin\beta)$ with $\beta\in(0,\pi/2)$. Then
+$$
+\frac{d}{d\theta}\left(\xi\cdot n_\theta\right)
+=
+|\xi|\sin(\beta-\theta),
+\qquad
+\theta-\beta\in[\delta,\pi-\delta],
+$$
+so
+$$
+\left|\sin(\beta-\theta)\right|\ge\sin\delta.
+$$
+The same lower bound holds for $\xi_1=-(\xi_2+\cdots+\xi_k)$, whose direction differs by $\pi$. Repeated integration by parts in $\theta$, with radius in $[1/16,3/16]$, yields
+$$
+|\widehat\Phi_j(\xi)|
+\le
+C_N\,|\xi|^{-N}
+\quad\text{for every integer }N\ge1,
+$$
+uniformly on these frequencies. Thus the lower bound of order $R^{-3}$ fails for such angular tests.
 
 ---
 
 ## 7. Verification Summary and Open Gap
 
-Every exact rational identity and constant in Theorems 1–4 is certified independently by `verify_certificate.py` (3,474 main checks + 8/8 adversarial negative controls rejected in `0.101 s`, zero floats, fail-closed exit code `2` under `-O`). What remains open to resolve PC-91253 completely is proving the $(k-1)$-point Poisson correlation of $\Theta_R$ at scale $1/M$ for all $k \ge 3$ (or an alternative direct argument for $\lim_{R \to \infty} M p_R = C_*$) that captures phase cancellation across the Fibonacci resonant dual lattice $\mathcal{R}_n$.
+Selected algebraic identities and finite instances of the estimates in Theorems 1–4 are checked by \`verify_certificate.py\` (3,821 main checks, including 347 added in Revision 2, and 18/18 adversarial negative controls rejected; zero floats, fail-closed exit code \`2\` under \`-O\`). The finite checks do not replace the analytic proof of Theorem 4. What remains open to resolve PC-91253 is proving the weighted $(k-1)$-point Poisson correlation of $\Theta_R$ at scale $1/M$ for all $k \ge 3$ (or an alternative direct argument for $\lim_{R \to \infty} M p_R = C_*$) that captures phase cancellation across the Fibonacci resonant dual lattice $\mathcal{R}_n$.
