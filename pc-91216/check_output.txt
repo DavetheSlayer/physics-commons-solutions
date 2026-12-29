@@ -4,25 +4,38 @@ Mode: 100% int / fractions.Fraction (zero floats, zero third-party packages)
 [PASS] Section 2: Exact 2nd-order perturbation E_j^(2) & c_m (90 exact rational checks)
 [PASS] Section 3: Exact N=4 finite-truncation reversal S_1^(4)'(0) < S_2^(4)'(0) (exact Z[sqrt(57)] margin coeff = 101564 > 0)
 [PASS] Section 4: Exact rational virial identity on certified states (4 checks, rel err < 10^-8)
-[PASS] Section 5a: High-frequency b=0 certified for all 25 pairs (0<=ell<=4, 1<=k<=5), min margin = 0.028010
+[PASS] Section 5a: High-frequency b=0 certified for all 25 pairs (0<=ell<=4, 1<=k<=5), min margin >= 0.028010
 [INFO] Section 5b: Certifying all 12 pairs (0<=ell<=3, 1<=k<=3) on b in [0, 4] (0 < a <= 4):
-  [PASS] (ell=0, k=1) on b in [0, 4]:  34 cells, min(S_k' - S_{k+1}') >= 0.019459
-  [PASS] (ell=0, k=2) on b in [0, 4]:  33 cells, min(S_k' - S_{k+1}') >= 0.006229
-  [PASS] (ell=0, k=3) on b in [0, 4]:  34 cells, min(S_k' - S_{k+1}') >= 0.000155
-  [PASS] (ell=1, k=1) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.004855
-  [PASS] (ell=1, k=2) on b in [0, 4]:  17 cells, min(S_k' - S_{k+1}') >= 0.013198
-  [PASS] (ell=1, k=3) on b in [0, 4]:  19 cells, min(S_k' - S_{k+1}') >= 0.001452
-  [PASS] (ell=2, k=1) on b in [0, 4]:  15 cells, min(S_k' - S_{k+1}') >= 0.005032
-  [PASS] (ell=2, k=2) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.006879
-  [PASS] (ell=2, k=3) on b in [0, 4]:  17 cells, min(S_k' - S_{k+1}') >= 0.002899
-  [PASS] (ell=3, k=1) on b in [0, 4]:  13 cells, min(S_k' - S_{k+1}') >= 0.006868
-  [PASS] (ell=3, k=2) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.004721
-  [PASS] (ell=3, k=3) on b in [0, 4]:  17 cells, min(S_k' - S_{k+1}') >= 0.002282
-[PASS] Section 5c: Fundamental pair (ell=0, k=1) extended on b in [4, 25] (full [0, 25], 0 < a <= 10): 263 cells, min margin >= 0.0000029
-  [PASS] (ell=0, k=4) on b in [0, 2]:  25 cells, min(S_k' - S_{k+1}') >= 0.000023
-  [PASS] (ell=0, k=5) on b in [0, 2]:  32 cells, min(S_k' - S_{k+1}') >= 0.017076
-  [PASS] (ell=4, k=1) on b in [0, 2]:   5 cells, min(S_k' - S_{k+1}') >= 0.001740
-  [PASS] (ell=4, k=2) on b in [0, 2]:   8 cells, min(S_k' - S_{k+1}') >= 0.021667
-  [PASS] (ell=5, k=1) on b in [0, 2]:   5 cells, min(S_k' - S_{k+1}') >= 0.000316
+  [PASS] (ell=0, k=1) on b in [0, 4]:  32 cells, min(S_k' - S_{k+1}') >= 0.025315
+  [PASS] (ell=0, k=2) on b in [0, 4]:  32 cells, min(S_k' - S_{k+1}') >= 0.014667
+  [PASS] (ell=0, k=3) on b in [0, 4]:  32 cells, min(S_k' - S_{k+1}') >= 0.003224
+  [PASS] (ell=1, k=1) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.036091
+  [PASS] (ell=1, k=2) on b in [0, 4]:  17 cells, min(S_k' - S_{k+1}') >= 0.017743
+  [PASS] (ell=1, k=3) on b in [0, 4]:  18 cells, min(S_k' - S_{k+1}') >= 0.004313
+  [PASS] (ell=2, k=1) on b in [0, 4]:  10 cells, min(S_k' - S_{k+1}') >= 0.000320
+  [PASS] (ell=2, k=2) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.018742
+  [PASS] (ell=2, k=3) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.004909
+  [PASS] (ell=3, k=1) on b in [0, 4]:   8 cells, min(S_k' - S_{k+1}') >= 0.006806
+  [PASS] (ell=3, k=2) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.019878
+  [PASS] (ell=3, k=3) on b in [0, 4]:  16 cells, min(S_k' - S_{k+1}') >= 0.005531
+[PASS] Section 5c: Fundamental pair (ell=0, k=1) extended on b in [4, 25] (full [0, 25], 0 < a <= 10): 168 cells, min margin >= 0.0012298
+  [PASS] (ell=0, k=4) on b in [0, 2]:  32 cells, min(S_k' - S_{k+1}') >= 0.026613
+  [PASS] (ell=0, k=5) on b in [0, 2]:  32 cells, min(S_k' - S_{k+1}') >= 0.017075
+  [PASS] (ell=4, k=1) on b in [0, 2]:   4 cells, min(S_k' - S_{k+1}') >= 0.024905
+  [PASS] (ell=4, k=2) on b in [0, 2]:   8 cells, min(S_k' - S_{k+1}') >= 0.028532
+  [PASS] (ell=5, k=1) on b in [0, 2]:   4 cells, min(S_k' - S_{k+1}') >= 0.031010
 [PASS] Section 6: Adversarial negative controls (4/4 passed)
-=== ALL CHECKS PASSED (total certified cells = 610, elapsed = 7524 ms) ===
+  [INFO] Former (0, 4) cell b in [0, 1/8]: corrected margin -0.0035994, not certified
+  [INFO] Former (0, 4) cell b in [1/4, 3/8]: corrected margin -0.0036208, not certified
+  [INFO] Former (0, 4) cell b in [3/8, 1/2]: corrected margin -0.0036327, not certified
+  [INFO] Former (0, 4) cell b in [9/16, 11/16]: corrected margin -0.0036519, not certified
+  [INFO] Former (0, 4) cell b in [7/8, 1]: corrected margin -0.0036865, not certified
+  [INFO] Former (0, 4) cell b in [1, 9/8]: corrected margin -0.0037010, not certified
+  [INFO] Former (0, 4) cell b in [3/2, 13/8]: corrected margin -0.0037610, not certified
+  [INFO] Former numerator gives an insufficient norm on 13 of 14 branches in these cells
+  [INFO] 18 of 18 former interval margins differ from the corrected lower bounds
+  [INFO] Former b=0 decimal is consistent, as a lower bound, with the corrected margin
+[PASS] Section 7: Revision 2 checks (4/4 positive checks, 4/4 negative controls)
+[INFO] Cell counts: b=0 25, core [0, 4] 229, fundamental [4, 25] 168, higher-index [0, 2] 80
+[INFO] Global minimum margin >= 0.0003203 at (ell=2, k=1), b in [5/2, 3]
+=== ALL CHECKS PASSED (total certified cells = 502) ===

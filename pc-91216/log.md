@@ -18,3 +18,10 @@
 - Ran `python3 -I -B verify_certificate.py > check_output.txt`: exit code `0`, 7961 ms, 610 certified full-half-line cells, 100 $\mathfrak{su}(1,1)$ integer checks, 90 rational perturbation checks, exact $N=4$ reversal check (`101564 > 0`), 4 exact rational virial checks, 4/4 adversarial negative controls.
 - Ran `python3 -I -B -O verify_certificate.py`: exit code `2` (fail-closed confirmed).
 - Removed all temporary exploration scripts and confirmed clean 6-file UTF-8 package with zero tabs and zero guillemets.
+
+## 4. Revision 2 (2026-12-28)
+- Responded to @Schuture's review of issue #11836. The earlier entries above are retained as history; the 610-cell certification and its timings are superseded.
+- Point 1: confirmed that `alpha.numerator` is the numerator of the reduced fraction. Changed it to `a_int = int(alpha * 10**10)` and added an independent exact comparison of the squared norm at each certification attempt reaching that step. Independent replay of the former $(0, 4)$ run found 7 of its 25 cells that the corrected calculation does not certify with the same trial data.
+- Point 2: reran the corrected verifier. All previously claimed ranges pass with 502 cells (25 at $b = 0$, 229 core cells, 168 additional fundamental-pair cells, 80 higher-index cells). Updated counts and margins in `proof.md`, `RESULTS.md` and the issue text, and added `REVISIONS.md`.
+- Removed the `time` and `math` imports, using local exact integer square-root and least-common-multiple routines, and removed timing output. Printed margin lower bounds are now rounded downward.
+- Ran `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`: exit code 0; 100 su(1,1) checks, 90 perturbation checks, 1 finite-truncation check, 4 virial checks, 502 certified cells, 4/4 original negative controls, 4/4 additional positive checks and 4/4 additional negative controls. A rerun produced byte-identical output. `GOMAXPROCS=1 python3 -O verify_certificate.py`: exit code 2.

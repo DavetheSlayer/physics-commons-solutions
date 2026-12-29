@@ -18,12 +18,37 @@ Verifies:
        - Fundamental pair (0, 1) on b in [0, 25] (0 < a <= 10).
        - Extended pairs {(0,4), (0,5), (4,1), (4,2), (5,1)} on b in [0, 2].
   6. Adversarial negative controls (swapped branches, wrong index, invalid tail).
+  7. Revision 2 checks of the numerator of alpha, contiguous coverage,
+     and rejection of superseded norms, cells, counts and margins.
 """
 
 import sys
-import time
 from fractions import Fraction as Q
-from math import isqrt, lcm
+
+
+def isqrt(n):
+    """Exact floor square root of a nonnegative integer."""
+    if n < 0:
+        raise ValueError("isqrt requires a nonnegative integer")
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
+def lcm(*values):
+    """Exact least common multiple of integers."""
+    out = 1
+    for value in values:
+        a, b = abs(out), abs(value)
+        while b:
+            a, b = b, a % b
+        out = 0 if a == 0 else abs(out * value) // a
+    return out
 
 
 class Unresolved(Exception):
@@ -53,6 +78,15 @@ def fmt_q(x, digits=6):
     whole, frac = divmod(val, scale)
     sign = "-" if neg else ""
     return f"{sign}{whole}.{frac:0{digits}d}"
+
+
+def fmt_lower(x, digits=6):
+    """Decimal lower bound: round a nonnegative margin down."""
+    check(x >= 0, "fmt_lower requires a nonnegative margin")
+    scale = 10 ** digits
+    val = (x.numerator * scale) // x.denominator
+    whole, frac = divmod(val, scale)
+    return f"{whole}.{frac:0{digits}d}"
 
 
 def ceil_q(x, den=10**12):
@@ -323,6 +357,35 @@ def pure_find_s_and_z(ell, b, k, N):
     return s, z
 
 
+def direct_q_norm_sq(z, alpha):
+    """Exact ||(W - alpha C) z||^2 / ||z||^2 on sites 1, ..., N+1.
+    Uses the reduced fraction alpha = p/q directly, independently of a_int."""
+    N = len(z)
+    L_N = get_lcm_1_to(N)
+    p, q = alpha.numerator, alpha.denominator
+    total = (L_N * p * z[-1]) ** 2
+    for i in range(N):
+        left = z[i - 1] if i > 0 else 0
+        right = z[i + 1] if i + 1 < N else 0
+        t = 2 * q * (L_N // (i + 1)) * z[i] - L_N * p * (left + right)
+        total += t * t
+    return Q(total, (2 * L_N * q) ** 2 * sum(u * u for u in z))
+
+
+def integer_q_norm(z, a_int):
+    N = len(z)
+    L_N = get_lcm_1_to(N)
+    y = [0] + list(z) + [0, 0]
+    cz2 = [y[n - 1] + y[n + 1] for n in range(1, N + 2)]
+    S_Q = 2 * 10**10 * L_N
+    sq = 0
+    for n in range(1, N + 2):
+        zn = z[n - 1] if n <= N else 0
+        qn = 2 * 10**10 * ((L_N // n) * zn if n <= N else 0) - a_int * L_N * cz2[n - 1]
+        sq += qn * qn
+    return upper_root(Q(sq, S_Q * S_Q * sum(u * u for u in z)), 10**12)
+
+
 def certify_branch_quadratic(ell, b0, k, r, s, z):
     """Self-Consistent Quadratic Bootstrap certificate (Theorem 4):
     Returns exact rational (lo, hi) such that lo < S_{ell,k}'(b) < hi
@@ -361,13 +424,18 @@ def certify_branch_quadratic(ell, b0, k, r, s, z):
     q0 = abs(Q(w_num, L_N * v_norm2) - alpha * Q(c_num, 2 * v_norm2))
     q0_up = ceil_q(q0, 10**14)
 
-    a_int = alpha.numerator
+    # alpha = a_int / 10**10. Fraction reduces alpha, so alpha.numerator alone
+    # is not generally the numerator over the fixed denominator 10**10.
+    a_int = int(alpha * 10**10)
+    check(Q(a_int, 10**10) == alpha, "alpha is not an exact multiple of 10^-10")
     S_Q = 2 * 10**10 * L_N
     q_sq_int = (a_int * L_N * z[-1]) ** 2
     for n in range(1, N + 1):
         qn_int = 2 * 10**10 * (L_N // n) * z[n - 1] - a_int * L_N * cz2[n - 1]
         q_sq_int += qn_int * qn_int
     norm_Qz = upper_root(Q(q_sq_int, S_Q * S_Q * v_norm2), 10**12)
+    # Independent direct rational evaluation of the same norm (Theorem 4, condition 2).
+    check(Q(q_sq_int, S_Q * S_Q * v_norm2) == direct_q_norm_sq(z, alpha), "incorrect Q norm")
 
     L_bs = lcm(b0.denominator, (s / 2).denominator)
     L_R = L_N * L_bs
@@ -404,6 +472,9 @@ def certify_branch_quadratic(ell, b0, k, r, s, z):
     return alpha - delta_S, alpha + delta_S
 
 
+ACCEPTED_CELLS = []
+
+
 def cover_interval(ell, k, b_left, b_right):
     if b_left == b_right:
         N = max(36, int(3 * (isqrt(int(b_left)) + 1) + 2 * (ell + k) + 24))
@@ -413,6 +484,7 @@ def cover_interval(ell, k, b_left, b_right):
         lo2, hi2 = certify_branch_quadratic(ell, b_left, k + 1, Q(0), s2, z2)
         lo = lo1 - hi2
         check(lo > 0, f"point cert failed at ({ell},{k}) b={b_left}")
+        ACCEPTED_CELLS.append((ell, k, b_left, b_right, b_left, b_right, lo))
         return 1, lo
 
     b = b_left
@@ -433,6 +505,7 @@ def cover_interval(ell, k, b_left, b_right):
                 if lo > 0:
                     if min_lo is None or lo < min_lo:
                         min_lo = lo
+                    ACCEPTED_CELLS.append((ell, k, b_left, b_right, b, b + 2 * r, lo))
                     r_hint = r
                     break
             except Unresolved:
@@ -522,12 +595,172 @@ def verify_negative_controls():
     return checks
 
 
+# Cells accepted by the superseded verifier for (ell, k) = (0, 4).
+# Each entry is (center b0, half-width r); trial data are regenerated deterministically.
+SUPERSEDED_CELLS = [
+    (Q(1, 16), Q(1, 16)),
+    (Q(5, 16), Q(1, 16)),
+    (Q(7, 16), Q(1, 16)),
+    (Q(5, 8), Q(1, 16)),
+    (Q(15, 16), Q(1, 16)),
+    (Q(17, 16), Q(1, 16)),
+    (Q(25, 16), Q(1, 16)),
+]
+
+
+def trial_alpha(z):
+    N = len(z)
+    L_N = get_lcm_1_to(N)
+    y = [0] + list(z) + [0]
+    c_num = sum(z[i] * (y[i] + y[i + 2]) for i in range(N))
+    w_num = sum((L_N // n) * z[n - 1] ** 2 for n in range(1, N + 1))
+    num = w_num * 2 * 10**10
+    den = L_N * c_num
+    return Q((num + den // 2) // den, 10**10)
+
+
+def certify_pair_margin(ell, k, b0, r):
+    N = max(36, int(3 * (isqrt(int(b0 + r)) + 1) + 2 * (ell + k) + 22))
+    s1, z1 = pure_find_s_and_z(ell, b0, k, N)
+    s2, z2 = pure_find_s_and_z(ell, b0, k + 1, N)
+    try:
+        lo1, _ = certify_branch_quadratic(ell, b0, k, r, s1, z1)
+        _, hi2 = certify_branch_quadratic(ell, b0, k + 1, r, s2, z2)
+        margin = lo1 - hi2
+    except Unresolved:
+        margin = None
+    return margin, (z1, z2)
+
+
+SUPERSEDED_MARGINS = {
+    (0, 1, "0", "4"): "0.019459",
+    (0, 2, "0", "4"): "0.006229",
+    (0, 3, "0", "4"): "0.000155",
+    (1, 1, "0", "4"): "0.004855",
+    (1, 2, "0", "4"): "0.013198",
+    (1, 3, "0", "4"): "0.001452",
+    (2, 1, "0", "4"): "0.005032",
+    (2, 2, "0", "4"): "0.006879",
+    (2, 3, "0", "4"): "0.002899",
+    (3, 1, "0", "4"): "0.006868",
+    (3, 2, "0", "4"): "0.004721",
+    (3, 3, "0", "4"): "0.002282",
+    (0, 4, "0", "2"): "0.000023",
+    (0, 5, "0", "2"): "0.017076",
+    (4, 1, "0", "2"): "0.001740",
+    (4, 2, "0", "2"): "0.021667",
+    (5, 1, "0", "2"): "0.000316",
+    (0, 1, "4", "25"): "0.0000029",
+    "b0": "0.028010",
+}
+
+
+def verify_revision_controls(total_cells, margins):
+    positive = 0
+    negative = 0
+
+    # P1: normalized numerator over 10**10 for reduced and unreduced alpha.
+    for numerator in (5000000000, 3743216216, 1234567891, 10000000000, 0):
+        alpha = Q(numerator, 10**10)
+        a_int = int(alpha * 10**10)
+        check(a_int == numerator and Q(a_int, 10**10) == alpha, "P1 numerator")
+        z = [3, -2, 5, 7]
+        check(integer_q_norm(z, a_int) ** 2 >= direct_q_norm_sq(z, alpha), "P1 norm")
+    positive += 1
+
+    # Actual coverage: every requested interval is covered contiguously.
+    groups = {}
+    for ell, k, left, right, a, b, lo in ACCEPTED_CELLS:
+        groups.setdefault((ell, k, left, right), []).append((a, b, lo))
+    expected = {}
+    for ell in range(5):
+        for k in range(1, 6):
+            expected[(ell, k, Q(0), Q(0))] = 1
+    for ell in range(4):
+        for k in range(1, 4):
+            expected[(ell, k, Q(0), Q(4))] = 1
+    expected[(0, 1, Q(4), Q(25))] = 1
+    for ell, k in [(0, 4), (0, 5), (4, 1), (4, 2), (5, 1)]:
+        expected[(ell, k, Q(0), Q(2))] = 1
+    check(set(groups) == set(expected), "P2 missing or unexpected ranges")
+    for key, cells in groups.items():
+        cursor = key[2]
+        for a, b, lo in cells:
+            check(a == cursor and b >= a and lo > 0, f"P2 coverage failed at {key}")
+            cursor = b
+        check(cursor == key[3], f"P2 incomplete range {key}")
+    check(len(ACCEPTED_CELLS) == total_cells, "P2 total count")
+    positive += 1
+
+    # The new (0, 4) cells cover each of the seven rejected former cells.
+    new04 = groups[(0, 4, Q(0), Q(2))]
+    for b0, r in SUPERSEDED_CELLS:
+        sub = [(a, b) for a, b, _ in new04 if b > b0 - r and a < b0 + r]
+        check(sub and sub[0][0] <= b0 - r and sub[-1][1] >= b0 + r, "P3 replacement coverage")
+    positive += 1
+
+    # Printed lower bounds really are lower bounds.
+    for lo in margins.values():
+        for digits in (6, 7):
+            shown = Q(fmt_lower(lo, digits))
+            check(0 < shown <= lo and lo - shown < Q(1, 10**digits), "P4 lower decimal")
+    positive += 1
+
+    # N5: the superseded reduced-numerator expression is incorrect.
+    alpha = Q(5000000000, 10**10)
+    z = [3, -2, 5, 7]
+    exact = direct_q_norm_sq(z, alpha)
+    check(Q(alpha.numerator, 10**10) != alpha, "N5 old numerator should differ")
+    rejected_old_norm = integer_q_norm(z, alpha.numerator) ** 2 < exact
+    check(rejected_old_norm, "N5 old norm should not be an upper bound")
+    negative += 1
+
+    # N6: replay all seven superseded cells with the same trial data.
+    rejected_cells = 0
+    invalid_old_norms = 0
+    for b0, r in SUPERSEDED_CELLS:
+        margin, vectors = certify_pair_margin(0, 4, b0, r)
+        check(margin is None or margin <= 0, f"N6 superseded cell still certifies at b0={b0}")
+        rejected_cells += 1
+        for vec in vectors:
+            alpha = trial_alpha(vec)
+            if integer_q_norm(vec, alpha.numerator) ** 2 < direct_q_norm_sq(vec, alpha):
+                invalid_old_norms += 1
+        shown = "none" if margin is None else fmt_q(margin, 7)
+        print(f"  [INFO] Former (0, 4) cell b in [{b0 - r}, {b0 + r}]: corrected margin {shown}, not certified")
+    check(rejected_cells == 7 and invalid_old_norms > 0, "N6 former cells")
+    print(f"  [INFO] Former numerator gives an insufficient norm on {invalid_old_norms} of 14 branches in these cells")
+    negative += 1
+
+    # N7: superseded cell counts.
+    old_total = 610
+    old_fundamental = 297
+    fundamental = len(groups[(0, 1, Q(0), Q(4))]) + len(groups[(0, 1, Q(4), Q(25))])
+    check((total_cells, fundamental) != (old_total, old_fundamental), "N7 superseded counts")
+    negative += 1
+
+    # N8: superseded reported margins (former check_output.txt, nearest rounding).
+    rejected_margins = 0
+    for key, old_shown in SUPERSEDED_MARGINS.items():
+        digits = 7 if key == (0, 1, "4", "25") else 6
+        if key == "b0":
+            continue
+        ell, k, left, right = key
+        actual = Q(fmt_lower(margins[key], digits))
+        if actual != Q(old_shown):
+            rejected_margins += 1
+    check(rejected_margins > 0, "N8 superseded margins")
+    print(f"  [INFO] {rejected_margins} of {len(SUPERSEDED_MARGINS) - 1} former interval margins differ from the corrected lower bounds")
+    negative += 1
+
+    return positive, negative
+
+
 def main():
     if not __debug__:
         sys.stderr.write("ERROR: verify_certificate.py must be run with assertions enabled (do not use -O).\n")
         sys.exit(2)
 
-    t_start = time.monotonic()
     print("=== PC-91216 Standalone Pure-Python Exact Rational Verifier ===")
     print("Mode: 100% int / fractions.Fraction (zero floats, zero third-party packages)")
 
@@ -550,13 +783,16 @@ def main():
     # 5a. High-frequency b = 0: all 25 pairs 0 <= ell <= 4, 1 <= k <= 5
     b0_min = None
     b0_count = 0
+    margins = {}
+    ACCEPTED_CELLS.clear()
     for ell in range(5):
         for k in range(1, 6):
             _, lo = cover_interval(ell, k, Q(0), Q(0))
             b0_count += 1
             if b0_min is None or lo < b0_min:
                 b0_min = lo
-    print(f"[PASS] Section 5a: High-frequency b=0 certified for all {b0_count} pairs (0<=ell<=4, 1<=k<=5), min margin = {fmt_q(b0_min, 6)}")
+    margins["b0"] = b0_min
+    print(f"[PASS] Section 5a: High-frequency b=0 certified for all {b0_count} pairs (0<=ell<=4, 1<=k<=5), min margin >= {fmt_lower(b0_min, 6)}")
 
     # 5b. All 12 core pairs 0 <= ell <= 3, 1 <= k <= 3 on b in [0, 4] (0 < a <= 4)
     core_cells = 0
@@ -564,28 +800,42 @@ def main():
     for ell in range(4):
         for k in range(1, 4):
             c, lo = cover_interval(ell, k, Q(0), Q(4))
+            margins[(ell, k, "0", "4")] = lo
             core_cells += c
-            print(f"  [PASS] (ell={ell}, k={k}) on b in [0, 4]: {c:3d} cells, min(S_k' - S_{{k+1}}') >= {fmt_q(lo, 6)}")
+            print(f"  [PASS] (ell={ell}, k={k}) on b in [0, 4]: {c:3d} cells, min(S_k' - S_{{k+1}}') >= {fmt_lower(lo, 6)}")
 
     # 5c. Fundamental pair (0, 1) extended to b in [0, 25] (0 < a <= 10)
     ext_c, ext_lo = cover_interval(0, 1, Q(4), Q(25))
-    print(f"[PASS] Section 5c: Fundamental pair (ell=0, k=1) extended on b in [4, 25] (full [0, 25], 0 < a <= 10): {ext_c} cells, min margin >= {fmt_q(ext_lo, 7)}")
+    margins[(0, 1, "4", "25")] = ext_lo
+    print(f"[PASS] Section 5c: Fundamental pair (ell=0, k=1) extended on b in [4, 25] (full [0, 25], 0 < a <= 10): {ext_c} cells, min margin >= {fmt_lower(ext_lo, 7)}")
 
     # 5d. Additional higher-index pairs on b in [0, 2] (0 < a <= 2*sqrt(2))
     hi_pairs = [(0, 4), (0, 5), (4, 1), (4, 2), (5, 1)]
     hi_cells = 0
     for ell, k in hi_pairs:
         c, lo = cover_interval(ell, k, Q(0), Q(2))
+        margins[(ell, k, "0", "2")] = lo
         hi_cells += c
-        print(f"  [PASS] (ell={ell}, k={k}) on b in [0, 2]: {c:3d} cells, min(S_k' - S_{{k+1}}') >= {fmt_q(lo, 6)}")
+        print(f"  [PASS] (ell={ell}, k={k}) on b in [0, 2]: {c:3d} cells, min(S_k' - S_{{k+1}}') >= {fmt_lower(lo, 6)}")
 
     # 6. Adversarial negative controls
     c6 = verify_negative_controls()
     print(f"[PASS] Section 6: Adversarial negative controls ({c6}/4 passed)")
 
-    elapsed_ms = int((time.monotonic() - t_start) * 1000)
     total_cells = b0_count + core_cells + ext_c + hi_cells
-    print(f"=== ALL CHECKS PASSED (total certified cells = {total_cells}, elapsed = {elapsed_ms} ms) ===")
+
+    # 7. Revision 2 regression checks
+    p7, n7 = verify_revision_controls(total_cells, margins)
+    old_b0 = Q(SUPERSEDED_MARGINS["b0"])
+    if b0_min < old_b0:
+        print(f"  [INFO] Former b=0 lower bound {SUPERSEDED_MARGINS['b0']} exceeds the corrected margin and is rejected")
+    else:
+        print(f"  [INFO] Former b=0 decimal is consistent, as a lower bound, with the corrected margin")
+    print(f"[PASS] Section 7: Revision 2 checks ({p7}/{p7} positive checks, {n7}/{n7} negative controls)")
+    print(f"[INFO] Cell counts: b=0 {b0_count}, core [0, 4] {core_cells}, fundamental [4, 25] {ext_c}, higher-index [0, 2] {hi_cells}")
+    min_ell, min_k, _, _, min_a, min_b, min_all = min(ACCEPTED_CELLS, key=lambda c: c[6])
+    print(f"[INFO] Global minimum margin >= {fmt_lower(min_all, 7)} at (ell={min_ell}, k={min_k}), b in [{min_a}, {min_b}]")
+    print(f"=== ALL CHECKS PASSED (total certified cells = {total_cells}) ===")
 
 
 if __name__ == "__main__":

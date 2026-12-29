@@ -21,7 +21,7 @@ $$
 \frac{d}{da}\big(s_{\ell,k+1}(a) - s_{\ell,k}(a)\big) < 0 \iff S_{\ell,k}'(b) > S_{\ell,k+1}'(b).
 $$
 
-**Honest status.** The universal conjecture for all $(\ell, k, b)$ remains open. We establish five unconditional theorems: (1) an exact $\mathfrak{su}(1,1)$ linear Hamiltonian reformulation with zero Casimir, a positive-definite shifted operator, an exact slope-energy identity, and exact virial identities; (2) global strict concavity $S_{\ell,1}''(b) < 0$ of the ground branch for all $\ell \ge 0$ and all $b > 0$; (3) exact closed-form and integral representations of the high-frequency slopes $S_{\ell,k}'(0)$ in terms of Bessel functions; (4) a self-consistent quadratic bootstrap interval certification theorem, executed in 100% pure-Python exact rational arithmetic (zero floats, zero external libraries) across 610 full-half-line cells covering $b \in [0, 4]$ ($0 < a \le 4$) for all 12 pairs $0 \le \ell \le 3, 1 \le k \le 3$, $b \in [0, 25]$ ($0 < a \le 10$) for $(\ell, k) = (0, 1)$, $b = 0$ for all 25 pairs $0 \le \ell \le 4, 1 \le k \le 5$, and $b \in [0, 2]$ for five higher-index pairs; and (5) an exact conditional reduction theorem.
+**Honest status.** The universal conjecture for all $(\ell, k, b)$ remains open. We present five results, building on the half-line reduction cited above, with the computational part certified over the finite ranges listed below: (1) an exact $\mathfrak{su}(1,1)$ linear Hamiltonian reformulation with zero Casimir, a positive-definite shifted operator, an exact slope-energy identity, and exact virial identities; (2) global strict concavity $S_{\ell,1}''(b) < 0$ of the ground branch for all $\ell \ge 0$ and all $b > 0$; (3) exact closed-form and integral representations of the high-frequency slopes $S_{\ell,k}'(0)$ in terms of Bessel functions; (4) a self-consistent quadratic bootstrap interval certification theorem, executed in 100% pure-Python exact rational arithmetic (zero floats, zero external libraries) across 502 full-half-line cells covering $b \in [0, 4]$ ($0 < a \le 4$) for all 12 pairs $0 \le \ell \le 3, 1 \le k \le 3$, $b \in [0, 25]$ ($0 < a \le 10$) for $(\ell, k) = (0, 1)$, $b = 0$ for all 25 pairs $0 \le \ell \le 4, 1 \le k \le 5$, and $b \in [0, 2]$ for five higher-index pairs; and (5) an exact conditional reduction theorem.
 
 ---
 
@@ -245,14 +245,21 @@ Set $I = [b_0 - r, b_0 + r]$ and define $J = \{b \in I : |S_{\ell,k}'(u) - \alph
 
 Applying this at $b = b_0$ (where the hypothesis on $u$ is vacuous) shows $b_0 \in J$. By continuity of $S_{\ell,k}'$ on $I$, $J$ is open in $I$. For any $b \in \overline{J}$, continuity gives $|S_{\ell,k}'(u) - \alpha| \le \delta_S$ on the segment between $b_0$ and $b$, so the bound above yields $|S_{\ell,k}'(b) - \alpha| < \delta_S$, hence $b \in J$. Thus $J$ is nonempty, open, and closed in the connected interval $I$, so $J = I$. $\square$
 
+**Implementation of condition 2 (Revision 2).** The verifier chooses $\alpha = A/10^{10}$ with $A \in \mathbb{Z}$. Since Python stores fractions in reduced form, $A$ is recovered as `a_int = int(alpha * 10**10)`, not as `alpha.numerator`. With $L_N = \operatorname{lcm}(1, \dots, N)$, the integers computed by the verifier are exactly
+$$
+2 \cdot 10^{10} L_N (Q z)_n, \qquad n = 1, \dots, N+1,
+$$
+including the final component at $n = N+1$, which is $-10^{10} L_N A z_N$. Dividing the sum of their squares by $(2 \cdot 10^{10} L_N)^2 \|z\|_2^2$ therefore gives $\|Q \hat z\|_2^2$, and an upward-rounded square root gives the required upper bound $\nu_Q$. The verifier also compares this squared norm, at every certification attempt that reaches this step, with a separate computation using the reduced representation of $\alpha$. The previous submission incorrectly used `alpha.numerator`; its cell certificates are superseded.
+
 ### Certified Coverage (Pure-Python Exact Rational Verifier)
 
-Executing `python3 -I -B verify_certificate.py` (100% pure Python `int` and `fractions.Fraction`, zero floats, zero third-party packages, exact Schur tail check on $\ell^2(\mathbb{N})$) certifies $S_{\ell,k}'(b) > S_{\ell,k+1}'(b)$ across **610 cells** in ~8.0 s:
+Executing `GOMAXPROCS=1 python3 verify_certificate.py` (100% pure Python `int` and `fractions.Fraction`, zero floats, zero third-party packages, exact Schur tail check on $\ell^2(\mathbb{N})$) certifies $S_{\ell,k}'(b) > S_{\ell,k+1}'(b)$ across **502 cells** (only these finite ranges are certified):
 - **High-frequency $b = 0$**: all **25 pairs** $0 \le \ell \le 4, 1 \le k \le 5$ (minimum margin $\ge 0.028010$).
 - **Core 12 pairs** $0 \le \ell \le 3, 1 \le k \le 3$: entire interval **$b \in [0, 4]$** ($0 < a \le 4$, a $4\times$ expansion in $b$ over [ZC, §18]).
-- **Fundamental pair $(\ell, k) = (0, 1)$**: entire interval **$b \in [0, 25]$** ($0 < a \le 10$, a $25\times$ expansion in $b$ over [ZC, §18], 297 total cells).
+- **Fundamental pair $(\ell, k) = (0, 1)$**: entire interval **$b \in [0, 25]$** ($0 < a \le 10$, a $25\times$ expansion in $b$ over [ZC, §18], 200 total cells: 32 on $[0, 4]$ and 168 on $[4, 25]$).
 - **Higher-index pairs** $(0,4), (0,5), (4,1), (4,2), (5,1)$: entire interval **$b \in [0, 2]$** ($0 < a \le 2\sqrt{2}$).
-- **Finite-truncation negative control**: exact algebraic verification in $\mathbb{Z}[\sqrt{57}]$ that on the 4-site principal section at $\ell = 0, b = 0$, $S_{0,1}^{(4)\prime}(0) < S_{0,2}^{(4)\prime}(0)$ (exact margin coefficient $101564 > 0$), confirming that the full infinite tail is essential.
+- **Finite-truncation negative control**: exact algebraic verification in $\mathbb{Z}[\sqrt{57}]$ that on the 4-site principal section at $\ell = 0, b = 0$, $S_{0,1}^{(4)\prime}(0) < S_{0,2}^{(4)\prime}(0)$ (exact margin coefficient $101564 > 0$), showing that a finite truncation can reverse the ordering.
+- **Breakdown**: the 502 cells consist of 25 point cells at $b = 0$, 229 cells for the core pairs on $[0, 4]$, 168 cells for $(0, 1)$ on $[4, 25]$, and 80 cells for the five higher-index pairs on $[0, 2]$. Printed margins are rounded downward. The per-range cell counts and margins, compared with the superseded submission, are listed in [REVISIONS.md](REVISIONS.md).
 
 ---
 
