@@ -6,10 +6,12 @@ Standalone Pure-Python-3-Stdlib Exact Verification Certificate for PC-90858
 - Uses ONLY Python 3 standard library (fractions.Fraction, sys).
 - Exact rational (Fraction) and Gaussian-rational Q(i) arithmetic throughout.
 - Refuses python3 -O with exit code 2; never relies on assert statements.
-- Includes 5 exact verification suites (Theorems 1-5) + 13 negative controls (NC1-NC13).
+- Includes 5 exact verification suites (Theorems 1-5) + 14 negative controls (NC1-NC14).
 - Revision 2 (answering review on physics-commons#7961): covariance identity of Theorem 3(3)
   without the factor N, slice-flux selection rule of Theorem 4(1), and a certified rational
   enclosure of the Watson closed form with prefactor sqrt(6)/(32 pi^3) in Theorem 5(2).
+- Revision 3 (answering the round-2 review on physics-commons#7961): plaquette count 4L^2 for
+  the two reflection cuts in the proof of Theorem 2(2) (check 2.5 and NC14).
 - Output is deterministic (no wall-clock timing is printed).
 """
 
@@ -446,6 +448,44 @@ def gauge_fix_cuts_U(L, U, cut1_sign):
     return out
 
 
+def plaquette_counts(L, U):
+    """
+    Revision 3: classify the 3V = 3L^3 plaquettes relative to the z-cut pair used in Theorem 2(1)
+    (between z = L/2-1, L/2 and between z = L-1, 0) and count zero-curvature plaquettes.
+    Returns (K, k_plus, k_minus, k_cut, n_plus, n_minus, n_cut): K = total flat plaquettes,
+    k_* = flat plaquettes inside Lambda_+, inside Lambda_-, crossing a cut; n_* = totals per class.
+    A plaquette (x, mu, nu) is flat iff U_mu(x) U_nu(x+mu) conj(U_mu(x+nu)) conj(U_nu(x)) == 1 exactly.
+    """
+    shift = ((1, 0, 0), (0, 1, 0), (0, 0, 1))
+    half = L // 2
+    K = k_plus = k_minus = k_cut = 0
+    n_plus = n_minus = n_cut = 0
+
+    def add(p, q):
+        return ((p[0] + q[0]) % L, (p[1] + q[1]) % L, (p[2] + q[2]) % L)
+
+    for x in range(L):
+        for y in range(L):
+            for z in range(L):
+                s = (x, y, z)
+                for mu, nu in ((0, 1), (0, 2), (1, 2)):
+                    a = add(s, shift[mu])
+                    b = add(s, shift[nu])
+                    w = U[s + (mu,)] * U[a + (nu,)] * U[b + (mu,)].conj() * U[s + (nu,)].conj()
+                    flat = 1 if w == ONE else 0
+                    K += flat
+                    if nu == 2 and z in (half - 1, L - 1):
+                        n_cut += 1
+                        k_cut += flat
+                    elif z < half:
+                        n_plus += 1
+                        k_plus += flat
+                    else:
+                        n_minus += 1
+                        k_minus += flat
+    return K, k_plus, k_minus, k_cut, n_plus, n_minus, n_cut
+
+
 def run_suite_2():
     n_checks = 0
 
@@ -584,6 +624,39 @@ def run_suite_2():
     check(d_zero == QC(d_zero_formula, 0), "Free periodic L=4 determinant formula mismatch")
     check(d_zero.re < det_ap_exact, "Periodic det not strictly smaller than antiperiodic det")
     n_checks += 2
+
+    # 2.5 (Revision 3) Plaquette count in the proof of Theorem 2(2): the two reflection cuts together
+    # contain 4L^2 plaquettes, so K(theta_+-) = 2 k_+- + 4L^2 and k_cut <= 4L^2 - 1 when a cut plaquette
+    # is curved; then K(theta_+) + K(theta_-) > 2 K(theta) strictly.
+    PYTH = QC(Fraction(3, 5), Fraction(4, 5))
+    for L in (4, 6):
+        cut1 = 1 if (L % 4 == 0) else -1
+        flatU = {(x, y, z, mu): ONE for x in range(L) for y in range(L) for z in range(L) for mu in range(3)}
+        K0, kp0, km0, kc0, n_p, n_m, n_c = plaquette_counts(L, flatU)
+        # class sizes: 4L^2 cut plaquettes, 3L^3/2 - 2L^2 inside each half, 3L^3 in total
+        check(n_c == 4 * L * L, f"L={L} cut plaquette count != 4L^2")
+        check(n_p == n_m == 3 * L ** 3 // 2 - 2 * L * L, f"L={L} half plaquette count wrong")
+        check(K0 == n_p + n_m + n_c == 3 * L ** 3 and kc0 == n_c, f"L={L} flat config counts wrong")
+        n_checks += 3
+        # Reviewer's example: change one x-link at z = L/2 - 1 (next to cut 1).
+        U1 = dict(flatU)
+        U1[(0, 0, L // 2 - 1, 0)] = PYTH
+        configs = [U1, deterministic_U(L, PYTH_PHASES, seed=300 + L)]
+        for ci, U in enumerate(configs):
+            K, kp, km, kc, _, _, _ = plaquette_counts(L, U)
+            Ug = gauge_fix_cuts_U(L, U, cut1)
+            check(plaquette_counts(L, Ug)[:4] == (K, kp, km, kc), f"L={L} gauge fix changed flat counts")
+            Kp = plaquette_counts(L, reflect_U_z(L, Ug, True, cut1))
+            Km = plaquette_counts(L, reflect_U_z(L, Ug, False, cut1))
+            check(Kp[3] == n_c and Km[3] == n_c, f"L={L} reflected cut plaquettes not all flat")
+            check(Kp[0] == 2 * kp + 4 * L * L and Km[0] == 2 * km + 4 * L * L,
+                  f"L={L} K(theta_+-) != 2 k_+- + 4L^2")
+            check(kc <= 4 * L * L - 1, f"L={L} k_cut > 4L^2 - 1 with a curved cut plaquette")
+            check(Kp[0] + Km[0] > 2 * K, f"L={L} strict inequality K_+ + K_- > 2K failed")
+            if ci == 0:
+                check(kc == 4 * L * L - 1 and kp == n_p - 3 and km == n_m,
+                      f"L={L} single-link example counts wrong")
+            n_checks += 5
 
     return n_checks
 
@@ -1199,6 +1272,20 @@ def run_negative_controls():
     lo3, hi3 = watson_closed_form(96)
     check(hi3 < Fraction(1516385, 10 ** 6), "NC13 failed to trigger")
     caught.append("NC13: Superseded prefactor sqrt(6)/(96 pi^3) gives 0.505462..., not I_SC = 1.516386")
+
+    # NC14 (Revision 3): the superseded count 2L^2 in the proof of Theorem 2(2).
+    # Single changed x-link at z = L/2 - 1 on L = 4: k_cut = 4L^2 - 1 > 2L^2 - 1, the old formula
+    # K(theta_+) = 2 k_+ + 2L^2 is wrong, and the old strict inequality fails.
+    L = 4
+    U1 = {(x, y, z, mu): ONE for x in range(L) for y in range(L) for z in range(L) for mu in range(3)}
+    U1[(0, 0, L // 2 - 1, 0)] = QC(Fraction(3, 5), Fraction(4, 5))
+    K, kp, km, kc, _, _, _ = plaquette_counts(L, U1)
+    Kp = plaquette_counts(L, reflect_U_z(L, gauge_fix_cuts_U(L, U1, 1), True, 1))[0]
+    old_bound_fails = kc > 2 * L * L - 1
+    old_formula_fails = Kp != 2 * kp + 2 * L * L
+    old_strict_fails = not ((2 * kp + 2 * L * L) + (2 * km + 2 * L * L) > 2 * K)
+    check(old_bound_fails and old_formula_fails and old_strict_fails, "NC14 failed to trigger")
+    caught.append("NC14: Superseded cut count 2L^2 (k_cut <= 2L^2-1) fails: one changed link gives k_cut = 4L^2-1 = 63 on L=4")
 
     return caught
 

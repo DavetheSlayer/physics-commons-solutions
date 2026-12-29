@@ -36,3 +36,10 @@
 - Theorem 5(2): corrected the prefactor to $\sqrt{6}/(32\pi^3)$. Verifier: certified rational enclosures (Machin $\pi$, atanh logarithms, Stirling with signed remainder, Taylor exponential, outward rounding) of both Gamma-product closed forms, negative control NC13.
 - Removed wall-clock timing and float conversions from the verifier output; regenerated `check_output.txt` (byte-identical on rerun; `python3 -O` exits 2): 101 exact positive checks + 13/13 negative controls.
 
+## 2026-12-28 Revision 3 (second maintainer review, physics-commons #7961)
+
+- Independently checked the single point raised by @Schuture; it is correct.
+- Theorem 2(2), proof: corrected the cut-plaquette count from $2L^2$ to $4L^2$ (two cuts, $2L^2$ each): $K(\theta^*_\pm) = 2k_\pm + 4L^2$, $k_{\mathrm{cut}} \le 4L^2 - 1$, strict inequality restored; spelled out the plaquette classes. Statement of Theorem 2 unchanged.
+- Verifier: new helper `plaquette_counts`, Suite 2.5 (26 exact checks on $L = 4, 6$, including the reviewer's single-link example with $k_{\mathrm{cut}} = 4L^2 - 1$) and negative control NC14 for the superseded count.
+- Removed "100% rigorous" from `proof.md`, `RESULTS.md` and the issue body.
+- Regenerated `check_output.txt` (byte-identical on rerun; `python3 -O` exits 2): 127 exact positive checks + 14/14 negative controls.

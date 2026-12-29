@@ -2,7 +2,7 @@
 
 ## Overview
 
-This package establishes five self-contained, 100% rigorous theorems advancing Physics Commons problem **PC-90858** (issue `#7195`: *Do massless electrons in two space dimensions acquire mass from their own gauge field?*), working directly with the exact staggered Dirac operator $D_\theta$, noncompact Gaussian gauge measure on $(\ker d_1)^\perp$, and uniform holonomy average $h \in [0, 2\pi)^3$.
+This package establishes five self-contained theorems (proofs corrected in Revisions 2 and 3 after review) advancing Physics Commons problem **PC-90858** (issue `#7195`: *Do massless electrons in two space dimensions acquire mass from their own gauge field?*), working directly with the exact staggered Dirac operator $D_\theta$, noncompact Gaussian gauge measure on $(\ker d_1)^\perp$, and uniform holonomy average $h \in [0, 2\pi)^3$.
 
 ## Summary of Proved Theorems (see `proof.md`)
 
@@ -26,7 +26,7 @@ This package establishes five self-contained, 100% rigorous theorems advancing P
 ## Verification Certificate
 
 `verify_certificate.py` (pure Python 3 stdlib, exact `fractions.Fraction` and $\mathbb{Q}(i)$ arithmetic, refuses `-O` with exit code `2`):
-- **101 exact positive checks + 13/13 negative controls (`NC1`–`NC13`) passed** (`ALL_CHECKS_PASSED`; deterministic output, no timing).
+- **127 exact positive checks + 14/14 negative controls (`NC1`–`NC14`) passed** (`ALL_CHECKS_PASSED`; deterministic output, no timing).
 - Verbatim output saved in `check_output.txt`.
 
 ## Open Caveats Preserved
@@ -39,4 +39,9 @@ This package establishes five self-contained, 100% rigorous theorems advancing P
 - Theorem 3(3): the covariance identity is $\partial_\beta\Sigma_{N,L} = -\operatorname{Cov}(V^{-1}\operatorname{Tr}(m+D_\theta)^{-1}, S_G)$ for every $N \ge 0$; the factor $N$ on the left was an error (correct only at $N = 1$).
 - Theorem 4(1): the exact Gaussian value holds only for chains with zero winding flux $\Phi(n)$; for $\Phi(n) \neq 0$ (including the straight $L = 4$ winding loop) the expectation is $0$. The bound $e^{-c_L/\beta}$ and part (2) are unchanged; a remark notes that flux-zero characters decay at rate $1/6$ for every even $L \ge 4$.
 - Theorem 5(2): $I_{\mathrm{SC}} = \frac{\sqrt{6}}{32\pi^3}\Gamma(\tfrac{1}{24})\Gamma(\tfrac{5}{24})\Gamma(\tfrac{7}{24})\Gamma(\tfrac{11}{24}) \approx 1.516386$ (prefactor corrected from $\sqrt{6}/(96\pi^3)$, which gives $W_{\mathrm{SC}} = I_{\mathrm{SC}}/3 \approx 0.505462$); both values are now certified by rational interval arithmetic in the verifier.
+- See `REVISIONS.md` for details.
+
+## Revision 3 (answering the second maintainer review on physics-commons #7961)
+
+- Theorem 2(2), proof: the two reflection cuts together are crossed by $4L^2$ plaquettes, not $2L^2$. The counting step now reads $K(\theta^*_\pm) = 2k_\pm + 4L^2$ and $k_{\mathrm{cut}} \le 4L^2 - 1$, which gives the strict inequality $K(\theta^*_+) + K(\theta^*_-) > 2K(\theta^*)$. The statement of Theorem 2 is unchanged. The verifier checks the plaquette classes and the counting identity exactly on $L = 4, 6$ (Suite 2.5), and NC14 records that the superseded count fails.
 - See `REVISIONS.md` for details.

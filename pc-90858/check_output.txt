@@ -1,7 +1,7 @@
 === PC-90858 3D Noncompact Staggered QED_3 Verification Certificate ===
 Model: Exact PC-90858 lattice staggered Dirac operator D_theta & noncompact Gaussian + holonomy measure
 [PASS] Suite 1 (Theorem 1: Spectral invariants, plaquette-moment identity & envelopes): 21 exact checks
-[PASS] Suite 2 (Theorem 2: Link-reflection positivity & Lieb 3D flux-phase maximum):    25 exact checks
+[PASS] Suite 2 (Theorem 2: Link-reflection positivity & Lieb 3D flux-phase maximum):    51 exact checks
 [PASS] Suite 3 (Theorem 3: Hodge decomposition, dim=2(V-1) & Virial Schwinger-Dyson):   22 exact checks
 [PASS] Suite 4 (Theorem 4: Strong-coupling exp(-5/(32*beta)) decay & monomer-dimer):    23 exact checks
 [PASS] Suite 5 (Theorem 5: Free-field holonomy tiling & Watson-integral bounds):        10 exact checks
@@ -18,6 +18,7 @@ Model: Exact PC-90858 lattice staggered Dirac operator D_theta & noncompact Gaus
 [CAUGHT] NC11: Superseded identity N*dSigma/dbeta = -Cov(O,S_G) fails at N=0 and N=2
 [CAUGHT] NC12: Superseded Gaussian value for the flux-carrying L=4 winding loop contradicts exact average 0
 [CAUGHT] NC13: Superseded prefactor sqrt(6)/(96 pi^3) gives 0.505462..., not I_SC = 1.516386
-[PASS] Negative controls: 13/13 caught
-Summary: 101 exact positive checks + 13 negative controls passed
+[CAUGHT] NC14: Superseded cut count 2L^2 (k_cut <= 2L^2-1) fails: one changed link gives k_cut = 4L^2-1 = 63 on L=4
+[PASS] Negative controls: 14/14 caught
+Summary: 127 exact positive checks + 14 negative controls passed
 ALL_CHECKS_PASSED
