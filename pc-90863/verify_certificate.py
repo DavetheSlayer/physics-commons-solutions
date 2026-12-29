@@ -6,10 +6,13 @@ Pure-rational verification certificate for Physics Commons PC-90863
 Zero external dependencies. Zero floats. Zero math module imports.
 Every identity, bound, covering certificate, and negative control is checked
 in exact arbitrary-precision rational arithmetic (fractions.Fraction).
+Revision 2 (2026-12-28): corrected sharpness claims (P6, P9), realization-wise
+boundedness at fixed sigma (P16), h <-> Delta_NL^2 power dictionary (P17),
+and negative controls N13-N17 rejecting the superseded Revision 1 statements.
+No timing output, so the output is deterministic.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -22,6 +25,30 @@ def gamma_sc(n: Fraction) -> Fraction:
 
 def gamma_smith(n: Fraction) -> Fraction:
     return Fraction(3) * (3 + n) / (6 + n)
+
+
+def gamma_hklm(n: Fraction, beta: Fraction) -> Fraction:
+    """Smith et al. (2003) eq. (43): Delta_NL^2 ~ (Delta_L^2)^beta gives gamma = 3 beta (n+3) / (3 + beta (n+3))."""
+    return Fraction(3) * beta * (n + 3) / (3 + beta * (n + 3))
+
+
+def lens_over_ball(w: Fraction) -> Fraction:
+    """|B_1 cap (B_1 + w)| / |B_1| for 0 <= w <= 2, from (pi/12)(4+w)(2-w)^2 divided by 4 pi / 3."""
+    return (4 + w) * (2 - w) ** 2 / 16
+
+
+def lens_over_ball_caps(w: Fraction) -> Fraction:
+    """Same quantity computed independently as two spherical caps of height h = 1 - w/2:
+    2 * pi h^2 (3 - h) / 3, divided by 4 pi / 3."""
+    h = 1 - w / 2
+    return 2 * h * h * (3 - h) / 4
+
+
+def ball_pair_cdf(s: Fraction) -> Fraction:
+    """P(|X - Y| < s) for X, Y independent uniform in the unit ball, 0 <= s <= 2:
+    (1/|B|^2) int_0^s 4 pi w^2 |B cap (B+w)| dw = 3 int_0^s w^2 lens_over_ball(w) dw."""
+    # lens_over_ball(w) = (16 - 12 w + w^3) / 16
+    return 3 * poly_int([Fraction(0), Fraction(0), Fraction(1), Fraction(-12, 16), Fraction(0), Fraction(1, 16)], Fraction(0), s)
 
 
 def gamma_lin(n: Fraction) -> Fraction:
@@ -80,14 +107,13 @@ def min_dist_sq_cube(i: int, j: int, k: int, step: Fraction) -> Fraction:
 
 
 def main() -> None:
-    t0 = time.perf_counter_ns()
     pos_passed = 0
     neg_passed = 0
 
     print("=== PC-90863 Pure-Rational Verification Certificate ===")
 
     # ------------------------------------------------------------------
-    # POSITIVE CHECKS (P1 - P15)
+    # POSITIVE CHECKS (P1 - P17)
     # ------------------------------------------------------------------
 
     # P1: Exact Vlasov-Poisson PDE scaling symmetry term-by-term
@@ -170,7 +196,7 @@ def main() -> None:
     assert c_4_9 == Fraction(22901, 24576) and Fraction(1, 8) <= c_4_9 < Fraction(1)
     assert c_3_5_16 == Fraction(100483, 108000) and Fraction(1, 8) <= c_3_5_16 < Fraction(1)
     pos_passed += 1
-    print("[PASS P4] Universal lower bound 1/8 and exact rational slab counterexamples (< 1) verified")
+    print("[PASS P4] Universal lower bound 1/8 and exact rational slab densities with functional C[rho](r) < 1 verified")
 
     # P5: Exact rational covering certificate for doubling inequality (1/8) C(r) <= C(2r) <= M C(r)
     for step, expected_M in [(Fraction(1, 2), 461), (Fraction(5, 9), 365)]:
@@ -190,24 +216,40 @@ def main() -> None:
     pos_passed += 1
     print("[PASS P5] Exact rational doubling-inequality covering certificates (M=461 on (1/2)Z^3, M=365 on (5/9)Z^3) verified")
 
-    # P6: Exact Young-Holder L^q interpolation and single-ball sharpness
+    # P6: Young-Holder L^q interpolation (3.5): exponents, and what the single ball actually gives
+    # Lens polynomial: two independent formulas agree, and (4+w)(2-w)^2 = 16 - 12 w + w^3.
+    for w in [Fraction(k, 8) for k in range(0, 17)]:
+        assert lens_over_ball(w) == lens_over_ball_caps(w)
+        assert lens_over_ball(w) == (16 - 12 * w + w ** 3) / 16
+    assert lens_over_ball(Fraction(0)) == 1 and lens_over_ball(Fraction(2)) == 0
+    # Pair-distance law in a ball of radius R: P(|X-Y| < s R) = s^3 - (9/16) s^4 + (1/32) s^6
+    for s_ in [Fraction(k, 4) for k in range(0, 9)]:
+        assert ball_pair_cdf(s_) == s_ ** 3 - Fraction(9, 16) * s_ ** 4 + Fraction(1, 32) * s_ ** 6
+    assert ball_pair_cdf(Fraction(2)) == 1
+    p_ball = ball_pair_cdf(Fraction(1))
+    assert p_ball == Fraction(15, 32)
     for q in [Fraction(1), Fraction(5, 4), Fraction(4, 3), Fraction(3, 2), Fraction(5, 3), Fraction(2)]:
         # Conjugate exponent 1/q' = 1 - 1/q; Young exponent 1/s = 1 + 1/q' - 1/q = 2 - 2/q
         inv_s = 2 - Fraction(2) / q
         assert Fraction(0) <= inv_s <= Fraction(1)
         vol_exp = 1 - inv_s  # (2 - q)/q
         assert vol_exp == (2 - q) / q
-        # Single-ball test: rho = V * 1_{B_r} where V = L^3/|B_r|
-        # ||rho||_{L^q(mu)}^2 = V^(2*(q-1)/q); multiplying by V^((2-q)/q) gives V^(q/q) = V = C[rho](r)
+        # Single ball of radius r: rho = V 1_{B_r}, V = L^3/|B_r|; ||rho||_{L^q(mu)}^2 = V^(2(q-1)/q),
+        # so the right side of (3.5) is V^(vol_exp + 2(q-1)/q) = V^1, while C[rho](r) = V * P(|X-Y| < r) = (15/32) V.
         assert Fraction(2) * (q - 1) / q + vol_exp == Fraction(1)
+        # Ball of radius r/2: ||rho||^2 = (8V)^(2(q-1)/q), C = V (all pairs closer than r);
+        # ratio C / RHS = 8^(-2(q-1)/q): equal to 1 exactly at q = 1, and the V-exponents cancel.
+        assert vol_exp + Fraction(2) * (q - 1) / q == 1
         if q == Fraction(1):
-            assert vol_exp == Fraction(1)
+            assert vol_exp == Fraction(1) and Fraction(2) * (q - 1) / q == 0  # equality at q = 1
         elif q == Fraction(5, 3):
             assert 3 * vol_exp == Fraction(3, 5)
         elif q == Fraction(2):
-            assert vol_exp == Fraction(0)
+            assert vol_exp == Fraction(0)  # C <= ||rho||_2^2, equality for rho = 1 (C = 1 = ||1||_2^2)
+    # The single radius-r ball reaches 15/32 of the bound for every q, so the optimal constant lies in [15/32, 1].
+    assert Fraction(15, 32) < 1 and 1 / Fraction(15, 32) == Fraction(32, 15)
     pos_passed += 1
-    print("[PASS P6] Exact Young-Holder L^q interpolation and single-ball sharpness verified for q in [1, 2]")
+    print("[PASS P6] Young-Holder L^q bound: exponents, ball pair probability 15/32, equality only at q=1 (ball r/2) and q=2 (uniform)")
 
     # P7: Exact Layzer-Irvine identities and dual Lyapunov functionals
     # d(K+W)/dt + H(2K+W) = 0 <=> d(a(K+W))/da = -K <= 0 and d(a^2(K+W))/da = a W <= 0
@@ -234,35 +276,57 @@ def main() -> None:
         # Binding fraction (K0 + W0)/|W0| = (virial/2) - 1 = -(3+n)/(7+n) < 0
         assert virial / 2 - 1 == -(3 + n) / (7 + n)
         assert -(3 + n) / (7 + n) < 0
+        # Same statement in the form of Davis, Miller & White (1997) eq. (5): K = 4 |W| / (7+n)
+        assert virial / 2 == Fraction(4) / (7 + n)
+    # DMW97: n = -1 gives K/|W| = 2/3, the linear-theory value
+    assert Fraction(4) / (7 + Fraction(-1)) == Fraction(2, 3) == Fraction(2, 9) / Fraction(1, 3)
     # Linear theory check: K_lin = (2/9) a S, W_lin = -(1/3) a S => 2K/|W| = 4/3, beta_lin = 1
     assert Fraction(2) * Fraction(2, 9) / Fraction(1, 3) == Fraction(4, 3)
     assert Fraction(2) * (1 + Fraction(1)) / (2 + Fraction(1)) == Fraction(4, 3)
     # Classical virial at n=1 (beta_E = 0): 2K0/|W0| = 1
     assert Fraction(8) / (7 + Fraction(1)) == Fraction(1)
     pos_passed += 1
-    print("[PASS P8] Exact self-similar virial ratio 8/(7+n), gravitational binding, and linear/virial limits verified")
+    print("[PASS P8] Self-similar virial ratio K = 4|W|/(7+n) (conditional on power-law energies; DMW97 eq. 5) and linear/virial limits verified")
 
-    # P9: Exact kinetic-density L^(5/3) interpolation constant 3125/108 and warm-matter ceiling 3/5
-    # For R^5 = 2B/(3A), (A R^3 + B R^(-2))^5 / (A^2 B^3) = (5^5)/(2^2 * 3^3) = 3125/108.
-    # Test with rational A, B such that 2B/(3A) = r0^5 is a fifth power.
-    C_kin_5 = Fraction(5 ** 5, (2 ** 2) * (3 ** 3))
-    assert C_kin_5 == Fraction(3125, 108)
+    # P9: Optimal kinetic-density L^(5/3) constant 125/27 (bathtub) and the non-optimal 3125/108
+    # Extremal f = F 1_{|p|<P}: rho = A P^3 with A = 4 pi F / 3, B = int |p|^2 f = 4 pi F P^5 / 5 = (3/5) A P^5.
+    C_opt = Fraction(125, 27)
+    for A, P_ in [(Fraction(2), Fraction(1)), (Fraction(3, 5), Fraction(2)), (Fraction(7, 11), Fraction(3, 2))]:
+        rho = A * P_ ** 3
+        B = Fraction(3, 5) * A * P_ ** 5
+        assert rho ** 5 == C_opt * A ** 2 * B ** 3  # equality at the extremal
+    # Bathtub inequality on radial step profiles 0 <= f <= F = 1 (units: rho' = 3 rho / (4 pi), B' = 5 B / (4 pi)):
+    # rho^5 <= (125/27) A^2 B^3  <=>  rho'^5 <= B'^3, equality iff f = 1_{|p|<P}.
+    profiles = [
+        [(Fraction(0), Fraction(1), Fraction(1))],
+        [(Fraction(0), Fraction(1), Fraction(1, 2))],
+        [(Fraction(0), Fraction(1, 2), Fraction(1)), (Fraction(1, 2), Fraction(1), Fraction(1, 3))],
+        [(Fraction(1, 2), Fraction(1), Fraction(1))],
+        [(Fraction(0), Fraction(1), Fraction(1, 5)), (Fraction(2), Fraction(3), Fraction(1))],
+        [(Fraction(0), Fraction(1, 3), Fraction(3, 4)), (Fraction(1, 3), Fraction(2, 3), Fraction(1)), (Fraction(2, 3), Fraction(5, 2), Fraction(1, 7))],
+    ]
+    for prof in profiles:
+        rho_p = sum((v_ * (b_ ** 3 - a_ ** 3) for a_, b_, v_ in prof), Fraction(0))
+        B_p = sum((v_ * (b_ ** 5 - a_ ** 5) for a_, b_, v_ in prof), Fraction(0))
+        assert all(Fraction(0) <= v_ <= 1 for _, _, v_ in prof)
+        assert rho_p ** 5 <= B_p ** 3
+        if prof == profiles[0]:
+            assert rho_p ** 5 == B_p ** 3
+        else:
+            assert rho_p ** 5 < B_p ** 3
+    # Unit conversion used above: (4 pi/3)^5 / ((4 pi/3)^2 (4 pi/5)^3) = 125/27 (the pi^5 cancels)
+    assert (Fraction(1, 3) ** 5) / ((Fraction(1, 3) ** 2) * (Fraction(1, 5) ** 3)) == C_opt
+    # Revision 1 cutoff argument: R^5 = 2B/(3A) gives (A R^3 + B R^-2)^5 = (3125/108) A^2 B^3: valid, 25/4 times optimal
+    C_old = Fraction(5 ** 5, (2 ** 2) * (3 ** 3))
+    assert C_old == Fraction(3125, 108) and C_old / C_opt == Fraction(25, 4)
     for r0, A in [(Fraction(1), Fraction(2)), (Fraction(2), Fraction(3, 5)), (Fraction(3, 2), Fraction(7, 11))]:
         B = Fraction(3, 2) * A * (r0 ** 5)
-        lhs = (A * (r0 ** 3) + B / (r0 ** 2)) ** 5
-        rhs = C_kin_5 * (A ** 2) * (B ** 3)
-        assert lhs == rhs
-        # Check global L^(5/3) constant: (3125/108) * (16/9) * 8 = 100000/243 (times pi^2)
-    assert C_kin_5 * Fraction(16, 9) * 8 == Fraction(100000, 243)
-    # Warm-matter ceiling vs stable clustering threshold at n = -5/2
-    assert gamma_sc(Fraction(-5, 2)) == Fraction(3, 5)
-    for n in test_ns:
-        if n > Fraction(-5, 2):
-            assert gamma_sc(n) > Fraction(3, 5)
-        elif n < Fraction(-5, 2):
-            assert gamma_sc(n) < Fraction(3, 5)
+        assert (A * (r0 ** 3) + B / (r0 ** 2)) ** 5 == C_old * (A ** 2) * (B ** 3)
+    # Global constant: (125/27) * (16/9) * 8 = 16000/243 (times pi^2 a^6 F^2 K^3); Revision 1 had 100000/243
+    assert C_opt * Fraction(16, 9) * 8 == Fraction(16000, 243)
+    assert C_old * Fraction(16, 9) * 8 == Fraction(100000, 243)
     pos_passed += 1
-    print("[PASS P9] Kinetic-density L^(5/3) constant 3125/108 and warm-matter ceiling threshold n=-5/2 verified")
+    print("[PASS P9] Optimal kinetic L^(5/3) constant 125/27 (bathtub extremal); 3125/108 valid but 25/4 times larger")
 
     # P10: Exact pair-conservation bijection and strict monotonicity
     for n in test_ns:
@@ -293,7 +357,7 @@ def main() -> None:
         assert h_from_gamma(n, g_dp) == Fraction(1)
         assert h_from_gamma(n, g_sm) == Fraction(2, 3)
     pos_passed += 1
-    print("[PASS P11] Cosmological-law dictionary (h=1 Davis-Peebles, h=2/3 Smith et al., h=0 Ginat et al.) verified")
+    print("[PASS P11] Dictionary: h=1 stable clustering, h=2/3 Delta_NL^2 ~ Delta_L^2 (Smith et al. preferred), h=0 Ginat et al.")
 
     # P12: Exact Cesaro logarithmic integration and two-sided exponent sandwich
     # On piecewise-constant logarithmic intervals of equal log-width with h alternating between h_minus and h_plus:
@@ -357,8 +421,36 @@ def main() -> None:
     pos_passed += 1
     print("[PASS P15] Exact Milestone 2 memory criterion and Conditional Reduction equivalences verified")
 
+    # P16: At fixed regularization each realization has bounded density, so C[rho](r) <= ||rho||_inf for all r
+    # (exponent 0 for every n > -3). Illustrated on the bounded slab densities (||rho||_inf = 2):
+    for m in (2, 3):
+        for k in range(2, 13):
+            r_ = Fraction(1, 2 ** k)
+            c_ = C_slab_m(r_, m)
+            assert Fraction(1, 8) <= c_ <= 2
+            # C^5 r^3 <= 32 r^3 -> 0, so no bound of the form C >= c r^(-3/5) can hold as r -> 0
+            assert c_ ** 5 * r_ ** 3 <= 32 * r_ ** 3
+    # (3.5) at q = 5/3 only gives the upper-bound exponent 3 (2-q)/q = 3/5, which is not attained at fixed sigma
+    q53 = Fraction(5, 3)
+    assert 3 * (2 - q53) / q53 == Fraction(3, 5)
+    pos_passed += 1
+    print("[PASS P16] Fixed-sigma realizations: C[rho](r) <= ||rho||_inf (exponent 0); (4.5) is only an O(r^(-3/5)) upper bound")
+
+    # P17: Delta_NL^2 ~ (Delta_L^2)^beta (Smith et al. eq. 43) matches the pair-conservation slope exactly when beta = 3h/2
+    for n in test_ns:
+        for beta in [Fraction(1, 2), Fraction(1), Fraction(5, 4), Fraction(3, 2), Fraction(2), Fraction(3)]:
+            assert gamma_hklm(n, beta) == gamma_pair(n, Fraction(2) * beta / 3)
+        assert gamma_hklm(n, Fraction(3, 2)) == gamma_sc(n)        # h = 1: stable clustering, power 3/2
+        assert gamma_hklm(n, Fraction(1)) == gamma_smith(n)        # h = 2/3: Delta_NL^2 ~ Delta_L^2
+        # corrected (2.4): ln M / ln a -> -3 + gamma (5+n)/(3+n) (one factor), zero iff gamma = gamma_sc(n)
+        assert -3 + gamma_sc(n) * (5 + n) / (3 + n) == 0
+    # Values quoted in #7208 for the Smith et al. relation: 1.5, 1.2, 0.75 at n = 0, -1, -2
+    assert [gamma_smith(Fraction(k)) for k in (0, -1, -2)] == [Fraction(3, 2), Fraction(6, 5), Fraction(3, 4)]
+    pos_passed += 1
+    print("[PASS P17] Power dictionary beta = 3h/2 (h=1 <-> power 3/2, h=2/3 <-> power 1) and corrected (2.4) exponent verified")
+
     # ------------------------------------------------------------------
-    # NEGATIVE CONTROLS (N1 - N12)
+    # NEGATIVE CONTROLS (N1 - N17)
     # ------------------------------------------------------------------
 
     # N1: Wrong spatial scaling exponent breaks Gaussian initial-data invariance
@@ -378,10 +470,11 @@ def main() -> None:
     neg_passed += 1
     print("[PASS N2] Negative control: wrong momentum scaling falsified")
 
-    # N3: Claimed universal lower bound C_n(r) >= 1 is falsified by slab witness
+    # N3: The deterministic functional bound C[rho](r) >= 1 is false (slab density); this says nothing
+    # about C_n(r) >= 1 for the Gaussian ensemble, which is left open.
     assert not (C_slab_m(Fraction(3, 8), 2) >= Fraction(1))
     neg_passed += 1
-    print("[PASS N3] Negative control: false lower bound C_n(r) >= 1 falsified by 211/216 < 1")
+    print("[PASS N3] Negative control: functional bound C[rho](r) >= 1 falsified by the slab density (211/216 < 1)")
 
     # N4: Oversized lattice step s = 3/5 fails the B_{1/2} covering condition
     bad_step = Fraction(3, 5)
@@ -403,13 +496,14 @@ def main() -> None:
     neg_passed += 1
     print("[PASS N6] Negative control: classical virial 2K+W=0 falsified for n=0 (8/7 != 1)")
 
-    # N7: Smaller kinetic interpolation constant (< 3125/108) falsified at optimal cutoff
-    bad_const = Fraction(3124, 108)
-    A_t, r0_t = Fraction(2), Fraction(1)
-    B_t = Fraction(3, 2) * A_t * (r0_t ** 5)
-    assert (A_t * (r0_t ** 3) + B_t / (r0_t ** 2)) ** 5 > bad_const * (A_t ** 2) * (B_t ** 3)
+    # N7: A kinetic constant below the optimal 125/27 is violated by the extremal f = F 1_{|p|<P}
+    bad_const = Fraction(124, 27)
+    A_t, P_t = Fraction(2), Fraction(1)
+    rho_t = A_t * P_t ** 3
+    B_t = Fraction(3, 5) * A_t * P_t ** 5
+    assert rho_t ** 5 > bad_const * (A_t ** 2) * (B_t ** 3)
     neg_passed += 1
-    print("[PASS N7] Negative control: sub-sharp kinetic constant 3124/108 falsified")
+    print("[PASS N7] Negative control: kinetic constant 124/27 below the optimum 125/27 violated by the extremal")
 
     # N8: Perturbed infall ratios h = 2/3 and h = 99/100 fail to produce gamma_sc(n)
     for n in test_ns:
@@ -418,11 +512,14 @@ def main() -> None:
     neg_passed += 1
     print("[PASS N8] Negative control: perturbed infall ratios h=2/3 and h=99/100 falsified")
 
-    # N9: Reversed limit order (warm-matter ceiling 3/5) fails to reach gamma_sc(n) for n in (-5/2, 0]
-    for n in [Fraction(-9, 4), Fraction(-2), Fraction(-3, 2), Fraction(-1), Fraction(0)]:
-        assert not (gamma_sc(n) <= Fraction(3, 5))
+    # N9: Revision 1 said the fixed-sigma ceiling forbids gamma_sc only for n in (-5/2, 0] (threshold n = -5/2).
+    # At fixed sigma the realization exponent is 0 < gamma_sc(n) for every n > -3, including n < -5/2,
+    # so n = -5/2 separates nothing.
+    below = [n for n in test_ns if n < Fraction(-5, 2)]
+    assert below and all(gamma_sc(n) > 0 for n in below)
+    assert not all(gamma_sc(n) <= 0 for n in below)
     neg_passed += 1
-    print("[PASS N9] Negative control: warm-matter ceiling 3/5 falsified for n in (-5/2, 0]")
+    print("[PASS N9] Negative control: n=-5/2 as a fixed-sigma threshold rejected (exponent 0 < gamma_sc(n) for all n > -3)")
 
     # N10: Prompt cusp alpha = 3/2 fails to produce positive clustering exponent
     assert 2 * Fraction(3, 2) - 3 == Fraction(0)
@@ -444,11 +541,41 @@ def main() -> None:
     neg_passed += 1
     print("[PASS N12] Negative control: h_n = 2/(3+n) satisfies Milestone 3 (gamma=3/2) while falsifying Milestone 2")
 
-    elapsed_ns = time.perf_counter_ns() - t0
-    ms_whole = elapsed_ns // 1_000_000
-    ms_frac = (elapsed_ns % 1_000_000) // 10_000
-    print(f"Summary: {pos_passed}/15 positive checks passed, {neg_passed}/12 negative controls passed ({ms_whole}.{ms_frac:02d} ms)")
-    assert pos_passed == 15 and neg_passed == 12
+    # N13: Revision 1 called 3125/108 the sharp kinetic constant; the extremal only reaches 125/27 < 3125/108
+    assert Fraction(125, 27) < Fraction(3125, 108)
+    assert not (rho_t ** 5 == Fraction(3125, 108) * (A_t ** 2) * (B_t ** 3))
+    neg_passed += 1
+    print("[PASS N13] Negative control: sharpness of 3125/108 rejected (optimal constant is 125/27)")
+
+    # N14: Revision 1 said a single ball of radius r attains (3.5); it gives 15/32 of the bound
+    assert ball_pair_cdf(Fraction(1)) != 1
+    assert ball_pair_cdf(Fraction(1)) * 1 < 1  # C / RHS = 15/32 for every q
+    neg_passed += 1
+    print("[PASS N14] Negative control: attainment of (3.5) by the radius-r ball rejected (ratio 15/32)")
+
+    # N15: Revision 1 said C is proportional to r^(-3/5) at fixed sigma; a bounded density gives C^5 r^3 <= 32 r^3 -> 0
+    c_lo = Fraction(1, 8)  # any fixed c > 0
+    r_small = Fraction(1, 2 ** 12)
+    c_ = C_slab_m(r_small, 2)
+    assert c_ ** 5 * r_small ** 3 < c_lo ** 5  # so C >= c r^(-3/5) fails
+    neg_passed += 1
+    print("[PASS N15] Negative control: C proportional to r^(-3/5) at fixed sigma rejected (bounded density)")
+
+    # N16: Revision 1 attached the power 3/2 to h = 2/3; power 3/2 is h = 1, and h = 2/3 is power 1
+    for n in test_ns:
+        assert gamma_pair(n, Fraction(2, 3)) != gamma_hklm(n, Fraction(3, 2))
+    neg_passed += 1
+    print("[PASS N16] Negative control: h=2/3 labelled as Delta_NL^2 ~ (Delta_L^2)^(3/2) rejected")
+
+    # N17: Revision 1 proof of (2.4) used the factor (5+n)/(3+n) twice; that would give a nonzero exponent at gamma_sc
+    for n in test_ns:
+        k_ = (5 + n) / (3 + n)
+        assert -3 + gamma_sc(n) * k_ * k_ != 0
+    neg_passed += 1
+    print("[PASS N17] Negative control: doubled prefactor (5+n)/(3+n) in the proof of (2.4) rejected")
+
+    print(f"Summary: {pos_passed}/17 positive checks passed, {neg_passed}/17 negative controls passed")
+    assert pos_passed == 17 and neg_passed == 17
     print("ALL_CHECKS_PASSED")
 
 
