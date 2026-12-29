@@ -605,6 +605,87 @@ def check_theorem5_discrete_gaussian_duality():
 # Negative controls (must ALL genuinely fail when perturbed!)
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Revision 3 (2026-12-28) positive checks
+# ---------------------------------------------------------------------------
+
+def laurent_mul(a, b):
+    res = {}
+    for i, ca in a.items():
+        for j, cb in b.items():
+            res[i + j] = res.get(i + j, 0) + ca * cb
+    return {k: v for k, v in res.items() if v != 0}
+
+def sin_quarter(k):
+    # exact sin(k * pi / 2) for integer k
+    return [0, 1, 0, -1][k % 4]
+
+def check_revision3_theorem1_tail():
+    checks = []
+    # T1.5 (a) Fejer identity in z = e^{2ix}: 2 - z^n - z^{-n} = (2 - z - z^{-1}) * sum_{|k|<n} (n-|k|) z^k,
+    # i.e. (1 - cos 2nx)/sin^2 x = 2 F_n(2x) with constant term 2n, so int_0^pi (1 - cos 2nx)/sin^2 x dx = 2 n pi.
+    for n in range(1, 9):
+        lhs = {0: 2, n: -1, -n: -1}
+        fej = {k: n - abs(k) for k in range(-(n - 1), n)}
+        rhs = laurent_mul({0: 2, 1: -1, -1: -1}, fej)
+        assert lhs == rhs
+        assert fej[0] == n
+        # (b) folding symmetry tau -> beta - tau is z -> 1/z; the kernel 2 - z^n - z^{-n} is invariant
+        assert {-k: v for k, v in lhs.items()} == lhs
+        # (c) witness C_beta(tau) = A (pi/beta)^2 / sin^2(pi tau/beta): Sigma_beta(omega_n) = (pi/beta) * A * 2 n pi.
+        # Coefficients of pi^2 (Sigma) and of pi (omega_n = 2 pi n / beta); Sigma / (pi A omega_n) = 1 exactly.
+        for beta in [Fraction(1), Fraction(7, 2), Fraction(100)]:
+            A = Fraction(3, 5)
+            sigma_pi2 = A * 2 * fej[0] / beta
+            omega_pi1 = Fraction(2 * n) / beta
+            assert sigma_pi2 == A * omega_pi1
+    # (d) Ratio bookkeeping: Sigma ~ pi A omega, K ~ alpha omega / (2 pi); with A = a alpha / pi^2 the ratio is 2a.
+    # Under (T1)-(T3): mu_- = mu_+ = 1 - 2a; mu_+ = 0 iff a = 1/2. Under (T1),(T2),(T3') (Fatou): 2a <= 1.
+    for alpha in [Fraction(1, 2), Fraction(1), Fraction(3, 2)]:
+        for a in [Fraction(0), Fraction(1, 8), Fraction(1, 2)]:
+            # Sigma coefficient of omega: pi * A = a * alpha / pi ; K coefficient of omega: alpha / (2 pi)
+            ratio = (a * alpha) / (alpha / 2)  # the 1/pi factors cancel
+            assert ratio == 2 * a
+            mu = 1 - ratio
+            assert (mu == 0) == (a == Fraction(1, 2))
+            assert 0 <= mu <= 1
+    checks.append("T1.5 Conditional tail criterion: Fejer identity int_0^pi (1-cos 2nx)/sin^2 x dx = 2n pi (n=1..8), folding symmetry, exact witness Sigma_beta = pi A omega_n, and mu = 1 - 2 pi^2 A/alpha")
+    return checks
+
+def check_revision3_theorem2_closure():
+    checks = []
+    # T2.5 Harmonic witness <|phi_n|^2> = 1/(K(alpha) + E_J), K(alpha) = alpha w + c w^2 (2 pi absorbed), mu = alpha w <|phi_n|^2>.
+    # Phase-space monotonicity gives mu(alpha_2) <= (alpha_2/alpha_1) mu(alpha_1): upward-closedness of S.
+    # The charge-space comparison bound gives alpha(1 - mu/mu0) nondecreasing: downward-closedness of I.
+    for w in [Fraction(1, 10), Fraction(1, 1000)]:
+        for c in [Fraction(1, 2), Fraction(2)]:
+            for EJ in [Fraction(0), Fraction(1, 3), Fraction(4)]:
+                for a1, a2 in [(Fraction(1, 2), Fraction(1)), (Fraction(3, 4), Fraction(3, 2)), (Fraction(1), Fraction(5))]:
+                    K1, K2 = a1 * w + c * w * w, a2 * w + c * w * w
+                    p1, p2 = 1 / (K1 + EJ), 1 / (K2 + EJ)
+                    assert p2 <= p1
+                    mu1, mu2 = a1 * w * p1, a2 * w * p2
+                    assert mu2 <= (a2 / a1) * mu1
+                    S1, S2 = K1 - K1 * K1 * p1, K2 - K2 * K2 * p2
+                    assert S1 == K1 * EJ / (K1 + EJ) and S1 <= S2
+                    assert S1 / K1 <= (K2 / K1) * (S2 / K2)
+    checks.append("T2.5 Phase-boundary closure: phase-space step mu(a2) <= (a2/a1) mu(a1) (S upward-closed) and charge-space comparison bound (I downward-closed) on an exact harmonic witness")
+    return checks
+
+def check_revision3_theorem3_limits():
+    checks = []
+    # T3.5 Both orders give Sigma -> 0: with 0 <= Sigma <= K and K -> 0, Sigma -> 0, while Sigma/K may tend to 1.
+    # Harmonic witness Sigma = K E_J/(K + E_J): 1 - Sigma/K = K/(K + E_J) <= K/E_J.
+    for EJ in [Fraction(1, 2), Fraction(1), Fraction(3)]:
+        for k in range(1, 7):
+            K = Fraction(1, 10 ** k)
+            S = K * EJ / (K + EJ)
+            assert 0 <= S <= K
+            assert 1 - S / K == K / (K + EJ) <= K / EJ
+    checks.append("T3.5 Order of limits: 0 <= Sigma <= K with K -> 0 forces Sigma -> 0 in both orders while Sigma/K -> 1 (exact harmonic witness)")
+    return checks
+
+
 def run_negative_controls():
     passed_controls = []
 
@@ -718,14 +799,49 @@ def run_negative_controls():
     assert converted == 1 and unconverted == Fraction(1, 16) and unconverted != converted
     passed_controls.append("NC15 Unconverted charging energy (E_C[8] = E_C) gives coefficient 1/16 and is rejected")
 
+    # NC16: unconditional interchange of beta -> infinity and the tau integral is rejected: the escaping mass
+    # B_beta = (h/beta) 1[beta/4, beta/2] tends to 0 pointwise but contributes 2 int (1 - cos w_n tau) B_beta = h/2
+    # (n divisible by 4), so (T3) cannot be dropped.
+    h = Fraction(1, 3)
+    for n in [4, 8, 12, 40]:
+        for beta in [Fraction(n), Fraction(10 * n)]:
+            # 2 (h/beta) [ beta/4 - (beta/(2 pi n)) (sin(pi n) - sin(pi n/2)) ]
+            cos_part_coeff = sin_quarter(2 * n) - sin_quarter(n)
+            assert cos_part_coeff == 0
+            contrib = 2 * (h / beta) * (beta / 4)
+            assert contrib == h / 2 and contrib != 0
+    passed_controls.append("NC16 Unconditional interchange lim_beta int = int lim_beta rejected (escaping mass adds h/2)")
+
+    # NC17: withdrawn order-of-limits claim. It needs Sigma bounded away from 0 as omega -> 0, but Sigma <= K -> 0.
+    c = Fraction(1, 1000)
+    found = False
+    for k in range(1, 8):
+        K = Fraction(1, 10 ** k)
+        S = K * 1 / (K + 1)
+        if S < c:
+            found = True
+    assert found
+    passed_controls.append("NC17 Withdrawn non-commutativity claim rejected: Sigma <= K -> 0 in both orders (Sigma_beta(0) = 0 is consistent)")
+
+    # NC18: the comparison bound alone does not give upward-closedness of S:
+    # mu_+(a1) = 0, mu_+(a2) = 1 - a1/a2 satisfies 1 - mu(a1) <= (a2/a1)(1 - mu(a2)) with mu(a2) != 0.
+    a1, a2 = Fraction(1), Fraction(2)
+    m1, m2 = Fraction(0), 1 - a1 / a2
+    assert (1 - m1) <= (a2 / a1) * (1 - m2) and 0 <= m2 <= 1
+    assert m2 != 0
+    passed_controls.append("NC18 Old inference 'comparison bound => S upward-closed' rejected (mu_+(a2) = 1/2 allowed)")
+
     return passed_controls
 
 
 def main():
     pos = []
     pos.extend(check_theorem1_rayleigh_ritz_and_ward())
+    pos.extend(check_revision3_theorem1_tail())
     pos.extend(check_theorem2_bessel_ginibre_and_scaling())
+    pos.extend(check_revision3_theorem2_closure())
     pos.extend(check_theorem3_finite_cutoff_and_limits())
+    pos.extend(check_revision3_theorem3_limits())
     pos.extend(check_theorem4_perturbative_and_scha())
     pos.extend(check_theorem5_discrete_gaussian_duality())
 
@@ -740,7 +856,7 @@ def main():
     for c in neg:
         print(f"  [PASS] {c}")
     print("-" * 60)
-    print("Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 2, 2026-12-28)")
+    print("Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 3, 2026-12-28)")
     print("ALL_CHECKS_PASSED")
 
 

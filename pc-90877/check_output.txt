@@ -1,18 +1,21 @@
 PC-90877 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE
 ============================================================
-Positive checks passed: 19/19
+Positive checks passed: 22/22
   [PASS] T1.1 Rayleigh-Ritz 2x2 spectrum & exact <cos phi> lower bound on 5 rational witnesses
   [PASS] T1.2 Exact Schwinger-Dyson / harmonic-limit mobility & self-energy identity
   [PASS] T1.3 Exact U(1) shift Ward identity (f-sum rule) series z*I_1(z) = (z^2/2)*(I_0(z)-I_2(z)) to deg 12
   [PASS] T1.4 Exact second-order Gaussian IBP identity E[X^2 F] = (1/2K)E[F] + (1/4K^2)E[F''] for deg 2..9
+  [PASS] T1.5 Conditional tail criterion: Fejer identity int_0^pi (1-cos 2nx)/sin^2 x dx = 2n pi (n=1..8), folding symmetry, exact witness Sigma_beta = pi A omega_n, and mu = 1 - 2 pi^2 A/alpha
   [PASS] T2.1 Exact time-rescaling invariance to (alpha, gamma = E_J/E_C)
   [PASS] T2.2 Exact Bessel-product factorization I_m(z)I_n(z) = sum (2z)^k/k! c_k(m+n)c_k(m-n) (49 pairs, deg 10, c_k>=0)
   [PASS] T2.3 Exact duplicate-variable charge-covariance sum-of-squares identity Cov((a.q)^2,(b.q)^2) >= 0
   [PASS] T2.4 Exact mobility comparison bound 1 - mu_-(a1) <= (a2/a1)(1 - mu_-(a2)) & monotonicity of a(1-mu)
+  [PASS] T2.5 Phase-boundary closure: phase-space step mu(a2) <= (a2/a1) mu(a1) (S upward-closed) and charge-space comparison bound (I downward-closed) on an exact harmonic witness
   [PASS] T3.1 Exact sum-of-squares proof of AM-GM minimum lambda(kappa) = (1+2s)/(1+s)^2 for K_{w_c}/K
   [PASS] T3.2 Exact sum-of-squares proof of sharp finite-cutoff lower bound K_{w_c} >= K((1-u^2)alpha, E_C')
   [PASS] T3.3 Exact same-alpha finite-cutoff sandwich K(alpha, E_C') <= K_{w_c} <= K(alpha, E_C) for w_c > w_R
   [PASS] T3.4 Exact finite-mode bath renormalization E_{C,eff} < E_C and absence of |w| term
+  [PASS] T3.5 Order of limits: 0 <= Sigma <= K with K -> 0 forces Sigma -> 0 in both orders while Sigma/K -> 1 (exact harmonic witness)
   [PASS] T4.1 Exact O(E_J^2) IR scaling trichotomy across alpha < 2/3, (2/3,1), 1, and (1,2)
   [PASS] T4.2 Exact SCHA variational differential identity & quadratic partial-fraction factorization
   [PASS] T4.3 Exact convergence window 2/3 < alpha < 2 for int (1-cos s) s^(-2/alpha) & harmonic divergence certificate for alpha >= 2
@@ -20,7 +23,7 @@ Positive checks passed: 19/19
   [PASS] T5.1 Exact unimodularity (det = 1) & prefix-sum inverse of discrete gradient lattice isomorphism (N=2..8)
   [PASS] T5.2 Exact Parseval gradient identity |q_hat_n|^2 = 4sin^2(pi n/N)|m_hat_n|^2 & self-dual product (N=2,3,4,6)
   [PASS] T5.3 Exact Poisson-summation mobility duality sum rule mu(alpha) + mu(1/alpha) = 1 => mu(1) = 1/2
-Negative controls passed: 15/15
+Negative controls passed: 18/18
   [PASS] NC01 Perturbed U(1) Ward identity coefficient (+1/100) rejected
   [PASS] NC02 Perturbed Rayleigh-Ritz off-diagonal (-E_J/sqrt(2) -> -E_J) rejected
   [PASS] NC03 Perturbed Bessel-product coefficient c_2(0) rejected
@@ -36,6 +39,9 @@ Negative controls passed: 15/15
   [PASS] NC13 Finite second-order constant at alpha = 2 rejected (harmonic lower bound H_1024 > 5)
   [PASS] NC14 Unrestricted alpha > 1 claim rejected at alpha = 2, 3 (tail exponent 2/alpha <= 1)
   [PASS] NC15 Unconverted charging energy (E_C[8] = E_C) gives coefficient 1/16 and is rejected
+  [PASS] NC16 Unconditional interchange lim_beta int = int lim_beta rejected (escaping mass adds h/2)
+  [PASS] NC17 Withdrawn non-commutativity claim rejected: Sigma <= K -> 0 in both orders (Sigma_beta(0) = 0 is consistent)
+  [PASS] NC18 Old inference 'comparison bound => S upward-closed' rejected (mu_+(a2) = 1/2 allowed)
 ------------------------------------------------------------
-Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 2, 2026-12-28)
+Arithmetic: exact int/Fraction only, zero floats, zero math imports (Revision 3, 2026-12-28)
 ALL_CHECKS_PASSED
