@@ -240,6 +240,7 @@ check(cd[6][2] == [[1, 5], [2, 4], [3], [2, 3, 4]], "C n=6 survivors")
 for q in [5, 7, 11, 13, 17, 19, 23, 29]:
     check(cd[q][1] == (1 << ((q - 1) // 2)) - 2, "C prime formula q=%d" % q)
 secC = 5 + 8
+print("  [C] census counts only spectra passing Theorem 3(a); the n=4,5,6 lists are historical and superseded by Chenciner and Tibboel.")
 print("[C] census n=2..30 with exact consistency checks: %d checks" % secC)
 
 # ------------------------------------- Section D: exact algebraic identities
@@ -386,6 +387,100 @@ mom, a, b, c, dd, am = identities(3, 2, mm, x, x, w)
 negative(all(z == 0 for z in mom), "momentum identity with asymmetric weights")
 negative(a == b + 1, "perturbed Lagrange-Jacobi identity")
 negative(cyclotomic(12) == [1, 0, 1, 0, 1], "wrong Phi_12")
+# ---------------- Section G (Revision 2): known collision argument and cited small-n results
+# Fourier test curves p(t) = c_l exp(2 pi i l t / T); coefficients tracked exactly.
+# The relation sum_j (delta_p)_j p(t + j T/n) = 0 multiplies frequency l by
+# sum_j (delta_p)_j omega^(j l) = hat(delta_p)(-l).
+def delta_factor(n, pp, l):
+    return dft_cyc(delta_p(n, pp), n, (-l) % n)
+
+secG = 0
+for n in range(2, 25):
+    for pp in primes_dividing(n):
+        allowed = []
+        factor_ok = True
+        shift_ok = True
+        for l in range(-n, 2 * n):
+            red = delta_factor(n, pp, l)
+            zero = is_const(red, 0)
+            if zero != (l % pp == 0):
+                factor_ok = False
+            if zero and l % n >= 0 and (l % n) not in allowed:
+                allowed.append(l % n)
+            if zero:
+                # shifting time by T/p, i.e. n/p steps, leaves the frequency unchanged
+                if not is_const(reduce_cyc(pmod_xn({(l * (n // pp)) % n: 1}, n), n), 1):
+                    shift_ok = False
+        check(factor_ok, "G delta_p annihilates exactly frequencies divisible by p n=%d p=%d" % (n, pp))
+        check(shift_ok and 0 < n // pp < n, "G annihilated frequencies give collisions n=%d p=%d" % (n, pp))
+        delta = delta_p(n, pp)
+        check(all(delta[j] == (1 if j % (n // pp) == 0 else 0) - (pp if j == 0 else 0) for j in range(n)),
+              "G subgroup averaging identity n=%d p=%d" % (n, pp))
+        secG += 3
+
+# Center-of-mass averaging: for every zero-sum vector, averaging over cyclic shifts is zero.
+for n in range(2, 13):
+    delta = [rnd(-9, 9) for _ in range(n - 1)]
+    delta.append(-sum(delta))
+    check(all(sum(delta[(j - r) % n] for r in range(n)) == 0 for j in range(n)),
+          "G average of shifted zero-sum vector n=%d" % n)
+    secG += 1
+
+# Planar constraints already in Chenciner, Propositions 3-4.
+planar_known = {4: [], 5: [], 6: [[3]]}
+for n in (4, 5, 6):
+    known = planar_known[n]
+    old = cd[n][2]
+    check(all(any(k == s for s in old) for k in known) and len(known) < len(old),
+          "G Chenciner planar constraint strictly stronger n=%d" % n)
+    secG += 1
+alt6 = [1 if j % 2 == 0 else -1 for j in range(6)]
+check([k for k in range(6) if not is_const(dft_cyc(alt6, 6, k), 0)] == [3], "G n=6 alternating spectrum is {3}")
+secG += 1
+
+# Tibboel, Theorem 1.2, applied to n = 4, 5, 6 (d is the dimension of Tibboel's Remark 1.1).
+def tibboel(n, dim):
+    if dim in (n - 1, n - 2) or (n % 2 == 1 and dim == n - 3):
+        return "equal"
+    if n % 2 == 0 and dim == n - 3:
+        return "alternating"
+    return "none"
+
+tib_expected = {
+    4: {1: "alternating", 2: "equal", 3: "equal"},
+    5: {2: "equal", 3: "equal", 4: "equal"},
+    6: {3: "alternating", 4: "equal", 5: "equal"},
+}
+for n, table in tib_expected.items():
+    for dim, want in table.items():
+        check(tibboel(n, dim) == want, "G Tibboel n=%d d=%d" % (n, dim))
+        secG += 1
+print("  [G] Tibboel Theorem 1.2 scope: %s" % tib_expected)
+print("[G] collision derivation of Theorem 3(a) and cited small-n constraints (superseded census retained): %d checks" % secG)
+
+# ------------------------------------ Revision 2 negative controls (superseded statements)
+def curve_frequencies_allowed(n, S):
+    # Centered curve: Chenciner's position relation removes every frequency whose residue is in S.
+    return [l for l in range(1, n) if l not in S]
+
+def shift_invariant(n, pp, l):
+    return is_const(reduce_cyc(pmod_xn({(l * (n // pp)) % n: 1}, n), n), 1)
+
+def permits_distinct_bodies(n, S, pp):
+    return any(not shift_invariant(n, pp, l) for l in curve_frequencies_allowed(n, S))
+
+negative(permits_distinct_bodies(5, {1, 2, 3, 4}, 5), "full spectrum could be compatible with distinct bodies")
+negative(permits_distinct_bodies(6, {1, 2, 4, 5}, 3), "spectrum containing every frequency not divisible by 3 could avoid collision")
+
+# If the spectral hypothesis is dropped, the same conclusion need not follow.
+negative(not permits_distinct_bodies(6, {3}, 3), "period T/3 follows even when the spectral hypothesis fails")
+
+# The previous small-n lists, read as lists of possible planar patterns, do not match Chenciner.
+negative(cd[4][2] == planar_known[4], "superseded n=4 list agrees with Chenciner in the plane")
+negative(cd[5][2] == planar_known[5], "superseded n=5 list agrees with Chenciner in the plane")
+negative(cd[6][2] == planar_known[6], "superseded n=6 list agrees with Chenciner in the plane")
+negative(any(tibboel(n, 3) == "none" for n in (4, 5, 6)), "superseded n=4,5,6 lists unimproved by Tibboel in dimension 3")
+
 print("[N] adversarial negative controls: %d" % COUNT["neg"])
 
 if FAILED:

@@ -1,6 +1,10 @@
 # PC-91263 (Issue #11300): spectral and conservation-law constraints on unequal-mass equally spaced choreographies
 
-**Status: Partial progress.** This note does not decide Chenciner's question. It proves four exact, unconditional theorems that every counterexample has to satisfy, in every size $n$ and in every Euclidean dimension $d\ge 2$, unless a theorem says otherwise. Theorem 3 is an exact characterization: it shows precisely how far the "strictly extreme body" sign argument reaches.
+**Status: Partial progress.** This note does not decide Chenciner's question. The spectral constraints in Theorems 1 and 3 are known results of Chenciner, or immediate corollaries of them, as detailed below. The contribution offered here consists of the Fourier-gap constraints of Theorems 2 and 4 on $L=p\wedge\dot p$, $h$, $w$, $C_k$ and $R_k$, which are necessary conditions for an unequal-mass choreography in every $n$ and every Euclidean dimension $d\ge 2$.
+
+References for the revision:
+- [Ch] A. Chenciner, *Are there perverse choreographies?*, https://perso.imcce.fr/alain-chenciner/choreos_perverses.2001.pdf. Theorems 1, 3(a) and the no-full-spectrum statement are attributed to this paper.
+- [Ti] P. Tibboel, *Equal masses results for choreographies n-body problems*, arXiv:2003.10694v4.
 
 ## 0. Setting and notation
 
@@ -15,7 +19,9 @@ A **counterexample** is such data together with positive masses $m$, not all equ
 
 ## 1. The admissible mass space
 
-**Theorem 1.** Fix a counterexample and let $A=\{a\in\mathbb R^n:\ \ddot x_i\equiv F_i[a]\ \forall i\}$ and $D=A-A$.
+In the plane, [Ch, Proposition 1] gives the equal-mass solution with the arithmetic mean, and [Ch, Proposition 2] describes the admissible masses through a decomposition into subspaces invariant under the cyclic shift. The statement below records that description in character coordinates, for all real mass vectors rather than only positive ones, and in dimension $d$; see also [Ti, Lemma 2.1 and Remark 2.2]. The derivation is retained only to keep this note self-contained.
+
+**Theorem 1 (known; Chenciner [Ch], Propositions 1-2).** Fix a counterexample and let $A=\{a\in\mathbb R^n:\ \ddot x_i\equiv F_i[a]\ \forall i\}$ and $D=A-A$.
 1. $A$ is a $\sigma$-invariant affine subspace containing $m$ and $\bar m\mathbf 1$, where $\bar m=\frac1n\sum m_j$.
 2. $D$ is a nonzero $\sigma$-invariant linear subspace of $\{\delta:\sum_j\delta_j=0\}$, and $F_i[\delta]\equiv 0$ for every $\delta\in D$ and every $i$.
 3. Its spectrum $S=\bigcup_{\delta\in D}\mathrm{spec}(\delta)$ satisfies $S=-S$, $0\notin S$ and $S\ne\emptyset$. Also $D=\mathrm{span}_{\mathbb R}\{\mathrm{Re}\,\chi_k,\mathrm{Im}\,\chi_k: k\in S\}$.
@@ -24,7 +30,7 @@ A **counterexample** is such data together with positive masses $m$, not all equ
 (2) $D$ is linear and $\sigma$-invariant. It contains $m-\bar m\mathbf 1\ne 0$, because $m$ is not constant. For $a,a'\in A$, $F_i[a-a']=\ddot x_i-\ddot x_i=0$. If $\delta\in D$, then $\frac1n\sum_k\sigma^k\delta=\bar\delta\mathbf 1\in D$, so $F_i[\bar\delta\mathbf 1]\equiv 0$. At a strict extreme body (Lemma 0), $\langle F_i[\mathbf 1],e\rangle=\sum_{j\ne i}\langle x_j-x_i,e\rangle r_{ij}^{-3}<0$, which forces $\bar\delta=0$.
 (3) $D_{\mathbb C}=D\otimes\mathbb C$ is $\sigma$-invariant. $\sigma$ is diagonalized by the characters, which have distinct eigenvalues $\omega^k$, so $D_{\mathbb C}=\bigoplus_{k\in S}\mathbb C\chi_k$. Because $D_{\mathbb C}$ is closed under conjugation and $\overline{\chi_k}=\chi_{-k}$, we get $S=-S$, and the real points are as stated. $0\notin S$ comes from (2), and $S\ne\emptyset$ because $D\ne 0$. $\square$
 
-In particular, for each $k\in S$ the **mode identity** $\sum_{j\ne i}\omega^{k(j-i)}(x_j-x_i)r_{ij}^{-3}\equiv 0$ holds for all $i$. This is the known observation of Chenciner and of Bang, Chenciner and Simó that the motion is also an equal-mass solution, made exact here.
+In particular, for each $k\in S$ the **mode identity** $\sum_{j\ne i}\omega^{k(j-i)}(x_j-x_i)r_{ij}^{-3}\equiv 0$ holds for all $i$. This is known from the shift-invariant decomposition in [Ch, Proposition 2] and [Ch, equation (*)]. The fact that the motion is also an equal-mass solution is due to Chenciner [Ch, Proposition 1]; see also Bang, Chenciner and Simó.
 
 ## 2. Pointwise isotropy
 
@@ -36,27 +42,34 @@ Equivalently, $C_k(\tau)=\sum_{s=1}^{n-1}\cos\frac{2\pi ks}{n}\,\rho_s(\tau)^{-1
 
 Theorem 2 is in the spirit of Celli (2003), who bounds the ratio of the smallest to the largest mutual distance. We state it in exact pointwise and bilinear form because Theorem 4 uses it.
 
-## 3. Spectral obstruction from a strictly extreme body (exact characterization)
+## 3. Known spectral obstruction by collision, and the reach of the extreme-body argument
 
 For a prime $p\mid n$ let $H_p=\{0,\frac np,\dots,(p-1)\frac np\}\le\mathbb Z_n$ and $\delta_p=\mathbf 1_{H_p\setminus\{0\}}-(p-1)e_0$.
 
 **Lemma 3.1.** $\hat\delta_p(k)=0$ if $p\mid k$, and $\hat\delta_p(k)=-p$ if $p\nmid k$.
 *Proof.* $\sum_{j\in H_p}\omega^{-jk}$ is the sum of $\omega^{-(n/p)tk}$ over $t\in\mathbb Z_p$, which is $p$ if $p\mid k$ and $0$ otherwise. Subtract $1+(p-1)=p$. This is verified exactly in $\mathbb Z[x]/\Phi_n$ for all $n\le40$ and all $k$ in [A]. $\square$
 
-**Theorem 3.** (a) In every counterexample, for every prime $p\mid n$ there is a frequency $k\in\{1,\dots,n-1\}$ with $p\nmid k$ and $k\notin S$.
-(b) (Sharpness.) Let $C_0=\{\delta:\delta_j\ge 0\ \forall j\ne 0\}$. For a $\sigma$-invariant $D$ with spectrum $S$ ($0\notin S$, $S=-S$), $D\cap C_0\ne\{0\}$ holds if and only if some prime $p\mid n$ has $\{k: p\nmid k\}\subseteq S$. So (a) is exactly what the single-strictly-extreme-body linear sign argument can give.
+**Theorem 3.** (a) (Known; immediate corollary of [Ch, Proposition 2], by the collision argument used there.) In every counterexample, for every prime $p\mid n$ there is a frequency $k\in\{1,\dots,n-1\}$ with $p\nmid k$ and $k\notin S$.
+(b) (Reach of one argument.) Let $C_0=\{\delta:\delta_j\ge 0\ \forall j\ne 0\}$. For a $\sigma$-invariant $D$ with spectrum $S$ ($0\notin S$, $S=-S$), $D\cap C_0\ne\{0\}$ holds if and only if some prime $p\mid n$ has $\{k: p\nmid k\}\subseteq S$. So the single-strictly-extreme-body linear sign argument reaches (a) and nothing beyond it. This part only measures that argument; it gives no additional exclusion.
 
-*Proof.* (a) Suppose $\{k:p\nmid k\}\subseteq S$. By Lemma 3.1 and Theorem 1(3), $\delta_p\in D$, and so is $\delta^{(i)}=\sigma^{-i}\delta_p$, with $\delta^{(i)}_j=\delta_p(j-i)$. At any instant choose $i,e$ as in Lemma 0. Then $0=\langle F_i[\delta^{(i)}],e\rangle=\sum_{j\in i+(H_p\setminus\{0\})}\langle x_j-x_i,e\rangle r_{ij}^{-3}<0$, a contradiction, since the index set is nonempty because $p\ge2$.
-(b) "If": $\delta_p\in D\cap C_0$. "Only if": let $0\ne\delta\in D\cap C_0$ and $h_j=\delta_j\ge0$ for $j\ne0$. Since $\sum\delta=0$, $\delta_0=-\sum_{j\ne0}h_j$, and some $h_{j_0}>0$. For $k\notin S\cup\{0\}$ we have $\hat\delta(k)=0$. Taking real parts gives $\sum_{j\ne0}h_j(1-\cos\frac{2\pi jk}n)=0$, so $h_j=0$ unless $n\mid jk$. Hence $n\mid j_0k$ for every $k\in K:=\{1,\dots,n-1\}\setminus S$. Put $q=n/\gcd(n,j_0)>1$. Then $n\mid j_0k\iff q\mid k$, so any prime $p\mid q$ divides every element of $K$, which is the claim. The equivalence is cross-checked in [B] by brute force over all $S$ for $n\le20$, and by an independent exhaustive 0/1 cone search with exact cyclotomic spectra for $n\le12$. $\square$
+*Proof.* (a) Suppose $\{k:p\nmid k}\subseteq S$. By Lemma 3.1 and Theorem 1(3), $\delta_p\in D$. For any $a\in A$, Newton's third law gives $\sum_ia_i\ddot x_i=\sum_ia_iF_i[a]=\sum_{i<j}a_ia_j\big((x_j-x_i)+(x_i-x_j)\big)r_{ij}^{-3}=0$. Thus $\sum_ia_ix_i$ is affine in $t$ and periodic, hence constant. Taking $a=m$ and $a=m+\delta_p$, we find that $z(t)=\sum_j(\delta_p)_j\,p(t+jT/n)$ is constant (in the plane this is the position part of [Ch, equation (*)]). Averaging $z$ over the $n$ time shifts $rT/n$ gives $0$, because $\sum_j(\delta_p)_j=0$. Hence $z\equiv0$, that is,
+$$p\,p(t)=\sum_{r=0}^{p-1}p\Big(t+\frac{rT}{p}\Big).$$
+The right-hand side is unchanged when $t$ is replaced by $t+T/p$, so $p$ has period $T/p$. In Fourier terms: Theorem 4's known gap for $p$ says that $\hat p_m=0$ whenever $p\nmid m$, which is the same statement. Therefore $x_{i+n/p}(t)=p(t+iT/n+T/p)=x_i(t)$, a collision. This contradicts the assumption that the bodies are distinct. $\square$
+(The earlier version used the extreme-body sign argument for (a). That argument is valid but unnecessary: Chenciner already excludes collisions on the subspace carrying the motion, in the proof of [Ch, Proposition 2], at the start of the proof of [Ch, Proposition 3], and in [Ch, Remark 2].)
+
+*Proof of (b).* "If": $\delta_p\in D\cap C_0$. "Only if": let $0\ne\delta\in D\cap C_0$ and $h_j=\delta_j\ge0$ for $j\ne0$. Since $\sum\delta=0$, $\delta_0=-\sum_{j\ne0}h_j$, and some $h_{j_0}>0$. For $k\notin S\cup\{0\}$ we have $\hat\delta(k)=0$. Taking real parts gives $\sum_{j\ne0}h_j(1-\cos\frac{2\pi jk}n)=0$, so $h_j=0$ unless $n\mid jk$. Hence $n\mid j_0k$ for every $k\in K:=\{1,\dots,n-1\}\setminus S$. Put $q=n/\gcd(n,j_0)>1$. Then $n\mid j_0k\iff q\mid k$, so any prime $p\mid q$ divides every element of $K$, which is the claim. The equivalence is cross-checked in [B] by brute force over all $S$ for $n\le20$, and by an independent exhaustive 0/1 cone search with exact cyclotomic spectra for $n\le12$. $\square$
 
 **Corollaries** (exact census in [C]).
+- For all $n$, a mass deviation with full spectrum (every $\hat\mu(k)\ne0$) is impossible. More generally, it is impossible for $\hat\mu$ to be nonzero at every frequency prime to some prime factor $p$ of $n$. This is known: it is immediate from [Ch, Proposition 2] and the collision argument above, since $\mathrm{spec}(\mu)\subseteq S$.
 - $n=2,3$: no counterexample in any dimension. This recovers known results.
-- $n=4$: $S=\{2\}$, so the mass deviation is alternating, $m=(a,b,a,b)$.
-- $n=5$: $S$ is a single class, $\{1,4\}$ or $\{2,3\}$.
-- $n=6$: $S\in\{\{1,5\},\{2,4\},\{3\},\{2,3,4\}\}$. The other three classes are excluded.
-- $n=q$ prime: $S$ cannot be all of $\mathbb Z_q\setminus\{0\}$. Exactly $2^{(q-1)/2}-2$ of the $2^{(q-1)/2}-1$ spectral classes survive.
-- For all $n$, a mass deviation with full spectrum (every $\hat\mu(k)\ne0$) is impossible. More generally, it is impossible for $\hat\mu$ to be nonzero at every frequency prime to some prime factor $p$ of $n$.
-- Surviving / total spectral classes: $n=8$: 11/15, $n=12$: 53/63, $n=30$: 32606/32767.
+- $n=q$ prime: $S$ cannot be all of $\mathbb Z_q\setminus\{0\}$. Exactly $2^{(q-1)/2}-2$ of the $2^{(q-1)/2}-1$ spectral classes pass the test of Theorem 3(a). Passing that test is only a necessary condition and does not mean that such a choreography exists.
+- Spectral classes passing the test of Theorem 3(a) / total spectral classes: $n=8$: 11/15, $n=12$: 53/63, $n=30$: 32606/32767.
+
+**Previous small-$n$ lists, withdrawn as results (superseded).** The previous version listed, from Theorem 3(a) alone: $n=4$, $S=\{2\}$; $n=5$, $S=\{1,4\}$ or $\{2,3\}$; $n=6$, $S\in\{\{1,5\},\{2,4\},\{3\},\{2,3,4\}\}$. These lists are not claimed as results. Earlier work is stronger:
+- [Ch, Proposition 3]: there is no planar perverse choreography for $n\le 5$. [Ch, Proposition 4]: for six bodies in the plane, only $m_1=m_3=m_5\ne m_2=m_4=m_6$ remains possible, that is, $S=\{3\}$.
+- [Ti, Theorem 1.2]: let $d_{\mathrm{sp}}$ be the dimension spanned by the point masses at almost every time, as in [Ti, Remark 1.1]. If $d_{\mathrm{sp}}=n-1$, or $d_{\mathrm{sp}}=n-2$, or $n$ is odd and $d_{\mathrm{sp}}=n-3$, all masses are equal; if $n$ is even and $d_{\mathrm{sp}}=n-3$, the odd-labelled masses are equal and the even-labelled masses are equal. Thus masses are equal for $n=4$ when $d_{\mathrm{sp}}\in\{2,3\}$ (and alternating when $d_{\mathrm{sp}}=1$), equal for $n=5$ when $d_{\mathrm{sp}}\in\{2,3,4\}$, and for $n=6$ equal when $d_{\mathrm{sp}}\in\{4,5\}$ and alternating when $d_{\mathrm{sp}}=3$.
+
+The superseded lists remain visible only as the historical census output of [C], which counts spectra that the condition of Theorem 3(a) alone does not exclude.
 
 ## 4. Conservation-law Fourier gaps
 
@@ -76,7 +89,7 @@ Take the coefficient of $s$ in each.
 (iv) gives $\sum_i\delta_iw(t+iT/n)\equiv0$.
 Since $\varphi$ is arbitrary, each relation also holds with $\delta=\chi_k$. For a continuous $T$-periodic $g$, the $m$-th coefficient of $\sum_i\omega^{ki}g(t+iT/n)$ is $n[\,n\mid k+m\,]\hat g_m$ ([E]). A constant has no coefficient at $m\ne0$, and $m\equiv-k\not\equiv0$, so $\hat g_m=0$ for all $m\equiv-k$. Finally $-k\in S$ gives the same for $m\equiv k$. The $s^2$ coefficients of (iii) and (iv) reproduce Theorem 2. $\square$
 
-The statement for $p$ is Chenciner's known Fourier-gap observation. The gaps for $L$, $h$ and $w$, together with Theorem 2's $C_k,R_k$ gaps, extend it to quantities that can be read off a candidate orbit. Any certified equal-mass choreography whose $p$, $L$, $h$, $w$, $C_k$ or $R_k$ has a nonzero coefficient in the forbidden residue classes, for every $k$ allowed by Theorem 3, cannot carry unequal masses.
+The statement for $p$ is Chenciner's known Fourier-gap observation ([Ch, equation (*) and Proposition 2]). The gaps for $L$, $h$ and $w$, together with Theorem 2's $C_k,R_k$ gaps, are what this note offers beyond the cited results of Chenciner and Tibboel. They extend the known gap to quantities that can be read off a candidate orbit. They follow by taking first variations of the standard conservation laws and the Lagrange-Jacobi identity along the known family of admissible masses. Any certified equal-mass choreography whose $p$, $L$, $h$, $w$, $C_k$ or $R_k$ has a nonzero coefficient in the forbidden residue classes, for every $k$ allowed by Theorem 3, cannot carry unequal masses.
 
 ## 5. Theorem-to-check map
 
@@ -84,12 +97,13 @@ The statement for $p$ is Chenciner's known Fourier-gap observation. The gaps for
 |---|---|
 | Lemma 3.1 (spectrum of $\delta_p$), $n=2..40$, all $p\mid n$, all $k$ | [A] (exact in $\mathbb Z[x]/\Phi_n$) |
 | Theorem 3(b) characterization, all $S$, $n\le20$; independent 0/1 cone search $n\le12$ | [B] |
-| Corollaries / census $n\le30$, prime formula $2^{(q-1)/2}-2$ | [C] |
+| Census of spectra passing Theorem 3(a), $n\le30$, prime formula $2^{(q-1)/2}-2$ (small-$n$ lists superseded) | [C] |
 | Symmetric-pairing identities (i)-(iv) and isotropy polarization (Thms 1, 2, 4) | [D] (exact rationals, symbolic weights, $d=2,3$) |
 | Character sums $\sum_i\omega^{(l+m)i}=n[n\mid l+m]$ (Thms 2, 4) | [E] |
-| Lemma 0 / Theorem 3(a) sign pattern on exact random configurations | [F] |
-| 10 adversarial negative controls | [N] |
+| Lemma 0 / sign pattern on exact random configurations | [F] |
+| Collision derivation of Theorem 3(a); scope of the cited results for $n=4,5,6$ | [G] |
+| 17 adversarial negative controls | [N] |
 
 ## 6. What remains open
 
-The question itself remains open. Theorem 3 leaves surviving spectra for every $n\ge4$: for example the alternating mode at $n=4$, single classes at $n=5$, and four classes at $n=6$. Closing those needs input beyond the linear sign argument at one extreme body. The literature (Celli 2003; Tibboel 2020) reports exclusion for $n\le5$ in the plane, and the proposers' unreviewed analysis claims $n\le7$; we neither reprove nor rely on those.
+The question itself remains open in general. By [Ch, Propositions 3-4] there is no planar unequal-mass choreography for $n\le5$, and for $n=6$ in the plane only $S=\{3\}$ can occur; [Ti, Theorem 1.2] covers the higher-dimensional cases listed in Section 3. Theorem 3 alone is weaker than these results. The Fourier gaps give only necessary conditions. The proposers' unreviewed analysis claims exclusion for $n\le7$; we neither reprove nor rely on that analysis. We cite the exclusion results of [Ch] and [Ti] without reproving them.

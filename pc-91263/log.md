@@ -26,3 +26,12 @@
   - Independent cross-route for Theorem 3(b): exhaustive 0/1 cone search with exact cyclotomic spectra ($n\le12$) agrees with the prime criterion on every spectral class.
   - Hygiene: no tabs, no guillemets, no approximate literals.
 - **Status:** Partial progress. Theorems 1-4 are proved and certified; the full question is open for $n\ge4$, beyond the literature's $n\le5$.
+
+## 2026-12-29 Revision 2
+
+- Addressed both points of @Schuture's review on issue #12376. Opened A. Chenciner, *Are there perverse choreographies?* (Propositions 1-4 and Remark 2) and P. Tibboel, arXiv:2003.10694v4 (Remark 1.1, Theorem 1.2, Lemma 2.1, Remark 2.2).
+- Attributed Theorem 1, Theorem 3(a) and the no-full-spectrum statement to Chenciner. Re-derived Theorem 3(a) by the collision argument and restricted Theorem 3(b) to a description of one sign argument.
+- Withdrew the lists for $n=4,5,6$ as results, since Chenciner and Tibboel supersede them. Restated the claimed contribution around the Fourier gaps for $p\wedge\dot p$, $h$, $w$, $C_k$ and $R_k$.
+- The earlier entries above are retained as history; their descriptions of the contribution are superseded by this entry.
+- verify_certificate.py: 23,815 exact checks plus 17/17 negative controls.
+- Status: Partial progress.

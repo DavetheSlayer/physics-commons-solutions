@@ -29,10 +29,13 @@
   n=28  spectral classes=    16383  surviving=    16253
   n=29  spectral classes=    16383  surviving=    16382
   n=30  spectral classes=    32767  surviving=    32606
+  [C] census counts only spectra passing Theorem 3(a); the n=4,5,6 lists are historical and superseded by Chenciner and Tibboel.
 [C] census n=2..30 with exact consistency checks: 13 checks
 [D] exact rational identities (momentum, angular momentum, energy, Lagrange-Jacobi, isotropy): 270 checks
 [E] character sums sum_i omega^{(l+m)i} = n[n | l+m] (n=2..24): 18676 checks
 [F] extreme-body sign certificates on random exact configurations: 98 checks
-[N] adversarial negative controls: 10
-TOTAL exact checks: 23692 ; negative controls detected: 10/10
+  [G] Tibboel Theorem 1.2 scope: {4: {1: 'alternating', 2: 'equal', 3: 'equal'}, 5: {2: 'equal', 3: 'equal', 4: 'equal'}, 6: {3: 'alternating', 4: 'equal', 5: 'equal'}}
+[G] collision derivation of Theorem 3(a) and cited small-n constraints (superseded census retained): 123 checks
+[N] adversarial negative controls: 17
+TOTAL exact checks: 23815 ; negative controls detected: 17/17
 VERDICT: PASS (PC-91263 Theorems 1-4 exact certificates)
