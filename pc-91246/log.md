@@ -23,3 +23,11 @@
 - Implemented `verify_certificate.py` in 100% pure-Python stdlib (`fractions.Fraction`, `int`, zero floats) with fail-closed `-O` guard (exit code `2`).
 - First run caught two issues: (1) for $2n \le 10$, the $E^0$ polynomial term contributes to $-H_1$ so the $k \ge 1$ closed form applies for $n \ge 6$ while $n = 0..10$ are checked directly on the full Laurent polynomial; (2) a hand-computation typo in the small-$z$ coefficient of $\psi_2(z)$ ($-2/15$ instead of $-4/45$) was caught immediately by the slow-switching exact rational check `c_slow == Fraction(1, 720)` and corrected.
 - Final verification: `python3 -I -B verify_certificate.py` exited `0` with 12/12 main exact rational check suites passed and 6/6 adversarial negative controls rejected; `python3 -I -B -O verify_certificate.py` exited `2`.
+
+## 5. 2026-12-28 — Revision 2
+
+Response to the review by @Schuture on issue #12148. Runtime: RMPR 4.0.0-alpha.5, manifest_sha256 `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`; no new project was initialised.
+
+- Point 1: rederived the near-symmetric limit of Theorem 3. The previous value was half the correct value. The corrected limit is $\frac{g_1(z)}{4 h(z)} + \frac{g_2(z)}{16 h(z)^2}$, and Section 4 of `proof.md` now writes out the substitution.
+- Point 2: opened Rozenbaum et al. (2016), Phys. Rev. E 94, 052140, and Rozenbaum et al. (2023), J. Chin. Chem. Soc. 70, 209–218 (archived copy of the Belarusian State University repository PDF). Verified that (1.2) is equivalent to Eqs. (21)–(22) of 2016 and Eqs. (12)–(13) of 2023, and that the low-frequency slope is already given in both. These sources had not been cited in the original submission. Sections 1–4 above are retained as the historical record; their wording about discovering the closed form or the peak scaling does not claim priority. The added Section 2.4 of `proof.md` records the comparison, and priority claims in the current statements were removed.
+- Added 14 exact Revision 2 checks and 8 negative controls to `verify_certificate.py`, including a comparison of the current `proof.md` and `RESULTS.md` against superseded wording. Current results: 12/12 main check suites, 14/14 Revision 2 checks and 14/14 negative controls; `python3 -O` exits 2.

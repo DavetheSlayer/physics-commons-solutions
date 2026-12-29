@@ -1,7 +1,7 @@
 # Global Strict Two-Sided Unimodality of the Equal-Rate Flashing Sawtooth Ratchet in the Weak-Potential Regime
 
 **Problem:** PC-91246 (Physics Commons Issue #11147: *Does the equal-rate flashing sawtooth ratchet always have a single transport peak?*)
-**Result type:** Substantive certified partial progress (first regime with proved global strict two-sided monotonicity on all of $(0, \infty)$, ruling out all secondary local peaks; exact closed-form and Fourier triple-sum weak-potential current; new optimal-rate scaling $f_* \sim 15/(4a)$ as $a \downarrow 0$; strict log-concavity of the deep-well limit $J_\infty$).
+**Result type:** Partial progress (global strict two-sided monotonicity on all of $(0, \infty)$ for small $H$ at fixed $a$, ruling out all secondary local peaks there; use of the known closed-form weak-potential current of Rozenbaum et al. (2016, 2023); optimal-rate scaling $f_* \sim 15/(4a)$ as $a \downarrow 0$; strict log-concavity of the deep-well limit $J_\infty$).
 
 ---
 
@@ -24,9 +24,13 @@ where $u, v, v'$ are continuous on $\mathbb{T}$ and $u' + V'u$ is continuous acr
 
 The open problem PC-91246 asks whether for every $(a, H) \in (0, 1/2) \times (0, \infty)$ there exists $f_* > 0$ such that $J(f; a, H)$ is strictly increasing on $(0, f_*]$ and strictly decreasing on $[f_*, \infty)$. Prior work by Zhang and Cui proved the endpoint asymptotics $J(f) = c_s f + O(f^2)$ ($f \downarrow 0$) and $J(f) = c_\infty / f + O(f^{-3/2})$ ($f \to \infty$), as well as eventual uniqueness of the global maximizer as $H \to \infty$ (at fixed $a$, and in the joint limit $a \downarrow 0$ with $Ha^2$ in a compact positive interval), while explicitly noting that neither limit rules out smaller secondary local peaks.
 
-We establish five main theorems:
+Rozenbaum et al. (2016), Eqs. (21)–(22), derived the high-temperature (weak-potential) current of the equal-rate on–off flashing sawtooth ratchet. Rozenbaum et al. (2023), Eqs. (12)–(13), restate this formula and attribute it to the 2016 paper. Both the closed form of $J_3$ and its low-frequency slope used below are known from these papers.
 
-- **Theorem 1 (Odd-in-$H$ symmetry, global-in-$f$ Neumann series, and exact closed-form & Fourier representations of $J_3$).** For every $a \in (0, 1/2)$ and $f > 0$, $J(f; a, H)$ extends to an odd real-analytic function of $H$ on $|H| < 2\pi a$ whose $L^2(\mathbb{T})$ Neumann series
+Rozenbaum et al. (2016) already plotted the frequency dependence of this current (Fig. 2) and analyzed its extremely asymmetric limits; Rozenbaum et al. (2023) plot it again in Fig. 4. Starting from this known current, the present package proves strict unimodality of $J_3(f; a)$ for every $a \in (0, 1/2)$ (Theorem 2), gives the asymptotic location $f_*(a) = 15/(4a) + O(a^{-1/2})$ of its peak and the deficit of the peak value as $a \downarrow 0$ (Theorem 3), and extends strict two-sided unimodality to the exact current for each fixed $a$ and sufficiently small $H > 0$ (Theorem 4), using the global-in-$f$ Neumann series of Theorem 1. Theorem 5 gives a separate log-concavity statement for the deep-well limit. The near-symmetric limit in Theorem 3 is a direct consequence of the known formula. No novelty is claimed for the closed form (1.2), the Fourier representation (1.3), or the leading endpoint coefficients.
+
+The five theorems are as follows:
+
+- **Theorem 1 (Odd-in-$H$ symmetry, global-in-$f$ Neumann series, and known closed-form & Fourier representations of $J_3$).** For every $a \in (0, 1/2)$ and $f > 0$, $J(f; a, H)$ extends to an odd real-analytic function of $H$ on $|H| < 2\pi a$ whose $L^2(\mathbb{T})$ Neumann series
   $$
   J(f; a, H) = \sum_{m=1}^{\infty} H^{2m+1} J_{2m+1}(f; a)
   $$
@@ -34,17 +38,17 @@ We establish five main theorems:
   $$
   h(z) = z\coth z, \qquad \psi_1(z) = \frac{\coth z - 1/z}{z}, \qquad \psi_2(z) = \frac{\coth z}{z} - \frac{1}{\sinh^2 z} = 2\psi_1(z) + z\psi_1'(z),
   $$
-  $D(s) = b h(x) + a h(y)$, $\Delta_1(s) = \psi_1(x) - \psi_1(y)$, and $\Delta_2(s) = \psi_2(x) - \psi_2(y) = 2\Delta_1(s) + s\Delta_1'(s)$, the leading weak-potential current has the exact closed form
+  $D(s) = b h(x) + a h(y)$, $\Delta_1(s) = \psi_1(x) - \psi_1(y)$, and $\Delta_2(s) = \psi_2(x) - \psi_2(y) = 2\Delta_1(s) + s\Delta_1'(s)$, the leading weak-potential current has the known closed form (equivalent to Rozenbaum et al. (2016), Eqs. (21)–(22); Rozenbaum et al. (2023), Eqs. (12)–(13), as shown in Section 2.4)
   $$
   J_3(2s^2; a) = P_1(s) + P_2(s), \qquad P_1(s) = \frac{\Delta_1(s)}{16 D(s)}, \qquad P_2(s) = \frac{\Delta_2(s)}{64 D(s)^2},
   \tag{1.2}
   $$
-  and the exact Fourier triple-sum identity (with $w_k = 4\pi^2 k^2$)
+  and the equivalent Fourier triple-sum identity (with $w_k = 4\pi^2 k^2$; a general Fourier representation is Eq. (4) of Rozenbaum et al. (2016))
   $$
   J_3(f; a) = \frac{1}{6\pi^3 a^3 b^3} \sum_{\substack{m+n+p=0 \\ m,n,p \ne 0}} \frac{\sin(\pi m a)\sin(\pi n a)\sin(\pi p a)}{m n p} \cdot \frac{f\big(3f + \tfrac{1}{2}(w_m + w_n + w_p)\big)}{(2f + w_m)(2f + w_n)(2f + w_p)}.
   \tag{1.3}
   $$
-  Its endpoint asymptotics are $J_3(f; a) = \frac{b-a}{720} f + O(f^2)$ as $f \downarrow 0$ and $J_3(f; a) = \frac{b-a}{16 a^2 b^2 f} + O(f^{-3/2})$ as $f \to \infty$, matching the $O(H^3)$ terms of $c_s$ and $c_\infty$.
+  Its endpoint asymptotics are $J_3(f; a) = \frac{b-a}{720} f + O(f^2)$ as $f \downarrow 0$ (known: Rozenbaum et al. (2016), Eqs. (21) and (24); Rozenbaum et al. (2023), the unnumbered low-frequency limit following Eq. (14)) and $J_3(f; a) = \frac{b-a}{16 a^2 b^2 f} + O(f^{-3/2})$ as $f \to \infty$ (leading term from Rozenbaum et al. (2016), Eqs. (21) and (28)), matching the $O(H^3)$ terms of $c_s$ and $c_\infty$.
 
 - **Theorem 2 (Strict unimodality of $J_3(f; a)$ for every $a \in (0, 1/2)$).** For every $a \in (0, 1/2)$, $J_3(f; a) > 0$ for all $f > 0$ and there exists a unique $f_*(a) > 0$ such that $J_3'(f; a) > 0$ on $(0, f_*(a))$, $J_3'(f; a) < 0$ on $(f_*(a), \infty)$, and $J_3''(f_*(a); a) < 0$.
 
@@ -53,9 +57,9 @@ We establish five main theorems:
   f_*(a) = \frac{15}{4a} + O(a^{-1/2}), \qquad J_3(f_*(a); a) = \frac{1}{32} - \sqrt{\frac{5}{384}\,a} + O(a),
   \tag{1.4}
   $$
-  revealing a $1/a$ weak-potential optimal-rate scaling distinct from the deep-well $4/a^2$ scaling. As $a = \frac{1}{2} - \varepsilon \uparrow \frac{1}{2}$,
+  giving a $1/a$ weak-potential optimal-rate scaling distinct from the deep-well $4/a^2$ scaling. The leading peak value $1/32$ agrees with the previously known high-frequency current of the extremely asymmetric potential (Rozenbaum et al. (2016), Eq. (27) and the following sentence; Rozenbaum et al. (2023), Eq. (14) and the discussion following it). As $a = \frac{1}{2} - \varepsilon \uparrow \frac{1}{2}$, for every fixed $z > 0$,
   $$
-  \lim_{\varepsilon \downarrow 0} \frac{J_3(8z^2; \frac{1}{2} - \varepsilon)}{\varepsilon} = \frac{g_1(z)}{8 h(z)} + \frac{g_2(z)}{32 h(z)^2},
+  \lim_{\varepsilon \downarrow 0} \frac{J_3(8z^2; \frac{1}{2} - \varepsilon)}{\varepsilon} = \frac{g_1(z)}{4 h(z)} + \frac{g_2(z)}{16 h(z)^2},
   $$
   where $g_j(z) = -z\psi_j'(z)$.
 
@@ -100,7 +104,7 @@ J(f; a, H) = \frac{1}{2} \sum_{m=1}^{\infty} H^{2m+1} \big\langle V_1', \mathcal
 \tag{2.4}
 $$
 
-### 2.2 Exact closed form of $J_3(f; a)$
+### 2.2 Exact closed form of $J_3(f; a)$ (rederivation of the known formula)
 
 At order $H^3$, $j_3 = 2 J_3 = -\langle V_1', w_2 \rangle$ where $w_1 = -T_f(V_1')$ and $w_2 = -T_f(V_1' w_1)$. Note that $1/R_k(f) = 1 - \frac{1}{2}\frac{2f}{2f + \omega_k^2} = 1 - \frac{1}{2}\widehat{K_t}(k)$ where $t = \sqrt{2f} = 2s$ and $K_t(x) = \frac{t}{2}\frac{\cosh(t(1/2 - x))}{\sinh(t/2)}$ ($0 \le x \le 1$) is the periodized Green's function of $I - t^{-2}\partial_x^2$ on $\mathbb{T}$. Define $M_t := I - \frac{1}{2} K_t *$. Since $\widehat{w_1}(k) = -\widehat{V_1}(k)/R_k(f)$ for $k \ne 0$, we have $w_1 = -M_t V_1 + c_1$ for a constant $c_1$. Because $R_k = R_{-k}$, $\langle V_1', M_t V_1 \rangle = \sum_{k \ne 0} i\omega_k |\widehat{V_1}(k)|^2 / R_k(f) = 0$, so $c_1$ drops out of
 $$
@@ -138,11 +142,39 @@ $$
 $$
 where the common denominator $(f+w_m)(f+w_n)(f+w_p)$ cancels identically against $R_m R_n R_p$. Since $\widehat{V_1}(k) = -(1 - e^{-2\pi i k a})/(4\pi^2 a b k^2)$ and $(1 - e^{-2\pi i m a})(1 - e^{-2\pi i n a})(1 - e^{-2\pi i p a}) = -8i\sin(\pi m a)\sin(\pi n a)\sin(\pi p a)$ for $m+n+p=0$, dividing $j_3$ by $2$ yields (1.3).
 
-As $s \downarrow 0$: $\psi_1(z) = \frac{1}{3} - \frac{z^2}{45} + O(z^4)$, $\psi_2(z) = \frac{2}{3} - \frac{4z^2}{45} + O(z^4)$, $D(s) = 1 + O(s^2)$, and $b^2 - a^2 = b - a$, so
+The following expansion rederives the known low-frequency slope. As $s \downarrow 0$: $\psi_1(z) = \frac{1}{3} - \frac{z^2}{45} + O(z^4)$, $\psi_2(z) = \frac{2}{3} - \frac{4z^2}{45} + O(z^4)$, $D(s) = 1 + O(s^2)$, and $b^2 - a^2 = b - a$, so
 $$
 J_3(2s^2; a) = (b - a) s^2 \left(\frac{1}{16 \cdot 45} + \frac{4}{64 \cdot 45}\right) + O(s^4) = \frac{b - a}{360} s^2 + O(s^4) = \frac{b - a}{720} f + O(f^2).
 $$
 As $s \to \infty$: $\psi_1(z) = z^{-1} + O(z^{-2})$, $\psi_2(z) = z^{-1} + O(e^{-2z})$, $D(s) = 2abs + O(e^{-2as})$, so $P_1(s) = \frac{1/a - 1/b}{32 a b s^2} + O(s^{-3}) = \frac{b-a}{16 a^2 b^2 f} + O(f^{-3/2})$ while $P_2(s) = O(s^{-3})$, giving $J_3(f; a) = \frac{b-a}{16 a^2 b^2 f} + O(f^{-3/2})$. $\square$
+
+### 2.4 Equivalence with the previously published formula
+
+Set the period and the diffusion coefficient to $1$ in Rozenbaum et al. In their notation, $\xi = a$, $\xi' = b$, $\beta\Delta V = H$ (with $V_0$ in place of $\Delta V$ in 2016), and their frequency parameter $z$ equals our $s$. In 2023, $z = \sqrt{\tau_D\gamma/2}$ with $\gamma = f$. In 2016, Sec. II, $\tau = 2/\gamma_+ = 2/f$ and $z = L/\sqrt{D_{\mathrm{diff}}\tau}$, so $z^2 = f/2$. The current given there is the $H^3$ term.
+
+Equation (13) of Rozenbaum et al. (2023), equivalently Eq. (22) of Rozenbaum et al. (2016), defines
+$$
+f_1(s,a) = 1 - \frac{\sinh(as)\sinh(bs)}{ab\,s\sinh s}, \qquad
+f_2(s,a) = 1 - \frac{\sinh(s(a-b))}{(a-b)\sinh s}.
+$$
+Equation (12) of 2023 then gives, as the cubic term,
+$$
+J_3(2s^2;a) = \frac{b-a}{128\,(ab\,s)^2}\left[6f_1 - 3f_2 + f_1 f_2\right].
+\tag{2.6}
+$$
+Equations (21)–(22) of 2016 give the same current as $(L/\tau)\Phi_f = s^2\Phi_f$, where
+$$
+\Phi_f = \frac{(b-a)H^3}{128\,(ab\,s^2)^2}\left[6f_1 - 3f_2 + f_1 f_2\right].
+$$
+
+To compare (2.6) with (1.2), set $X = \coth x$, $Y = \coth y$ and $Q = X + Y$. The addition formulas for hyperbolic functions give
+$$
+\frac{\sinh s}{\sinh x\,\sinh y} = Q, \qquad
+\frac{\sinh(x-y)}{\sinh s} = \frac{Y-X}{Q}.
+$$
+Hence $D(s) = ab\,s\,Q$, $f_1 = 1 - 1/D(s)$, and $f_2 = 1 - (Y-X)/((a-b)Q)$. Also $1/\sinh^2 x = X^2 - 1$ and likewise for $y$. Substituting these expressions into (1.2) and (2.6), and treating $x, y, X, Y$ as independent formal variables, the difference of the two rational functions has zero numerator after clearing denominators. This polynomial identity is checked with exact rational coefficients in `verify_certificate.py`. Thus (1.2) is an algebraic rewriting of the earlier formula.
+
+The low-frequency slope is also known. Equation (24) of 2016 states that, as $s \downarrow 0$, $\Phi_f$ tends to $\frac{(b-a)H^3}{360}$; multiplying by $1/\tau = f/2$ gives $\frac{b-a}{720}H^3 f$. The same slope $J = \kappa(\beta\Delta V)^3\gamma/720$, with $\kappa = b-a$, is stated in 2023 following Eq. (14). Likewise, the leading term of Eq. (28) of 2016, $\Phi_f \sim \frac{(b-a)H^3}{32(ab)^2 s^4}$, multiplied by $s^2$, gives the high-frequency coefficient $\frac{b-a}{16a^2b^2f}$.
 
 ---
 
@@ -288,7 +320,17 @@ The strictly convex function $\frac{\sigma}{24} + \frac{5}{64\sigma}$ has a uniq
 $$
 f_*(a) = \frac{2\sigma_*^2}{a} + O(a^{-1/2}) = \frac{15}{4a} + O(a^{-1/2}), \qquad J_3(f_*(a); a) = \frac{1}{32} - \sqrt{\frac{5}{384}\,a} + O(a).
 $$
-For $a = \frac{1}{2} - \varepsilon$ ($\varepsilon \downarrow 0$) and $s = 2z$, we have $x = z - 2\varepsilon z$, $y = z + 2\varepsilon z$, $D(2z) = h(z) + O(\varepsilon^2)$, and $\Delta_j(2z) = -4\varepsilon z\psi_j'(z) + O(\varepsilon^3) = 4\varepsilon g_j(z) + O(\varepsilon^3)$, whence $\lim_{\varepsilon \downarrow 0} \varepsilon^{-1} J_3(8z^2; \frac{1}{2} - \varepsilon) = \frac{g_1(z)}{8 h(z)} + \frac{g_2(z)}{32 h(z)^2}$. $\square$
+For $a = \frac{1}{2} - \varepsilon$ ($\varepsilon \downarrow 0$) and $s = 2z$, we have $x = z - 2\varepsilon z$, $y = z + 2\varepsilon z$, $D(2z) = h(z) + O(\varepsilon^2)$, and $\Delta_j(2z) = -4\varepsilon z\psi_j'(z) + O(\varepsilon^3) = 4\varepsilon g_j(z) + O(\varepsilon^3)$ for $j = 1, 2$. Substituting into (1.2),
+$$
+J_3(8z^2; \tfrac12 - \varepsilon)
+= \frac{4\varepsilon g_1(z) + O(\varepsilon^3)}{16\,(h(z) + O(\varepsilon^2))}
++ \frac{4\varepsilon g_2(z) + O(\varepsilon^3)}{64\,(h(z) + O(\varepsilon^2))^2}.
+$$
+For fixed $z > 0$, dividing by $\varepsilon$ and letting $\varepsilon \downarrow 0$ gives
+$$
+\lim_{\varepsilon \downarrow 0} \frac{J_3(8z^2; \frac{1}{2} - \varepsilon)}{\varepsilon}
+= \frac{g_1(z)}{4 h(z)} + \frac{g_2(z)}{16 h(z)^2}. \qquad \square
+$$
 
 ---
 
@@ -348,4 +390,6 @@ For $z > 0$, $z\coth z$ is strictly increasing ($\frac{d}{dz}(z\coth z) = \frac{
 ## 7. Sources Opened and Verified
 
 - Physics Commons Issue #11147 (`/workspace/yang-mills/rmpr4/pc-91246_problem.md`), *Does the equal-rate flashing sawtooth ratchet always have a single transport peak?*
+- V. M. Rozenbaum, I. V. Shapochkina, S.-Y. Sheu, D.-Y. Yang and S. H. Lin, *High-temperature ratchets with sawtooth potentials*, Phys. Rev. E **94**, 052140 (2016), https://doi.org/10.1103/PhysRevE.94.052140 (Section II; Section IV, Eqs. (18), (21)–(24), (26)–(28); Section V; Fig. 2).
+- V. M. Rozenbaum, I. V. Shapochkina, Y. Teranishi, H. A. Witek and L. I. Trakhtenberg, *Extremely asymmetric sawtooth potential in the ratchet theory*, J. Chin. Chem. Soc. **70**, 209–218 (2023), https://doi.org/10.1002/jccs.202200400 (Section 4, Eqs. (12)–(14), the unnumbered low-frequency limit following Eq. (14), Fig. 4, and its reference [25]).
 - Xinglang Zhang and Zhiqing Cui, *flashing-ratchet-resonance* repository at commit `b745916a45cb8220228d1ee2c61c942a67aa082b` (`README.md`, `proof.md`, `witness.py`, `blocks.py`, `limits.py`).

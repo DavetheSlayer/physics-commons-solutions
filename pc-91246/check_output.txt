@@ -1,6 +1,7 @@
 PC-91246 EXACT RATIONAL CERTIFICATE VERIFICATION: PASS
 Main exact rational check suites passed: 12/12
-Adversarial negative controls rejected:  6/6
+Revision 2 checks passed: 14/14
+Adversarial negative controls rejected:  14/14
 Certified p(19/10) in [True, True] (< 83/100, gap > 9/100000): True
 Certified p(21/10) < 7/8 (margin > 9/10000): True
 Certified (log g1)'(log(21/10)) < 15/16 (margin > 5/100): True

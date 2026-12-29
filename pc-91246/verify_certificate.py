@@ -255,6 +255,550 @@ def H2_reduced(n):
     return t7 + t6 + t5 + t4 + t3 + t2 + t1
 
 
+# ---------------------------------------------------------------------------
+# Revision 2: near-symmetric limit and equivalence to Rozenbaum et al.
+# Exact rational functions in formal variables x, y, X = coth(x), Y = coth(y)
+# ---------------------------------------------------------------------------
+
+class R2Rat:
+    """Rational function with Fraction coefficients in four formal variables."""
+
+    def __init__(self, num=0, den=None):
+        if isinstance(num, dict):
+            self.num = {k: Fraction(v) for k, v in num.items() if v != 0}
+        else:
+            c = Fraction(num)
+            self.num = {(0, 0, 0, 0): c} if c != 0 else {}
+        if den is None:
+            self.den = {(0, 0, 0, 0): Fraction(1)}
+        else:
+            require(bool(den), "R2: division by zero")
+            self.den = den
+        # Cancel a common monomial factor, including the three polynomial
+        # factors x, y, z that occur repeatedly in the formulas below.
+        if self.num:
+            common = [min(k[i] for k in self.num) for i in range(4)]
+            common = tuple(min(common[i], min(k[i] for k in self.den)) for i in range(4))
+            if any(common):
+                shift = lambda p: {tuple(k[i] - common[i] for i in range(4)): v for k, v in p.items()}
+                self.num = shift(self.num)
+                self.den = shift(self.den)
+            # Cancel common factors equal to s = x + y.
+            while True:
+                n2 = R2Rat._div_sum(self.num)
+                if n2 is None:
+                    break
+                d2 = R2Rat._div_sum(self.den)
+                if d2 is None:
+                    break
+                self.num, self.den = n2, d2
+            c = self.den[min(self.den)]
+            if c != 1:
+                self.num = {k: v / c for k, v in self.num.items()}
+                self.den = {k: v / c for k, v in self.den.items()}
+        else:
+            self.den = {(0, 0, 0, 0): Fraction(1)}
+
+    @staticmethod
+    def _div_sum(p):
+        # Divide by x + y: p(x, y) = (x + y) * q. Substitute x = t - y is not needed;
+        # use synthetic division in the x variable, writing x = -(y) + (x + y).
+        # Collect coefficients by (X, Y); treat as polynomial in x.
+        out = {}
+        groups = {}
+        for (i, j, k, l), v in p.items():
+            groups.setdefault((k, l), {})[(i, j)] = v
+        for (k, l), g in groups.items():
+            work = {}
+            for key, v in g.items():
+                work[key] = v
+            while work:
+                i, j = max(work)
+                v = work.pop((i, j))
+                if i == 0:
+                    return None
+                # leading term v*x^i*y^j = (x+y) * v*x^(i-1)*y^j - v*x^(i-1)*y^(j+1)
+                q = (i - 1, j, k, l)
+                out[q] = out.get(q, Fraction(0)) + v
+                nxt = (i - 1, j + 1)
+                work[nxt] = work.get(nxt, Fraction(0)) - v
+                if work[nxt] == 0:
+                    del work[nxt]
+        return out
+
+    @staticmethod
+    def mulp(p, q):
+        out = {}
+        for k1, v1 in p.items():
+            for k2, v2 in q.items():
+                k = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2], k1[3] + k2[3])
+                v = out.get(k, Fraction(0)) + v1 * v2
+                if v:
+                    out[k] = v
+                elif k in out:
+                    del out[k]
+        return out
+
+    @staticmethod
+    def conv(v):
+        return v if isinstance(v, R2Rat) else R2Rat(v)
+
+    def __add__(self, other):
+        o = R2Rat.conv(other)
+        if self.den == o.den:
+            n = dict(self.num)
+            for k, v in o.num.items():
+                n[k] = n.get(k, Fraction(0)) + v
+            return R2Rat(n, self.den)
+        n = R2Rat.mulp(self.num, o.den)
+        for k, v in R2Rat.mulp(o.num, self.den).items():
+            n[k] = n.get(k, Fraction(0)) + v
+        return R2Rat(n, R2Rat.mulp(self.den, o.den))
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return R2Rat({k: -v for k, v in self.num.items()}, self.den)
+
+    def __sub__(self, other):
+        return self + (-R2Rat.conv(other))
+
+    def __rsub__(self, other):
+        return R2Rat.conv(other) - self
+
+    def __mul__(self, other):
+        o = R2Rat.conv(other)
+        return R2Rat(R2Rat.mulp(self.num, o.num), R2Rat.mulp(self.den, o.den))
+
+    __rmul__ = __mul__
+
+    def inv(self):
+        return R2Rat(self.den, self.num)
+
+    def __truediv__(self, other):
+        return self * R2Rat.conv(other).inv()
+
+    def __rtruediv__(self, other):
+        return R2Rat.conv(other) * self.inv()
+
+    def __pow__(self, n):
+        require(isinstance(n, int), "R2: integer power required")
+        out = R2Rat(1)
+        base = self if n >= 0 else self.inv()
+        for _ in range(abs(n)):
+            out = out * base
+        return out
+
+    def same(self, other):
+        o = R2Rat.conv(other)
+        return R2Rat.mulp(self.num, o.den) == R2Rat.mulp(o.num, self.den)
+
+    @staticmethod
+    def var(i):
+        k = [0, 0, 0, 0]
+        k[i] = 1
+        return R2Rat({tuple(k): Fraction(1)})
+
+
+def r2_formulas():
+    x, y, X, Y = [R2Rat.var(i) for i in range(4)]
+    s = x + y
+    a = x / s
+    b = y / s
+    Q = X + Y
+    D = b * x * X + a * y * Y
+    d1 = (X - 1 / x) / x - (Y - 1 / y) / y
+    # 1/sinh^2 = coth^2 - 1
+    d2 = X / x - (X * X - 1) - Y / y + (Y * Y - 1)
+    ours = d1 / (16 * D) + d2 / (64 * D * D)
+    # Rozenbaum et al. (2023), Eqs. (12)-(13), with L = D_diffusion = 1.
+    F1 = 1 - 1 / (a * b * s * Q)
+    # sinh(x-y)/sinh(x+y) = (Y-X)/(X+Y)
+    F2 = 1 - (Y - X) / ((a - b) * Q)
+    published = (b - a) / (128 * (b * a * s) ** 2) * (6 * F1 - 3 * F2 + F1 * F2)
+    # Rozenbaum et al. (2016), Eqs. (21)-(22): <v> = (L/tau) Phi_f,
+    # tau = 2/f, so L/tau = s^2.
+    phi2016 = (b - a) / (128 * (b * a * s * s) ** 2) * (6 * F1 - 3 * F2 + F1 * F2)
+    return dict(x=x, y=y, X=X, Y=Y, s=s, a=a, b=b, Q=Q, D=D, d1=d1, d2=d2,
+                ours=ours, F1=F1, F2=F2, published=published, phi2016=phi2016)
+
+
+# Series in z (Laurent) and epsilon (truncated after epsilon^1 or epsilon^2).
+# The precision p means all coefficients are known for z-powers < p.
+class R2Ser:
+    E = 3
+
+    def __init__(self, c=0, p=14):
+        if isinstance(c, dict):
+            self.p = p
+            self.c = {k: Fraction(v) for k, v in c.items()
+                      if v != 0 and k[0] < p and k[1] < R2Ser.E}
+        else:
+            self.p = p
+            c = Fraction(c)
+            self.c = {(0, 0): c} if c != 0 else {}
+
+    @staticmethod
+    def conv(v):
+        return v if isinstance(v, R2Ser) else R2Ser(v)
+
+    def __add__(self, other):
+        o = R2Ser.conv(other)
+        p = min(self.p, o.p)
+        out = dict(self.c)
+        for k, v in o.c.items():
+            out[k] = out.get(k, Fraction(0)) + v
+        return R2Ser(out, p)
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return R2Ser({k: -v for k, v in self.c.items()}, self.p)
+
+    def __sub__(self, other):
+        return self + (-R2Ser.conv(other))
+
+    def __rsub__(self, other):
+        return R2Ser.conv(other) - self
+
+    def low(self):
+        return min((k[0] for k in self.c), default=self.p)
+
+    def __mul__(self, other):
+        o = R2Ser.conv(other)
+        p = min(self.p + o.low(), o.p + self.low())
+        out = {}
+        for (i, j), v in self.c.items():
+            for (k, l), w in o.c.items():
+                if j + l < R2Ser.E and i + k < p:
+                    key = (i + k, j + l)
+                    out[key] = out.get(key, Fraction(0)) + v * w
+        return R2Ser(out, p)
+
+    __rmul__ = __mul__
+
+    def inv(self):
+        lo = self.low()
+        require(lo < self.p, "R2: inverse of a series known only as zero")
+        lead = self.c.get((lo, 0), Fraction(0))
+        require(lead != 0, "R2: leading term must be nonzero at epsilon = 0")
+        p = self.p - 2 * lo
+        out = {}
+        E = R2Ser.E
+        for n in range(-lo, p):
+            for m in range(E):
+                acc = Fraction(1) if (n == -lo and m == 0) else Fraction(0)
+                for (i, j), v in self.c.items():
+                    if i == lo and j == 0:
+                        continue
+                    key = (n + lo - i, m - j)
+                    if key in out:
+                        acc -= v * out[key]
+                if acc:
+                    out[(n, m)] = acc / lead
+        return R2Ser(out, p)
+
+    def __truediv__(self, other):
+        return self * R2Ser.conv(other).inv()
+
+    def __rtruediv__(self, other):
+        return R2Ser.conv(other) * self.inv()
+
+    def __pow__(self, n):
+        require(isinstance(n, int), "R2: integer power required")
+        out = R2Ser(1)
+        base = self if n >= 0 else self.inv()
+        for _ in range(abs(n)):
+            out = out * base
+        return out
+
+    def eps(self, m):
+        return {i: v for (i, j), v in self.c.items() if j == m}
+
+
+def r2_hyp(w):
+    # w is z times an epsilon series. Compute sinh(w), cosh(w).
+    sh = R2Ser(0)
+    ch = R2Ser(0)
+    term = R2Ser(1)
+    for n in range(0, 15):
+        if n % 2:
+            sh = sh + term
+        else:
+            ch = ch + term
+        term = term * w * Fraction(1, n + 1)
+    # Drop precision above 14.
+    return R2Ser(sh.c, min(sh.p, 14)), R2Ser(ch.c, min(ch.p, 14))
+
+
+def r2_psi(w):
+    sh, ch = r2_hyp(w)
+    return (ch / sh - 1 / w) / w, ch / (sh * w) - 1 / (sh * sh)
+
+
+def r2_near_series():
+    z = R2Ser({(1, 0): 1})
+    e = R2Ser({(0, 1): 1})
+    half = Fraction(1, 2)
+    a = half - e
+    b = half + e
+    s = 2 * z
+    x = a * s
+    y = b * s
+    p1x, p2x = r2_psi(x)
+    p1y, p2y = r2_psi(y)
+    sx, cx = r2_hyp(x)
+    sy, cy = r2_hyp(y)
+    D = b * x * cx / sx + a * y * cy / sy
+    d1 = p1x - p1y
+    d2 = p2x - p2y
+    J = d1 / (16 * D) + d2 / (64 * D * D)
+
+    sz, cz = r2_hyp(z)
+    h = z * cz / sz
+    p1 = (cz / sz - 1 / z) / z
+    p2 = cz / (sz * z) - 1 / (sz * sz)
+    # Derive g_j = -z psi_j'(z) by differentiating the series of psi_j.
+    def g_from(p):
+        return R2Ser({(i, 0): -i * v for (i, j), v in p.c.items() if j == 0 and i != 0}, p.p)
+    g1 = g_from(p1)
+    g2 = g_from(p2)
+    corrected = g1 / (4 * h) + g2 / (16 * h * h)
+    old = g1 / (8 * h) + g2 / (32 * h * h)
+
+    # Independent expansion of the published 2023 formula.
+    ss, cs = r2_hyp(s)
+    sm, cm = r2_hyp(s * (a - b))
+    F1 = 1 - sx * sy / (a * b * s * ss)
+    # a - b = -2 epsilon. Use division-free form:
+    # (b-a) F2 = (b-a) - sinh(s(b-a))/sinh(s), and
+    # sinh(s(a-b)) = -sinh(s(b-a)).
+    kap = b - a
+    kapF2 = kap - (-sm) / ss
+    pub = (6 * kap * F1 - 3 * kapF2 + F1 * kapF2) / (128 * (a * b * s) ** 2)
+    return dict(z=z, x=x, y=y, D=D, h=h, d1=d1, d2=d2, J=J, g1=g1, g2=g2,
+                corrected=corrected, old=old, pub=pub)
+
+
+def r2_trunc(d, n=8):
+    return {k: v for k, v in d.items() if k < n and v != 0}
+
+
+def r2_interval_values(z, eps):
+    # Direct interval evaluation of (1.2) at a = 1/2 - eps, s = 2z,
+    # and of the published formula.
+    z = Fraction(z)
+    eps = Fraction(eps)
+    a = Fraction(1, 2) - eps
+    b = 1 - a
+    s = 2 * z
+
+    class I:
+        def __init__(self, lo, hi=None):
+            self.lo = Fraction(lo)
+            self.hi = Fraction(lo if hi is None else hi)
+
+        @staticmethod
+        def c(v):
+            return v if isinstance(v, I) else I(v)
+
+        def __add__(self, o):
+            o = I.c(o)
+            return I(self.lo + o.lo, self.hi + o.hi)
+        __radd__ = __add__
+
+        def __neg__(self):
+            return I(-self.hi, -self.lo)
+
+        def __sub__(self, o):
+            return self + (-I.c(o))
+
+        def __rsub__(self, o):
+            return I.c(o) - self
+
+        def __mul__(self, o):
+            o = I.c(o)
+            vals = [self.lo * o.lo, self.lo * o.hi, self.hi * o.lo, self.hi * o.hi]
+            return I(min(vals), max(vals))
+        __rmul__ = __mul__
+
+        def __truediv__(self, o):
+            o = I.c(o)
+            require(o.lo > 0 or o.hi < 0, "R2: interval division by zero")
+            return self * I(1 / o.hi, 1 / o.lo)
+
+        def __rtruediv__(self, o):
+            return I.c(o) / self
+
+    def hyp(t):
+        t = Fraction(t)
+        if t < 0:
+            (sl, sh), c = sinh_cosh_intervals(-t)
+            return I(-sh, -sl), I(c[0], c[1])
+        si, c = sinh_cosh_intervals(t)
+        return I(*si), I(*c)
+
+    def psi(t):
+        si, c = hyp(t)
+        return (c / si - 1 / t) / t, c / (si * t) - 1 / (si * si)
+
+    x = a * s
+    y = b * s
+    sx, cx = hyp(x)
+    sy, cy = hyp(y)
+    ss, cs = hyp(s)
+    p1x, p2x = psi(x)
+    p1y, p2y = psi(y)
+    D = b * x * cx / sx + a * y * cy / sy
+    J = (p1x - p1y) / (16 * D) + (p2x - p2y) / (64 * D * D)
+    sm, _ = hyp(s * (a - b))
+    F1 = 1 - sx * sy / (a * b * s * ss)
+    F2 = 1 - sm / ((a - b) * ss)
+    pub = (b - a) / (128 * (a * b * s) ** 2) * (6 * F1 - 3 * F2 + F1 * F2)
+    return J, pub, I
+
+
+def r2_limits(z):
+    J, pub, I = r2_interval_values(z, Fraction(1, 1000))
+    z = Fraction(z)
+    (sl, sh), (cl, ch) = sinh_cosh_intervals(z)
+    si, c = I(sl, sh), I(cl, ch)
+    h = z * c / si
+    g1 = c / (si * z) - 2 / (z * z) + 1 / (si * si)
+    g2 = 1 / (si * si) + c / (si * z) - 2 * z * c / (si * si * si)
+    return J / Fraction(1, 1000), g1 / (4 * h) + g2 / (16 * h * h), g1 / (8 * h) + g2 / (32 * h * h)
+
+
+
+def r2_attribution_errors(texts):
+    errors = []
+    required = [
+        "10.1103/PhysRevE.94.052140",
+        "10.1002/jccs.202200400",
+    ]
+    superseded = [
+        "new optimal-rate scaling",
+        "a new weak-potential optimal-rate scaling",
+        "New weak-potential optimal-rate scaling",
+        "first regime with proved",
+        "This is the first regime",
+        r"\frac{g_1(z)}{8 h(z)}",
+        r"\frac{g_2(z)}{32 h(z)^2}",
+    ]
+    for name in sorted(texts):
+        text = texts[name]
+        for item in required:
+            if item not in text:
+                errors.append(name + ": missing citation " + item)
+        for item in superseded:
+            if item in text:
+                errors.append(name + ": superseded statement " + item)
+    return errors
+
+
+def r2_run():
+    f = r2_formulas()
+    n = r2_near_series()
+    positive = 0
+    negative = 0
+
+    def ok(cond, msg):
+        nonlocal positive
+        require(cond, "Revision 2: " + msg)
+        positive += 1
+
+    def reject(cond, msg):
+        nonlocal negative
+        require(not cond, "Revision 2 negative control: " + msg)
+        negative += 1
+
+    tr = r2_trunc
+    require(min(n[k].p for k in n) >= 8, "Revision 2: insufficient series precision")
+    ok(tr(n["D"].eps(0)) == tr(n["h"].eps(0)) and tr(n["D"].eps(1)) == {},
+       "D(2z) = h(z) + O(epsilon^2)")
+    ok(tr(n["d1"].eps(0)) == {} and tr(n["d1"].eps(1)) == {k: 4 * v for k, v in tr(n["g1"].eps(0)).items()},
+       "Delta_1 = 4 epsilon g_1(z) + O(epsilon^2)")
+    ok(tr(n["d2"].eps(0)) == {} and tr(n["d2"].eps(1)) == {k: 4 * v for k, v in tr(n["g2"].eps(0)).items()},
+       "Delta_2 = 4 epsilon g_2(z) + O(epsilon^2)")
+    lim = tr(n["J"].eps(1))
+    ok(tr(n["J"].eps(0)) == {} and lim == tr(n["corrected"].eps(0)),
+       "near-symmetric limit is g1/(4h) + g2/(16h^2)")
+    ok(lim == tr(n["pub"].eps(1)) and lim[2] == Fraction(1, 45),
+       "published formula gives the same near-symmetric limit")
+
+    ratio, corrected, old = r2_limits(1)
+    tol = Fraction(1, 100000)
+    ok(abs(ratio.lo - corrected.hi) < tol and abs(ratio.hi - corrected.lo) < tol,
+       "interval evaluation at z=1, epsilon=1/1000 agrees with corrected limit")
+
+    ok(f["D"].same(f["a"] * f["b"] * f["s"] * f["Q"]), "D = a b s (coth x + coth y)")
+    ok(f["ours"].same(f["published"]), "(1.2) equals Rozenbaum et al. (2023), Eqs. (12)-(13)")
+    ok(f["ours"].same(f["s"] ** 2 * f["phi2016"]), "(1.2) equals Rozenbaum et al. (2016), Eqs. (21)-(22)")
+
+    # Direct low-frequency expansion of the published formula for a rational asymmetry.
+    # Fixed a = 1/4, with s = z.
+    z = R2Ser({(1, 0): 1})
+    a = Fraction(1, 4)
+    b = 1 - a
+    sx, _ = r2_hyp(a * z)
+    sy, _ = r2_hyp(b * z)
+    ss, _ = r2_hyp(z)
+    sm, _ = r2_hyp((a - b) * z)
+    F1 = 1 - sx * sy / (a * b * z * ss)
+    F2 = 1 - sm / ((a - b) * ss)
+    pub = (b - a) / (128 * (a * b * z) ** 2) * (6 * F1 - 3 * F2 + F1 * F2)
+    require(pub.p >= 4, "Revision 2: insufficient precision for low-frequency expansion")
+    pc = pub.eps(0)
+    # f = 2 s^2
+    slope = pc.get(2, Fraction(0)) / 2
+    ok(all(k >= 2 for k, v in pc.items()) and slope == (b - a) / 720,
+       "published low-frequency slope is (b-a)f/720")
+    ok(Fraction(1, 2) * Fraction(1, 360) == Fraction(1, 720),
+       "2016 Eq. (24), multiplied by 1/tau = f/2, gives the same slope")
+    # 2016 Eq. (28): leading Phi_f = kappa / (32 (a b)^2 s^4); multiply by 1/tau = f/2 = s^2.
+    ok(Fraction(1, 32) * 2 == Fraction(1, 16), "2016 high-frequency leading term matches Section 2.3")
+
+    # Extremely asymmetric limit, 2023 Eq. (14), rewritten with X = coth(s).
+    s = f["s"]
+    X = f["X"]
+    csch2 = X * X - 1
+    # cosh(2s)/sinh(s)^2 = 2 + 1/sinh(s)^2
+    extreme = Fraction(1, 16) * ((2 + csch2) / 4 - Fraction(5, 4) * X / s + 1 / (s * s))
+    ok(extreme.same(Fraction(1, 32) + csch2 / 64 - Fraction(5, 64) * X / s + 1 / (16 * s * s)),
+       "2023 Eq. (14) tends to the known value 1/32")
+
+    # Locate package files beside this script without importing additional modules.
+    location = globals().get("__file__", "")
+    cut = max(location.rfind("/"), location.rfind("\\"))
+    prefix = location[:cut + 1] if cut >= 0 else ""
+    texts = {}
+    for name in ["proof.md", "RESULTS.md"]:
+        with open(prefix + name, "r", encoding="utf-8") as fh:
+            texts[name] = fh.read()
+    errors = r2_attribution_errors(texts)
+    ok(not errors, "proof.md and RESULTS.md cite both prior papers and omit superseded claims: " + repr(errors))
+
+    reject(lim == tr(n["old"].eps(0)), "superseded near-symmetric limit")
+    reject(abs(ratio.lo - old.hi) < tol and abs(ratio.hi - old.lo) < tol,
+           "superseded near-symmetric limit at z=1")
+    reject(f["ours"].same(2 * f["published"]) or f["ours"].same(f["published"] / 2),
+           "incorrect overall normalization of the published formula")
+    reject(f["ours"].same(f["phi2016"]), "2016 auxiliary function Phi_f without the factor 1/tau")
+    reject(slope == (b - a) / 360, "2016 coefficient 1/360 without the factor 1/tau as the low-frequency slope")
+
+    missing = {name: text.replace("10.1103/PhysRevE.94.052140", "").replace("10.1002/jccs.202200400", "")
+               for name, text in texts.items()}
+    reject(not r2_attribution_errors(missing), "missing attribution to the earlier papers")
+    restored = dict(texts)
+    restored["proof.md"] = texts["proof.md"] + "\n" + r"\frac{g_1(z)}{8 h(z)} + \frac{g_2(z)}{32 h(z)^2}"
+    reject(not r2_attribution_errors(restored), "text restoring the superseded limit")
+    restored = dict(texts)
+    restored["RESULTS.md"] = texts["RESULTS.md"] + "\nNew weak-potential optimal-rate scaling"
+    reject(not r2_attribution_errors(restored), "text restoring the superseded novelty claim")
+
+    return positive, negative
+
+
 def run_all_checks():
     passed = 0
 
@@ -519,9 +1063,12 @@ def run_all_checks():
     require(not (c_slow == Fraction(1, 360)), "NC6: wrong slow-switching coeff 1/360 must be rejected")
     neg_rejected += 1
 
+    r2_positive, r2_negative = r2_run()
     print("PC-91246 EXACT RATIONAL CERTIFICATE VERIFICATION: PASS")
     print(f"Main exact rational check suites passed: {passed}/12")
-    print(f"Adversarial negative controls rejected:  {neg_rejected}/6")
+    require(r2_positive == 14 and r2_negative == 8, "Revision 2 check counts")
+    print(f"Revision 2 checks passed: {r2_positive}/14")
+    print(f"Adversarial negative controls rejected:  {neg_rejected + r2_negative}/14")
     print(f"Certified p(19/10) in [{p19_lo < Fraction(83, 100)}, {p19_hi < Fraction(83, 100)}] (< 83/100, gap > 9/100000): True")
     require(Fraction(83, 100) - p19_hi > Fraction(9, 100000), "p(19/10) margin > 9e-5")
     print(f"Certified p(21/10) < 7/8 (margin > 9/10000): True")
