@@ -1,9 +1,10 @@
 # PC-91199 Results Summary
 
 - **Problem:** PC-91199 (OpenRSI-Foundation/physics-commons#10747) -- *Does any finite network of three Fourier conductors attain the maximum thermal rectification ratio?*
-- **Classification:** **Partial progress** (unconditional new structural theorems, exact spatial localization, differentiable-vertex decoupling with universal factor-8 rigidity, adjoint-harmonic sensitivity, interior-apex forbidden-triangle generalization, certified 6-rod rational witness, and Exact Conditional Reduction Theorem).
+- **Classification:** **Partial progress** (four structural theorems: exact spatial localization, terminal-incidence rigidity, adjoint-harmonic sensitivity with an interior-apex forbidden-triangle generalization, and differentiable-vertex decoupling with a factor-8 law; Theorem 4 is conditional on differentiability of the dual at the vertex). Revision 2 (2026-12-28): the former Theorem 5 is withdrawn and replaced by Remark 5 (necessary conditions only), and the 6-rod bridge is no longer listed as a result (earlier work credited). See REVISIONS.md.
 
-## Main Proved Theorems
+## Main Results
+
 
 1. **Theorem 1 (Exact Two-Valued Step-Potential Barrier & Spatial Localization):**
    - With $\Phi_a(u, v) = L_a(u) + 4 L_a(v)$ and thresholds $(84, 84, 21)$, every finite network whose free vertices lie in $S_- \cup S_+$ satisfies $I_+ / I_- \le 4$ (exact 3-line step-potential proof with $Z \in \{(1, 4), (0, 0)\}$).
@@ -28,13 +29,17 @@
      - If $DZ(X) \ne 0$, then $M_a(X) \ne 0$ for all $a$, $\dim \ker(M_a(X)) \le 1$, all $\rho_{\min}$-rods share one current ratio $r_{\min}(X)$, all $\rho_{\max}$-rods share one ratio $r_{\max}(X)$, whenever both are active with $F_u < 0, G_v < 0$ they satisfy the exact universal factor-8 law $|r_{\max}(X) / r_{\min}(X)| = \sqrt{64} = 8$, and Kirchhoff's laws force $J^+_{\min} = J^-_{\min} = J^+_{\max} = J^-_{\max} = 0$ (zero net mixing between $\rho_{\min}$- and $\rho_{\max}$-rods).
    - Consequently, every interior off-diagonal mixing vertex of a putative finite optimizer must be a non-differentiability point or critical point ($DZ = 0$) of every optimal global dual $Z$.
 
-5. **Certified 6-Rod Rational Witness & Theorem 5 (Exact Conditional Reduction):**
-   - Exact rational 6-rod bridge with $Q = (18/25, 21/10) \in W_{13}$ attaining $R_6 \ge 2150912 / 479025 \approx 4.49018736 > 4.49 > 4 = R_4$.
-   - Exact Conditional Reduction Theorem pinpointing the exact remaining obstruction to settling finite attainment.
+5. **Remark 5 (necessary conditions; replaces the withdrawn Theorem 5):**
+   - The former "Theorem 5 (Exact Conditional Reduction)" was an if-and-only-if without a proof of the converse and with ambiguous notation; it is withdrawn.
+   - Remark 5 (proof.md, Section 7) fixes $s = R_*$ and the set $\mathcal{Z}$ of all optimal duals, and lists necessary conditions for a finite optimizer: the known tight-rod criterion of Zhang and Cui [1, Section 6] (every rod tight for every $Z \in \mathcal{Z}$), Corollary 1, Theorem 2 (for a strictly interior $Z^\circ \in \mathcal{Z}$, [1, Section 8]), Theorem 3 and Theorem 4. No sufficiency is claimed.
+
+## Illustration (not a result of this submission)
+
+- The note *When a bridge beats every stack* [3, Section 5] already gives a six-rod bridge with the same connections and materials as our example and the larger ratio $12019756/2676103 \approx 4.4915147$. Our example ($Q = (18/25, 21/10) \in W_{13}$, ratio $2150912/479025 \approx 4.4901874$) is the instance $M = N = 1$ of the construction of [1, Sections 12-14]. Both are kept only to illustrate Theorem 1: each has its vertex $Q$ in $W_{13}$.
 
 ## Verification
 
-- Verifier: verify_certificate.py (100% pure Python standard library: int and fractions.Fraction only, zero floating-point checks).
-- Command: python3 -I -B verify_certificate.py > check_output.txt
-- Result: **22/22 positive certificates passed, 14/14 adversarial negative controls passed (36/36 total)** in **5 ms**.
-- Fail-closed check: python3 -I -B -O verify_certificate.py exits with code **2**.
+- Verifier: verify_certificate.py (Python standard library only: int and fractions.Fraction, no floating point).
+- Command: GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt
+- Result: **24/24 positive certificates passed, 17/17 negative controls passed (41/41 total)**. The checks test Theorems 1-4 at specific rational data, both six-rod bridges (POS-14, POS-23), the Remark 5 conditions on those bridges (POS-24), and reject the superseded statements (NEG-15, NEG-16). No check tests the converse of the withdrawn Theorem 5.
+- Fail-closed check: python3 -O verify_certificate.py exits with code **2**.

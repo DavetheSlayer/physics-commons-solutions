@@ -8,7 +8,6 @@ Fails closed under python3 -O (exits with code 2 when __debug__ is False).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 
@@ -344,7 +343,7 @@ def pos_13_two_rod_series_optimum_4():
 
 
 def pos_14_six_rod_exact_rational_bridge():
-    """Verify exact 6-rod rational bridge exceeding 4.49 with exact Kirchhoff balances at all 3 free vertices."""
+    """Illustration (instance M=N=1 of [1, Sec. 12-14]): our 6-rod bridge balances exactly, has Q in W_13 and ratio exactly 2150912/479025."""
     a = Fraction(18, 25)     # 0.72
     b = Fraction(1, 10)      # 0.10
     x = Fraction(235, 1000)  # 0.235
@@ -368,6 +367,8 @@ def pos_14_six_rod_exact_rational_bridge():
     assert Fraction(0) < t < h < s0 and t < d < r
     phi = (s0 - h) / (s0 - t)
     E = (r - d) / (d - t)
+    assert phi == Fraction(2632, 4665) and E == Fraction(448, 429)
+    assert J == (Fraction(581, 220), Fraction(1)) and P == (Fraction(247, 200), Fraction(2))
     # 6 rods: (u_vert, v_vert, mat, reverse_mag)
     rods = [
         (H, J, "C", Fraction(1)),
@@ -409,6 +410,9 @@ def pos_14_six_rod_exact_rational_bridge():
             I_minus += g_e * (K21_func(m, V[1]) - K21_func(m, H[1]))
     R6 = I_plus / I_minus
     assert R6 > Fraction(449, 100), f"Expected R6 > 4.49, got {R6}"
+    assert R6 == OUR_BRIDGE_RATIO, f"Expected R6 == 2150912/479025, got {R6}"
+    # Same totals as the closed formulas of [1, Sec. 14]: I_+ = 16(1-c) + h E/phi, I_- = 1 + E/phi
+    assert R6 == (Fraction(16) * (1 - c) + h * E / phi) / (1 + E / phi)
 
 
 def pos_15_adjoint_affine_interpolation_identity():
@@ -602,8 +606,86 @@ def pos_22_known_bracket_rational_comparison():
     assert ub_proposers < Fraction(451598805, 10**8)
 
 
+OUR_BRIDGE_RATIO = Fraction(2150912, 479025)
+ZC_BRIDGE_RATIO = Fraction(12019756, 2676103)
+
+
+def zc_bridge(weight_scale=None):
+    """Six-rod bridge of Zhang-Cui, 'When a bridge beats every stack', Sec. 5 (weights w use the
+    unscaled primitives L_a, so our geometry factor is g = w / b_a)."""
+    T = {
+        "H": (Fraction(3), Fraction(0)),
+        "P": (Fraction(21, 17), Fraction(2)),
+        "J": (Fraction(749, 284), Fraction(1)),
+        "Q": (Fraction(8, 11), Fraction(23, 11)),
+        "D": (Fraction(0), Fraction(3)),
+    }
+    rods = [
+        ("H", "P", "C", Fraction(1, 5)),
+        ("P", "D", "B", Fraction(4049, 9425)),
+        ("P", "Q", "C", Fraction(3696, 9425)),
+        ("H", "J", "C", Fraction(913628, 1762475)),
+        ("J", "Q", "A", Fraction(913628, 2403375)),
+        ("Q", "D", "A", Fraction(95947, 320450)),
+    ]
+    if weight_scale is not None:
+        k, f = weight_scale
+        i, j, m, w = rods[k]
+        rods[k] = (i, j, m, w * f)
+    return T, rods
+
+
+def network_balances(T, rods):
+    bal = [{v: Fraction(0) for v in T}, {v: Fraction(0) for v in T}]
+    for i, j, m, w in rods:
+        g = w / B_SCALE[m]
+        assert g > 0
+        for r in (0, 1):
+            cur = g * (K21_func(m, T[i][r]) - K21_func(m, T[j][r]))
+            bal[r][i] += cur
+            bal[r][j] -= cur
+    return bal
+
+
+def pos_23_zhang_cui_bridge_same_topology_larger_ratio():
+    """Credit check: the 6-rod bridge of Zhang-Cui [3, Sec. 5] balances exactly, has the same connections and materials as ours, ratio 12019756/2676103 > 2150912/479025, and Q in W_13."""
+    T, rods = zc_bridge()
+    bal = network_balances(T, rods)
+    for r in (0, 1):
+        for v in ("P", "Q", "J"):
+            assert bal[r][v] == 0
+    I_plus, I_minus = bal[0]["H"], -bal[1]["H"]
+    assert I_plus == Fraction(12019756, 1762475) and I_minus == Fraction(2676103, 1762475)
+    assert I_plus / I_minus == ZC_BRIDGE_RATIO
+    ours = {frozenset(("H", "J")): "C", frozenset(("J", "Q")): "A", frozenset(("Q", "D")): "A",
+            frozenset(("H", "P")): "C", frozenset(("P", "Q")): "C", frozenset(("P", "D")): "B"}
+    theirs = {frozenset((i, j)): m for i, j, m, w in rods}
+    assert ours == theirs and len(rods) == 6
+    assert ZC_BRIDGE_RATIO > OUR_BRIDGE_RATIO
+    assert ZC_BRIDGE_RATIO - OUR_BRIDGE_RATIO == Fraction(1701561964, 1281920239575)
+    assert classify_point_S(*T["Q"]) == "MIXED"
+    assert T["Q"][0] + T["Q"][1] < 3 and T["Q"][0] + 64 * (T["Q"][1] - 2) > 1
+    assert classify_point_S(*T["P"]) == "S_+" and classify_point_S(*T["J"]) == "S_-"
+
+
+def pos_24_remark5_conditions_on_both_bridges():
+    """Remark 5 (necessary conditions, Revision 2): both 6-rod bridges have R > 4 and a free vertex in W_13 (Corollary 1), C-rods only at H, A/B-rods only at D, and no H-D rod."""
+    T, rods = zc_bridge()
+    ours = [("H", "J", "C"), ("J", "Q", "A"), ("Q", "D", "A"), ("H", "P", "C"), ("P", "Q", "C"), ("P", "D", "B")]
+    for net, ratio, pts in ((([(i, j, m) for i, j, m, w in rods]), ZC_BRIDGE_RATIO, T),
+                            (ours, OUR_BRIDGE_RATIO, {"J": (Fraction(581, 220), Fraction(1)), "Q": (Fraction(18, 25), Fraction(21, 10)), "P": (Fraction(247, 200), Fraction(2))})):
+        assert ratio > 4
+        assert any(classify_point_S(*pts[v]) == "MIXED" for v in ("J", "Q", "P"))
+        for i, j, m in net:
+            assert {i, j} != {"H", "D"}
+            if "H" in (i, j):
+                assert m == "C"
+            if "D" in (i, j):
+                assert m in ("A", "B")
+
+
 # ============================================================================
-# Adversarial Negative Controls (14 checks — each MUST catch the corruption)
+# Adversarial Negative Controls (17 checks; each MUST catch the corruption)
 # ============================================================================
 
 def neg_01_W13_point_escapes_step_potential():
@@ -744,6 +826,27 @@ def neg_14_wrong_zeta_breaks_differentiable_inequality():
     assert max(vals) > Fraction(0)
 
 
+def neg_15_superseded_witness_not_best_six_rod():
+    """Superseded claim (Revision 2): our 6-rod witness 2150912/479025 is NOT a new best six-rod value; the earlier bridge of [3, Sec. 5] is larger."""
+    claimed_new_record = OUR_BRIDGE_RATIO >= ZC_BRIDGE_RATIO
+    assert not claimed_new_record
+
+
+def neg_16_superseded_iff_converse_fails_for_conditions_1_2():
+    """Superseded Theorem 5 'if' direction: networks meeting Remark 5 conditions 1-2 (both bridges) still fall below the known lower bound 4.5057 < R_*, so these conditions alone do not imply attainment."""
+    lb = Fraction(1347359558646730442034935, 299034452210572749662577)
+    for ratio in (OUR_BRIDGE_RATIO, ZC_BRIDGE_RATIO):
+        attains = ratio >= lb
+        assert not attains
+
+
+def neg_17_corrupted_zhang_cui_weight_breaks_balance():
+    """Adversarial: scaling the PQ weight of the [3, Sec. 5] bridge by 1001/1000 breaks exact Kirchhoff balance at P."""
+    T, rods = zc_bridge(weight_scale=(2, Fraction(1001, 1000)))
+    bal = network_balances(T, rods)
+    assert bal[0]["P"] != 0 or bal[1]["P"] != 0
+
+
 # ============================================================================
 # Runner
 # ============================================================================
@@ -771,6 +874,8 @@ POSITIVE_CHECKS = [
     ("POS-20", pos_20_M_a_nonzero_when_DZ_nonzero),
     ("POS-21", pos_21_gradient_forcing_along_tight_rod),
     ("POS-22", pos_22_known_bracket_rational_comparison),
+    ("POS-23", pos_23_zhang_cui_bridge_same_topology_larger_ratio),
+    ("POS-24", pos_24_remark5_conditions_on_both_bridges),
 ]
 
 NEGATIVE_CHECKS = [
@@ -788,6 +893,9 @@ NEGATIVE_CHECKS = [
     ("NEG-12", neg_12_non_PSD_matrix_caught),
     ("NEG-13", neg_13_wrong_mixed_area_rejected),
     ("NEG-14", neg_14_wrong_zeta_breaks_differentiable_inequality),
+    ("NEG-15", neg_15_superseded_witness_not_best_six_rod),
+    ("NEG-16", neg_16_superseded_iff_converse_fails_for_conditions_1_2),
+    ("NEG-17", neg_17_corrupted_zhang_cui_weight_breaks_balance),
 ]
 
 
@@ -796,7 +904,6 @@ def main() -> int:
         sys.stderr.write("ERROR: verify_certificate.py must be run without -O (assertions enabled).\n")
         sys.exit(2)
 
-    t0 = time.monotonic()
     print("PC-91199 Exact Rational Certificate Verifier (pure Python int/Fraction)")
     print("=" * 72)
 
@@ -809,12 +916,12 @@ def main() -> int:
         fn()
         print(f"  [PASS] {tag}: {fn.__doc__}")
 
-    elapsed_ms = int((time.monotonic() - t0) * 1000)
     print("=" * 72)
     print(f"SUMMARY: {len(POSITIVE_CHECKS)}/{len(POSITIVE_CHECKS)} positive certificates passed, "
           f"{len(NEGATIVE_CHECKS)}/{len(NEGATIVE_CHECKS)} adversarial negative controls passed "
           f"({len(POSITIVE_CHECKS) + len(NEGATIVE_CHECKS)}/{len(POSITIVE_CHECKS) + len(NEGATIVE_CHECKS)} total).")
-    print(f"Exact arithmetic only: YES (int + fractions.Fraction, zero floats). Runtime: {elapsed_ms} ms.")
+    print("Exact arithmetic only: YES (int + fractions.Fraction, zero floats).")
+    print("Note: no check tests the converse of the withdrawn Theorem 5; Remark 5 lists necessary conditions only.")
     return 0
 
 

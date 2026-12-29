@@ -34,3 +34,12 @@
 - Executed python3 -I -B verify_certificate.py > check_output.txt: 22/22 positive certificates passed, 14/14 adversarial negative controls passed (36/36 total) in 5 ms.
 - Executed python3 -I -B -O verify_certificate.py: exited with code 2 (fail-closed confirmed).
 - Removed all exploratory scratch scripts and __pycache__ and verified clean 6-file UTF-8 hygiene.
+
+## Revision 2 (2026-12-28)
+
+Answer to the maintainer's review of 2026-12-28 (issue #11442, Schuture).
+
+- **Point 1 (Theorem 5):** checked; the statement was an if-and-only-if whose converse was never proved, used N both for the given network and for the one asserted to exist, and did not name the dual for tightness. No check in the verifier tested it. Withdrawn as a theorem; replaced by Remark 5 (proof.md, Section 7), a list of necessary conditions with the dual set Z fixed at s = R_*, alongside the tight-rod criterion of Zhang-Cui [1, Section 6]. Sufficiency is not claimed.
+- **Point 2 (6-rod witness):** opened DelicateNorman/thermal-bridge@e1b7d4fe5f91776499b8e0c31163b756741df710, proof.md Section 5, and re-derived its six-rod bridge in exact arithmetic: same connections and materials as ours (HP C, PD B, PQ C, HJ C, JQ A, QD A), totals 12019756/1762475 and 2676103/1762475, ratio 12019756/2676103 > 2150912/479025 (difference 1701561964/1281920239575). Also noticed that our witness is the instance M = N = 1 of DelicateNorman/fourier-network-limit@32abbcb7bf6d7e14226aeba3c4c6fc2b6d914d7b, proof.md Sections 12-14 (the verifier now checks that the closed totals of Section 14 reproduce our ratio). The witness is removed from the list of results and kept only as an illustration of Theorem 1; both bridges have Q in W_13.
+- **Verifier:** removed the time import and runtime output; POS-14 now asserts the exact ratio 2150912/479025; added POS-23 (Zhang-Cui bridge), POS-24 (Remark 5 conditions on both bridges), NEG-15 (our witness is not a record), NEG-16 (conditions 1-2 do not imply attainment), NEG-17 (corrupted Zhang-Cui weight). Result 24/24 positive, 17/17 negative (41/41); rerun byte-identical; python3 -O exits 2.
+- **Wording:** "five unconditional ... theorems" replaced by "four structural theorems" (Theorem 4 is conditional on differentiability of the dual); "Exact Conditional Reduction" removed. Theorems 1-4 are unchanged and were not re-audited in this revision.

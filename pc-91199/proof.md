@@ -1,5 +1,7 @@
 # Spatial Localization, Differentiable-Vertex Decoupling, and Adjoint Rigidity for Finite Three-Material Fourier Rectifiers (PC-91199)
 
+> **Revision 2 (2026-12-28).** In answer to the maintainer's review: the former Theorem 5 (an unproved if-and-only-if "Exact Conditional Reduction") is withdrawn and replaced by Remark 5, a list of necessary conditions alongside the tight-rod criterion of Zhang and Cui [1, Section 6] (Section 7). The six-rod rational bridge is no longer listed as a result: the note [3, Section 5] already gives a six-rod bridge with the same connections and materials and the larger ratio $12019756/2676103$, and our example is an instance of [1, Sections 12-14]; it is kept only as an illustration of Theorem 1 (Section 6). Theorems 1-4 are unchanged. See REVISIONS.md.
+
 ## 1. Problem Setup and Stretched-Coordinate Model
 
 We study Physics Commons problem **PC-91199** (Zhang and Cui, 2026 [1]): given a finite connected undirected graph $G = (V, E)$ with distinct terminals $H, D \in V$ (parallel edges allowed), each rod $e = ij \in E$ carries a finite geometry factor $g_e > 0$ and one material $a_e \in \{A, B, C\}$. On the normalized physical temperature intervals $[0, 16/21)$, $[16/21, 17/21)$, $[17/21, 1]$, the scalar conductivities (from Lv/Lyu [2, Appendix C, (43)]) are
@@ -197,7 +199,7 @@ where the final inequality is (D) applied to $(X_0, X_1)$ in material $b$. Hence
 
 ## 5. Theorem 4: Differentiable-Vertex Decoupling and Universal Factor-8 Rigidity
 
-We now prove our main structural obstruction for arbitrary finite topologies.
+We now prove the main structural obstruction of this submission for arbitrary finite topologies; it is conditional on differentiability of the dual at the vertex considered.
 
 **Theorem 4 (Differentiable-Vertex Decoupling and Universal Factor-8 Law).**
 Let $\mathcal{N}$ be a putative finite global optimizer attaining $R_*$, and let $X \in V_{\text{free}} \cap R_{ij}$ be any free vertex lying in an open off-diagonal rectangle $R_{ij}$ ($i \ne j$). Suppose an optimal global dual potential $Z = (F, G)$ is differentiable at $X$, with Jacobian $DZ(X) = \begin{pmatrix} F_u & F_v \\ G_u & G_v \end{pmatrix}$.
@@ -259,33 +261,41 @@ Now suppose $X$ has both a $\rho_{\min}$-rod and a $\rho_{\max}$-rod with nonzer
 
 ---
 
-## 6. Exact Certified 6-Rod Rational Witness and Small-Size Landscape
+## 6. A 6-Rod Rational Bridge as an Illustration of Theorem 1 (earlier work credited)
 
-Combining the series-parallel bound $R_{\text{SP}} = 4$ [3, Section 4] with the graph-theoretic fact that every connected two-terminal graph with at most $4$ edges is series-parallel gives $R_1 = 1$ and $R_2 = R_3 = R_4 = 4$ (attained by the 2-rod network $H \xrightarrow{C} (1, 2) \xrightarrow{A} D$). At $m = 6$ rods ($3$ free vertices), we certify an exact rational bridge exceeding $4.49$:
-- Free vertices: $J = (581/220, 1)$, $Q = (18/25, 21/10) \in W_{13}$ (confirming Corollary 1), $P = (247/200, 2)$.
-- Rods: $HJ$ ($C$), $JQ$ ($A$), $QD$ ($A$), $HP$ ($C$), $PQ$ ($C$), $PD$ ($B$), with exact rational geometry factors reconstructed from reverse magnitudes $1, 1, 1+E, E/\phi, E, E(1/\phi - 1)$ where $\phi = 2632/4665$ and $E = 448/429$.
-- Exact terminal ratio:
-  $$
-  R_6 \ge \frac{2150912}{479025} \approx 4.49018736 > 4.49 > 4 = R_4.
-  $$
-All six positive geometry factors and all six forward/reverse Kirchhoff balances at $J, Q, P$ are verified to be identically zero in exact rational arithmetic (certificate POS-14 in verify_certificate.py).
+**Credit.** Six-rod bridges beating the series-parallel bound $4$ are not new. The note *When a bridge beats every stack* by Zhang and Cui [3, Section 5] already gives a six-rod rational bridge with the **same connections and the same materials** as the example below ($HP$: $C$, $PD$: $B$, $PQ$: $C$, $HJ$: $C$, $JQ$: $A$, $QD$: $A$), with free vertices $P = (21/17, 2)$, $J = (749/284, 1)$, $Q = (8/11, 23/11)$ and the **larger** ratio
+$$
+\frac{I_+}{I_-} = \frac{12019756}{2676103} \approx 4.4915147 .
+$$
+Our example below has the smaller ratio $2150912/479025 \approx 4.4901874$; the exact difference is $12019756/2676103 - 2150912/479025 = 1701561964/1281920239575 > 0$. Our example is moreover just the instance $M = N = 1$ (one branch, one branch vertex, $a_0 = 18/25$, $b_0 = 1/10$, $x_0 = 47/200$, $y_0 = 0$) of the branch family and weight-reconstruction formulas of [1, Sections 12-14]. It is therefore **not** listed as a result of this submission; it is kept only as an illustration of Theorem 1.
+
+**Small sizes (known).** Combining the series-parallel bound $R_{\text{SP}} = 4$ [3, Section 4] with the graph-theoretic fact that every connected two-terminal graph with at most $4$ edges is series-parallel gives $R_1 = 1$ and $R_2 = R_3 = R_4 = 4$ (attained by the 2-rod network $H \xrightarrow{C} (1, 2) \xrightarrow{A} D$). Since the six-rod bridge of [3, Section 5] exceeds $4$, $R_6 \ge 12019756/2676103$ [3].
+
+**Illustration of Theorem 1 (Corollary 1).** Every network with $I_+/I_- > 4$ must have a free vertex in $W_{13} \cup W_{32} \cup T_{31}$. In both six-rod bridges this vertex is $Q$:
+- in the bridge of [3, Section 5], $Q = (8/11, 23/11)$ satisfies $u + v = 31/11 < 3$ and $u + 64(v - 2) = 72/11 > 1$, so $Q \in W_{13}$, while $P \in S_+$ and $J \in S_-$;
+- in our instance of [1, Sections 12-14], the free vertices are $J = (581/220, 1)$, $Q = (18/25, 21/10) \in W_{13}$, $P = (247/200, 2)$; rods $HJ$ ($C$), $JQ$ ($A$), $QD$ ($A$), $HP$ ($C$), $PQ$ ($C$), $PD$ ($B$), with geometry factors reconstructed from reverse magnitudes $1, 1, 1+E, E/\phi, E, E(1/\phi - 1)$ where $\phi = 2632/4665$ and $E = 448/429$; its exact ratio is $I_+/I_- = 2150912/479025$.
+
+Both networks are checked in exact rational arithmetic (positive geometry factors, zero forward and reverse imbalance at $J, Q, P$, the exact ratios above, and $Q \in W_{13}$): certificates POS-14 and POS-23 in verify_certificate.py.
+
+---
+
+## 7. Remark 5: Necessary Conditions for a Finite Optimizer (not a characterization)
+
+*Revision 2.* The first version stated here a "Theorem 5 (Exact Conditional Reduction)" as an if-and-only-if. That statement had no proof of the converse direction, used the same symbol $\mathcal{N}$ for the given network and for the network asserted to exist, and did not say for which dual potential the rods are tight. It was also not tested by any check in the verifier. **Theorem 5 is withdrawn.** What remains is the following list of necessary conditions, each of which is proved above or in [1]. We make no claim that they are sufficient.
+
+Fix $s = R_*$ and let $\mathcal{Z}$ denote the set of all functions $Z = (F, G)$ satisfying the conditions of Section 1 (box constraints, terminal values $Z(H) = (1, R_*)$, $Z(D) = (0, 0)$ and (D)); $\mathcal{Z}$ is non-empty by [1, Sections 6-7].
+
+**Remark 5.** Suppose a finite network $\mathcal{N}$ attains $R_*$, and reduce it as in [1, Section 8] so that $V_{\text{free}}(\mathcal{N}) \subset (0, 3)^2$. Then:
+0. (**Tight-rod criterion, Zhang and Cui [1, Section 6].**) Every rod of $\mathcal{N}$ is tight for **every** $Z \in \mathcal{Z}$, and [1, Section 8] provides some $Z^\circ \in \mathcal{Z}$ that is strictly inside the box at every free vertex of $\mathcal{N}$.
+1. $V_{\text{free}}(\mathcal{N}) \cap (W_{13} \cup W_{32} \cup T_{31}) \ne \emptyset$ (Corollary 1, since $R_* > 4.5057 > 4$ [1, Section 15]).
+2. With $Z = Z^\circ$: every rod incident to $H$ has material $C$ and every rod incident to $D$ has material $A$ or $B$, with the corridor restrictions of Theorem 2(2)-(3); there is no direct $H$-$D$ rod; and every rod with $d_1 d_2 \ne 0$ obeys the corridor confinement of Theorem 2(1).
+3. For **every** $Z \in \mathcal{Z}$, no triangle of $\mathcal{N}$ satisfies the hypotheses of Theorem 3B with apex $W \in \{H, D\}$, and every triangle satisfying them with a free apex $W$ has $Z(X_0) = Z(X_1) = Z(W)$. If $\mathcal{N}$ is knot-free, its own harmonic adjoint $\Phi$ (Theorem 3A; this is a network-dependent function, not an element of $\mathcal{Z}$) satisfies $(U_b(P) - U_b(Q)) \cdot (\Phi(P) - \Phi(Q)) \le 0$ for all $P, Q$ on the 1-skeleton of $\mathcal{N}$ and all materials $b$.
+4. For **every** $Z \in \mathcal{Z}$, every free vertex $X \in V_{\text{free}}(\mathcal{N}) \cap R_{ij}$ ($i \ne j$) with $J^+_{\min} \ne 0$ and $J^-_{\min} \ne 0$ lies in $\Sigma(Z) := \{X \in R_{ij} : Z \text{ is not differentiable at } X \text{ or } DZ(X) = 0\}$ (Theorem 4 and Corollary 2).
+
+Conditions 1-4 are consequences of Theorems 1-4 together with condition 0; they narrow where the vertices of a finite optimizer can sit, but we do not know whether a network satisfying 0-4 must attain $R_*$, and we do not claim this. Whether some $Z \in \mathcal{Z}$ can support a finite tight-rod network whose mixing vertices sit on non-differentiable kinks, critical points ($DZ = 0$) or the knot grid $\mathcal{K}$ remains open.
 
 ---
 
-## 7. Theorem 5: Exact Conditional Reduction Theorem for PC-91199
-
-Combining Theorems 1-4 yields an exact characterization of what remains open in PC-91199:
-
-**Theorem 5 (Exact Conditional Reduction).**
-A finite network $\mathcal{N}$ attains $R_* = \sup_{m \ge 1} R_m$ if and only if there exists a finite connected tight-rod network $\mathcal{N}$ with $V_{\text{free}} \subset (0, 3)^2$ satisfying all of the following simultaneously:
-1. $V_{\text{free}} \cap (W_{13} \cup W_{32} \cup T_{31}) \ne \emptyset$ (Theorem 1).
-2. Every rod incident to $H$ has material $C$ (confined to $\mathcal{R}_C^+$), every rod incident to $D$ has material $A$ or $B$ (confined to $\mathcal{R}_A^+$ or $\mathcal{R}_B^+$), there is no direct $H$-$D$ rod, and every non-axis-aligned tight rod with $Z(X_0) \ne Z(X_1)$ stays in $\mathcal{R}_a^+$ or $\mathcal{R}_a^-$ (Theorem 2).
-3. No triangle $(X_0, X_1, W)$ violates Theorem 3B, and for knot-free $\mathcal{N}$, the harmonic adjoint $\Phi$ satisfies $(U_b(P) - U_b(Q)) \cdot (\Phi(P) - \Phi(Q)) \le 0$ on the entire 1-skeleton (Theorem 3A).
-4. Every interior off-diagonal mixing vertex $X \in V_{\text{free}} \cap R_{ij}$ ($i \ne j$, $J^+_{\min} \ne 0$ and $J^-_{\min} \ne 0$) lies in the **singular or critical locus** $\Sigma(Z) := \{X \in R_{ij} : Z \text{ is not differentiable at } X \text{ or } DZ(X) = 0\}$ of **every** optimal global dual potential $Z$ at $s = R_*$ (Theorem 4).
-
-Deciding whether an optimal global dual $Z$ at $s = R_*$ can support a finite tight-rod network whose mixing vertices are concentrated on non-differentiable kinks, critical plateaus ($DZ = 0$), or the knot grid $\mathcal{K}$ is the exact remaining obstruction to resolving PC-91199.
-
----
 
 ## References
 

@@ -13,7 +13,7 @@ PC-91199 Exact Rational Certificate Verifier (pure Python int/Fraction)
   [PASS] POS-11: Verify near D=(0,3) in R_13, A and B maximize rho_a while C is strict min; no direct H-D rod can be tight.
   [PASS] POS-12: Verify exact R_a^- corridors (d_1 E_1 < 0) for all three materials.
   [PASS] POS-13: Verify exact 2-rod series network H -(C)-> (1,2) -(A)-> D attains R = 4.
-  [PASS] POS-14: Verify exact 6-rod rational bridge exceeding 4.49 with exact Kirchhoff balances at all 3 free vertices.
+  [PASS] POS-14: Illustration (instance M=N=1 of [1, Sec. 12-14]): our 6-rod bridge balances exactly, has Q in W_13 and ratio exactly 2150912/479025.
   [PASS] POS-15: Verify exact harmonic adjoint interpolation on a subdivided rod: phi(X_t) = (1-t)phi(X_0) + t phi(X_1).
   [PASS] POS-16: Verify exact first-order sensitivity d(I_+ - R I_-)/deps = (U_b(P)-U_b(Q)).(Phi(P)-Phi(Q)) on a knot-free 2-rod network.
   [PASS] POS-17: Verify exact algebraic elimination in Generalized Forbidden Triangle (Theorem 3B) for any apex W.
@@ -22,6 +22,8 @@ PC-91199 Exact Rational Certificate Verifier (pure Python int/Fraction)
   [PASS] POS-20: Verify that in every off-diagonal rectangle, M_a(X) = 0 and M_c(X) <= 0 for all c implies DZ(X) = 0.
   [PASS] POS-21: Verify exact quadratic expansion forcing zeta = DZ(X) xi when Z is differentiable at X.
   [PASS] POS-22: Verify exact rational ordering 4 < R_6 < 4.505700091365 < R_* <= 2376764509277/526300000000 < 4.51598805.
+  [PASS] POS-23: Credit check: the 6-rod bridge of Zhang-Cui [3, Sec. 5] balances exactly, has the same connections and materials as ours, ratio 12019756/2676103 > 2150912/479025, and Q in W_13.
+  [PASS] POS-24: Remark 5 (necessary conditions, Revision 2): both 6-rod bridges have R > 4 and a free vertex in W_13 (Corollary 1), C-rods only at H, A/B-rods only at D, and no H-D rod.
 ------------------------------------------------------------------------
   [PASS] NEG-01: Adversarial: a point in W_13 CANNOT be assigned Z=(1,4) or Z=(0,0) without violating (2).
   [PASS] NEG-02: Adversarial: a point in W_32 CANNOT be assigned Z=(1,4) or Z=(0,0) without violating (2).
@@ -37,6 +39,10 @@ PC-91199 Exact Rational Certificate Verifier (pure Python int/Fraction)
   [PASS] NEG-12: Adversarial: a dual gradient with Fu > 0 or det(M_a) < 0 fails the negative-semidefinite condition.
   [PASS] NEG-13: Adversarial: claiming the mixed zone occupies <= 10% of [0,3]^2 is caught (actual is 23/192 > 1/10).
   [PASS] NEG-14: Adversarial: if zeta != DZ(X) xi along a tight rod at a differentiable point, (2) is violated for small eps.
+  [PASS] NEG-15: Superseded claim (Revision 2): our 6-rod witness 2150912/479025 is NOT a new best six-rod value; the earlier bridge of [3, Sec. 5] is larger.
+  [PASS] NEG-16: Superseded Theorem 5 'if' direction: networks meeting Remark 5 conditions 1-2 (both bridges) still fall below the known lower bound 4.5057 < R_*, so these conditions alone do not imply attainment.
+  [PASS] NEG-17: Adversarial: scaling the PQ weight of the [3, Sec. 5] bridge by 1001/1000 breaks exact Kirchhoff balance at P.
 ========================================================================
-SUMMARY: 22/22 positive certificates passed, 14/14 adversarial negative controls passed (36/36 total).
-Exact arithmetic only: YES (int + fractions.Fraction, zero floats). Runtime: 6 ms.
+SUMMARY: 24/24 positive certificates passed, 17/17 adversarial negative controls passed (41/41 total).
+Exact arithmetic only: YES (int + fractions.Fraction, zero floats).
+Note: no check tests the converse of the withdrawn Theorem 5; Remark 5 lists necessary conditions only.
