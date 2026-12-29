@@ -15,8 +15,8 @@ Let $y_a(x, \lambda)$ solve (1) with initial data $y_a(0, \lambda) = 0$, $y_a'(0
 
 **Scope (Partial progress).** Full global injectivity of the two-degree spectral map $\Phi(\rho) = (\{\lambda_{1,n}(\rho)\}, \{\lambda_{2,n}(\rho)\})$ across all of $\mathcal{A}$ remains open. In this work we prove four self-contained theorems that directly address the main gaps identified in the proposer's analysis:
 
-1. **Theorem 1 (Higher-Order Exact WKB/KdV Bulk and Boundary Invariants):** Extends the proposer's $O(k^{-2})$ expansion of $\log(2k D_a(-k^2))$ through $O(k^{-4})$, extracting four new exact global spectral invariants ($I_{1,0}$, $B_{2,0}$, $I_{3,1}$, $B_{4,1}$) for every $\rho \in \mathcal{A}$, separating explicit strictly decreasing pairs that match all lower-order invariants ($\rho(0)$, $\rho(1)$, $T$), and yielding unconditional uniqueness for all real-coefficient cubic polynomials without any algebraic-coefficient hypothesis.
-2. **Theorem 2 (Universal Liouville Asymptotics and Linearized Kernel Constraints at Every $\rho_0 \in \mathcal{A}$):** At every strictly decreasing profile $\rho_0 \in \mathcal{A}$ (not only the uniform background), establishes the exact asymptotic decomposition of $u_{\ell, n}(s)^2$ and $\omega_n(u_{2,n}(s)^2 - u_{1,n}(s)^2)$ with strictly negative convex weight $W(s) < 0$ on $(0, T)$, proves exact endpoint vanishing $h(0) = h(1) = 0$ for every $h \in \ker D\Phi(\rho_0) \cap C^2[0,1]$, and establishes coupled Appell--Lenard invariance $\mathcal{L}_{V_\ell} F \in \{u_{\ell,n}^2\}^\perp$.
+1. **Theorem 1 (Higher-Order Exact WKB/KdV Bulk and Boundary Invariants):** Extends the proposer's $O(k^{-2})$ expansion of $\log(2k D_a(-k^2))$ through $O(k^{-4})$, extracting four new exact global spectral invariants ($I_{1,0}$, $B_{2,0}$, $I_{3,1}$, $B_{4,1}$) for every $\rho \in \mathcal{A}$, separating an explicit pair of distinct strictly decreasing profiles that match all lower-order invariants ($\rho(0)$, $\rho(1)$, $T$, $J$, $I_{1,0}$), and yielding unconditional uniqueness for all real-coefficient cubic polynomials without any algebraic-coefficient hypothesis.
+2. **Theorem 2 (Universal Liouville Asymptotics and Linearized Kernel Constraints at Every $\rho_0 \in \mathcal{A}$):** At every strictly decreasing profile $\rho_0 \in \mathcal{A}$ (not only the uniform background), establishes the uniform asymptotic decomposition of $u_{\ell, n}(s)^2$ and $\omega_n(u_{2,n}(s)^2 - u_{1,n}(s)^2)$ with strictly negative convex weight $W(s) < 0$ on $(0, T)$, proves exact endpoint vanishing $h(0) = h(1) = 0$ for every $h \in \ker D\Phi(\rho_0) \cap C^2[0,1]$, and establishes coupled Appell--Lenard invariance $\mathcal{L}_{V_\ell} F \in \{u_{\ell,n}^2\}^\perp$.
 3. **Theorem 3 (Exact Legendre Spectrum, Universal Spectral Gap, and Linear $L^2$-Stability of $\mathcal{T}_b$):** Diagonalizes the proposer's folded positive-average operator $\mathcal{T}_b$ explicitly for $b_{\mathrm{lin}}(x) = \frac{1}{2} - x$ in terms of odd Legendre derivatives $P'_{2k-1}(1-2x)$ with exact eigenvalues $\lambda_k = 1 - \frac{1}{k(2k-1)}$ ($k \ge 1$, sharp gap $\lambda_2 = 5/6$), proves the universal spectral gap $\frac{5}{6}\eta$ for every strictly decreasing $b \in C^1[0,1]$ with $-\bar\eta \le b' \le -\eta < 0$, and derives an explicit quantitative linear $L^2$-stability bound (plus an elementary cubic sup-norm bound) when $C(0) = 0$.
 4. **Theorem 4 (Fixed-Pair Nonlinear Uniqueness and Quantitative Stability Near Any Uniform State):** Combines imaginary-wavenumber ($k = i n \pi$) Volterra identities with Theorem 3 to prove true nonlinear uniqueness for **one fixed pair** $(\rho, \sigma)$ near any uniform background $c > 0$ inside any Sobolev-ratio cone $\|h\|_{C^2} \le \Lambda(\|h_e\|_{L^2} + \|H_o\|_{L^2})$ (which automatically includes all real-coefficient polynomials of any fixed degree $d \ge 1$), eliminating both the proposer's analytic-family/path assumption and the algebraic-coefficient restriction, with explicit rational constants.
 
@@ -92,7 +92,93 @@ Evaluating (2) explicitly:
 - For $B_4(A)$, the $k^{-4}$ coefficient of $-\frac{1}{2}\log(1 + u_A)$ is $-\frac{1}{2}\frac{R_3}{\sqrt{\rho}} + \frac{1}{4}\big(\frac{R_1}{\sqrt{\rho}}\big)^2$. Its $A^2$ part is $\frac{1}{8\rho^2}$ (already known at $x \in \{0, 1\}$) and its $A^1$ part is $\frac{8\rho\rho'' - 15(\rho')^2}{64\rho^4}$. Subtracting $A_1$ from $A_2$, dividing by $A_2 - A_1 = 4$, and subtracting $\frac{A_1+A_2}{8}(\rho(0)^{-2}+\rho(1)^{-2}) = \frac{17}{16}(\rho(0)^{-2}+\rho(1)^{-2})$ determines $B_{4,1}(\rho)$, proving (7). $\square$
 
 ### Corollary 1A (Exact Separation Beyond Lower-Order Invariants)
-The strictly decreasing profiles $\rho_A(x) = (2 - x)^2$ and $\rho_B(x) = \big(2 - x + \frac{1}{10}x(1-x)(1-2x)\big)^2$ belong to $\mathcal{A}$, share identical $\rho(0) = 4$, $\rho(1) = 1$, and $T = \int_0^1 \sqrt{\rho}\,dx = 3/2$, yet are separated immediately by $B_{2,0}(\rho_A) \neq B_{2,0}(\rho_B)$ (verified in exact rational arithmetic in `verify_certificate.py`).
+There exist two distinct profiles $\rho_+,\rho_-\in\mathcal A$ with the same $\rho(0)$, $\rho(1)$, $T=\int_0^1\sqrt{\rho}\,dx$, $J=\int_0^1\rho^{-1/2}\,dx$, and $I_{1,0}$, but with different values of $B_{2,0}$.
+
+For $u\in[-1,1]$, define
+$$
+f(u)=u(1-u^2)(9-u^2)^2\left(1833u^4-1660u^2+275\right),
+\qquad
+D_\pm(u)=1\pm\frac{f(u)}{100000},
+$$
+$$
+X_\pm(u)=\frac12\int_{-1}^{u}D_\pm(v)\,dv,
+\qquad
+\rho_\pm\bigl(X_\pm(u)\bigr)=\left(\frac{3+u}{2}\right)^{-4}.
+$$
+
+*Proof.* Let $q(r)=1833r^2-1660r+275$. For $0\le r\le1$,
+$$
+448-q(r)=(1-r)(173+1833r)\ge0,
+$$
+$$
+q(r)=1833\left(r-\frac{830}{1833}\right)^2+275-\frac{830^2}{1833}>-101,
+$$
+so $|q(r)|\le448$. Hence $|f(u)|\le81\cdot448=36288$ and $D_\pm(u)>1/2$ on $[-1,1]$. Since $f$ is odd, $X_\pm(-1)=0$ and $X_\pm(1)=1$. As $X_\pm'=D_\pm/2>0$, each $X_\pm$ is a smooth diffeomorphism of $[-1,1]$ onto $[0,1]$. Therefore $\rho_\pm\in C^\infty[0,1]$, $\rho_\pm>0$, and $\rho_\pm'<0$. Their endpoint values are $\rho_\pm(0)=1$ and $\rho_\pm(1)=1/16$. They are distinct: both are strictly decreasing functions of the same parameter $u$, and $X_+'\ne X_-'$.
+
+Set $z(u)=(3+u)/2$ and $p_\pm=\sqrt{\rho_\pm}$, so $p_\pm(X_\pm(u))=z(u)^{-2}$. Then
+$$
+T(\rho_\pm)=\frac12\int_{-1}^{1}z(u)^{-2}D_\pm(u)\,du,
+\qquad
+J(\rho_\pm)=\frac12\int_{-1}^{1}z(u)^{2}D_\pm(u)\,du.
+$$
+Clearing the first denominator gives
+$$
+\frac{f(u)}{z(u)^2}=4u(1-u^2)(3-u)^2(1833u^4-1660u^2+275),
+$$
+and exact integration gives
+$$
+\int_{-1}^{1}\frac{f(u)}{z(u)^2}\,du=0,
+\qquad
+\int_{-1}^{1}z(u)^2f(u)\,du=0.
+$$
+The unperturbed map $D=1$ gives $z=1+x$. Consequently,
+$$
+T(\rho_\pm)=\int_0^1(1+x)^{-2}\,dx=\frac12,
+\qquad
+J(\rho_\pm)=\int_0^1(1+x)^2\,dx=\frac73.
+$$
+
+For $\rho=p^2$ with $p>0$, formula (4) becomes
+$$
+I_{1,0}(\rho)=\frac14\left[\frac{p'(x)}{p(x)^2}\right]_{x=0}^{x=1}
++\frac18\int_0^1\frac{p'(x)^2}{p(x)^3}\,dx.
+$$
+Since $f(\pm1)=0$, $D_\pm(\pm1)=1$. Differentiating with respect to $x$ gives $p_\pm'(0)=-2$ and $p_\pm'(1)=-1/4$, hence
+$$
+\frac14\left[\frac{p_\pm'}{p_\pm^2}\right]_0^1=-\frac12.
+$$
+Moreover, $\frac{d}{du}z^{-2}=-z^{-3}$, and therefore
+$$
+\int_0^1\frac{(p_\pm'(x))^2}{p_\pm(x)^3}\,dx
+=2\int_{-1}^{1}\frac{du}{D_\pm(u)}.
+$$
+Because $D_-(-u)=D_+(u)$, substituting $u\mapsto-u$ shows that these integrals are equal. Thus $I_{1,0}(\rho_+)=I_{1,0}(\rho_-)$.
+
+Finally, differentiating twice with respect to $x$ gives
+$$
+\rho_+''(0)=\frac{48164}{3125},\quad
+\rho_+''(1)=\frac{8457}{50000},\quad
+\rho_-''(0)=\frac{76836}{3125},\quad
+\rho_-''(1)=\frac{22793}{50000}.
+$$
+Substitution into (5) gives
+$$
+B_{2,0}(\rho_+)=\frac{8064}{3125},
+\qquad
+B_{2,0}(\rho_-)=-\frac{8064}{3125}.
+$$
+Thus $B_{2,0}$ separates $\rho_+$ and $\rho_-$. All algebraic and integral identities in this construction are also checked in exact rational arithmetic in `verify_certificate.py`. $\square$
+
+*Remark on the pair used before Revision 2.* The previous pair $\rho_A(x)=(2-x)^2$ and $\rho_B(x)=\big(2-x+\frac1{10}x(1-x)(1-2x)\big)^2$ shares $\rho(0)=4$, $\rho(1)=1$, and $T=3/2$. It is already separated by the lower-order invariants:
+$$
+\begin{aligned}
+J(\rho_A)&=\ln 2\in(0.693147,\,0.693148),&
+J(\rho_B)&\in(0.6941,\,0.6943),\\
+I_{1,0}(\rho_A)&=-\frac9{64},&
+I_{1,0}(\rho_B)&\in(-0.123,\,-0.121).
+\end{aligned}
+$$
+The bounds follow from the series for $\ln 2$ and the midpoint rule with its second-derivative error bound, as checked in `verify_certificate.py`. This previous pair is therefore not used as evidence of separation beyond the lower-order invariants.
 
 ### Corollary 1B (Unconditional Uniqueness for Real-Coefficient Cubics)
 If $\rho, \sigma \in \mathcal{A}$ are polynomials of degree at most $3$ with arbitrary real coefficients (no algebraic-coefficient restriction) and identical $\ell = 1, 2$ spectra, then $\rho \equiv \sigma$.
@@ -133,7 +219,7 @@ Then:
    \tag{10}
    $$
    $$
-   \frac{\omega_n}{A_2 - A_1}\big(u_{2, n}(s)^2 - u_{1, n}(s)^2\big) = \frac{1}{T} W(s) \sin(2\omega_n s) + O(\omega_n^{-1}).
+   \frac{\omega_n}{A_2 - A_1}\big(u_{2, n}(s)^2 - u_{1, n}(s)^2\big) = -\frac{1}{T} W(s) \sin(2\omega_n s) + O(\omega_n^{-1}).
    \tag{11}
    $$
 3. **(Exact Endpoint Vanishing and Integral Constraints on $\ker D\Phi(\rho_0)$):** Every $h \in \ker D\Phi(\rho_0) \cap C^2[0, 1]$ satisfies
@@ -150,15 +236,28 @@ Then:
 ### Proof of Theorem 2
 1. $W(0) = W(T) = 0$ is immediate and $W''(s) = w'(s) > 0$ on $[0, T]$, so $W$ is strictly convex on $[0, T]$ and therefore strictly negative on $(0, T)$.
 
-2. For any smooth potential $V \in C^\infty[0, T]$, standard Sturm--Liouville asymptotics for normalized Dirichlet eigenfunctions on $[0, T]$ give uniformly on $[0, T]$:
+2. For any smooth potential $V\in C^\infty[0,T]$, standard Sturm--Liouville asymptotics for normalized Dirichlet eigenfunctions on $[0,T]$, with the sign chosen to agree with $\sin(\omega_ns)$, give uniformly on $[0,T]$:
    $$
-   u_n(s) = \sqrt{\frac{2}{T}}\left[\sin(\omega_n s) + \frac{1}{2\omega_n}\left(\int_0^s V(t)\,dt - \frac{s}{T}\int_0^T V(t)\,dt\right)\cos(\omega_n s)\right] + O(\omega_n^{-2}).
+   u_n(s)=\sqrt{\frac2T}\left[\sin(\omega_ns)-\frac1{2\omega_n}\left(\int_0^sV(t)\,dt-\frac sT\int_0^TV(t)\,dt\right)\cos(\omega_ns)\right]+O(\omega_n^{-2}).
    $$
-   Squaring and using $2\sin^2(\omega_n s) = 1 - \cos(2\omega_n s)$ and $2\sin(\omega_n s)\cos(\omega_n s) = \sin(2\omega_n s)$ gives
+   To see the sign, set $\overline V=T^{-1}\int_0^TV(t)\,dt$ and $Q(s)=\int_0^sV(t)\,dt-\frac sT\int_0^TV(t)\,dt$, so $Q(0)=Q(T)=0$. For
    $$
-   u_n(s)^2 = \frac{1}{T}\left[1 - \cos(2\omega_n s) + \frac{1}{\omega_n}\left(\int_0^s V(t)\,dt - \frac{s}{T}\int_0^T V(t)\,dt\right)\sin(2\omega_n s)\right] + O(\omega_n^{-2}).
+   \widetilde u_n(s)=\sqrt{\frac2T}\left[\sin(\omega_ns)-\frac{Q(s)}{2\omega_n}\cos(\omega_ns)\right],
    $$
-   Applying this to $V_1$ gives (10), and subtracting $V_1$ from $V_2 = V_1 + (A_2 - A_1) w$ cancels both $1 - \cos(2\omega_n s)$ and the $q_0$ integral identically, giving (11).
+   direct differentiation gives
+   $$
+   -\widetilde u_n''+(V-\omega_n^2-\overline V)\widetilde u_n
+   =\sqrt{\frac2T}\frac{\cos(\omega_ns)}{2\omega_n}
+   \left[Q''(s)-(V(s)-\overline V)Q(s)\right]
+   =O(\omega_n^{-1}).
+   $$
+   Here $\lambda_n=\omega_n^2+\overline V+O(\omega_n^{-2})$; with the opposite sign of $Q$, the order-$\omega_n^0$ terms would leave $2(V-\overline V)\sqrt{2/T}\sin(\omega_ns)$.
+
+   Squaring and using $2\sin^2(\omega_ns)=1-\cos(2\omega_ns)$ and $2\sin(\omega_ns)\cos(\omega_ns)=\sin(2\omega_ns)$ gives
+   $$
+   u_n(s)^2=\frac1T\left[1-\cos(2\omega_ns)-\frac1{\omega_n}\left(\int_0^sV(t)\,dt-\frac sT\int_0^TV(t)\,dt\right)\sin(2\omega_ns)\right]+O(\omega_n^{-2}).
+   $$
+   Applying this to $V_1$ gives (10), and subtracting $V_1$ from $V_2=V_1+(A_2-A_1)w$ cancels both $1-\cos(2\omega_ns)$ and the $q_0$ integral identically, giving (11).
 
 3. Let $G_\ell(s, s; \lambda) = \sum_{n=1}^\infty \frac{u_{\ell, n}(s)^2}{\lambda_{\ell, n} - \lambda}$ be the Dirichlet resolvent diagonal of $-\frac{d^2}{ds^2} + V_\ell$. Condition (9) is equivalent to
    $$

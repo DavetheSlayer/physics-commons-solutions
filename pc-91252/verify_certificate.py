@@ -10,7 +10,6 @@ adversarial negative controls using ONLY stdlib exact rational/integer arithmeti
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -334,8 +333,58 @@ def exact_I2_odd(u, v, n):
 # Main verification suite
 # ---------------------------------------------------------------------------
 
+
+# ---------------------------------------------------------------------------
+# Revision 2: rational differentiation, enclosure, and oscillatory derivatives
+# ---------------------------------------------------------------------------
+
+def rat_diff(num, den):
+    # Derivative of num/den, with den a positive power chosen by the caller.
+    return poly_sub(poly_mul(poly_diff(num), den), poly_mul(num, poly_diff(den))), poly_mul(den, den)
+
+
+def centered_range(P, c, radius):
+    # Taylor expansion about c; bound every nonconstant term by absolute values.
+    deriv = list(P)
+    center = poly_eval(deriv, c)
+    spread = Fraction(0)
+    fact = 1
+    k = 0
+    while len(deriv) > 1:
+        deriv = poly_diff(deriv)
+        k += 1
+        fact *= k
+        spread += abs(poly_eval(deriv, c)) * radius ** k / fact
+    return center - spread, center + spread
+
+
+def trig_add_term(acc, k, P):
+    P = poly_trim(P)
+    out = dict(acc)
+    if k in out:
+        out[k] = poly_add(out[k], P)
+    else:
+        out[k] = P
+    if poly_is_zero(out[k]):
+        del out[k]
+    return out
+
+
+def trig_diff(f):
+    # d/ds [S sin(omega s) + C cos(omega s)]
+    # = (S' - omega C) sin(omega s) + (C' + omega S) cos(omega s)
+    S, C = f
+    nS, nC = {}, {}
+    for k, P in S.items():
+        nS = trig_add_term(nS, k, poly_diff(P))
+        nC = trig_add_term(nC, k + 1, P)
+    for k, P in C.items():
+        nC = trig_add_term(nC, k, poly_diff(P))
+        nS = trig_add_term(nS, k + 1, poly_scale(P, -1))
+    return nS, nC
+
+
 def main():
-    t0 = time.perf_counter()
     passed = 0
     neg_passed = 0
 
@@ -436,13 +485,14 @@ def main():
     def B20_of_p(p):
         # For rho = p^2: rho' = 2 p p', rho'' = 2 (p')^2 + 2 p p''
         # 4 rho rho'' - 5 (rho')^2 = 8 p^3 p'' - 12 p^2 (p')^2
-        # Divided by 64 rho^3 = 64 p^6 -> (2 p p'' - 3 (p')^2) / (16 p^4)
+        # B_{2,0}(rho) = -sum_{x in {0,1}} (4 rho rho'' - 5 (rho')^2) / (64 rho^3)
+        #             = -sum_{x in {0,1}} (2 p p'' - 3 (p')^2) / (16 p^4)
         pp = poly_diff(p)
         ppp = poly_diff(pp)
         tot = Fraction(0)
         for pt in (Fraction(0), Fraction(1)):
             pv, ppv, pppv = poly_eval(p, pt), poly_eval(pp, pt), poly_eval(ppp, pt)
-            tot += (2 * pv * pppv - 3 * ppv * ppv) / (16 * (pv ** 4))
+            tot -= (2 * pv * pppv - 3 * ppv * ppv) / (16 * (pv ** 4))
         return tot
 
     b20_A = B20_of_p(pA)
@@ -702,7 +752,243 @@ def main():
     check(total_factor < Fraction(1, 40), f"Theorem 4 exact rational contraction factor {total_factor} < 1/40 < 1")
 
     # =========================================================================
-    # BLOCK 5: Adversarial Negative Controls (8/8 must be rejected!)
+    # BLOCK 4R: Revision 2 -- corrected Liouville sign and new Corollary 1A pair
+    # =========================================================================
+    # Old pair: rho_A = p_A^2, rho_B = p_B^2 already differ in J and I_{1,0}.
+    def ln2_bounds(N):
+        # ln 2 = 2 sum_{k>=0} 1 / ((2k+1) 3^(2k+1))
+        lo = sum((Fraction(2, (2 * k + 1) * 3 ** (2 * k + 1)) for k in range(N)), Fraction(0))
+        tail = Fraction(2, (2 * N + 1) * 3 ** (2 * N + 1)) * Fraction(9, 8)
+        return lo, lo + tail
+
+    jA_lo, jA_hi = ln2_bounds(12)
+
+    def midpoint_bounds(num, den, N):
+        # Midpoint rule: error on [c-h/2,c+h/2] is at most h^3/24 max |f''|.
+        d1n, d1d = rat_diff(num, den)
+        d2n, d2d = rat_diff(d1n, d1d)
+        total_lo = Fraction(0)
+        total_hi = Fraction(0)
+        h = Fraction(1, N)
+        for j in range(N):
+            lo, hi = j * h, (j + 1) * h
+            c = (lo + hi) / 2
+            fc = poly_eval(num, c) / poly_eval(den, c)
+            nlo, nhi = centered_range(d2n, c, h / 2)
+            dlo, dhi = centered_range(d2d, c, h / 2)
+            assert dlo > 0, "midpoint_bounds: denominator not certified positive"
+            corners = [nlo / dlo, nlo / dhi, nhi / dlo, nhi / dhi]
+            M = max(abs(v) for v in corners)
+            err = h ** 3 / 24 * M
+            total_lo += h * fc - err
+            total_hi += h * fc + err
+        return total_lo, total_hi
+
+    def I10_bounds(p, N):
+        pp = poly_diff(p)
+        p0, p1 = poly_eval(p, 0), poly_eval(p, 1)
+        boundary = Fraction(1, 4) * (poly_eval(pp, 1) / p1 ** 2 - poly_eval(pp, 0) / p0 ** 2)
+        den = poly_mul(poly_mul(p, p), p)
+        klo, khi = midpoint_bounds(poly_mul(pp, pp), den, N)
+        return boundary + klo / 8, boundary + khi / 8
+
+    jB_lo, jB_hi = midpoint_bounds([Fraction(1)], pB, 32)
+    iA_exact = Fraction(-9, 64)
+    iB_lo, iB_hi = I10_bounds(pB, 32)
+
+    # Exact I_{1,0}(rho_A): p_A = 2-x, p_A' = -1,
+    # d/dx [1/2 (2-x)^(-2)] = (2-x)^(-3), giving K_A = 1/2 - 1/8 = 3/8.
+    check(Fraction(1, 4) * (Fraction(-1) - Fraction(-1, 4)) + Fraction(1, 8) * (Fraction(1, 2) - Fraction(1, 8)) == iA_exact,
+          "Revision 2: I_{1,0}(rho_A) = -9/64")
+    check(Fraction(693147, 1000000) < jA_lo <= jA_hi < Fraction(693148, 1000000)
+          and Fraction(6941, 10000) < jB_lo <= jB_hi < Fraction(6943, 10000)
+          and jA_hi < jB_lo,
+          "Revision 2: old pair has distinct J (ln 2 and J_B)")
+    check(iA_exact < iB_lo <= iB_hi and Fraction(-123, 1000) < iB_lo and iB_hi < Fraction(-121, 1000),
+          "Revision 2: old pair has distinct I_{1,0}")
+    check(b20_A == Fraction(51, 256), "Revision 2: signed B_{2,0}(rho_A) = 51/256")
+
+    # New pair, parameter u in [-1,1]:
+    # z(u) = (3+u)/2, rho_+/- (X_+/- (u)) = z(u)^(-4),
+    # X_+/- (u) = (1/2) int_{-1}^u D_+/- (v) dv, D_+/- = 1 +/- f(u)/100000.
+    u1 = [Fraction(1), Fraction(1)]
+    rev_base_q = [Fraction(275), Fraction(0), Fraction(-1660), Fraction(0), Fraction(1833)]
+    three_minus = [Fraction(3), Fraction(-1)]
+    three_plus = [Fraction(3), Fraction(1)]
+    one_minus_u2 = [Fraction(1), Fraction(0), Fraction(-1)]
+    nine_minus_u2 = poly_mul(three_minus, three_plus)
+    f_rev = poly_mul(poly_mul([Fraction(0), Fraction(1)], one_minus_u2),
+                     poly_mul(poly_mul(nine_minus_u2, nine_minus_u2), rev_base_q))
+    beta_rev = Fraction(1, 100000)
+    D_plus = poly_add([Fraction(1)], poly_scale(f_rev, beta_rev))
+    D_minus = poly_sub([Fraction(1)], poly_scale(f_rev, beta_rev))
+    reflected = lambda P: poly_trim([c0 * ((-1) ** k) for k, c0 in enumerate(P)])
+
+    check(reflected(f_rev) == poly_scale(f_rev, -1) and reflected(D_plus) == D_minus,
+          "Revision 2: f is odd and D_-( -u) = D_+(u)")
+    check(poly_eval(f_rev, -1) == 0 and poly_eval(f_rev, 1) == 0 and not poly_is_zero(f_rev),
+          "Revision 2: f(-1)=f(1)=0 and the two profiles are distinct")
+    check(poly_sub([Fraction(448)], rev_base_q) == poly_mul(one_minus_u2, [Fraction(173), Fraction(0), Fraction(1833)]),
+          "Revision 2: upper bound 448 for 1833 u^4 - 1660 u^2 + 275")
+    # 1833 (q+101) >=? Complete the square:
+    # q = 1833 (r - 830/1833)^2 + 275 - 830^2/1833, r=u^2.
+    check(Fraction(275) - Fraction(830 ** 2, 1833) > -101
+          and beta_rev * 81 * 448 < Fraction(1, 2),
+          "Revision 2: |f| <= 81*448 and D_+/- > 1/2")
+    check(poly_def_int(D_plus, -1, 1) / 2 == 1 and poly_def_int(D_minus, -1, 1) / 2 == 1,
+          "Revision 2: both parameter maps cover [0,1]")
+
+    # 1/z^2 = 4/(3+u)^2; f(u)/z(u)^2 = 4 u (1-u^2) (3-u)^2 q(u).
+    T_pert = poly_scale(poly_mul(poly_mul([Fraction(0), Fraction(1)], one_minus_u2),
+                                 poly_mul(poly_mul(three_minus, three_minus), rev_base_q)), 4)
+    check(poly_mul(T_pert, poly_mul(three_plus, three_plus)) == poly_scale(f_rev, 4),
+          "Revision 2: polynomial numerator for reciprocal-square identity")
+    z_rev = [Fraction(3, 2), Fraction(1, 2)]
+    z2_rev = poly_mul(z_rev, z_rev)
+    check(poly_def_int(T_pert, -1, 1) == 0, "Revision 2: perturbation preserves T")
+    check(poly_def_int(poly_mul(z2_rev, f_rev), -1, 1) == 0, "Revision 2: perturbation preserves J")
+
+    # Base values, x=(u+1)/2, z=1+x:
+    # T = int_0^1 (1+x)^(-2) dx = 1 - 1/2; J=int_0^1 (1+x)^2 dx=(8-1)/3.
+    check(Fraction(1) - Fraction(1, 2) == Fraction(1, 2)
+          and poly_def_int(poly_mul(u1, u1), 0, 1) == Fraction(7, 3),
+          "Revision 2: common T=1/2 and J=7/3")
+
+    def endpoint_data(D, e):
+        # Derivatives with respect to x of rho = z^(-4), dx/du = D(u)/2.
+        e = Fraction(e)
+        z = poly_eval(z_rev, e)
+        rho = z ** (-4)
+        rho_u = -2 * z ** (-5)
+        rho_uu = 5 * z ** (-6)
+        Xu = poly_eval(D, e) / 2
+        Xuu = poly_eval(poly_diff(D), e) / 2
+        rho_x = rho_u / Xu
+        rho_xx = rho_uu / Xu ** 2 - rho_u * Xuu / Xu ** 3
+        sqrt_rho = z ** (-2)
+        return rho, sqrt_rho, rho_x, rho_xx
+
+    def B20_from_data(D):
+        total = Fraction(0)
+        for e in (-1, 1):
+            rho, _, r1, r2 = endpoint_data(D, e)
+            total -= (4 * rho * r2 - 5 * r1 ** 2) / (64 * rho ** 3)
+        return total
+
+    def I10_boundary(D):
+        vals = []
+        for e in (-1, 1):
+            _, sq, r1, _ = endpoint_data(D, e)
+            vals.append(r1 / sq ** 3)
+        return (vals[1] - vals[0]) / 8
+
+    ep = [endpoint_data(D_plus, e) for e in (-1, 1)]
+    em = [endpoint_data(D_minus, e) for e in (-1, 1)]
+    check([v[0] for v in ep] == [Fraction(1), Fraction(1, 16)]
+          and [v[0] for v in em] == [Fraction(1), Fraction(1, 16)],
+          "Revision 2: new pair endpoints rho(0)=1, rho(1)=1/16")
+    check([v[2] for v in ep] == [v[2] for v in em] == [Fraction(-4), Fraction(-1, 8)]
+          and I10_boundary(D_plus) == I10_boundary(D_minus) == Fraction(-1, 2),
+          "Revision 2: new pair has equal first derivatives and equal I_{1,0} boundary terms")
+
+    # Energy density identity:
+    # p=z^(-2), dp/du=-z^(-3), dx/du=D/2.
+    # (dp/dx)^2 / p^3 * dx/du = (dp/du)^2 / p^3 / (dx/du).
+    # At several interior points, calculate this density independently from rho_x.
+    energy_ok = True
+    for e in (Fraction(-3, 4), Fraction(-1, 4), Fraction(0), Fraction(1, 3), Fraction(2, 3)):
+        for D in (D_plus, D_minus):
+            rho, sq, r1, _ = endpoint_data(D, e)
+            lhs = Fraction(1, 4) * (r1 ** 2) / sq ** 5 * (poly_eval(D, e) / 2)
+            # (rho')^2 / (4 p^5) = (2 p p')^2 / (4 p^5) = (p')^2/p^3
+            rhs = 2 / poly_eval(D, e)
+            energy_ok = energy_ok and lhs == rhs
+        energy_ok = energy_ok and poly_eval(D_plus, e) == poly_eval(D_minus, -e)
+    check(energy_ok, "Revision 2: energy density and its reflection symmetry")
+
+    b20_plus = B20_from_data(D_plus)
+    b20_minus = B20_from_data(D_minus)
+    check(b20_plus == Fraction(8064, 3125) and b20_minus == Fraction(-8064, 3125),
+          "Revision 2: new pair B_{2,0} = +/- 8064/3125")
+    check([ep[0][3], ep[1][3], em[0][3], em[1][3]] == [
+              Fraction(48164, 3125), Fraction(8457, 50000),
+              Fraction(76836, 3125), Fraction(22793, 50000)],
+          "Revision 2: new pair endpoint second derivatives")
+
+    # Compare simplified and original B formulas independently on the old pair.
+    def B20_direct(P):
+        rho = poly_mul(P, P)
+        r1 = poly_diff(rho)
+        r2 = poly_diff(r1)
+        return -sum(((4 * poly_eval(rho, e) * poly_eval(r2, e) - 5 * poly_eval(r1, e) ** 2)
+                     / (64 * poly_eval(rho, e) ** 3) for e in (Fraction(0), Fraction(1))), Fraction(0))
+    check(B20_direct(pA) == b20_A and B20_direct(pB) == b20_B,
+          "Revision 2: B_{2,0} agrees with the original definition (5)")
+
+    # Theorem 2 sign: exact differential residual in the basis sin(omega s), cos(omega s).
+    # f = sin(omega s) + kappa/(2 omega) Q(s) cos(omega s),
+    # Q(s)=int_0^s V - (s/T) int_0^T V.
+    # Residual = -f'' + (V-omega^2-mean(V)) f.
+    def centered_primitive(V, T):
+        return poly_sub(poly_int(V), [Fraction(0), poly_def_int(V, 0, T) / T])
+
+    def sl_residual(V, T, kappa):
+        Q = centered_primitive(V, T)
+        meanV = poly_def_int(V, 0, T) / T
+        # Represent f as S*sin(omega s)+C*cos(omega s),
+        # with S and C dictionaries: omega exponent -> polynomial.
+        f = ( {0: [Fraction(1)]}, {-1: poly_scale(Q, Fraction(kappa, 2))} )
+        f2 = trig_diff(trig_diff(f))
+        # omega^2 f
+        w2f = tuple({k + 2: v for k, v in comp.items()} for comp in f)
+        potential = poly_sub(V, [meanV])
+        out = []
+        for a, b, c0 in zip(f2, w2f, f):
+            acc = {}
+            for k, v in a.items():
+                acc = trig_add_term(acc, k, poly_scale(v, -1))
+            for k, v in b.items():
+                acc = trig_add_term(acc, k, poly_scale(v, -1))
+            for k, v in c0.items():
+                acc = trig_add_term(acc, k, poly_mul(potential, v))
+            out.append(acc)
+        return tuple(out)
+
+    def squared_leading_difference(V1, V2, T, kappa):
+        # If f=sin(theta)+kappa Q(s)/(2 omega) cos(theta),
+        # (2/T) f^2 contributes kappa/(T omega) Q(s) sin(2 theta).
+        # Return omega*T/4 times the difference of these coefficients for A2-A1=4.
+        Q1 = centered_primitive(V1, T)
+        Q2 = centered_primitive(V2, T)
+        return poly_scale(poly_sub(Q2, Q1), Fraction(kappa, 4))
+
+    W_rev = [Fraction(0), Fraction(0)]
+    liouville_cases = [
+        ([Fraction(1), Fraction(2)], [Fraction(0), Fraction(0), Fraction(1)], Fraction(1)),
+        ([Fraction(3), Fraction(-1), Fraction(1, 2)], [Fraction(2), Fraction(1), Fraction(0), Fraction(1)], Fraction(3, 2)),
+        ([Fraction(-2), Fraction(0), Fraction(3)], [Fraction(1), Fraction(1)], Fraction(2)),
+    ]
+    for idx, (q0_rev, w_rev, T_rev) in enumerate(liouville_cases, 1):
+        V1_rev = poly_add(q0_rev, poly_scale(w_rev, A1))
+        V2_rev = poly_add(q0_rev, poly_scale(w_rev, A2))
+        W_rev = centered_primitive(w_rev, T_rev)
+        ok = True
+        for Vv in (V1_rev, V2_rev):
+            Qv = centered_primitive(Vv, T_rev)
+            res = sl_residual(Vv, T_rev, -1)
+            ok = ok and poly_eval(Qv, 0) == 0 and poly_eval(Qv, T_rev) == 0
+            ok = ok and all(k < 0 for comp in res for k in comp)
+            # Remaining O(omega^-1) terms are explicitly checked as well.
+            meanv = poly_def_int(Vv, 0, T_rev) / T_rev
+            expected_cos = poly_add(poly_scale(poly_diff(poly_diff(Qv)), Fraction(1, 2)),
+                                    poly_scale(poly_mul(poly_sub(Vv, [meanv]), Qv), Fraction(-1, 2)))
+            ok = ok and res[0] == {} and res[1] == {-1: expected_cos}
+        check(ok, f"Revision 2: corrected eigenfunction residual is O(omega^-1), case {idx}")
+        check(squared_leading_difference(V1_rev, V2_rev, T_rev, -1) == poly_scale(W_rev, -1),
+              f"Revision 2: corrected equation (11), case {idx}")
+
+    # =========================================================================
+    # BLOCK 5: Adversarial Negative Controls (13/13 must be rejected!)
     # =========================================================================
     # NC1: Perturbed eigenvalue mu_2 = 1/6 + 1/1000 fails exact eigenfunction check
     bad_rhs_2 = poly_scale(poly_mul(x_1mx, C2), Fraction(1, 6) + Fraction(1, 1000))
@@ -750,12 +1036,42 @@ def main():
     Ho_l2_bad = (Ep0_bad + 18 * Ep_l2_bad) / eta_ex
     check_neg(Lam_ex * (he_bad + Ho_l2_bad) >= 1, "NC8: large eps fails contraction inequality")
 
-    elapsed = time.perf_counter() - t0
+    # NC9: Superseded positive sign in the first-order eigenfunction correction
+    old_res = sl_residual([Fraction(1), Fraction(2), Fraction(0)], Fraction(1), 1)
+    check_neg(0 in old_res[0] and old_res[0][0] == [Fraction(-2), Fraction(4)],
+              "NC9: old sign in eigenfunction correction rejected")
+
+    # NC10: Superseded positive sign in equation (11)
+    V1_nc = [Fraction(1), Fraction(2)]
+    V2_nc = poly_add(V1_nc, [Fraction(4), Fraction(0), Fraction(4)])
+    W_nc = centered_primitive([Fraction(1), Fraction(0), Fraction(1)], Fraction(1))
+    old_11 = squared_leading_difference(V1_nc, V2_nc, Fraction(1), 1)
+    new_res_nc = sl_residual(V2_nc, Fraction(1), -1)
+    old_res_nc = sl_residual(V2_nc, Fraction(1), 1)
+    check_neg(old_11 == W_nc and old_11 != squared_leading_difference(V1_nc, V2_nc, Fraction(1), -1)
+              and 0 in old_res_nc[0] and 0 not in new_res_nc[0],
+              "NC10: old sign in equation (11) rejected")
+
+    # NC11: Superseded claim that the old pair matches J
+    check_neg(not (jA_lo <= jB_hi and jB_lo <= jA_hi),
+              "NC11: old pair matching J rejected")
+
+    # NC12: Superseded claim that the old pair matches I_{1,0}
+    check_neg(not (iB_lo <= iA_exact <= iB_hi),
+              "NC12: old pair matching I_{1,0} rejected")
+
+    # NC13: An odd endpoint-vanishing perturbation need not preserve T and J.
+    # For g(u)=u(1-u^2), J changes because int z(u)^2 g(u) du != 0.
+    g_nc = poly_mul([Fraction(0), Fraction(1)], one_minus_u2)
+    D_bad_plus = poly_add([Fraction(1)], poly_scale(g_nc, Fraction(1, 10)))
+    D_bad_minus = poly_sub([Fraction(1)], poly_scale(g_nc, Fraction(1, 10)))
+    check_neg(poly_def_int(poly_mul(z2_rev, poly_sub(D_bad_plus, D_bad_minus)), -1, 1) != 0,
+              "NC13: perturbation that does not preserve J rejected")
+
     print(f"PC-91252 exact rational certificate verification: ALL PASSED")
     print(f"  Main exact checks passed:      {passed}/{passed}")
     print(f"  Adversarial negative controls: {neg_passed}/{neg_passed} rejected as required")
     print(f"  Arithmetic:                    100% pure-Python stdlib Fraction/int (zero floats)")
-    print(f"  Elapsed time:                  {elapsed:.4f} s")
 
 
 if __name__ == "__main__":

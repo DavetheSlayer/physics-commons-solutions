@@ -21,3 +21,11 @@
   - **Sentinel catch 2 (Gibbs phenomenon at $x = 0$):** Because $E'(0) \neq 0$ in general, $\hat e_n \sim 2E'(0)/(n\pi) \notin \ell^1$, so $\|E'\|_\infty \le \sum |\hat e_n|$ would diverge. Pivoted to Parseval's identity for $\|E'\|_{L^2}$ plus Ces\`aro/Bessel averaging of $\frac{n\pi}{2}\hat e_n$ over $n \in [K_2+1, 2K_2]$ to recover $|E'(0)|$ cleanly.
   - **Sentinel catch 3 (purely even differences):** Fixed the Sobolev cone norm from $\|H_o\|_{L^2}$ to the full norm $\|h\|_{\mathrm{mix}} = \|h_e\|_{L^2} + \|H_o\|_{L^2}$ so every finite-dimensional subspace (including all real-coefficient polynomials of any fixed degree $d$) is covered automatically.
 - **Verification:** Wrote standalone pure-Python exact rational verifier `verify_certificate.py` (zero floats). Caught and fixed two arithmetic details on first runs (exact 4-panel trapezoidal bound for $\ln 2$ is $1171/1680 < 7/10$, and balanced concrete integer cutoffs $(N_1, K_2, \varepsilon)$ for the Theorem 4 contraction witness). Final run: 140/140 main exact checks + 8/8 adversarial negative controls passed in `0.0314 s`; `python3 -I -B -O verify_certificate.py` exits with code `2`.
+
+## 2026-12-28 — Revision 2
+- Addressed the two points in @Schuture's review of issue #12142. Earlier entries above are retained as history; where they conflict with this revision, the corrected statements in proof.md and RESULTS.md apply.
+- Corrected the sign of the first-order eigenfunction correction in the proof of Theorem 2 and the resulting sign in equation (11): the leading term is $-\frac1T W(s)\sin(2\omega_n s)$.
+- Confirmed that the previous Corollary 1A pair differs already in $J$ and $I_{1,0}$. Replaced it with an explicit parametrically defined pair sharing $\rho(0), \rho(1), T, J, I_{1,0}$, with $B_{2,0}=\pm\frac{8064}{3125}$.
+- Corrected a missing overall minus sign in the verifier's evaluation of $B_{2,0}$ for $\rho=p^2$. The previous separation test used only inequality and was unaffected.
+- Added 25 positive checks and 5 negative controls; removed timing output. Result: 165/165 main exact checks and 13/13 adversarial negative controls passed.
+
