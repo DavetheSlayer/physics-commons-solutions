@@ -1,6 +1,6 @@
 # PC-91210 Results Summary
 
-**Status:** Partial progress (one known non-binding result and further binding and transport results, with pure-Python exact verification of the certificates, zero floats).
+**Status:** Partial progress (one known non-binding result, exact certificates for parts of previously published binding results, and transport results, with pure-Python exact verification of the certificates, zero floats).
 
 ## Proved Theorems
 
@@ -10,19 +10,23 @@
 2. **Theorem 2 (Certified Antidiagonal Binding Region $t + s \le 18/5$):**
    Using two charge-conjugation-symmetric ($\mathbb{Z}_2$) correlated Gaussian witnesses ($24$ rational SPD seeds each) and an exact convex quadratic $b$-interval criterion, we certify strict binding $E(t, s) < T(t, s)$ for **all $1 \le t \le s$ with $t + s \le \frac{18}{5} = 3.60$**. Relative to the certified region of Zhang and Cui (2026), this extends the certified interval from $t + s \le \frac{14}{5} = 2.80$ past the limit ($\approx 2.855$) of their full $S_2 \times S_2 \times \mathbb{Z}_2$ argument, and certifies $t_{\mathrm{diag}} \ge \frac{9}{5} = 1.80$. Published numerical studies already report binding for the symmetric systems $(M^+, m^+, M^-, m^-)$ up to about $M/m = 2.2$ (Bressanini, Mella and Morosi (1997), Phys. Rev. A 55, 200; Armour, Richard and Varga, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95)). By the one-cut argument of Zhang and Cui (2026), this corresponds to $t + s$ up to about $4.4$, so the new content of Theorem 2 is an exact certificate for the part $t + s \le \frac{18}{5}$, rather than a newly found binding region.
 
-3. **Theorem 3 (Infinite-Strip Binding for $1 \le t \le 6/5$, All $s \ge t$):**
-   We prove strict binding $E(t, s) < T(t, s)$ on the entire unbounded 2D strip $\{(t, s) : 1 \le t \le \frac{6}{5},\, t \le s < \infty\}$, using the One-Cut Theorem of Zhang and Cui (2026). This gives the PC-91210 monotonicity implication on this strip. The certificate combines:
+3. **Theorem 3 (Exact Infinite-Strip Certificate for Part of Rebane's Stability Result, $1 \le t \le 6/5$, All $s \ge t$):**
+   We certify strict binding $E(t, s) < T(t, s)$ on the strip $\{(t, s) : 1 \le t \le \frac{6}{5},\, t \le s < \infty\}$, using the One-Cut Theorem of Zhang and Cui (2026). This is not a new binding region. T. K. Rebane, *Stability of Coulomb systems*, Phys. At. Nucl. 72, 55 (2009), [doi:10.1134/S1063778809010074](https://doi.org/10.1134/S1063778809010074), states in the abstract that a stable $m_1^+ m_2^+ m_3^-$ system stays stable when a negative particle with $m_4 \le m_3$ is added. In our notation the ion is $(1^+, 3^+, 2^-)$ with masses $(1, 1/t, 1)$ and the added particle $4^-$ has mass $1/s \le 1$. The ion is bound for $1 \le t \le \frac{6}{5}$ (certified $E_3(\frac{6}{5}) < -\frac{63}{250} < -\frac{1}{4}$, and $E_3$ is nondecreasing in $t$), so Rebane's statement already covers this strip and every larger $t$ at which the ion is bound. Theorem 3 is an exact certificate for part of this published statement, independent of Rebane's argument. We opened the abstract but could not obtain the full text, so we have not checked Rebane's argument and report no gap in it. The certificate combines:
    - a 16-Gaussian rational 3-body trimer witness at $t_0 = \frac{6}{5}$ certifying $E_3(\frac{6}{5}) < -\frac{63}{250} < -\frac{1}{4}$ and $M_2 < 92$;
    - an elementary product-state monopole-tail bound proving binding for all $s \in [32, \infty)$ at $t_0 = \frac{6}{5}$;
    - seven 24-Gaussian rational 4-body witnesses covering $s \in [\frac{12}{5}, 32]$ at $t_0 = \frac{6}{5}$ via exact convex quadratic $s$-intervals;
    - the One-Cut Theorem at fixed $t + s$ together with Theorem 2.
-
 4. **Theorem 4 (Exact Feynman-Hellmann Kinetic Criterion, Global Transport Lemma, and Reduction):**
-   Proves $\partial_s^\pm (E(t, s) - T(t, s)) = \frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$ for bound states, the exact transport criterion $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)} \implies E(t, s_1) < T(t, s_1)$, and reduces the open PC-91210 question to the residual window $\frac{6}{5} < t < 59$ with $t + s > \frac{18}{5}$ and $2ts < 59(t+s)$.
+   Lemma 5.0 (Revision 3) shows, using the HVZ theorem and a Coulomb-tail product state, that $E(t, s) < T(t, s)$ places $E(t, s)$ below every ion-plus-particle threshold, so $E(t, s)$ is an isolated eigenvalue even where an ion threshold lies below $T(t, s)$ (for example $t = \frac{6}{5}$, $s \ge 249$). With this, Theorem 4 proves $\partial_s^\pm (E(t, s) - T(t, s)) = \frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$ for bound states, the exact transport criterion $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)} \implies E(t, s_1) < T(t, s_1)$, and reduces the open PC-91210 question to the residual window $\frac{6}{5} < t < 59$ with $t + s > \frac{18}{5}$ and $2ts < 59(t+s)$. Taking Rebane's (2009) published statement into account, the open part shrinks further to the values of $t$ at which the ion $(1^+, 3^+, 2^-)$ is not bound; we certify only that the ion is bound for $t \le \frac{6}{5}$.
 
 ## Verification Summary
 
 - Verifier: `verify_certificate.py` (pure Python stdlib `int`/`Fraction`/exact integer square roots, zero floats, zero external dependencies, $2^{-128}$ outward-rounded integer intervals, $\pi$ certified via Machin's formula).
-- Command: `python3 verify_certificate.py` (with `proof.md` and `RESULTS.md` alongside it for the attribution checks) -> **35 positive checks + 14 adversarial negative controls passed**.
+- Command: `python3 verify_certificate.py` (with `proof.md` and `RESULTS.md` alongside it for the attribution checks) -> **42 positive checks + 20 adversarial negative controls passed**.
 - Fail-closed check: `python3 -I -B -O verify_certificate.py` -> exits with **exit code 2**.
 - Independent 50-digit `mpmath` cross-check confirmed `D2` at $b = 18/5$ ($E_{\mathrm{opt}} = -0.38894982 < T(18/5) = -0.38888889$) and `T_120` ($E_3 = -0.25202921 < -0.252$, $M_2 = 91.2301 < 92$).
+
+## References Added in Revision 3
+
+- T. K. Rebane, *Stability of Coulomb systems*, Phys. At. Nucl. 72, 55-58 (2009), [doi:10.1134/S1063778809010074](https://doi.org/10.1134/S1063778809010074). The abstract was opened (OSTI record [21406049](https://www.osti.gov/biblio/21406049)); the full text could not be obtained.
+- A. J. O'Connor, *Exponential decay of bound state wave functions*, Commun. Math. Phys. 32, 319-340 (1973), [doi:10.1007/BF01645613](https://doi.org/10.1007/BF01645613) (used in Lemma 5.0).

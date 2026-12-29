@@ -10,13 +10,15 @@ Verifies:
                2*t*s >= 59*(t+s), including all t >= 59, s >= t).
   - Theorem 2: Exact certificate for the previously reported binding region t + s <= 18/5 via two
                charge-conjugation-symmetric correlated Gaussian witnesses.
-  - Theorem 3: Infinite-strip binding theorem for all 1 <= t <= 6/5 and all
-               s >= t via a 3-body trimer witness at t0 = 6/5, an exact
+  - Theorem 3: Exact certificate, for the strip 1 <= t <= 6/5 and all
+               s >= t, of part of Rebane's (2009) published stability statement, via a 3-body trimer witness at t0 = 6/5, an exact
                monopole-tail product-state bound for s >= 32, a 7-witness
                overlapping 1D chain covering s in [12/5, 32], and the
                One-Cut Theorem.
   - Theorem 4: Exact Feynman-Hellmann kinetic criterion & global transport
                inequality, plus residual-window reduction.
+  - Revision 3: Lemma 5.0 threshold structure (E < T places E below every
+               ion-plus-particle threshold) and the Rebane mass mapping.
   - Adversarial negative controls (all must be rejected).
 """
 
@@ -575,6 +577,9 @@ SUPERSEDED_PHRASES = {
                                 "Self-Contained Non-Binding", "completely self-contained"),
     "theorem2-new-region": ("Expanded Antidiagonal", "Antidiagonal Binding Expansion",
                             "This breaks both", "shattered"),
+    "theorem3-new-region": ("Infinite-Strip Binding Theorem", "Theorem 3 (Infinite-Strip Binding",
+                            "on the entire unbounded 2D strip"),
+    "threshold-equality": ("T(t, s) = \\inf \\sigma_{\\mathrm{ess}}",),
 }
 
 
@@ -588,9 +593,50 @@ def attribution_ok(text: str, point: int) -> bool:
         needed = ("Gridnev and Greiner (2005", "variant proof that avoids Lieb-Simon",
                   "general finite masses")
         return all(x in text for x in needed)
+    if point == 3:
+        needed = ("Rebane", "10.1134/S1063778809010074", "exact certificate for part of",
+                  "not a new binding region", "could not obtain the full text")
+        return all(x in text for x in needed)
+    if point == 4:
+        needed = ("Lemma 5.0", "ion-plus-particle threshold", "isolated eigenvalue")
+        return all(x in text for x in needed)
     needed = ("Bressanini, Mella and Morosi (1997)", "Armour, Richard and Varga",
               "exact certificate", "4.4")
     return all(x in text for x in needed)
+
+
+# ---------------- Revision 3 helpers (exact rational arithmetic) ----------------
+
+def thr_T(t: Fraction, s: Fraction) -> Fraction:
+    return Fraction(-1, 4) - Fraction(1, 2) / (t + s)
+
+
+def thr_Tprime(t: Fraction, s: Fraction) -> Fraction:
+    """(14)(23) neutral threshold."""
+    return -Fraction(1, 2) / (1 + s) - Fraction(1, 2) / (1 + t)
+
+
+def ion_two_body_thresholds(t: Fraction, s: Fraction) -> dict:
+    """Sigma_I = lowest two-body-plus-particle threshold of each three-particle subsystem."""
+    e12, e14, e23, e34 = Fraction(-1, 4), -Fraction(1, 2) / (1 + s), -Fraction(1, 2) / (1 + t), -Fraction(1, 2) / (t + s)
+    return {"123": min(e12, e23, Fraction(0)), "124": min(e12, e14, Fraction(0)),
+            "134": min(Fraction(0), e14, e34), "234": min(e23, Fraction(0), e34)}
+
+
+def coulomb_tail_g(alpha: Fraction, mu: Fraction, M: Fraction) -> Fraction:
+    """g(alpha) = alpha^2/(2 mu) - alpha + (2/3) M alpha^3 (Lemma 5.0(2))."""
+    return alpha * alpha / (2 * mu) - alpha + Fraction(2, 3) * M * alpha ** 3
+
+
+def coulomb_tail_alpha(mu: Fraction, M: Fraction) -> Fraction:
+    return min(mu, Fraction(1) / (2 * (1 + M)))
+
+
+def rebane_covers(t: Fraction, s: Fraction) -> bool:
+    """Ion (1+, 3+, 2-) masses (1, 1/t, 1); added 4- of mass 1/s; Rebane needs m4 <= m3 = m(2) = 1."""
+    m_neg_in_ion = Fraction(1)
+    m4 = 1 / s
+    return m4 <= m_neg_in_ion
 
 
 def main() -> None:
@@ -797,9 +843,89 @@ def main() -> None:
     print()
 
     # ------------------------------------------------------------------
+    # REVISION 3: Rebane (2009) mapping and Lemma 5.0 threshold structure
+    # ------------------------------------------------------------------
+    print("[Revision 3] Rebane (2009) mass mapping and Lemma 5.0 threshold structure")
+    assert e3_bd == F(-63, 250)
+    grid_dom = [F(1), F(11, 10), F(6, 5), F(3, 2), F(2), F(5, 2), F(7), F(30), F(249), F(10 ** 6)]
+    n_map = 0
+    for t in grid_dom:
+        for sv in grid_dom:
+            if t <= sv:
+                assert rebane_covers(t, sv)
+                n_map += 1
+    for k in range(0, 21):
+        t = 1 + F(k, 100)
+        assert t <= F(6, 5)
+        assert e3_bd < ion_two_body_thresholds(t, t)["123"] == F(-1, 4)
+    pos_passed += 1
+    print(f"  PASS: Ion (1+,3+,2-) masses (1,1/t,1), added 4- mass 1/s <= 1: Rebane's condition m4 <= m3 holds at {n_map} sampled (t,s); ion bound for t <= 6/5 (E3 < -63/250 < -1/4).")
+
+    pts = [F(1), F(3, 2), F(2), F(5, 2), F(3), F(7, 2)]
+    for t in pts:
+        for sv in pts:
+            lhs = (thr_Tprime(t, sv) - thr_T(t, sv)) * 4 * (t + sv) * (1 + t) * (1 + sv)
+            assert lhs == (2 + t + sv) * (t - 1) * (sv - 1)
+    n_tp = 0
+    for t in grid_dom:
+        for sv in grid_dom:
+            if t <= sv:
+                assert thr_Tprime(t, sv) >= thr_T(t, sv)
+                n_tp += 1
+    pos_passed += 1
+    print(f"  PASS: T' - T = (2+t+s)(t-1)(s-1)/(4(t+s)(1+t)(1+s)) as a polynomial identity (6x6 grid, degree <= 3 per variable); T' >= T at {n_tp} sampled points.")
+
+    n_sig = 0
+    for t in pts:
+        for sv in pts:
+            T0 = thr_T(t, sv)
+            assert F(-1, 4) - T0 == F(1, 2) / (t + sv)
+            assert -F(1, 2) / (t + sv) - T0 == F(1, 4)
+            assert -F(1, 2) / (1 + sv) - T0 == (sv - 1) / (4 * (1 + sv)) + F(1, 2) / (t + sv)
+            assert -F(1, 2) / (1 + t) - T0 == (t - 1) / (4 * (1 + t)) + F(1, 2) / (t + sv)
+    for t in grid_dom:
+        for sv in grid_dom:
+            if t <= sv:
+                T0 = thr_T(t, sv)
+                sig = ion_two_body_thresholds(t, sv)
+                assert sig["123"] == sig["124"] == F(-1, 4)
+                assert sig["134"] == -F(1, 2) / (1 + sv) and sig["234"] == -F(1, 2) / (1 + t)
+                assert all(v > T0 for v in sig.values())
+                two_body = [F(-1, 4), -F(1, 2) / (1 + sv), -F(1, 2) / (1 + t), -F(1, 2) / (t + sv), F(0)]
+                assert all(v > T0 for v in two_body)
+                n_sig += 1
+    pos_passed += 1
+    print(f"  PASS: Sigma_I values and Sigma_I - T > 0 identities; every 2+1+1 threshold > T at {n_sig} sampled points.")
+
+    n_g = 0
+    for mu in (F(1, 1000), F(1, 250), F(5, 1247), F(1, 10), F(1, 2), F(1), F(10)):
+        for M in (F(0), F(1, 10), F(1), F(92), F(1000), F(10 ** 6)):
+            a = coulomb_tail_alpha(mu, M)
+            assert a > 0
+            g = coulomb_tail_g(a, mu, M)
+            assert g <= -F(11, 24) * a and g < 0
+            n_g += 1
+    pos_passed += 1
+    print(f"  PASS: Coulomb-tail step alpha* = min(mu, 1/(2(1+M))) gives g(alpha*) <= -(11/24) alpha* < 0 at {n_g} sampled (mu, M).")
+
+    s_cross = F(1244, 5)
+    assert thr_T(t0, s_cross) == e3_bd
+    for sv in (F(249), F(300), F(10 ** 6)):
+        assert thr_T(t0, sv) > e3_bd and thr_T(t0, sv) > thr_T(t0, s_cross)
+        assert min(thr_T(t0, sv), e3_bd) == e3_bd != thr_T(t0, sv)
+    pos_passed += 1
+    print("  PASS: At t = 6/5 the ion threshold E3 < -63/250 lies below T(6/5,s) for all s >= 1244/5 (incl. s >= 249); Lemma 5.0 still places E below it.")
+
+    for point in (3, 4):
+        assert all(attribution_ok(txt, point) for txt in docs.values())
+        pos_passed += 1
+        print(f"  PASS: proof.md and RESULTS.md carry the Revision 3 text for review point {point - 2}.")
+    print()
+
+    # ------------------------------------------------------------------
     # ADVERSARIAL NEGATIVE CONTROLS (all MUST be rejected)
     # ------------------------------------------------------------------
-    print("[Adversarial Negative Controls] (14 corrupted/invalid or superseded cases, all MUST fail)")
+    print("[Adversarial Negative Controls] (20 corrupted/invalid or superseded cases, all MUST fail)")
 
     # Neg 1: mu_R = 17/500 > (13 - sqrt(88))/108 fails Theorem 1
     assert not check_nonbinding_mu(Fraction(17, 500))
@@ -893,6 +1019,38 @@ def main() -> None:
     assert not one_cut_transfers(F(19, 10), F(21, 10), F(3, 2))
     neg_passed += 1
     print("  NEG-14 PASS (rejected): t+s = M/m conversion and reversed one-cut transfer.")
+
+    # Neg 15: superseded equality T(t,s) = inf ess spectrum at the maintainer's point
+    assert not (thr_T(t0, F(249)) <= e3_bd)
+    neg_passed += 1
+    print("  NEG-15 PASS (rejected): T(6/5,249) = inf sigma_ess fails; certified ion threshold E3 < -63/250 < T.")
+
+    # Neg 16: Coulomb-tail step too large (alpha = 2 mu, M = 0) gives no strict gain
+    assert not (coulomb_tail_g(F(2, 7), F(1, 7), F(0)) < 0)
+    neg_passed += 1
+    print("  NEG-16 PASS (rejected): Coulomb-tail step alpha = 2*mu gives g = 0, not < 0.")
+
+    # Neg 17: T' >= T needs t, s >= 1
+    assert not (thr_Tprime(F(1, 2), F(2)) >= thr_T(F(1, 2), F(2)))
+    neg_passed += 1
+    print("  NEG-17 PASS (rejected): T' >= T fails outside the domain at (t,s) = (1/2, 2).")
+
+    # Neg 18: old wording presenting Theorem 3 as a new binding region
+    old3 = "3. **Theorem 3 (Infinite-Strip Binding Theorem):** We prove strict binding on the entire unbounded 2D strip."
+    assert contains_superseded(old3, "theorem3-new-region") and not attribution_ok(old3, 3)
+    neg_passed += 1
+    print("  NEG-18 PASS (rejected): superseded wording presenting Theorem 3 as a new binding region.")
+
+    # Neg 19: old proof of Theorem 4(1) using T = inf ess spectrum
+    old4 = "Since $E(t, s) < T(t, s) = \\inf \\sigma_{\\mathrm{ess}}(H(t, s))$, $E(t, s)$ is an isolated eigenvalue."
+    assert contains_superseded(old4, "threshold-equality") and not attribution_ok(old4, 4)
+    neg_passed += 1
+    print("  NEG-19 PASS (rejected): superseded Theorem 4(1) step T(t,s) = inf sigma_ess.")
+
+    # Neg 20: Rebane's mass condition fails for an added negative particle heavier than particle 2
+    assert not rebane_covers(F(1), F(1, 2))
+    neg_passed += 1
+    print("  NEG-20 PASS (rejected): Rebane's condition m4 <= m3 fails for s = 1/2 (m4 = 2 > 1).")
     print()
     print(f"=== ALL CHECKS PASSED: {pos_passed} positive + {neg_passed} adversarial negative controls ===")
 

@@ -1,4 +1,4 @@
-# Partial Progress on PC-91210: Infinite-Strip Binding, Certified Antidiagonal Stability, and Gridnev-Greiner Non-Binding Bounds for Four Unit Coulomb Charges
+# Partial Progress on PC-91210: Exact Infinite-Strip Certificate for Rebane's Stability Result, Certified Antidiagonal Stability, and Gridnev-Greiner Non-Binding Bounds for Four Unit Coulomb Charges
 
 ## 1. Problem Setup and Notation
 
@@ -10,7 +10,7 @@ defined as a self-adjoint operator via its closed quadratic form on $H^1(\mathbb
 $$
 T(t, s) := -\frac{1}{4} - \frac{1}{2(t + s)},
 $$
-the lower neutral two-atom dissociation energy $(12)+(34)$. As established in Section 3 of the problem note (Zhang and Cui, 2026), strict binding below the essential spectrum is equivalent to $E(t, s) < T(t, s)$.
+the lower neutral two-atom dissociation energy $(12)+(34)$. As established in Section 3 of the problem note (Zhang and Cui, 2026), strict binding below the essential spectrum is equivalent to $E(t, s) < T(t, s)$. Lemma 5.0 below (Revision 3) gives a self-contained proof of this equivalence. It does not use an equality between $T(t, s)$ and the bottom of the essential spectrum, which fails when a three-body ion threshold lies below $T(t, s)$.
 
 **PC-91210 Question.** Does the single-mass monotonicity implication
 $$
@@ -22,12 +22,12 @@ hold for all $1 \le t \le s_1 < s_2 < \infty$?
 
 Prior work (Zhang and Cui, 2026) established: (i) the One-Cut Theorem at fixed $b = t + s$; (ii) an asymptotic edge law $t_*(\mu) = t_c + D \mu^{3/2} + o(\mu^{3/2})$ as $\mu = (t+s)^{-1} \to 0$ (without explicit $\mu_0$ or derivative control); and (iii) a finite certified binding region $t + s \le 14/5 = 2.80$ using a fully symmetric ($S_2 \times S_2 \times \mathbb{Z}_2$) trial function (which is fundamentally capped at $t + s \approx 2.855$ even with the exact $\mathrm{Ps}_2$ ground state).
 
-Together with the cited prior results, the following four theorems give (1.1) on both unbounded ends of the half-plane $\{1 \le t \le s < \infty\}$, certify binding on an antidiagonal triangle beyond the range accessible to the proposers' fully symmetric trial functions, and give a differential/transport criterion for the remaining intermediate window:
+Together with the cited prior results, the following four theorems (Theorem 1 a known result, and Theorem 3 an exact certificate for part of a published statement of Rebane (2009)) give (1.1) on both unbounded ends of the half-plane $\{1 \le t \le s < \infty\}$, certify binding on an antidiagonal triangle beyond the range accessible to the proposers' fully symmetric trial functions, and give a differential/transport criterion for the remaining intermediate window:
 
 1. **Theorem 1 (Known Non-Binding Region, Gridnev and Greiner 2005):** For all $(t, s)$ with $1 \le t \le s$ whose inter-pair Jacobi reduced mass $\mu_R(t, s) = \frac{2(t+s)}{t+s+2ts}$ satisfies $432 \mu_R^2 - 104 \mu_R + 3 \ge 0$ and $\mu_R < 1/12$ (equivalently $\mu_R \le \frac{13 - \sqrt{88}}{108} \approx 0.0335108$; in particular whenever $2ts \ge 59(t+s)$, including **all $t \ge 59$ and all $s \ge t$**), we have the global form-domain lower bound $H(t, s) \ge T(t, s)$, hence $E(t, s) = T(t, s)$ (no bound state). This theorem is the previously known result of Gridnev and Greiner (2005), specialized to $\mu_x = \frac{1}{2}$; the non-binding region is not new. Our contribution is a variant proof that avoids Lieb-Simon monotonicity by using exact $P_0 W P_0 = 0$ oddness for equal heavy masses, an elementary bound $g(u) \le \frac{3}{4u^2}$, and kinetic-energy splitting.
 2. **Theorem 2 (Certified Antidiagonal Binding Region):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le s$ with $t + s \le 18/5 = 3.60$**, certified by two charge-conjugation-symmetric ($\mathbb{Z}_2$) correlated Gaussian witnesses via an exact convex quadratic $b$-interval criterion. This goes beyond the range ($\approx 2.855$) of the proposers' full-symmetry argument and certifies $t_{\mathrm{diag}} \ge 9/5 = 1.80$. Published numerical studies already report binding for the symmetric systems $(M^+, m^+, M^-, m^-)$ up to about $M/m = 2.2$ (Bressanini, Mella and Morosi (1997), Phys. Rev. A 55, 200; Armour, Richard and Varga, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95)). By the one-cut argument of Zhang and Cui (2026), this corresponds to $t + s$ up to about $4.4$, so the new content of Theorem 2 is an exact certificate for the part $t + s \le \frac{18}{5}$, rather than a newly found binding region.
-3. **Theorem 3 (Infinite-Strip Binding Theorem):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le 6/5 = 1.20$ and all $s \in [t, \infty)$**. The proof combines: (a) a certified 3-body trimer witness at $t_0 = 6/5$ ($E_3(6/5) < -63/250 < -1/4$ and second moment $M_2 < 92$); (b) an exact elementary product-state monopole-tail bound proving binding for all $s \in [32, \infty)$ at $t_0 = 6/5$; (c) a 7-witness overlapping 1D chain of 4-body rational Gaussian witnesses covering $s \in [12/5, 32]$ at $t_0 = 6/5$; and (d) the One-Cut Theorem at fixed $t + s$ together with Theorem 2.
-4. **Theorem 4 (Exact Feynman-Hellmann Kinetic Criterion, Global Transport Lemma, and Reduction):** For every bound state, the one-sided derivatives of $\Delta(t, s) = E(t, s) - T(t, s)$ in $s$ are governed by $\frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$. Any trial state at $(t, s_2)$ with $\langle H(t, s_2) \rangle < T(t, s_2)$ and $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)}$ transports strict binding directly to $(t, s_1)$. Together, Theorems 1-3 give (1.1), using the cited One-Cut Theorem and threshold reduction, on $\{1 \le t \le 6/5,\, s \ge t\} \cup \{t + s \le 18/5\} \cup \{2ts \ge 59(t+s)\}$, reducing the open problem to the residual window $6/5 < t < 59$ with $t + s > 18/5$ and $2ts < 59(t+s)$.
+3. **Theorem 3 (Exact Infinite-Strip Certificate for Part of Rebane's Stability Result):** Strict binding $E(t, s) < T(t, s)$ holds for all $1 \le t \le 6/5 = 1.20$ and all $s \in [t, \infty)$. This is not a new binding region. T. K. Rebane (Phys. At. Nucl. 72, 55 (2009), [doi:10.1134/S1063778809010074](https://doi.org/10.1134/S1063778809010074)) states in the abstract that a stable $m_1^+ m_2^+ m_3^-$ system stays stable when a negative particle of mass $m_4 \le m_3$ is added. In our notation the ion is $(1^+, 3^+, 2^-)$ with masses $(1, 1/t, 1)$ and the added particle is $4^-$ with mass $1/s \le 1$, so Rebane's statement already covers the strip and every larger $t$ at which this ion is bound. Theorem 3 is an exact certificate for part of this published statement, not a new binding region. The certificate combines: (a) a certified 3-body trimer witness at $t_0 = 6/5$ ($E_3(6/5) < -63/250 < -1/4$ and second moment $M_2 < 92$), which also certifies that the ion is bound for $1 \le t \le 6/5$; (b) an exact elementary product-state monopole-tail bound proving binding for all $s \in [32, \infty)$ at $t_0 = 6/5$; (c) a 7-witness overlapping 1D chain of 4-body rational Gaussian witnesses covering $s \in [12/5, 32]$ at $t_0 = 6/5$; and (d) the One-Cut Theorem at fixed $t + s$ together with Theorem 2. We could not obtain the full text of Rebane's paper, so we have not checked his argument and report no gap in it.
+4. **Theorem 4 (Exact Feynman-Hellmann Kinetic Criterion, Global Transport Lemma, and Reduction):** Whenever $E(t, s) < T(t, s)$, Lemma 5.0 shows that $E(t, s)$ lies below every ion-plus-particle threshold and is an isolated eigenvalue, and the one-sided derivatives of $\Delta(t, s) = E(t, s) - T(t, s)$ in $s$ are governed by $\frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$. Any trial state at $(t, s_2)$ with $\langle H(t, s_2) \rangle < T(t, s_2)$ and $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)}$ transports strict binding directly to $(t, s_1)$. Together, Theorems 1-3 give (1.1), using the cited One-Cut Theorem and threshold reduction, on $\{1 \le t \le 6/5,\, s \ge t\} \cup \{t + s \le 18/5\} \cup \{2ts \ge 59(t+s)\}$, reducing the open problem to the residual window $6/5 < t < 59$ with $t + s > 18/5$ and $2ts < 59(t+s)$.
 
 All numerical and algebraic inequalities in Theorems 1-4 are verified in pure Python standard library (`int`, `Fraction`, exact integer square roots, zero floats) by `verify_certificate.py`.
 
@@ -199,11 +199,13 @@ Every seed matrix is verified strictly positive definite by exact integer Sylves
 
 ---
 
-## 4. Theorem 3: Infinite-Strip Binding ($1 \le t \le 6/5$, All $s \ge t$)
+## 4. Theorem 3: Exact Infinite-Strip Certificate ($1 \le t \le 6/5$, All $s \ge t$) for Part of Rebane's Stability Result
 
 ### Statement
 
 **Theorem 3.** For every $t \in [1, \frac{6}{5}]$ and every $s \in [t, \infty)$, we have strict binding $E(t, s) < T(t, s)$. Consequently, within this model and using the One-Cut Theorem, the PC-91210 monotonicity implication (1.1) holds for all $1 \le t \le \frac{6}{5}$ and all $t \le s_1 < s_2 < \infty$.
+
+**Remark 4.0 (Relation to Rebane 2009; Revision 3).** T. K. Rebane, *Stability of Coulomb systems*, Phys. At. Nucl. 72, 55-58 (2009), doi:10.1134/S1063778809010074, states in its abstract that, from the stability of an $m_1^+ m_2^+ m_3^-$ three-particle system, it follows that the $m_1^+ m_2^+ m_3^- m_4^-$ four-particle system with an additional particle of mass $m_4 \le m_3$ is stable. In our notation take the ion $(1^+, 3^+, 2^-)$, with masses $m_1 = 1$, $m_3 = 1/t$ and $m_2 = 1$, and the added particle $4^-$ with mass $1/s$. The mass condition reads $1/s \le 1$ and holds for every $s \ge t \ge 1$. The ion is bound exactly when $E_{123}(t) < -\frac{1}{4}$, its lowest two-body threshold for $t \ge 1$. Since $H_3(t)$ is affine and nondecreasing in $t$ in the form sense, $E_{123}(t)$ is nondecreasing in $t$, so the set of $t \ge 1$ where the ion is bound is an interval $[1, t_{\mathrm{ion}})$. Our certified trimer bound $E_{123}(6/5) < -\frac{63}{250}$ gives $t_{\mathrm{ion}} > \frac{6}{5}$. Rebane's published statement therefore already covers the strip $1 \le t \le \frac{6}{5}$, $s \ge t$, and every larger $t < t_{\mathrm{ion}}$. (We read "stable against dissociation" in the abstract as $E(t, s)$ lying below every dissociation threshold, which includes $T(t, s)$.) Theorem 3 is an exact certificate for part of this published statement, not a new binding region. What it adds is an independent proof on the strip that does not rely on Rebane's argument: exact rational witnesses checked in integer interval arithmetic by `verify_certificate.py`. We opened the abstract (OSTI record 21406049 and the Crossref metadata of the DOI) but could not obtain the full text, so we have not checked Rebane's argument and report no gap in it. We do not certify $t_{\mathrm{ion}}$ beyond $\frac{6}{5}$.
 
 ### Proof
 
@@ -310,9 +312,43 @@ $$
 then $E(t, s_1) < T(t, s_1)$.
 3. *(Reduction of PC-91210)* Combining Theorems 1, 2, and 3, the implication (1.1) holds unless $t \in (\frac{6}{5}, 59)$ and $(t, s_1), (t, s_2)$ lie in the residual region $\{t + s > \frac{18}{5},\, 2ts < 59(t+s)\}$ (in particular, $s_1 > \frac{18}{5} - t$, and for $t > \frac{59}{2}$ also $s_2 < \frac{59t}{2t - 59}$).
 
+### Lemma 5.0 (Threshold Structure; Revision 3)
+
+For a three-particle subsystem $I \subset \{1, 2, 3, 4\}$ let $H_I$ be its internal Hamiltonian, $E_I := \inf \sigma(H_I)$, and $\Sigma_I$ its lowest two-body-plus-particle threshold. For $1 \le t \le s$ the two-body energies are $-\frac{1}{4}$ for $(12)$, $-\frac{1}{2(1+s)}$ for $(14)$, $-\frac{1}{2(1+t)}$ for $(23)$, $-\frac{1}{2(t+s)}$ for $(34)$, and $0$ for the repulsive pairs $(13)$ and $(24)$, so
+$$
+\Sigma_{123} = \Sigma_{124} = -\frac{1}{4}, \qquad \Sigma_{134} = -\frac{1}{2(1+s)}, \qquad \Sigma_{234} = -\frac{1}{2(1+t)}.
+$$
+
+**Lemma 5.0.** Let $1 \le t \le s < \infty$.
+1. *(HVZ)* $\inf \sigma_{\mathrm{ess}}(H(t, s)) = \Sigma(t, s) := \min\{T(t, s), E_{123}, E_{124}, E_{134}, E_{234}\}$.
+2. *(Ion-plus-particle thresholds)* For each three-particle subsystem $I$: if $E_I < \Sigma_I$, then $E(t, s) < E_I$; if $E_I = \Sigma_I$, then $E_I > T(t, s)$.
+3. Consequently $E(t, s) < T(t, s)$ holds if and only if $E(t, s) < \inf \sigma_{\mathrm{ess}}(H(t, s))$. In that case $E(t, s)$ lies below every ion-plus-particle threshold and is an isolated eigenvalue of finite multiplicity.
+
+*Proof.* (1) By the HVZ theorem, $\inf \sigma_{\mathrm{ess}}(H(t, s))$ is the minimum, over all decompositions of $\{1, 2, 3, 4\}$ into at least two clusters, of the sum of the cluster ground-state energies. The $3+1$ decompositions give $E_{123}, E_{124}, E_{134}, E_{234}$. The $2+2$ decompositions give $T(t, s)$ for $(12)(34)$, $T'(t, s) := -\frac{1}{2(1+s)} - \frac{1}{2(1+t)}$ for $(14)(23)$, and $0$ for $(13)(24)$. The exact identity
+$$
+T'(t, s) - T(t, s) = \frac{(2 + t + s)(t - 1)(s - 1)}{4(t + s)(1 + t)(1 + s)} \ge 0
+$$
+shows $T' \ge T$. Each $2+1+1$ decomposition gives one two-body energy, and each of these is strictly above $T$: $-\frac{1}{4} - T = \frac{1}{2(t+s)}$, $-\frac{1}{2(t+s)} - T = \frac{1}{4}$, $-\frac{1}{2(1+s)} - T = \frac{s - 1}{4(1+s)} + \frac{1}{2(t+s)}$, $-\frac{1}{2(1+t)} - T = \frac{t - 1}{4(1+t)} + \frac{1}{2(t+s)}$, and $0 - T > 0$. The four-cluster decomposition gives $0$. This proves (1).
+
+(2) Suppose first $E_I = \Sigma_I$. The identities just listed give $\Sigma_I > T(t, s)$ for each of the four values of $\Sigma_I$, so $E_I > T(t, s)$.
+
+Now suppose $E_I < \Sigma_I$. By the HVZ theorem for $H_I$, $E_I$ is an eigenvalue of $H_I$. Let $\phi$ be a normalized eigenfunction. By O'Connor (1973), $\phi$ decays exponentially in the $L^2$ sense, so $M_I := \sum_{j \in I,\, q_j q_k = -1} \langle \phi, |c_j|^2 \phi \rangle < \infty$, where $k$ is the fourth particle and $c_j = r_j - R_{\mathrm{CM}}(I)$. Every subsystem $I$ has net charge $Q_I = \pm 1$ and the fourth particle has charge $q_k = -Q_I$: two of the three particles of $I$ attract particle $k$ and one repels it. In Jacobi coordinates (internal coordinates of $I$ and $R = r_k - R_{\mathrm{CM}}(I)$),
+$$
+H(t, s) = H_I + \frac{1}{2\mu_k} p_R^2 + W_I, \qquad W_I = \sum_{j \in I} \frac{q_j q_k}{|R - c_j|},
+$$
+with $\mu_k > 0$ the reduced mass of $k$ relative to $I$. Test on $\Psi = \phi \otimes \chi_\alpha$, $\chi_\alpha(R) = (\alpha^3/\pi)^{1/2} e^{-\alpha |R|}$. The shell-theorem bounds $x - \frac{2}{3}x^3 \le h(x) \le x$ of Lemma 3.1, applied to the two attractive terms (lower bound) and the repulsive term (upper bound), give $\langle \chi_\alpha, W_I \chi_\alpha \rangle_R \le -2\alpha + \alpha + \frac{2}{3}\alpha^3 \sum_{\mathrm{attr}} |c_j|^2$, hence
+$$
+E(t, s) \le E_I + g(\alpha), \qquad g(\alpha) := \frac{\alpha^2}{2\mu_k} - \alpha + \frac{2}{3} M_I \alpha^3.
+$$
+For $\alpha_* := \min\{\mu_k, \frac{1}{2(1 + M_I)}\}$ we have $\frac{\alpha_*}{2\mu_k} \le \frac{1}{2}$ and $\frac{2}{3} M_I \alpha_*^2 \le \frac{2}{3}\cdot\frac{M_I}{4(1+M_I)^2} \le \frac{1}{24}$, so $g(\alpha_*) \le -\frac{11}{24}\alpha_* < 0$ and $E(t, s) < E_I$. This proves (2).
+
+(3) If $E(t, s) < T(t, s)$, then $E(t, s) < T'(t, s)$ and $E(t, s)$ is below every $2+1+1$ and four-cluster threshold by (1). By (2), each $E_I$ is either strictly above $E(t, s)$ (bound ion) or strictly above $T(t, s) > E(t, s)$ (unbound ion). Hence $E(t, s) < \Sigma(t, s) = \inf \sigma_{\mathrm{ess}}(H(t, s))$, and $E(t, s) = \inf \sigma(H(t, s))$ is an isolated eigenvalue of finite multiplicity. Conversely $\Sigma(t, s) \le T(t, s)$. $\square$
+
+*Remark (the maintainer's example).* At $t = \frac{6}{5}$ the certified bound $E_{123} < -\frac{63}{250}$ lies below $T(\frac{6}{5}, s)$ for every $s \ge \frac{1244}{5}$, in particular for all $s \ge 249$. There $\inf \sigma_{\mathrm{ess}}(H(t, s)) \le E_{123} < T(t, s)$, so $T(t, s) \ne \inf\sigma_{\mathrm{ess}}$, and the Revision 2 proof of Theorem 4(1) was wrong at such points. Lemma 5.0(2) still gives $E(t, s) < E_{123}$ there, so $E(t, s)$ is an isolated eigenvalue. The checks for this lemma in `verify_certificate.py` are exact (Revision 3 section).
+
 ### Proof
 
-1. In the internal coordinates $(x, y, z)$, particle $4$ appears only in $z = r_4 - r_3$, so $H(t, s) = H_0(t) + \frac{s}{2} p_z^2$ is affine in $s$ with form derivative $\partial_s H(t, s) = \frac{1}{2} p_z^2 = \frac{1}{2} p_4^2$. Since $E(t, s) < T(t, s) = \inf \sigma_{\mathrm{ess}}(H(t, s))$, $E(t, s)$ is an isolated eigenvalue of finite multiplicity. By standard concave perturbation theory (Rellich / Kato), the right and left derivatives of $s \mapsto E(t, s)$ are $\frac{1}{2}\inf_{\psi \in \mathcal{G}(t,s)} \langle \psi, p_4^2 \psi \rangle$ and $\frac{1}{2}\sup_{\psi \in \mathcal{G}(t,s)} \langle \psi, p_4^2 \psi \rangle$. Subtracting $\partial_s T(t, s) = \frac{1}{2(t+s)^2}$ gives (1).
+1. In the internal coordinates $(x, y, z)$, particle $4$ appears only in $z = r_4 - r_3$, so $H(t, s) = H_0(t) + \frac{s}{2} p_z^2$ is affine in $s$ with form derivative $\partial_s H(t, s) = \frac{1}{2} p_z^2 = \frac{1}{2} p_4^2$. Since $E(t, s) < T(t, s)$, Lemma 5.0 gives $E(t, s) < \inf \sigma_{\mathrm{ess}}(H(t, s))$: $E(t, s)$ lies below every ion-plus-particle threshold as well as below $T(t, s)$, so it is an isolated eigenvalue of finite multiplicity. The same holds for all $s'$ near $s$, since $E(t, \cdot)$ is continuous and $E(t, s') < T(t, s')$ persists. (Revision 2 wrote here that $T(t, s)$ equals the bottom of the essential spectrum; that equality fails when an ion threshold lies below $T(t, s)$, and it is not used any more.) By standard concave perturbation theory (Rellich / Kato), the right and left derivatives of $s \mapsto E(t, s)$ are $\frac{1}{2}\inf_{\psi \in \mathcal{G}(t,s)} \langle \psi, p_4^2 \psi \rangle$ and $\frac{1}{2}\sup_{\psi \in \mathcal{G}(t,s)} \langle \psi, p_4^2 \psi \rangle$. Subtracting $\partial_s T(t, s) = \frac{1}{2(t+s)^2}$ gives (1).
 2. Testing $H(t, s_1) = H(t, s_2) - \frac{s_2 - s_1}{2} p_4^2$ on $\psi$ gives
 $$
 E(t, s_1) \le \langle \psi, H(t, s_2)\psi \rangle - \frac{s_2 - s_1}{2}\langle \psi, p_4^2 \psi \rangle < T(t, s_2) - \frac{s_2 - s_1}{2(t + s_1)(t + s_2)} = T(t, s_1),
@@ -324,7 +360,9 @@ using the identity $T(t, s_2) - T(t, s_1) = \frac{1}{2(t+s_1)} - \frac{1}{2(t+s_
 
 ## 6. What Remains Open
 
-The full PC-91210 conjecture (1.1) remains open in the intermediate window $t \in (\frac{6}{5}, 59)$ outside the certified binding triangle $t + s \le \frac{18}{5}$ and outside the certified non-binding hyperbola $2ts \ge 59(t+s)$ (physically, the transition window $t_c < t < t_{\mathrm{diag}}$, where $t_c \approx 1.38$ and $t_{\mathrm{diag}} \approx 2.20$). By Theorem 4(1), proving the global kinetic lower bound $\langle \psi, p_4^2 \psi \rangle \ge (t + s)^{-2}$ for every ground state $\psi \in \mathcal{G}(t, s)$ in this window would immediately prove (1.1) in full.
+Using only the results proved or certified in this package (Theorems 1-3), the full PC-91210 conjecture (1.1) remains open in the intermediate window $t \in (\frac{6}{5}, 59)$ outside the certified binding triangle $t + s \le \frac{18}{5}$ and outside the non-binding hyperbola $2ts \ge 59(t+s)$, which is part of the known Gridnev-Greiner region.
+
+Taking Rebane's (2009) published statement into account (Remark 4.0), binding holds for all $s \ge t$ whenever the ion $(1^+, 3^+, 2^-)$ is bound, that is for $1 \le t < t_{\mathrm{ion}}$, and then (1.1) holds trivially at that $t$. The open part then shrinks to $t_{\mathrm{ion}} \le t < 59$ with $t + s > \frac{18}{5}$ and outside the Gridnev-Greiner region, where the ion is not bound and binding, if any, must come from the four-body correlation. We certify $t_{\mathrm{ion}} > \frac{6}{5}$ only. (Physically, the transition window is $t_c < t < t_{\mathrm{diag}}$ with $t_c \approx 1.38$ and $t_{\mathrm{diag}} \approx 2.20$; these are numerical estimates, not certified values.) By Theorem 4(1), proving the global kinetic lower bound $\langle \psi, p_4^2 \psi \rangle \ge (t + s)^{-2}$ for every ground state $\psi \in \mathcal{G}(t, s)$ in this window would prove (1.1) in full.
 
 ---
 
@@ -333,3 +371,11 @@ The full PC-91210 conjecture (1.1) remains open in the intermediate window $t \i
 - D. K. Gridnev and C. Greiner, *Proof that the Hydrogen-antihydrogen Molecule is Unstable*, [arXiv:math-ph/0502029v1](https://arxiv.org/abs/math-ph/0502029) (2005), p. 5.
 - D. Bressanini, M. Mella and G. Morosi, *Stability of four-unit-charge systems: A quantum Monte Carlo study*, Phys. Rev. A 55, 200 (1997), [doi:10.1103/PhysRevA.55.200](https://doi.org/10.1103/PhysRevA.55.200).
 - E. A. G. Armour, J.-M. Richard and K. Varga, *Stability of few-charge systems in quantum mechanics*, Physics Reports 413 (2005) 1-90, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95) in the arXiv HTML version; the same relation is Eq. (6.27) in the arXiv PDF.
+
+---
+
+## 8. References Added in Revision 3
+
+- T. K. Rebane, *Stability of Coulomb systems*, Phys. At. Nucl. 72, 55-58 (2009), [doi:10.1134/S1063778809010074](https://doi.org/10.1134/S1063778809010074). Abstract opened (OSTI record [21406049](https://www.osti.gov/biblio/21406049)); full text not obtained.
+- A. J. O'Connor, *Exponential decay of bound state wave functions*, Commun. Math. Phys. 32, 319-340 (1973), [doi:10.1007/BF01645613](https://doi.org/10.1007/BF01645613).
+- The HVZ theorem (Hunziker, van Winter, Zhislin) for the essential spectrum of $N$-body Schrodinger operators, as used in Lemma 5.0; see, e.g., M. Reed and B. Simon, *Methods of Modern Mathematical Physics IV: Analysis of Operators* (Academic Press, 1978).

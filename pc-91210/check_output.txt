@@ -37,7 +37,16 @@ Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
   PASS: proof.md and RESULTS.md carry the corrected attribution for review point 2.
   PASS: Current proof.md and RESULTS.md contain none of the superseded novelty claims.
 
-[Adversarial Negative Controls] (14 corrupted/invalid or superseded cases, all MUST fail)
+[Revision 3] Rebane (2009) mass mapping and Lemma 5.0 threshold structure
+  PASS: Ion (1+,3+,2-) masses (1,1/t,1), added 4- mass 1/s <= 1: Rebane's condition m4 <= m3 holds at 55 sampled (t,s); ion bound for t <= 6/5 (E3 < -63/250 < -1/4).
+  PASS: T' - T = (2+t+s)(t-1)(s-1)/(4(t+s)(1+t)(1+s)) as a polynomial identity (6x6 grid, degree <= 3 per variable); T' >= T at 55 sampled points.
+  PASS: Sigma_I values and Sigma_I - T > 0 identities; every 2+1+1 threshold > T at 55 sampled points.
+  PASS: Coulomb-tail step alpha* = min(mu, 1/(2(1+M))) gives g(alpha*) <= -(11/24) alpha* < 0 at 42 sampled (mu, M).
+  PASS: At t = 6/5 the ion threshold E3 < -63/250 lies below T(6/5,s) for all s >= 1244/5 (incl. s >= 249); Lemma 5.0 still places E below it.
+  PASS: proof.md and RESULTS.md carry the Revision 3 text for review point 1.
+  PASS: proof.md and RESULTS.md carry the Revision 3 text for review point 2.
+
+[Adversarial Negative Controls] (20 corrupted/invalid or superseded cases, all MUST fail)
   NEG-01 PASS (rejected): mu_R = 17/500 exceeds (13 - sqrt(88))/108.
   NEG-02 PASS (rejected): (t,s) = (58,58) has mu_R = 2/59 > (13 - sqrt(88))/108.
   NEG-03 PASS (rejected): non-SPD matrix in D1 caught by Sylvester minors.
@@ -52,5 +61,11 @@ Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
   NEG-12 PASS (rejected): superseded claim that t+s <= 18/5 extends beyond earlier reported binding.
   NEG-13 PASS (rejected): superseded wording presenting Theorem 2 as a newly found binding region.
   NEG-14 PASS (rejected): t+s = M/m conversion and reversed one-cut transfer.
+  NEG-15 PASS (rejected): T(6/5,249) = inf sigma_ess fails; certified ion threshold E3 < -63/250 < T.
+  NEG-16 PASS (rejected): Coulomb-tail step alpha = 2*mu gives g = 0, not < 0.
+  NEG-17 PASS (rejected): T' >= T fails outside the domain at (t,s) = (1/2, 2).
+  NEG-18 PASS (rejected): superseded wording presenting Theorem 3 as a new binding region.
+  NEG-19 PASS (rejected): superseded Theorem 4(1) step T(t,s) = inf sigma_ess.
+  NEG-20 PASS (rejected): Rebane's condition m4 <= m3 fails for s = 1/2 (m4 = 2 > 1).
 
-=== ALL CHECKS PASSED: 35 positive + 14 adversarial negative controls ===
+=== ALL CHECKS PASSED: 42 positive + 20 adversarial negative controls ===
