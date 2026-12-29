@@ -2,12 +2,11 @@
 """Exact rational certificate verifier for PC-90853:
 Can a glass be a stable phase of matter?
 
-Pure Python 3 stdlib (fractions.Fraction, sys, time only).
+Pure Python 3 stdlib (fractions.Fraction, sys only); deterministic output (no timing).
 Zero floats, zero math module, refuses python3 -O with exit code 2.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -139,7 +138,6 @@ def f2_uni_is_irreducible(p: int) -> bool:
 
 
 def run_all_checks() -> None:
-    t0 = time.perf_counter()
     pos_passed = 0
     neg_passed = 0
 
@@ -396,13 +394,10 @@ def run_all_checks() -> None:
     # THEOREM 4: Magnetic-field destabilization (Ginibre, pinning, high-field)
     # =========================================================================
 
-    # P12: Exact finite-volume Ginibre inequality on 2x2x1 plaquette-coupled 4-spin system
-    # Compare all-plus boundary vs arbitrary signed boundary couplings K_A in {-J_A, +J_A}
-    # using exact rational weights w(x) = 1 + x (or exact rational polynomial proxy for exp:
-    # wait: Ginibre holds for ANY positive-Taylor weight, and for exact exp(J*s) = cosh(J)*(1 + tanh(J)*s)!
-    # Let t_A = tanh(J_A) in (0, 1) be EXACT RATIONALS! Then prod_A (1 + t_A sigma_A) is EXACTLY
-    # proportional to exp(sum_A J_A sigma_A)!!)
-    # BRILLIANT! Using exact rational t_A = tanh(J_A) makes finite-volume Boltzmann weights 100% EXACT RATIONAL!
+    # P12: Exact finite-volume Ginibre inequality on a 4-spin system with a 3-spin and a 4-spin term.
+    # Compare all-plus boundary fields with arbitrary signed boundary fields K_A in {-J_A, +J_A}.
+    # Since exp(J*s) = cosh(J) * (1 + tanh(J) * s) for s = +-1, choosing t_A = tanh(J_A) rational
+    # makes the finite-volume Boltzmann weights exactly rational (up to a constant factor).
     # System: 4 spins on {0,1,2,3}, 3-spin term (0,1,2) with t1=1/3, 4-spin term (0,1,2,3) with t2=1/4,
     # boundary 1-spin fields with t_b = 1/5 on each spin.
     t1 = Fraction(1, 3)
@@ -480,8 +475,87 @@ def run_all_checks() -> None:
     ok_pos("Thm5(b) monotone-infimum upper-semicontinuity check",
            "verified strict decrease of finite-R DLR variances and infimum bound")
 
+    # P17: Thm3(c)/Thm4(a) at h = 0 on the ACTUAL benchmark H: exact finite-volume Ginibre domination
+    # |<sigma_A>_{Lambda,eta}| <= <sigma_A>_{Lambda,+} for ALL 256 subsets A of the 2x2x2 box, for the
+    # all-plus, all-minus and 4 deterministic pseudo-random boundary conditions eta, at two temperatures.
+    # Weight of a configuration = x^(number of violated terms), x = e^{-2 beta} taken rational (exact).
+    # This is the inequality from which extremality of mu_+(beta) is derived in proof.md, Theorem 3(c).
+    box = [(i, j, k) for k in range(2) for j in range(2) for i in range(2)]
+    idx = {p: n for n, p in enumerate(box)}
+    terms = []
+    seen_terms = set()
+    for (px, py, pz) in box:
+        for shape in (S_F, S_G):
+            for (ax, ay, az) in shape:
+                r = (px + ax, py + ay, pz + az)
+                if shape is S_F:
+                    sites = (r, (r[0] + 1, r[1], r[2]), (r[0], r[1], r[2] + 1))
+                else:
+                    sites = (r, (r[0], r[1] + 1, r[2]), (r[0], r[1], r[2] + 1), (r[0], r[1], r[2] + 2))
+                key = (shape is S_F, r)
+                if key in seen_terms:
+                    continue
+                seen_terms.add(key)
+                assert (px, py, pz) in sites
+                terms.append(sites)
+    outside = sorted({s for t in terms for s in t if s not in idx})
+    n_terms = len(terms)
+
+    def fwht(a: list) -> list:
+        a = list(a)
+        h = 1
+        while h < len(a):
+            for i0 in range(0, len(a), 2 * h):
+                for j0 in range(i0, i0 + h):
+                    p, q = a[j0], a[j0 + h]
+                    a[j0], a[j0 + h] = p + q, p - q
+            h *= 2
+        return a
+
+    def walsh_sums(eta: dict, q: int) -> list:
+        # returns [N_A for A in 0..255] with N_A = sum_cfg sigma_A(cfg) * q^(n_terms - viol(cfg)); N_0 = Z
+        masks = []
+        for t in terms:
+            m = 0
+            par = 0
+            for s in t:
+                if s in idx:
+                    m |= 1 << idx[s]
+                elif eta[s] == -1:
+                    par ^= 1
+            masks.append((m, par))
+        w = []
+        for cfg in range(256):
+            viol = 0
+            for (m, par) in masks:
+                viol += ((cfg & m).bit_count() + par) & 1
+            w.append(q ** (n_terms - viol))
+        return fwht(w)
+
+    seed = 12345
+    etas = [{s: 1 for s in outside}, {s: -1 for s in outside}]
+    for _ in range(4):
+        e = {}
+        for s in outside:
+            seed = (1103515245 * seed + 12345) % 2147483648
+            e[s] = 1 if (seed >> 16) & 1 else -1
+        etas.append(e)
+    n_cmp = 0
+    for q in (3, 400):
+        Np = walsh_sums(etas[0], q)
+        for A in range(256):
+            assert Np[A] >= 0  # GKS-I
+        for e in etas[1:]:
+            Ne = walsh_sums(e, q)
+            for A in range(256):
+                assert abs(Ne[A]) * Np[0] <= Np[A] * Ne[0]
+                n_cmp += 1
+    ok_pos("Thm3(c)/Thm4(a) Ginibre domination for the actual H at h = 0",
+           f"2x2x2 box, {n_terms} terms, {len(outside)} boundary sites: |<sigma_A>_eta| <= <sigma_A>_+ "
+           f"for all 256 A, 5 non-plus boundaries, x in {{1/3, 1/400}} ({n_cmp} exact comparisons)")
+
     # =========================================================================
-    # 10 NEGATIVE CONTROLS (NC01 - NC10)
+    # 11 NEGATIVE CONTROLS (NC01 - NC11)
     # =========================================================================
 
     # NC01: Violating coprimality breaks unique E-recovery from syzygy
@@ -582,10 +656,25 @@ def run_all_checks() -> None:
     ok_neg("NC10 positive field h > 0 creates strict variational deficit for mu_glass",
            f"at h={h_test}, beta>=3: mu_glass pressure deficit >= {deficit} > 0")
 
-    elapsed = time.perf_counter() - t0
+
+    # NC11: Why decay of <sigma_A sigma_B> alone does not give extremality (review point 3).
+    # A uniform bound over EVENTS outside a box would need to sum the sigma_B bounds over the Walsh
+    # expansion of the event's indicator. The Walsh L1 norm of the majority indicator on n spins
+    # grows with n (1, 3/2, 9/4, 7/2 for n = 1, 3, 5, 7; it is unbounded), so no |B|-free bound follows.
+    l1_norms = []
+    for n_maj in (1, 3, 5, 7):
+        N2 = 1 << n_maj
+        maj = [1 if 2 * (c.bit_count()) > n_maj else 0 for c in range(N2)]
+        coeffs = fwht(maj)
+        l1_norms.append(Fraction(sum(abs(c) for c in coeffs), N2))
+    assert l1_norms == [Fraction(1), Fraction(3, 2), Fraction(9, 4), Fraction(7, 2)]
+    assert all(l1_norms[i] < l1_norms[i + 1] for i in range(3))
+    ok_neg("NC11 pairwise sigma_A/sigma_B decay does not control events uniformly",
+           f"Walsh L1 norm of majority indicator on n=1,3,5,7 spins = {', '.join(str(t) for t in l1_norms)} (strictly increasing)")
+
+    assert pos_passed == 17 and neg_passed == 11
     print("-" * 72)
-    print(f"SUMMARY: {pos_passed} positive checks passed, {neg_passed}/10 negative controls passed.")
-    print(f"ELAPSED_SEC: {elapsed:.4f}")
+    print(f"SUMMARY: {pos_passed} positive checks passed, {neg_passed}/11 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 

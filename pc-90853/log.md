@@ -14,3 +14,8 @@
   - Ran `python3 -I -B verify_certificate.py > check_output.txt`: `ALL_CHECKS_PASSED` (16 positive checks + 10/10 negative controls, `0.8391s`).
   - Verified `python3 -O -I -B verify_certificate.py` exits with code `2`.
   - Authored `proof.md`, `RESULTS.md`, `log.md`, and `issue_draft.md`.
+- **2026-12-28 — Revision after maintainer review (issue #7966, @Schuture, 2026-12-26):**
+  - Point 1: added full citations of Slawny (1976), Holsztyński–Slawny (1979), Bricmont–Lebowitz–Pfister (1981), Pfister (1982) and Miękisz (1984 thesis); bibliographic data checked against publisher/repository records (thesis text itself not read). Added "Relation to prior theory and what is new": qualitative content (Peierls/gcd criterion, extremality of $\mu_+$, Ginibre domination, symmetry averages, Theorem 1 facts, Theorem 5(a)) marked classical; explicit constants and Theorem 5(b)–(c) claimed as new.
+  - Point 2: repaired Theorem 1(a) step (G2) $\Rightarrow$ mixing of $\rho_\mu$: (G2) plus density of local observables in $L^2(\mu)$ gives mixing of $(\Omega, \mu, \tau)$, and $\rho_\mu$ is an equivariant factor via $\omega \mapsto \nu_\omega$.
+  - Point 3: replaced the extremality argument in Theorem 3(c) by Ginibre domination (Theorem 4(a) at $h = 0$, proved without Theorem 3(c)3). Added check `P17` (actual $H$, $2\times2\times2$ box, all 256 $\sigma_A$, 6 boundaries, 2 temperatures) and negative control `NC11`.
+  - Verifier: removed wall-clock timing (output now deterministic); 17 positive checks + 11/11 negative controls; regenerated `check_output.txt` with `GOMAXPROCS=1 nice -n 10 python3 verify_certificate.py > check_output.txt`, rerun byte-identical; `python3 -O` exits 2.
