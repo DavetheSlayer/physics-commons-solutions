@@ -12,12 +12,15 @@ Positive certificates:
   [PASS] P10: Zero single-edge transitions between 0-defect (1,1) and 1-defect (1,0)/(0,1) certified
   [PASS] P11: Exact rational GNS Dirichlet form identity verified at q=1/2, 1/3, 1/5 with zero error
   [PASS] P12: Exact rational depolarizing identity verified (dx=3, dr=2): LHS = RHS = 34478/5
-  [PASS] P13: Local Glauber-Davies bound |G|^2 e^{-4b}/(9(1+e^{4b})) >= |G|^2/18 e^{-8b} and detailed balance certified
+  [PASS] P13: Comparison constant kappa = |G|^2 e^{-4b}/(9(1+e^{4b})) >= |G|^2/18 e^{-8b} and detailed balance certified (constant of the Thm 4 comparison; not a bound on gap(D_x))
   [PASS] P14: Exact 36x36 S3 3-cycle operator certified: DP11=DP10=0, Tr(P_ab D^2)=(0,0,4,6)
   [PASS] P15: Exact rational S3 1x1 bound ((2q+3q^2)(8+13q+15q^2))/(7+17q+30q^2+45/2 q^3+27/2 q^4) ~ (16/7)q certified
   [PASS] P16: Cor 45 exponent chasm certified for S3: beta=1 > 3954561777664 (mu_1 >= 3884, vs Arrhenius 2)
   [PASS] P17: Simply-connected 6-edge S3 patch certified: R_open=1, Z_open = 6^4 (e^beta + 5)^2
-  [PASS] P18: Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact > 0.56)
+  [PASS] P18: Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact rational check)
+  [PASS] P19: Thm 3 Davies part: [S(om),Q] = Bb S(om) Pi Q - Q Pi S(om) Bb and detailed balance verified exactly (27 Bohr components, 8 with X1 != 0, Z2/Z3 1x2 torus)
+  [PASS] P20: Z_n clock operator at beta=0: E_x(Q,Q) = 2n-3 exactly (n=3..60), ||Q||=1, Q orthogonal to ker D_x (atoms checked n=3,4,5)
+  [PASS] P21: Thm 7(1) exponent bookkeeping: block bound e^{-C1 l beta} at l=c0 beta gives e^{-C1 c0 beta^2}; e^{-C1 l^2 beta} gives e^{-C1 c0^2 beta^3}
 Adversarial negative controls:
   [PASS] N01: Wrong all-L^g star orientation breaks B_p commutation (rejected)
   [PASS] N02: Naive commuting-pair formula gives 3 != 8 for S3 (rejected)
@@ -31,4 +34,7 @@ Adversarial negative controls:
   [PASS] N10: False claim gap(H_1x1, S3)=1 refuted at q=1/4 (exact upper bound 1430/2309 < 1, rejected)
   [PASS] N11: Non-conjugation-invariant |c1><c1| fails (O otimes I - I otimes O) P_GS = 0 (rejected)
   [PASS] N12: False claim R_open(S3) > 1 on simply-connected patch refuted (R_open = 1, rejected)
-SUMMARY: 18/18 positive certificates passed, 12/12 adversarial negative controls rejected in 12537.109 ms (exact rational/integer arithmetic, zero floats in checks).
+  [PASS] N13: Withdrawn gap(D_x) >= |G|^2 e^{-4b}/(9(1+e^{4b})) refuted: Z_n clock operator, E_x = 2n-3 < n^2/18 for all n >= 35 (rejected)
+  [PASS] N14: Superseded e^{-C beta^2} from e^{-c1 l^2 beta} at l=c0 beta refuted: exponent beta^3 beats every C beta^2 (rejected)
+  [PASS] N15: Superseded 'omega <= -2 for (1,1)->(0,0)' refuted: Z2 jump X_x Z_x with two star defects removed has omega = 0 (rejected)
+SUMMARY: 21/21 positive certificates passed, 15/15 adversarial negative controls rejected (exact rational/integer arithmetic, zero floats in checks).

@@ -13,7 +13,6 @@ if not __debug__:
     sys.stderr.write("ERROR: Do not run verify_certificate.py with -O (assertions must be enabled).\n")
     sys.exit(2)
 
-import time
 from fractions import Fraction
 from itertools import permutations, product
 
@@ -212,7 +211,7 @@ def build_1x1_S3_operators():
 
 
 # =============================================================================
-# Positive Certificates P01 .. P18
+# Positive Certificates P01 .. P18 (P19 .. P21 added in Revision 2, defined above main)
 # =============================================================================
 
 def cert_P01_local_commutation():
@@ -614,7 +613,7 @@ def cert_P12_local_depolarizing_identity():
 
 
 def cert_P13_local_davies_gap_bound():
-    """Exact rational verification of Theorem 4 local Glauber-Davies lower bound."""
+    """Exact rational arithmetic for the Theorem 4 comparison constant kappa(beta) (Revision 2: not a local gap bound)."""
     for name, order in [("S3", 6), ("D4", 8), ("A4", 12)]:
         for q in (Fraction(1, 2), Fraction(1, 3), Fraction(1, 10)):
             # Exact bound: |G|^2 q^4 / (9 * (1 + q^{-4})) = |G|^2 q^8 / (9 * (1 + q^4))
@@ -627,7 +626,7 @@ def cert_P13_local_davies_gap_bound():
                 g_neg = Fraction(1) / (Fraction(1) + (q ** (-om)))
                 assert g_neg == (q ** om) * g_pos
                 assert g_pos >= Fraction(1) / (Fraction(1) + (q ** (-4)))
-    return "Local Glauber-Davies bound |G|^2 e^{-4b}/(9(1+e^{4b})) >= |G|^2/18 e^{-8b} and detailed balance certified"
+    return "Comparison constant kappa = |G|^2 e^{-4b}/(9(1+e^{4b})) >= |G|^2/18 e^{-8b} and detailed balance certified (constant of the Thm 4 comparison; not a bound on gap(D_x))"
 
 
 def cert_P14_1x1_S3_3cycle_operator():
@@ -767,11 +766,11 @@ def cert_P18_conditional_reduction_martingale():
         sum_eps += ek
     assert sum_eps < Fraction(1, 2)
     assert prod_val > Fraction(1, 2)
-    return f"Dyadic martingale product certified: prod_{{k=0}}^{{11}} (1 - 2^{{-k-2}}) > 1/2 (exact > 0.56)"
+    return "Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact rational check)"
 
 
 # =============================================================================
-# Adversarial Negative Controls N01 .. N12
+# Adversarial Negative Controls N01 .. N12 (N13 .. N15 added in Revision 2, defined above main)
 # =============================================================================
 
 def neg_N01_wrong_star_orientation():
@@ -910,8 +909,275 @@ def neg_N12_false_open_patch_non_factorization():
     return "False claim R_open(S3) > 1 on simply-connected patch refuted (R_open = 1, rejected)"
 
 
+# =============================================================================
+# Revision 2 certificates (P19 .. P21) and controls (N13 .. N15)
+# =============================================================================
+
+def _sp_mul(X, Y):
+    out = {}
+    for i, row in X.items():
+        acc = {}
+        for k, v in row.items():
+            rk = Y.get(k)
+            if rk is None:
+                continue
+            for j, w in rk.items():
+                acc[j] = acc.get(j, 0) + v * w
+        acc = {j: v for j, v in acc.items() if v != 0}
+        if acc:
+            out[i] = acc
+    return out
+
+
+def _sp_add(X, Y, c=1):
+    out = {i: dict(r) for i, r in X.items()}
+    for i, row in Y.items():
+        tgt = out.setdefault(i, {})
+        for j, v in row.items():
+            tgt[j] = tgt.get(j, 0) + c * v
+            if tgt[j] == 0:
+                del tgt[j]
+        if not tgt:
+            del out[i]
+    return out
+
+
+def _sp_eye(d):
+    return {i: {i: Fraction(1)} for i in range(d)}
+
+
+def _sp_T(X):
+    out = {}
+    for i, row in X.items():
+        for j, v in row.items():
+            out.setdefault(j, {})[i] = v
+    return out
+
+
+def _sp_trace(X):
+    return sum((row.get(i, 0) for i, row in X.items()), Fraction(0))
+
+
+def _sp_diag(vals):
+    return {i: {i: Fraction(v)} for i, v in enumerate(vals) if v != 0}
+
+
+def _torus_1x2_Zn(n):
+    """1x2 torus for Z_n (same edge/star/plaquette conventions as P04), sparse exact operators."""
+    elems, mul, inv, e = build_group_Z(n)
+    configs = list(product(elems, repeat=4))  # (h0, h1, d0, d1)
+    idx = {c: i for i, c in enumerate(configs)}
+    d = len(configs)
+
+    def b0(c):
+        return 1 if mul(mul(c[0], c[2]), mul(inv(c[0]), inv(c[3]))) == e else 0
+
+    def b1(c):
+        return 1 if mul(mul(c[1], c[3]), mul(inv(c[1]), inv(c[2]))) == e else 0
+
+    def act0(g, c):
+        gi = inv(g)
+        return (mul(c[0], gi), mul(g, c[1]), mul(mul(g, c[2]), gi), c[3])
+
+    def act1(g, c):
+        gi = inv(g)
+        return (mul(g, c[0]), mul(c[1], gi), c[2], mul(mul(g, c[3]), gi))
+
+    def star(act):
+        M = {}
+        for c in configs:
+            for g in elems:
+                c2 = act(g, c)
+                row = M.setdefault(idx[c2], {})
+                row[idx[c]] = row.get(idx[c], 0) + Fraction(1, n)
+        return M
+
+    A0, A1 = star(act0), star(act1)
+    B0 = _sp_diag([b0(c) for c in configs])
+    B1 = _sp_diag([b1(c) for c in configs])
+    return elems, configs, idx, d, A0, A1, B0, B1
+
+
+def cert_P19_davies_two_defect_detailed_balance():
+    """Revised Theorem 3 (Davies part): exact commutator decomposition and detailed-balance weight."""
+    # (a) Every plaquette holonomy contains g_x exactly once, so it is injective in g_x:
+    #     flatness of p+ and p- pins g_x, hence Pi S_x Pi is diagonal and (1-Pi) S_x Pi = Bbar+ Bbar- S_x Pi.
+    for G in (build_group_Z(2), build_group_Z(3), build_group_S3(), build_group_D4(), build_group_A4()):
+        elems, mul, inv, e = G
+        for a in elems:
+            for b in elems:
+                for c in elems:
+                    vals1 = {mul(mul(a, g), mul(inv(b), inv(c))) for g in elems}
+                    vals2 = {mul(mul(a, b), mul(inv(c), inv(g))) for g in elems}
+                    assert len(vals1) == len(elems) and len(vals2) == len(elems)
+    # (b) Exact matrix check on the 1x2 torus for Z2 and Z3, edge x = d0, all matrix units on x,
+    #     all Bohr components S(omega): [S(om), Q] = Bb S(om) Pi Q - Q Pi S(om) Bb, with Bb = (1-B0)(1-B1),
+    #     and Tr(sigma X1^T X1) = q^om Tr(sigma X1 X1^T) for X1 = Bb S(om) Pi Q (detailed balance).
+    checked = 0
+    nonzero = 0
+    for n in (2, 3):
+        elems, configs, idx, d, A0, A1, B0, B1 = _torus_1x2_Zn(n)
+        I = _sp_eye(d)
+        nA0, nA1 = _sp_add(I, A0, -1), _sp_add(I, A1, -1)
+        nB0, nB1 = _sp_add(I, B0, -1), _sp_add(I, B1, -1)
+        Pi = _sp_mul(B0, B1)
+        Bb = _sp_mul(nB0, nB1)
+        PE = {}
+        for a0, a1, p0, p1 in product((0, 1), repeat=4):
+            P = _sp_mul(_sp_mul(A0 if a0 else nA0, A1 if a1 else nA1), _sp_mul(B0 if p0 else nB0, B1 if p1 else nB1))
+            if P:
+                En = -(a0 + a1 + p0 + p1)
+                PE[En] = _sp_add(PE.get(En, {}), P)
+        chi = (lambda g: 1 if g == 0 else -1) if n == 2 else (lambda g: Fraction(1) if g == 0 else Fraction(-1, 2))
+        W = _sp_diag([chi((c[0] + c[1]) % n) for c in configs])
+        Q = _sp_mul(Pi, W)
+        q = Fraction(1, 3)
+        sigma = {}
+        for En, P in PE.items():
+            sigma = _sp_add(sigma, P, q ** En)
+        for i in range(n):
+            for j in range(n):
+                S = {}
+                for c in configs:
+                    if c[2] == j:
+                        S[idx[(c[0], c[1], i, c[3])]] = {idx[c]: Fraction(1)}
+                comps = {}
+                for E1, P1 in PE.items():
+                    for E2, P2 in PE.items():
+                        T = _sp_mul(_sp_mul(P1, S), P2)
+                        if T:
+                            comps[E2 - E1] = _sp_add(comps.get(E2 - E1, {}), T)
+                for om, Som in comps.items():
+                    lhs = _sp_add(_sp_mul(Som, Q), _sp_mul(Q, Som), -1)
+                    X1 = _sp_mul(_sp_mul(_sp_mul(Bb, Som), Pi), Q)
+                    X2 = _sp_mul(_sp_mul(_sp_mul(Q, Pi), Som), Bb)
+                    rhs = _sp_add(X1, X2, -1)
+                    assert _sp_add(lhs, rhs, -1) == {}
+                    mid = _sp_mul(_sp_mul(Pi, Som), Pi)
+                    assert _sp_add(_sp_mul(mid, Q), _sp_mul(Q, mid), -1) == {}
+                    t1 = _sp_trace(_sp_mul(sigma, _sp_mul(_sp_T(X1), X1)))
+                    t2 = _sp_trace(_sp_mul(sigma, _sp_mul(X1, _sp_T(X1))))
+                    assert t1 == (q ** om) * t2
+                    checked += 1
+                    if X1:
+                        nonzero += 1
+    assert nonzero > 0
+    # (c) Glauber weight after detailed balance: ghat(om) e^{-beta om} = ghat(-om) <= 1 for om in -4..4.
+    for q in (Fraction(1, 2), Fraction(1, 7), Fraction(1, 1000)):
+        for om in range(-4, 5):
+            g_om = Fraction(1) / (1 + q ** om)
+            g_neg = Fraction(1) / (1 + q ** (-om))
+            assert g_om * (q ** om) == g_neg <= 1
+    return f"Thm 3 Davies part: [S(om),Q] = Bb S(om) Pi Q - Q Pi S(om) Bb and detailed balance verified exactly ({checked} Bohr components, {nonzero} with X1 != 0, Z2/Z3 1x2 torus)"
+
+
+def _zn_syndrome_tools(n):
+    def energy(s):
+        return -sum(1 for v in s if v == 0)
+
+    def shift(s, a, b):
+        return ((s[0] + b) % n, (s[1] - b) % n, (s[2] + a) % n, (s[3] - a) % n)
+
+    def om(s, a, b):
+        return energy(s) - energy(shift(s, a, b))
+
+    def dq(s):
+        return ((s[0] + 1) % n, s[1], s[2], s[3])
+
+    return energy, shift, om, dq
+
+
+def zn_clock_dirichlet(n, full):
+    """E_x(Q,Q) at beta=0 for the clock operator Q on a collinear neighbour of x (Z_n, N >= 3).
+
+    Syndrome s = (c1, c2, f1, f2) at the two stars and two plaquettes of x, uniform at beta = 0.
+    Weyl jumps X^a Z^b on x shift s by (b, -b, a, -a); S(om) = S F_om with F_om a syndrome projector;
+    Q shifts c1 by 1 and commutes with S, so E_x(Q,Q) = (1/2) n^{-4} #{(a,b,s): om(s) != om(s + e_c1)}.
+    """
+    energy, shift, om, dq = _zn_syndrome_tools(n)
+    if full:
+        cnt = sum(1 for a in range(n) for b in range(n) for s in product(range(n), repeat=4)
+                  if om(s, a, b) != om(dq(s), a, b))
+    else:
+        # only the c1 coordinate can change om under s -> s + e_c1; the other 3 coordinates give n^3
+        def u(c, b):
+            return (1 if c == 0 else 0) - (1 if (c + b) % n == 0 else 0)
+        cnt = n * (n ** 3) * sum(1 for b in range(n) for c in range(n) if u(c, b) != u((c + 1) % n, b))
+    return Fraction(cnt, 2 * n ** 4)
+
+
+def cert_P20_zn_clock_local_dirichlet():
+    """Point 1: exact E_x(Q,Q) = 2n - 3 for the Z_n clock operator, and Q orthogonal to ker D_x."""
+    for n in (3, 4, 5):
+        assert zn_clock_dirichlet(n, True) == 2 * n - 3
+    for n in range(3, 61):
+        assert zn_clock_dirichlet(n, False) == 2 * n - 3
+    # ker D_x commutes with every S(om)^dag S(om) = F_om and with every Weyl operator on x, hence with
+    # every shifted syndrome set {s : om_ab(s + t) = w}. Q is orthogonal to ker D_x if no atom of the
+    # generated partition contains both s and s + e_c1.
+    for n in (3, 4, 5):
+        energy, shift, om, dq = _zn_syndrome_tools(n)
+        ops = [(a, b) for a in range(n) for b in range(n)]
+        sig = {}
+        for s in product(range(n), repeat=4):
+            sig[s] = tuple(om(shift(s, ta, tb), a, b) for (ta, tb) in ops for (a, b) in ops)
+        assert all(sig[s] != sig[dq(s)] for s in sig)
+        assert len(set(sig.values())) == (n * (n + 1) // 2) ** 2
+    return "Z_n clock operator at beta=0: E_x(Q,Q) = 2n-3 exactly (n=3..60), ||Q||=1, Q orthogonal to ker D_x (atoms checked n=3,4,5)"
+
+
+def cert_P21_corrected_theorem7_exponent():
+    """Point 2: with l = c0 beta, a block bound exp(-C1 l beta) gives exp(-C1 c0 beta^2) (exponent identity)."""
+    for c0 in (Fraction(1), Fraction(5, 2), Fraction(1, 3)):
+        for C1 in (Fraction(1), Fraction(7, 4)):
+            for beta in range(1, 30):
+                ell = c0 * beta
+                assert C1 * ell * beta == (C1 * c0) * beta * beta
+                assert C1 * ell * ell * beta == (C1 * c0 * c0) * beta ** 3
+    return "Thm 7(1) exponent bookkeeping: block bound e^{-C1 l beta} at l=c0 beta gives e^{-C1 c0 beta^2}; e^{-C1 l^2 beta} gives e^{-C1 c0^2 beta^3}"
+
+
+def neg_N13_withdrawn_local_gap_bound():
+    # Superseded claim: gap(D_x) >= |G|^2 e^{-4b}/(9(1+e^{4b})), i.e. n^2/18 at beta = 0 for G = Z_n.
+    # The clock operator Q (||Q||_sigma = 1, Q orthogonal to ker D_x) has E_x(Q,Q) = 2n - 3 < n^2/18 for n >= 35.
+    first = None
+    for n in range(3, 61):
+        claimed = Fraction(n * n, 9 * (1 + 1))
+        actual = zn_clock_dirichlet(n, False)
+        if actual < claimed and first is None:
+            first = n
+        if n >= 35:
+            assert actual < claimed
+    assert first == 35
+    return "Withdrawn gap(D_x) >= |G|^2 e^{-4b}/(9(1+e^{4b})) refuted: Z_n clock operator, E_x = 2n-3 < n^2/18 for all n >= 35 (rejected)"
+
+
+def neg_N14_superseded_beta2_from_trivial_block_bound():
+    # Superseded Theorem 7(1): trivial block bound exp(-c1 l^2 beta) with l = c0 beta yields exp(-C beta^2).
+    # Exponent c1 c0^2 beta^3 exceeds any C beta^2 once beta > C / (c1 c0^2).
+    c0, c1 = Fraction(1), Fraction(1)
+    for C in range(1, 200):
+        beta = C + 1
+        assert c1 * (c0 * beta) ** 2 * beta > C * beta ** 2
+    return "Superseded e^{-C beta^2} from e^{-c1 l^2 beta} at l=c0 beta refuted: exponent beta^3 beats every C beta^2 (rejected)"
+
+
+def neg_N15_superseded_omega_le_minus2():
+    # Superseded Theorem 3 claim: (1,1) -> (0,0) plaquette transitions have omega <= -2.
+    # Z2, syndrome (c1, c2, f1, f2): jump X_x Z_x maps (1, 1, 0, 0) to (0, 0, 1, 1), energy change 0.
+    energy, shift, om, dq = _zn_syndrome_tools(2)
+    s = (1, 1, 0, 0)
+    t = shift(s, 1, 1)
+    assert t == (0, 0, 1, 1)
+    assert om(s, 1, 1) == 0
+    found_nonneg = [w for a in range(2) for b in range(2) for s2 in product(range(2), repeat=4)
+                    if s2[2] == 0 and s2[3] == 0 and shift(s2, a, b)[2] != 0 and shift(s2, a, b)[3] != 0
+                    for w in [om(s2, a, b)] if w > -2]
+    assert found_nonneg
+    return "Superseded 'omega <= -2 for (1,1)->(0,0)' refuted: Z2 jump X_x Z_x with two star defects removed has omega = 0 (rejected)"
+
+
 def main():
-    t0 = time.perf_counter()
     positives = [
         ("P01", cert_P01_local_commutation),
         ("P02", cert_P02_torus_gsd),
@@ -931,6 +1197,9 @@ def main():
         ("P16", cert_P16_cor45_exponent_chasm),
         ("P17", cert_P17_open_patch_factorization),
         ("P18", cert_P18_conditional_reduction_martingale),
+        ("P19", cert_P19_davies_two_defect_detailed_balance),
+        ("P20", cert_P20_zn_clock_local_dirichlet),
+        ("P21", cert_P21_corrected_theorem7_exponent),
     ]
     negatives = [
         ("N01", neg_N01_wrong_star_orientation),
@@ -945,6 +1214,9 @@ def main():
         ("N10", neg_N10_false_1x1_S3_gap_equals_1),
         ("N11", neg_N11_non_conjugation_invariant_3cycle_op),
         ("N12", neg_N12_false_open_patch_non_factorization),
+        ("N13", neg_N13_withdrawn_local_gap_bound),
+        ("N14", neg_N14_superseded_beta2_from_trivial_block_bound),
+        ("N15", neg_N15_superseded_omega_le_minus2),
     ]
 
     print("=== PC-90891 EXACT RATIONAL/INTEGER CERTIFICATE VERIFIER ===")
@@ -958,10 +1230,9 @@ def main():
         msg = fn()
         print(f"  [PASS] {code}: {msg}")
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
     print(f"SUMMARY: {len(positives)}/{len(positives)} positive certificates passed, "
           f"{len(negatives)}/{len(negatives)} adversarial negative controls rejected "
-          f"in {elapsed_ms:.3f} ms (exact rational/integer arithmetic, zero floats in checks).")
+          f"(exact rational/integer arithmetic, zero floats in checks).")
 
 
 if __name__ == "__main__":
