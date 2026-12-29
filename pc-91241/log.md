@@ -25,3 +25,10 @@
   2. Exact 10-digit enclosure of $\alpha\kappa/3$ is $(0.1002280479, 0.1002280480)$.
   3. Bridge witness needed $e^{\epsilon y} = 1 + 2^{-110}$ for $e^{Ly} = 2^{50}$ so $\cosh(4Ly)\sinh^2(\epsilon y) \ll 1$.
 - Final run: `python3 -I -B verify_certificate.py` passed all 5 theorems + 6/6 adversarial negative controls in `524 ms`; `python3 -I -B -O verify_certificate.py` failed closed with exit code `2`.
+
+## 5. 2026-12-28 Revision 2
+- Addressed the maintainer's review on #12034 concerning Theorem 3(1). The previous fixed-scale statement was incorrect: as $\epsilon\to0$ with $L,y,Y$ fixed, the bridge deficit ratio tends to $Y/y$.
+- Restated the bridge result for a joint limit with $Ly\to\infty$ and $Y/y$ growing faster than $e^{2Ly}$. Proved that the same bridge satisfies a uniform positive comparison at every fixed ratio $Y=My$.
+- Added Theorem 3(3): the cancellation construction of Theorem 3(2), with a vanishing middle plate and angles tending to $\pi/4$, defeats the comparison at $Y=2y$ while retaining $|\cos\phi_j|>3/5$.
+- Withdrew the claim of a sharp classification. Earlier log entries are retained as history. Theorems 1, 2, 4 and 5 are unchanged apart from wording.
+- Removed timing from the verifier and its output; added 14 exact Revision 2 checks and four negative controls. See `REVISIONS.md`.

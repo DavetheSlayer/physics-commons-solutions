@@ -17,10 +17,17 @@
 [PASS] Theorem 5: Exact finite-(3, 3) unequal-thickness improvement over ALL equal-thickness stacks
        E_equal*(3, 3) > 4/10 (certified > 40002/100000)
        E_unequal(3, 3) < 366/1000 (certified < 36564/100000)
+[PASS] Revision 2: 14/14 checks for corrected Theorem 3 and its scope
+       fixed scales: bridge ratio -> Y/y; fixed ratio: uniform bridge comparison
+       growing ratio: bridge ratio -> 0; thin cancellation family fails at Y = 2y
 [PASS-NC] NC-1: corrupted c^2 bracket (both above root) -> REJECTED as expected
 [PASS-NC] NC-2: corrupted SL(2, R) rotation sign -> REJECTED as expected
 [PASS-NC] NC-3: corrupted 3-plate bridge trace coefficient -> REJECTED as expected
 [PASS-NC] NC-4: corrupted cluster threshold delta0 = mu/2 (too large) -> REJECTED as expected
 [PASS-NC] NC-5: corrupted lower-scale q0 = mu^2/8 (induction fails) -> REJECTED as expected
 [PASS-NC] NC-6: corrupted equal-thickness claim E_eq < 0.366 -> REJECTED as expected
-=== ALL 5 THEOREMS + 6/6 NEGATIVE CONTROLS PASSED (524 ms) ===
+[PASS-NC] NC-7: superseded fixed-scale bridge limit Delta(iY) -> log 2 -> REJECTED as expected
+[PASS-NC] NC-8: superseded simultaneous conditions at fixed scales -> REJECTED as expected
+[PASS-NC] NC-9: superseded claim that the bridge fails at fixed ratio Y = 2y -> REJECTED as expected
+[PASS-NC] NC-10: superseded sharp classification by the two restrictions -> REJECTED as expected
+=== ALL 5 THEOREMS + 14/14 REVISION 2 CHECKS + 10/10 NEGATIVE CONTROLS PASSED ===

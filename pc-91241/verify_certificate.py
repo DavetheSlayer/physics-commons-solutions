@@ -3,13 +3,12 @@
 Standalone exact rational / interval verifier for Physics Commons PC-91241:
 "Does plate count force an inverse-square loss in broadband polarization conversion?"
 
-Zero external dependencies (Python stdlib only: sys, time, fractions.Fraction).
+Zero external dependencies (Python stdlib only: sys, fractions.Fraction).
 Zero floating-point arithmetic anywhere in computations or assertions.
 Fails closed with exit code 2 under -O (optimized mode).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 
@@ -763,14 +762,392 @@ def check_theorem_5(corrupt_equal_claim: bool = False) -> dict:
 
 
 # =============================================================================
-# Main driver + 6 explicit adversarial negative controls
+# Revision 2: corrected scope of Theorem 3
+# =============================================================================
+
+def _round_iv(lo: Fraction, hi: Fraction, bits: int = 160) -> tuple[Fraction, Fraction]:
+    """Outward rounding to a dyadic grid; this does not change the enclosure."""
+    assert lo <= hi
+    scale = 1 << bits
+    a = (lo.numerator * scale) // lo.denominator
+    b = -((-hi.numerator * scale) // hi.denominator)
+    out = (Fraction(a, scale), Fraction(b, scale))
+    assert out[0] <= lo <= hi <= out[1]
+    return out
+
+
+def log_bounds(z: Fraction) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure of log(z) for rational z > 0."""
+    z = Fraction(z)
+    assert z > 0
+    if z == 1:
+        return Fraction(0), Fraction(0)
+    if z < 1:
+        lo, hi = log_bounds(1 / z)
+        return -hi, -lo
+    k = z.numerator.bit_length() - z.denominator.bit_length()
+    m = z / (Fraction(2) ** k)
+    while m < 1:
+        m *= 2
+        k -= 1
+    while m >= 2:
+        m /= 2
+        k += 1
+    l2 = log_bounds_from_one_plus_u(Fraction(1, 3), terms=40)
+    if m == 1:
+        lm = (Fraction(0), Fraction(0))
+    else:
+        lm = log_bounds_from_one_plus_u((m - 1) / (m + 1), terms=40)
+    return _round_iv(k * l2[0] + lm[0], k * l2[1] + lm[1])
+
+
+def _bridge_h(EL: Fraction, sh: Fraction) -> Fraction:
+    # h = cosh(4 L x) sinh(eps x)^2 + cosh(eps x)^2
+    e4 = EL ** 4
+    return 1 + ((e4 + 1 / e4) / 2 + 1) * sh * sh
+
+
+def _sqrt_dyadic(x: Fraction, bits: int = 100) -> tuple[Fraction, Fraction]:
+    """Bounded-size enclosure of sqrt(x), x >= 0, using integer Newton iteration."""
+    assert x >= 0
+    if x == 0:
+        return Fraction(0), Fraction(0)
+    scale = 1 << bits
+    n = (x.numerator * scale * scale) // x.denominator
+
+    def floor_sqrt(m: int) -> int:
+        if m == 0:
+            return 0
+        z = 1 << ((m.bit_length() + 1) // 2)
+        while True:
+            nxt = (z + m // z) // 2
+            if nxt >= z:
+                break
+            z = nxt
+        while z * z > m:
+            z -= 1
+        while (z + 1) * (z + 1) <= m:
+            z += 1
+        return z
+
+    z = floor_sqrt(n)
+    lo = Fraction(z, scale)
+    hi = Fraction(z + 1, scale)
+    assert lo * lo <= x and hi * hi >= x
+    return lo, hi
+
+
+def _log_sigma_bounds(h_lo: Fraction, h_hi: Fraction) -> tuple[Fraction, Fraction]:
+    """Enclose log(sigma), where cosh(2 log sigma) = h and sigma >= 1."""
+    def s2(h: Fraction) -> tuple[Fraction, Fraction]:
+        assert h >= 1
+        if h == 1:
+            return Fraction(1), Fraction(1)
+        rlo, rhi = _sqrt_dyadic(h * h - 1)
+        return _round_iv(h + rlo, h + rhi)
+    lo = s2(h_lo)[0]
+    hi = s2(h_hi)[1]
+    assert 1 <= lo <= hi
+    return log_bounds(lo)[0] / 2, log_bounds(hi)[1] / 2
+
+
+def bridge_deficit_bounds(EL: Fraction, Ee: Fraction) -> tuple[Fraction, Fraction]:
+    """Deficit of the bridge (L, eps, L), given EL=e^{Lx} and Ee=e^{eps x}."""
+    sh = (Ee - 1 / Ee) / 2
+    h = _bridge_h(EL, sh)
+    ls = _log_sigma_bounds(h, h)
+    S = log_bounds(EL * EL * Ee)
+    return _round_iv(S[0] - ls[1], S[1] - ls[0])
+
+
+def _ratio_bounds(a: tuple[Fraction, Fraction], b: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
+    assert a[0] >= 0 and b[0] > 0
+    return a[0] / b[1], a[1] / b[0]
+
+
+def _poly_mul(a: dict, b: dict) -> dict:
+    out = {}
+    for (i, j), x in a.items():
+        for (k, l), y in b.items():
+            key = (i + k, j + l)
+            out[key] = out.get(key, 0) + x * y
+    return {k: c for k, c in out.items() if c}
+
+
+def _poly_add(*polys: dict) -> dict:
+    out = {}
+    for p in polys:
+        for k, c in p.items():
+            out[k] = out.get(k, 0) + c
+    return {k: c for k, c in out.items() if c}
+
+
+def _poly_scale(c: int, p: dict) -> dict:
+    return {k: c * x for k, x in p.items() if c * x}
+
+
+def _stack_matrix(Es: list, angles: list) -> tuple:
+    """Real SL(2) product from Theorem 2 with rational exponentials and angles."""
+    def diag(E):
+        return ((QC(1 / E), QC(0)), (QC(0), QC(E)))
+    M = diag(Es[0])
+    for E, (c, s) in zip(Es[1:], angles):
+        assert c * c + s * s == 1
+        O = ((QC(c), QC(s)), (QC(-s), QC(c)))
+        M = mat2_mul(diag(E), mat2_mul(O, M))
+    return M
+
+
+def check_revision_2() -> dict:
+    F = Fraction
+    checked = 0
+
+    def positive(condition: bool, label: str) -> None:
+        nonlocal checked
+        assert condition, label
+        checked += 1
+
+    # Polynomial identities used in the fixed-ratio proof, in u=e^{-4 L x}, v=e^{-2 eps x}.
+    one = {(0, 0): 1}
+    u = {(1, 0): 1}
+    v = {(0, 1): 1}
+    def sub(a, b):
+        return _poly_add(a, _poly_scale(-1, b))
+    def mul(a, b):
+        return _poly_mul(a, b)
+    def sq(a):
+        return mul(a, a)
+
+    lhs = _poly_add(
+        _poly_scale(4, _poly_add(one, mul(sq(u), sq(v)))),
+        _poly_scale(-1, mul(_poly_add(one, sq(u)), sq(sub(one, v)))),
+        _poly_scale(-2, mul(u, sq(_poly_add(one, v)))),
+    )
+    Q = _poly_add(_poly_scale(3, one), u, _poly_scale(-1, v), _poly_scale(-3, mul(u, v)))
+    rhs = mul(mul(sub(one, u), _poly_add(one, v)), Q)
+    positive(lhs == rhs, "bridge deficit polynomial identity")
+    uv = mul(u, v)
+    positive(Q == _poly_add(_poly_scale(2, sub(one, uv)), mul(_poly_add(one, u), sub(one, v))),
+             "Q decomposition")
+    positive(sub(sub(one, uv), mul(sub(one, u), sub(one, v))) ==
+             _poly_add(mul(u, sub(one, v)), mul(v, sub(one, u))),
+             "product decomposition")
+
+    # (1a) Fixed L, y, Y=2y, with eps -> 0: the ratio tends to 2.
+    fixed = []
+    for k in (6, 10, 14, 18):
+        EL = F(4)
+        Ee = 1 + F(1, 1 << k)
+        dy = bridge_deficit_bounds(EL, Ee)
+        dY = bridge_deficit_bounds(EL ** 2, Ee ** 2)
+        ratio = _ratio_bounds(dY, dy)
+        fixed.append((dy, dY, ratio))
+    dy, dY, ratio = fixed[-1]
+    twoLy = log_bounds(F(16))
+    fourLy = log_bounds(F(256))
+    tol = F(1, 1000)
+    positive(abs(twoLy[0] - dy[0]) < tol and abs(twoLy[1] - dy[1]) < tol,
+             "fixed lower deficit limit")
+    positive(abs(fourLy[0] - dY[0]) < tol and abs(fourLy[1] - dY[1]) < tol,
+             "fixed upper deficit limit")
+    positive(2 - tol < ratio[0] <= ratio[1] < 2 + tol, "fixed-scale ratio tends to Y/y")
+
+    # (1b) Uniform fixed-ratio bound for the bridge family.
+    e2_lo, e2_hi = exp_bounds(F(2), terms=30)
+    num_lo, num_hi = 1 - 1 / e2_lo, 1 - 1 / e2_hi
+    fixed_ratio_ok = True
+    bound_identities_ok = True
+    for M in (2, 3, 5):
+        lg_lo, lg_hi = log_bounds(F(4 * M))
+        c_hi = num_hi / (48 * lg_lo)
+        c_lo = num_lo / (48 * lg_hi)
+        fixed_ratio_ok = fixed_ratio_ok and 0 < c_lo <= c_hi
+        for EL, Ee in (
+            (F(9, 8), F(33, 32)),
+            (F(4), F(101, 100)),
+            (F(4), F(2)),
+            (F(16), F(1) + F(1, 1 << 8)),
+            (F(16), F(1) + F(1, 1 << 16)),
+            (F(16), F(8)),
+            (F(9, 8), F(4)),
+        ):
+            d1 = bridge_deficit_bounds(EL, Ee)
+            d2 = bridge_deficit_bounds(EL ** M, Ee ** M)
+            fixed_ratio_ok = fixed_ratio_ok and d1[0] > 0 and d2[0] > c_hi * d1[1]
+            U = 1 / (EL ** 4)
+            V = 1 / (Ee ** 2)
+            h = _bridge_h(EL, (Ee - 1 / Ee) / 2)
+            P = (EL ** 4) * (Ee ** 2)  # e^{2S}
+            D = 2 / P * ((P + 1 / P) / 2 - h)
+            QQ = 3 + U - V - 3 * U * V
+            K = D / (1 - U * V)
+            bound_identities_ok = bound_identities_ok and (
+                D == (1 - U) * (1 + V) * QQ / 4
+                and (1 - U) / 2 <= K <= 3 * (1 - U)
+            )
+            # Lower and upper norm bounds, squared to avoid square roots.
+            r = max(1 - V, 1 / (EL ** 2))
+            frob = 2 * h / P
+            bound_identities_ok = bound_identities_ok and frob <= 8 * r * r
+    positive(fixed_ratio_ok, "fixed-ratio bridge comparison")
+    positive(bound_identities_ok, "fixed-ratio intermediate bounds")
+
+    # (1c) Growing ratio: Ly=n log 2, eps*y=2^{-3n}, Y/y=2^{4n}.
+    l2 = log_bounds(F(2))
+    growing_lower = []
+    growing_upper = []
+    growing_ratio_ok = True
+    growing_lower_ok = True
+    growing_upper_ok = True
+    growing_scale_ok = True
+    for n in (4, 6, 8):
+        x = F(1, 1 << (3 * n))
+        M = 1 << (4 * n)
+        EL = F(1 << n)
+        epsY = x * M
+        growing_scale_ok = growing_scale_ok and (
+            x * EL ** 2 == F(1, 1 << n) and epsY == 1 << n
+            and F(M, 1) / (EL ** 2) == 1 << (2 * n)
+        )
+        h_lo = _bridge_h(EL, x)
+        h_hi = _bridge_h(EL, x / (1 - x * x))
+        ls = _log_sigma_bounds(h_lo, h_hi)
+        lo = 2 * n * l2[0] + x - ls[1]
+        hi = 2 * n * l2[1] + x - ls[0]
+        growing_lower_ok = growing_lower_ok and (
+            h_hi <= 1 + F(8, 1 << (2 * n))
+            and ls[1] <= F(4, 1 << n)
+            and 0 < lo <= hi
+        )
+
+        # Upper bound for v=exp(-2 eps Y), using exp(w) >= w^8 / 8!.
+        w = 2 * epsY
+        fact8 = 40320
+        v_hi = F(fact8, w ** 8)
+        # e^{-2 L Y}=2^{-2 n M}; use only a small upper bound.
+        growing_scale_ok = growing_scale_ok and 2 * n * M >= 100
+        decay = F(1, 1 << 100)
+        norm_lo = (1 - v_hi) / 2
+        norm_hi = F(1, 2) + v_hi / 2 + 3 * decay
+        up_lo = -log_bounds(norm_hi)[1]
+        up_hi = -log_bounds(norm_lo)[0]
+        growing_upper_ok = growing_upper_ok and (
+            up_lo > F(69, 100) and up_hi < F(70, 100)
+            and abs(up_lo - l2[0]) < F(1, 100)
+            and abs(up_hi - l2[1]) < F(1, 100)
+        )
+        growing_ratio_ok = growing_ratio_ok and up_hi / lo < F(1, n)
+        growing_lower.append((lo, hi))
+        growing_upper.append((up_lo, up_hi))
+    positive(growing_scale_ok, "growing-ratio scale conditions")
+    positive(growing_lower_ok, "growing-ratio lower-scale deficit")
+    positive(growing_upper_ok, "growing-ratio upper-scale deficit")
+    positive(growing_ratio_ok, "growing-ratio deficit ratio")
+
+    # (3) Same cancellation construction, now with a thin middle plate and Y=2y.
+    thin_ok = True
+    for n in (2, 3, 4):
+        E = 1 + F(1, 1 << n)
+        EL = F(1 << ((n + 4) ** 2))
+        den = 1 + E * E
+
+        def cancellation_matrix(outer: Fraction, middle: Fraction) -> tuple:
+            # common unnormalized angles: cos = 1/sqrt(den), sin = E/sqrt(den)
+            O2 = ((QC(1), QC(E)), (QC(-E), QC(1)))
+            D1 = ((QC(1 / outer), QC(0)), (QC(0), QC(outer)))
+            D2 = ((QC(1 / middle), QC(0)), (QC(0), QC(middle)))
+            mid = mat2_mul(O2, mat2_mul(D2, O2))
+            mid = tuple(tuple(a * QC(1 / den) for a in row) for row in mid)
+            return mat2_mul(D1, mat2_mul(mid, D1))
+
+        My = cancellation_matrix(EL, E)
+        MY = cancellation_matrix(EL ** 2, E ** 2)
+        q = MY[1][1].re / (EL ** 4 * E ** 2)
+        q_expected = (E * E - 1) / (E * E * (1 + E * E))
+        frob = mat2_frob2(My)
+        thin_ok = thin_ok and (
+            E > 1 and 1 / den > F(9, 25)
+            and My[1][1] == QC(0) and frob < 16
+            and q == q_expected and q > F(1, 10 * (1 << n))
+        )
+        lower_deficit = F(2 * (n + 4) ** 2) * l2[0] - log_bounds(F(4))[1]
+        upper_deficit = log_bounds(1 / q)[1]
+        thin_ok = thin_ok and (
+            lower_deficit > (n + 4) ** 2 - 2
+            and 0 < upper_deficit < n + 4
+            and upper_deficit / lower_deficit < F(n + 4, (n + 4) ** 2 - 2)
+        )
+    positive(thin_ok, "thin fixed-ratio cancellation family")
+
+    # The angle-separation and positive-thickness conditions alone are also insufficient
+    # for a uniform pointwise comparison: fix e^{t2 y}=4/3.
+    both = both_restrictions_witness()
+    positive(both[0] > 10 and both[1] < 2 and both[1] / both[0] < F(1, 5),
+             "fixed positive thickness and separated angles witness")
+
+    return {
+        "checked": checked,
+        "fixed": fixed[-1],
+        "growing_lower": growing_lower[-1],
+        "growing_upper": growing_upper[-1],
+        "both": both,
+    }
+
+
+def both_restrictions_witness() -> tuple[Fraction, Fraction]:
+    F = Fraction
+    E = F(4, 3)
+    EL = F(1 << 10)
+    angles = [(F(3, 5), F(4, 5)), (F(3, 5), F(4, 5))]
+    My = _stack_matrix([EL, E, EL], angles)
+    MY = _stack_matrix([EL ** 2, E ** 2, EL ** 2], angles)
+    assert My[1][1] == QC(0)
+    assert mat2_frob2(My) < 16
+    q = MY[1][1].re / (EL ** 4 * E ** 2)
+    assert q == F(63, 400)
+    lower = log_bounds(EL ** 2 * E)[0] - log_bounds(F(4))[1]
+    upper = log_bounds(1 / q)[1]
+    return lower, upper
+
+
+def reject_old_fixed_scale_claim(rev: dict) -> None:
+    """Superseded claim: fixed scales and eps -> 0 give Delta(iY) -> log 2."""
+    dy, dY, ratio = rev["fixed"]
+    l2 = log_bounds(Fraction(2))
+    assert dY[0] <= l2[1] + Fraction(1, 100) and dY[1] >= l2[0] - Fraction(1, 100), \
+        "Superseded fixed-scale limit rejected"
+
+
+def reject_old_simultaneous_conditions() -> None:
+    """Superseded conditions: at fixed y, Y, eps -> 0 eventually has eps*Y > 1."""
+    # y=1, Y=2, L=1; this admissible eps satisfies eps*y < e^{-2 L y}/100.
+    # e^{-2} > 1/8 because e^2 < 8.
+    eps = Fraction(1, 10000)
+    assert exp_bounds(Fraction(2))[1] < 8
+    assert eps < Fraction(1, 8 * 100)
+    assert 2 * eps > 1, "Superseded simultaneous conditions rejected"
+
+
+def reject_old_bridge_fixed_ratio(rev: dict) -> None:
+    """Superseded implication: the thin bridge must fail at every fixed ratio."""
+    dy, dY, ratio = rev["fixed"]
+    assert dY[1] < dy[0], "Superseded fixed-ratio bridge failure rejected"
+
+
+def reject_old_classification(rev: dict) -> None:
+    """Superseded sharp classification: both restrictions guarantee a pointwise comparison."""
+    lower, upper = rev["both"]
+    assert upper >= lower / 5, "Superseded classification rejected"
+
+
+# =============================================================================
+# Main driver + 10 explicit adversarial negative controls
 # =============================================================================
 
 def main() -> None:
     if not __debug__:
         sys.exit(2)
 
-    t0 = time.monotonic()
     print("=== PC-91241 Exact Pure-Python Rational Verifier ===")
 
     thm1 = check_theorem_1()
@@ -800,7 +1177,12 @@ def main() -> None:
     print(f"       E_equal*(3, 3) > 4/10 (certified > {thm5['E_eq_lo'].numerator * 100000 // thm5['E_eq_lo'].denominator}/100000)")
     print(f"       E_unequal(3, 3) < 366/1000 (certified < {thm5['E_uneq_hi'].numerator * 100000 // thm5['E_uneq_hi'].denominator + 1}/100000)")
 
-    # --- Adversarial Negative Controls (6/6 MUST fail!) ---
+    rev = check_revision_2()
+    print(f"[PASS] Revision 2: {rev['checked']}/{rev['checked']} checks for corrected Theorem 3 and its scope")
+    print("       fixed scales: bridge ratio -> Y/y; fixed ratio: uniform bridge comparison")
+    print("       growing ratio: bridge ratio -> 0; thin cancellation family fails at Y = 2y")
+
+    # --- Adversarial Negative Controls (10/10 MUST fail!) ---
     controls = [
         ("NC-1: corrupted c^2 bracket (both above root)",
          lambda: check_theorem_1(Fraction(34568598686039, 10**13), Fraction(34568598686040, 10**13))),
@@ -814,6 +1196,14 @@ def main() -> None:
          lambda: check_theorem_4(thm1, corrupt_q0=True)),
         ("NC-6: corrupted equal-thickness claim E_eq < 0.366",
          lambda: check_theorem_5(corrupt_equal_claim=True)),
+        ("NC-7: superseded fixed-scale bridge limit Delta(iY) -> log 2",
+         lambda: reject_old_fixed_scale_claim(rev)),
+        ("NC-8: superseded simultaneous conditions at fixed scales",
+         lambda: reject_old_simultaneous_conditions()),
+        ("NC-9: superseded claim that the bridge fails at fixed ratio Y = 2y",
+         lambda: reject_old_bridge_fixed_ratio(rev)),
+        ("NC-10: superseded sharp classification by the two restrictions",
+         lambda: reject_old_classification(rev)),
     ]
     nc_passed = 0
     for name, fn in controls:
@@ -825,8 +1215,7 @@ def main() -> None:
         else:
             raise RuntimeError(f"Negative control unexpectedly succeeded: {name}")
 
-    elapsed_ms = int((time.monotonic() - t0) * 1000)
-    print(f"=== ALL 5 THEOREMS + {nc_passed}/{len(controls)} NEGATIVE CONTROLS PASSED ({elapsed_ms} ms) ===")
+    print(f"=== ALL 5 THEOREMS + {rev['checked']}/{rev['checked']} REVISION 2 CHECKS + {nc_passed}/{len(controls)} NEGATIVE CONTROLS PASSED ===")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 **Author:** Haoyu Sun (SpaceX; GitHub: DavetheSlayer)  
 **Problem:** Physics Commons PC-91241 (#11064) — *Does plate count force an inverse-square loss in broadband polarization conversion?*  
-**Status:** Partial progress (5 rigorously proved and exactly certified theorems; the fully unrestricted question remains open).
+**Status:** Partial progress (five theorems with written proofs, and exact arithmetic certificates for selected identities, constants and witnesses; the fully unrestricted question remains open).
 
 ---
 
@@ -36,12 +36,12 @@ They explicitly highlighted two open obstructions preventing removal of those re
 
 ### Summary of What We Prove vs. What Remains Open
 
-We prove and independently certify (using pure Python stdlib `int`/`Fraction` exact rational arithmetic, zero floats, zero external dependencies) five theorems:
+We give written proofs of the following five theorems and certify selected identities, constants and witnesses (using pure Python stdlib `int`/`Fraction` exact rational arithmetic, zero floats, zero external dependencies):
 
 - **Theorem 1 (Pure-rational constant enclosures):** Independent, dependency-free rational enclosures of $c^2$, $\alpha$, $\kappa$, and $\frac{\alpha\kappa}{3}$ to 10–14 digits without `python-flint`.
 - **Theorem 2 (Exact $SL(2,\mathbb{R})$ / hyperbolic-geometry equivalence):** For every stack and every $y > 0$, $U(iy)$ is unitarily equivalent to a real $SL(2,\mathbb{R})$ product $\mathcal{M}(y)$, and $2(y U_0 - \log\|U(iy)\|_2)$ equals the exact hyperbolic triangle-inequality deficit of an $m$-segment polygonal path in $\mathbb{H}^2$.
-- **Theorem 3 (Exact 3-plate two-scale obstruction families):** Two closed-form 3-plate families proving that naive pointwise two-scale comparison $\Delta(iY) \ge c\,\Delta(iy)$ fails unconditionally if *either* the minimum-thickness condition *or* the angle-separation condition is dropped.
-- **Theorem 4 (Main Result — Cluster-Bridging Inverse-Square Lower Bound):** Directly resolves the thin-intervening-plate obstruction for arbitrary contiguous thin-plate clusters of total thickness $\tau_p \le \beta_{\eta,\mu}/R$, with **no** lower bound on individual thin-plate thicknesses, **no** cap on the number of thin plates per cluster, **no** angle restriction on any thin plate, and **no** $o(1/R^2)$ cap on total thin thickness — with 100% explicit computable constants throughout.
+- **Theorem 3 (Exact 3-plate two-scale obstruction families):** Closed-form 3-plate examples in which the pointwise two-scale comparison $\Delta(iY) \ge c\,\Delta(iy)$ fails. The symmetric thin-plate bridge does so when $Y/y$ grows faster than $e^{2Ly}$ and $Ly\to\infty$, but satisfies the comparison at every fixed ratio. A separate thin-plate cancellation family fails at the fixed ratio $Y=2y$, as does a near-orthogonal family of thick plates. These examples are not a sharp classification.
+- **Theorem 4 (Main Result — Cluster-Bridging Inverse-Square Lower Bound):** Directly resolves the thin-intervening-plate obstruction for arbitrary contiguous thin-plate clusters of total thickness $\tau_p \le \beta_{\eta,\mu}/R$, with **no** lower bound on individual thin-plate thicknesses, **no** cap on the number of thin plates per cluster, **no** angle restriction on any thin plate, and **no** $o(1/R^2)$ cap on total thin thickness — with explicit computable constants.
 - **Theorem 5 (Exact finite-budget unequal-thickness improvement):** At $m = 3, T = 3$ ($R = 1$), an exact Pythagorean unequal-thickness stack $t = (3/4, 3/2, 3/4)$ achieves $E < 0.366$ on the entire continuous band $[1/2, 3/2]$, strictly beating the exact global minimum $E_{\text{equal}}^*(3,3) > 0.4000$ over *all* equal-thickness 3-plate stacks.
 
 **What remains open:** The fully unrestricted question $\liminf_{R\to\infty} R^2(\Gamma_\infty - \Gamma(R)) > 0$ when stacks may contain either (a) contiguous thin-plate clusters of total thickness $\tau_p > \beta_{\eta,\mu}/R$ (composed of many plates thinner than $\eta/R$) or (b) arbitrarily small thick-to-thick overlaps $|\cos(\theta_{j_{p+1}} - \theta_{j_p})| \to 0$.
@@ -117,15 +117,36 @@ while $D$ commutes with $\operatorname{diag}(e^{-t_j y}, e^{t_j y})$. Thus $U(iy
 
 ## 4. Theorem 3: Exact 3-Plate Two-Scale Obstruction Families
 
-**Theorem 3.** *Neither the minimum-thickness restriction nor the angle-separation restriction can be removed from a pointwise two-scale deficit comparison $\Delta(iY) \ge c\,\Delta(iy)$:*
+**Theorem 3.** *The following 3-plate families give examples in which no constant $c>0$, independent of the stack, satisfies the pointwise comparison $\Delta(iY)\ge c\,\Delta(iy)$. The examples differ in the ratio $Y/y$ and in the angles. They do not classify all stacks for which this comparison holds.*
 
-1. *(Thin-plate bridge with bounded angles.) For $m = 3$, thicknesses $(L, \epsilon, L)$, and relative angles $\phi_1 = \phi_2 = \pi/4$ (so $|\cos\phi_j| = 1/\sqrt{2}$ everywhere),*
+1. *(Thin-plate bridge with bounded angles.) For $m=3$, thicknesses $(L,\epsilon,L)$ with $L,\epsilon>0$, and relative angles $\phi_1=\phi_2=\pi/4$ (so $|\cos\phi_j|=1/\sqrt2$ everywhere), for every $x>0$,*
    $$
-   \mathcal{M}(y) = \begin{pmatrix} -e^{-2Ly}\sinh(\epsilon y) & \cosh(\epsilon y) \\ -\cosh(\epsilon y) & e^{2Ly}\sinh(\epsilon y) \end{pmatrix},
+   \mathcal M(x)=\begin{pmatrix}-e^{-2Lx}\sinh(\epsilon x)&\cosh(\epsilon x)\\-\cosh(\epsilon x)&e^{2Lx}\sinh(\epsilon x)\end{pmatrix},
    \qquad
-   \frac{1}{2}\operatorname{tr}\big(\mathcal{M}(y)^T \mathcal{M}(y)\big) = \cosh(4Ly)\sinh^2(\epsilon y) + \cosh^2(\epsilon y).
+   h(x):=\frac12\operatorname{tr}\big(\mathcal M(x)^T\mathcal M(x)\big)
+   =\cosh(4Lx)\sinh^2(\epsilon x)+\cosh^2(\epsilon x).
    $$
-   *For any fixed $L y > 0$ and $Y > y$, sending $\epsilon \to 0$ with $\epsilon y \ll e^{-2Ly}$ and $\epsilon Y \gg 1$ yields $\Delta(iy) = 2Ly + o(1)$ and $\Delta(iY) = \log 2 + o(1)$, so $\Delta(iY)/\Delta(iy) \to \frac{\log 2}{2Ly} \to 0$.*
+
+   - **(1a) Fixed scales.** *For fixed $L>0$ and fixed $Y>y>0$, as $\epsilon\to0^+$,*
+     $$
+     \frac{\Delta(iY)}{\Delta(iy)}\longrightarrow\frac{Y}{y}.
+     $$
+   - **(1b) Any fixed ratio.** *For every fixed real $M>1$, every $L,\epsilon,y>0$,*
+     $$
+     \Delta(iMy)\ge c_M\,\Delta(iy),
+     \qquad
+     c_M=\frac{1-e^{-2}}{48\log(4M)}>0.
+     $$
+     *Thus this bridge family does not defeat the comparison at any fixed ratio $M$, including the ratios $Y=My$ used in the proof of Theorem 4.*
+   - **(1c) Growing ratio.** *Along any limit of $L,\epsilon>0$ and $Y>y>0$ satisfying*
+     $$
+     Ly\to\infty,\qquad \epsilon y\,e^{2Ly}\to0,\qquad \epsilon Y\to\infty,
+     $$
+     *one has $\Delta(iy)=2Ly+o(1)$ and $\Delta(iY)=\log2+o(1)$, hence $\Delta(iY)/\Delta(iy)\to0$. These conditions require*
+     $$
+     \frac{Y/y}{e^{2Ly}}=\frac{\epsilon Y}{\epsilon y\,e^{2Ly}}\to\infty.
+     $$
+     *An explicit choice fixes $y>0$ and, for integers $n\ge4$, sets $Ly=n\log2$, $\epsilon y=2^{-3n}$, and $Y/y=2^{4n}$.*
 
 2. *(Near-orthogonal destructive interference with thick plates.) For $m = 3$, thicknesses $(L, t_2, L)$ with $L > t_2 > 0$ (every plate thick), and relative angles $\phi_1 = \phi_2 = \arctan(e^{t_2 y})$,*
    $$
@@ -135,9 +156,176 @@ while $D$ commutes with $\operatorname{diag}(e^{-t_j y}, e^{t_j y})$. Thus $U(iy
    $$
    *At $y$, $\Delta(iy) = (2L + t_2)y - O(e^{-2Ly}\sinh(t_2 y))$, whereas at $Y = 2y$ (or any $Y > y$), $\mathcal{M}_{22}(Y) = e^{2LY}\frac{e^{t_2 Y} - e^{2t_2 y - t_2 Y}}{1 + e^{2t_2 y}}$ gives $\Delta(iY) \le \log(1 + e^{2t_2 y}) + o(1) \approx 2 t_2 y$, so $\Delta(iY)/\Delta(iy) \le \frac{2t_2}{2L+t_2} + o(1) \to 0$ as $L/t_2 \to \infty$.*
 
-*Proof.* Direct $2\times 2$ multiplication in Theorem 2:
-- For (1), $O(-\pi/4)\operatorname{diag}(e^{-\epsilon y}, e^{\epsilon y})O(-\pi/4) = \begin{pmatrix}-\sinh(\epsilon y) & \cosh(\epsilon y)\\ -\cosh(\epsilon y) & \sinh(\epsilon y)\end{pmatrix}$; left- and right-multiplying by $\operatorname{diag}(e^{-Ly}, e^{Ly})$ gives $\mathcal{M}(y)$ and its trace.
-- For (2), $c = \cos\phi = (1 + e^{2t_2 y})^{-1/2}$ and $s = \sin\phi = e^{t_2 y}(1 + e^{2t_2 y})^{-1/2}$ satisfy $e^{t_2 y} c^2 - e^{-t_2 y} s^2 = 0$, $(e^{-t_2 y} + e^{t_2 y})cs = 1$, and $e^{-t_2 y} c^2 - e^{t_2 y} s^2 = -2\sinh(t_2 y)$, yielding $\mathcal{M}(y)$ and its trace identically. Both identities and quantitative two-scale witnesses are certified in exact `Fraction` arithmetic in `verify_certificate.py`. $\square$
+3. *(Thin middle plate at the fixed ratio $Y=2y$, with angle separation.) Fix $y>0$. For integers $n\ge2$, use the cancellation construction of part (2) with a vanishing middle plate:*
+   $$
+   E_n=1+2^{-n},\qquad t_{2,n}=\frac{\log E_n}{y},\qquad
+   \phi_{1,n}=\phi_{2,n}=\arctan E_n,\qquad L_n=\frac{(n+4)^2\log2}{y}.
+   $$
+   *Then $t_{2,n}\to0$, $|\cos\phi_{j,n}|>3/5$, and*
+   $$
+   0\le\frac{\Delta(i2y)}{\Delta(iy)}<\frac{n+4}{(n+4)^2-2}\longrightarrow0.
+   $$
+   *Thus, if the minimum-thickness condition is removed completely, there is a family with uniform angle separation for which no uniform pointwise comparison holds at $Y=2y$.*
+
+*Proof.* Direct $2\times2$ multiplication in Theorem 2:
+- For (1), $O(-\pi/4)\operatorname{diag}(e^{-\epsilon x}, e^{\epsilon x})O(-\pi/4) = \begin{pmatrix}-\sinh(\epsilon x) & \cosh(\epsilon x)\\ -\cosh(\epsilon x) & \sinh(\epsilon x)\end{pmatrix}$; left- and right-multiplying by $\operatorname{diag}(e^{-Lx}, e^{Lx})$ gives $\mathcal{M}(x)$ and its trace.
+- For (2), $c = \cos\phi = (1 + e^{2t_2 y})^{-1/2}$ and $s = \sin\phi = e^{t_2 y}(1 + e^{2t_2 y})^{-1/2}$ satisfy $e^{t_2 y} c^2 - e^{-t_2 y} s^2 = 0$, $(e^{-t_2 y} + e^{t_2 y})cs = 1$, and $e^{-t_2 y} c^2 - e^{t_2 y} s^2 = -2\sinh(t_2 y)$, yielding $\mathcal{M}(y)$ and its trace identically. Both identities and quantitative two-scale witnesses are certified in exact `Fraction` arithmetic in `verify_certificate.py`.
+
+It remains to prove the statements in (1a)–(1c) and (3). Write $\sigma(x)=\|\mathcal M(x)\|_2\ge1$.
+
+**Fixed scales (1a).** Fix $L>0$ and $Y>y>0$. For $x\in\{y,Y\}$, $\epsilon x\to0$, so $h(x)\to1$ and $\sigma(x)\to1$ as $\epsilon\to0^+$. Hence $\Delta(ix)=(2L+\epsilon)x-\log\sigma(x)\to2Lx>0$, and the ratio tends to $Y/y$. The previously stated conditions $\epsilon y\ll e^{-2Ly}$ and $\epsilon Y\gg1$ cannot hold simultaneously in this limit.
+
+**Growing ratio (1c).** The assumptions imply $\epsilon y\to0$. Since $\cosh(4Ly)\le e^{4Ly}$ and $\sinh(\epsilon y)=O(\epsilon y)$,
+$$
+\cosh(4Ly)\sinh^2(\epsilon y)\to0,\qquad h(y)\to1.
+$$
+Thus $\Delta(iy)=2Ly+o(1)$. At the upper scale, $LY>Ly\to\infty$. The normalized matrix is
+$$
+e^{-(2L+\epsilon)Y}\mathcal M(Y)=
+\begin{pmatrix}
+-e^{-4LY}\dfrac{1-e^{-2\epsilon Y}}{2}
+& e^{-2LY}\dfrac{1+e^{-2\epsilon Y}}{2}\\[2mm]
+-e^{-2LY}\dfrac{1+e^{-2\epsilon Y}}{2}
+& \dfrac{1-e^{-2\epsilon Y}}{2}
+\end{pmatrix}
+\longrightarrow
+\begin{pmatrix}0&0\\0&1/2\end{pmatrix}.
+$$
+By continuity of the operator norm, $e^{-(2L+\epsilon)Y}\sigma(Y)\to1/2$, so $\Delta(iY)\to\log2$. In the explicit sequence, $\epsilon y\,e^{2Ly}=2^{-n}\to0$ and $\epsilon Y=2^n\to\infty$.
+
+**Fixed ratio (1b).** At a scale $x>0$, set
+$$
+A=2Lx,\quad B=\epsilon x,\quad S=A+B,\quad u=e^{-2A},\quad v=e^{-2B},
+$$
+so $0<u,v<1$, and write $\sigma=\sigma(x)$ and $\Delta=\Delta(ix)$. Using
+$$
+\sinh B=e^B\frac{1-v}{2},\qquad \cosh B=e^B\frac{1+v}{2},
+$$
+we obtain
+$$
+D:=2e^{-2S}\big(\cosh(2S)-h(x)\big)
+=\frac{(1-u)(1+v)Q}{4},
+\qquad Q=3+u-v-3uv.
+$$
+Indeed, $8e^{-2S}(\cosh(2S)-h(x))$ equals
+$$
+4(1+u^2v^2)-(1+u^2)(1-v)^2-2u(1+v)^2
+=(1-u)(1+v)(3+u-v-3uv).
+$$
+Since $2h=\sigma^2+\sigma^{-2}$,
+$$
+(e^{2S}-\sigma^2)\left(1-e^{-2S}\sigma^{-2}\right)
+=2\big(\cosh(2S)-h(x)\big).
+$$
+Dividing by $e^{2S}$ yields
+$$
+(1-e^{-2\Delta})\left(1-e^{-2(S+\log\sigma)}\right)=D.
+$$
+As $0\le\log\sigma\le S$, the second factor lies between $1-e^{-2S}$ and $1-e^{-4S}$, and
+$$
+1-e^{-4S}=(1-e^{-2S})(1+e^{-2S})\le2(1-e^{-2S}).
+$$
+Therefore, with $uv=e^{-2S}$ and $K=D/(1-uv)$,
+$$
+\frac K2\le1-e^{-2\Delta}\le K.
+$$
+Using $Q=2(1-uv)+(1+u)(1-v)$,
+$$
+K=\frac{(1-u)(1+v)}2+\frac{(1-u^2)(1-v^2)}{4(1-uv)}
+\ge\frac{1-u}2>0.
+$$
+In particular $\Delta>0$. Also,
+$$
+(1-uv)-(1-u)(1-v)=u(1-v)+v(1-u)\ge0,
+\qquad 1-uv\ge u(1-v).
+$$
+If $u\ge1/2$, the second relation gives $(1-u)(1-v)/(1-uv)\le2(1-u)$; if $u\le1/2$, the first gives the same ratio at most $1\le2(1-u)$. Hence the second term of $K$ is at most $2(1-u)$ and the first is at most $1-u$, so
+$$
+\frac{1-u}2\le K\le3(1-u).
+$$
+
+Next let $r(x)=\max(1-v,e^{-A})\in(0,1)$. The normalized matrix entries
+$$
+\left|e^{-S}\mathcal M_{22}\right|=\frac{1-v}2,
+\qquad
+\left|e^{-S}\mathcal M_{12}\right|=e^{-A}\frac{1+v}2
+$$
+give $e^{-\Delta}\ge r(x)/2$. The Frobenius norm gives
+$$
+e^{-2\Delta}\le
+\frac{(1+u^2)(1-v)^2}{4}+\frac{u(1+v)^2}{2}
+\le\frac12(1-v)^2+2u
+\le2\big((1-v)^2+u\big)
+\le4r(x)^2
+\le8r(x)^2.
+$$
+Consequently,
+$$
+-\log\big(2\sqrt2\,r(x)\big)\le\Delta(ix)\le\log\frac2{r(x)}.
+$$
+
+Now fix $M>1$, let $a=2Ly$, $b=\epsilon y$, $Y=My$, and subscript quantities by the scale. At either scale, $1-e^{-2\Delta}\le2\Delta$. When $0<\Delta\le1$, concavity of $z\mapsto1-e^{-z}$ on $[0,2]$ gives $1-e^{-2\Delta}\ge(1-e^{-2})\Delta$. Moreover,
+$$
+\Delta_Y\ge\frac{K_Y}{4}
+\ge\frac{1-e^{-2Ma}}8
+\ge\frac{1-e^{-2a}}8.
+$$
+Set $\delta=(1-e^{-2})/24$.
+
+- Suppose $\Delta_y\le1$. Then
+  $$
+  \Delta_y\le\frac{K_y}{1-e^{-2}}\le\frac{3(1-e^{-2a})}{1-e^{-2}},
+  \qquad \frac{\Delta_Y}{\Delta_y}\ge\delta.
+  $$
+- Suppose $\Delta_y>1$. Then $3(1-e^{-2a})\ge K_y>1-e^{-2}$, so $\Delta_Y>\delta$. For fixed $M\ge1$, the function $F(b)=M(1-e^{-2b})-(1-e^{-2Mb})$ satisfies $F(0)=0$ and
+  $$
+  F'(b)=2M\left(e^{-2b}-e^{-2Mb}\right)\ge0\qquad(b\ge0).
+  $$
+  Together with $e^{-2LMy}\le e^{-2Ly}$, this gives $r(Y)\le M r(y)$. Let $X=\log(1/r(y))>0$ and $C_M=\log(2\sqrt2\,M)>\log2$. Then
+  $$
+  \Delta_y\le X+\log2,\qquad \Delta_Y\ge X-C_M.
+  $$
+  If $X\ge2C_M$, then $\Delta_Y\ge X/2$ and $\Delta_y<X+C_M\le3X/2$, whence $\Delta_Y/\Delta_y\ge1/3$. If $X<2C_M$, then $\Delta_y<2C_M+\log2$, whence
+  $$
+  \frac{\Delta_Y}{\Delta_y}>\frac{\delta}{2C_M+\log2}
+  =\frac{1-e^{-2}}{48\log(4M)}=c_M,
+  $$
+  because $2C_M+\log2=4\log2+2\log M=2\log(4M)$.
+
+Since $2C_M+\log2>1$ and $c_M<\delta<1/48<1/3$, the bound with $c_M$ holds in every case.
+
+**Thin middle plate at fixed ratio (3).** Part (2)'s matrix identities hold for every $L>t_2>0$, independently of whether $t_2$ is small relative to another scale. Here $1<E_n\le5/4$ and $0<t_{2,n}y<1<L_ny$. Thus
+$$
+\cos^2\phi_{j,n}=\frac1{1+E_n^2}\ge\frac{16}{41}>\frac9{25}.
+$$
+At the lower scale, the Frobenius norm satisfies
+$$
+\|\mathcal M(y)\|_F^2
+=4e^{-4L_ny}\sinh^2(t_{2,n}y)+2
+<4+2<16,
+$$
+where $2\sinh(t_{2,n}y)<E_n<2$. Hence $\sigma(y)<4$ and, using $\log4<2$,
+$$
+\Delta(iy)>(2L_n+t_{2,n})y-\log4=2(n+4)^2\log2+t_{2,n}y-\log4>(n+4)^2-2>0.
+$$
+At $Y=2y$, the formula in (2) gives
+$$
+e^{-(2L_n+t_{2,n})Y}\mathcal M_{22}(Y)
+=\frac{1-E_n^{-2}}{1+E_n^2}
+=\frac{E_n^2-1}{E_n^2(1+E_n^2)}=:q_n.
+$$
+Since $E_n^2-1=2^{-n}(2+2^{-n})>2^{1-n}$ and $E_n^2(1+E_n^2)<4\cdot5=20$,
+$$
+q_n>\frac1{10\cdot2^n},\qquad
+\Delta(i2y)\le\log\frac1{q_n}<\log(10\cdot2^n)<(n+4)\log2<n+4.
+$$
+Dividing by the lower-scale bound proves (3).
+
+**Scope of Theorem 3.** The two restrictions do not give a sharp classification of pointwise comparisons. For example, fix $y>0$ and take the construction of (2) with $e^{t_2y}=4/3$ and $\phi_1=\phi_2=\arctan(4/3)$. For every $L>t_2$, every plate then has thickness at least the fixed number $t_2>0$, and $|\cos\phi_j|=3/5$. As $L\to\infty$, the same estimates give $\Delta(iy)\to\infty$, while
+$$
+\Delta(i2y)\le\log\frac{400}{63},
+$$
+because $q=(16/9-1)/\big((16/9)(1+16/9)\big)=63/400$. This does not conflict with Theorem 4: here $e^{-2t_2y}=9/16$, whereas Step 4 of Theorem 4 requires every thick plate to satisfy $e^{-2t_jy}\le\mu^2/128$. None of these examples implies that the inverse-square loss itself fails when a restriction is removed. Theorem 4, in particular, allows bounded clusters of arbitrarily thin plates. $\square$
 
 ---
 
