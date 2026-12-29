@@ -7,6 +7,10 @@ Zero floats, zero math imports, zero external dependencies.
 Uses only Python's standard library (fractions.Fraction, sys).
 Revision 2 (2026-12-28): timing output removed; checks P17-P18 and negative
 controls N13-N16 added; P16 relabelled (Theorem 6 is withdrawn).
+Revision 3 (2026-12-28): Theorem 5(2) corrected (a bound mode with m = m_max has
+Re(omega) < mu = m_max Omega_H at Omega_H = mu/m_max and is still superradiant);
+checks P19-P20 and negative controls N17-N18 added; P15 relabelled (idealised
+threshold omega = mu).
 """
 
 import sys
@@ -303,7 +307,7 @@ def run_positive_checks():
     m_hi = 100
     chi_hi = 4 * M_c * mu_c * m_hi / (m_hi * m_hi + 4 * M_c * M_c * mu_c * mu_c)
     assert 4 * M_c * mu_c - m_hi * chi_hi == (16 * (M_c ** 3) * (mu_c ** 3)) / (m_hi * m_hi + 4 * M_c * M_c * mu_c * mu_c)
-    passed.append("P15: Exact multi-mode cascade threshold inversion chi_m = 4 M mu m / (m^2 + 4 M^2 mu^2)")
+    passed.append("P15: Exact idealised (omega = mu) threshold inversion chi_m = 4 M mu m / (m^2 + 4 M^2 mu^2)")
 
     # P16: Exact Conditional Reduction Mass Margin M_f > M/sqrt(2) > M/2
     for x in x_samples:
@@ -350,6 +354,52 @@ def run_positive_checks():
         lo, hi = Fraction(1, 2 * kk + 1), Fraction(1, 2 * kk)
         assert -eps < lo < hi < eps
     passed.append("P18: Corrected Baire criterion: D in closure of int(F) gives an open failing set in every neighbourhood (toy model)")
+
+    # P19: Corrected Theorem 5(2) (Revision 3). chi(Omega) = 4 M Omega / (1 + 4 M^2 Omega^2).
+    # (a) at Omega_H = mu/m_max every bound frequency 0 < w < mu of the m_max mode is still
+    #     superradiant (w < m_max Omega_H); (b) for Omega_H <= w_lo/m_max no retained mode
+    #     m <= m_max with Re(omega) >= w_lo is superradiant; (c) the single-mode stopping spin
+    #     chi(w/m_max) is strictly below chi_{m_max} and above chi(w_lo/m_max) > 0.
+    def chi_of(Mx, Om):
+        return 4 * Mx * Om / (1 + 4 * Mx * Mx * Om * Om)
+    M19 = Fraction(1)
+    n19 = 0
+    for mu19 in (Fraction(1, 10), Fraction(3, 5), Fraction(2), Fraction(7, 2)):
+        for m_max in range(1, 30):
+            if not (m_max > 2 * M19 * mu19):
+                continue
+            Om_id = mu19 / m_max
+            chi_id = chi_of(M19, Om_id)
+            k19 = kerr_from_x(M19, 2 * M19 * Om_id)
+            assert k19["chi"] == chi_id == 4 * M19 * mu19 * m_max / (m_max * m_max + 4 * M19 * M19 * mu19 * mu19)
+            hyd = mu19 * (1 - (M19 * mu19) ** 2 / (2 * (m_max + 1) ** 2))
+            for w in (mu19 / 2, mu19 * Fraction(9, 10), mu19 * Fraction(999, 1000), hyd):
+                assert 0 < w < mu19
+                assert w < m_max * Om_id                      # (a) still superradiant at mu/m_max
+                Om_stop = w / m_max
+                assert w == m_max * Om_stop                   # threshold of the m_max mode
+                chi_stop = chi_of(M19, Om_stop)
+                assert 0 < 2 * M19 * Om_stop < 2 * M19 * Om_id < 1
+                assert 0 < chi_stop < chi_id                  # (c) strictly lower spin
+                w_lo = w / 3
+                for m in range(1, m_max + 1):                 # (b) nothing superradiant below w_lo/m_max
+                    for Om in (w_lo / m_max, w_lo / (2 * m_max)):
+                        assert not (w_lo < m * Om)
+                assert 0 < chi_of(M19, w_lo / m_max) < chi_stop
+                n19 += 1
+    assert n19 > 200
+    passed.append(f"P19: Corrected Theorem 5(2): bound modes still superradiant at mu/m_max; stopping spin in [chi(w_lo/m_max), chi(w/m_max)] below chi_m_max ({n19} cases)")
+
+    # P20: Remark 6.1 (Revision 3): ratio chi(w/m)/chi(mu/m) lies in [w/mu, 1) for 0 < w < mu,
+    # m > 2 M mu, so the leading term of (6.2) is unchanged if Re(omega_m)/mu -> 1.
+    M20 = Fraction(1)
+    mu20 = Fraction(3, 5)
+    for m in range(2, 60):
+        for w in (mu20 * (1 - Fraction(1, m * m)), mu20 * Fraction(1, 2), mu20 * (1 - (M20 * mu20) ** 2 / (2 * (m + 1) ** 2))):
+            ratio = chi_of(M20, w / m) / chi_of(M20, mu20 / m)
+            assert ratio == (w / mu20) * (m * m + 4 * M20 * M20 * mu20 * mu20) / (m * m + 4 * M20 * M20 * w * w)
+            assert w / mu20 <= ratio < 1
+    passed.append("P20: Exact ratio chi(w/m)/chi_m in [w/mu, 1) for 0 < w < mu (Remark 6.1)")
 
     return passed
 
@@ -398,7 +448,7 @@ def run_negative_controls():
     x_res = 2 * Fraction(1) * mu_n7 / m_max  # 1/10
     chi_res = 2 * x_res / (1 + x_res * x_res)
     assert not (chi_res == 0) and chi_res > 0
-    controls.append("N7: Rejected full spin-down under finite-m truncation (residual spin chi > 0)")
+    controls.append("N7: Rejected full spin-down under finite-m truncation (stopping spin chi > 0)")
 
     # N8: Falsify omega = mu inside superradiant window when m < mu / Omega_H
     mu_n8 = Fraction(1)
@@ -464,6 +514,23 @@ def run_negative_controls():
     mu16 = Fraction(5)
     assert not (V_eff_exact(Fraction(1), k16["a"], mu16, mu16, 18, Fraction(18 * 19), Fraction(3)) > mu16 * mu16)
     controls.append("N16: Rejected barrier V_eff(3M) > mu^2 for all m (fails at M=1, x=1/10, mu=5, m=18)")
+
+    # N17: Reject Revision-2 Theorem 5(2) proof: "at Omega_H = mu/m_max no bound mode with
+    # m <= m_max extracts". For M = 1, mu = 1/2, m_max = 10, w = 999/1000 mu < mu = m_max Omega_H.
+    mu17 = Fraction(1, 2)
+    Om17 = mu17 / 10
+    w17 = mu17 * Fraction(999, 1000)
+    assert not (w17 >= 10 * Om17)
+    controls.append("N17: Rejected Revision-2 claim that no m_max mode extracts at Omega_H = mu/m_max (Re w < m_max Omega_H)")
+
+    # N18: Reject "chi_{m_max} is the exact residual spin": the m_max mode with Re(omega) = w < mu
+    # stops only at Omega_H = w/m_max, where chi(w/m_max) != chi_{m_max}.
+    x_id = 2 * Fraction(1) * Om17
+    x_st = 2 * Fraction(1) * w17 / 10
+    chi_id18 = 2 * x_id / (1 + x_id * x_id)
+    chi_st18 = 2 * x_st / (1 + x_st * x_st)
+    assert not (chi_st18 == chi_id18) and chi_st18 < chi_id18
+    controls.append("N18: Rejected chi_m_max as the exact stopping spin (mode with Re w < mu stops at a lower spin)")
 
     return controls
 

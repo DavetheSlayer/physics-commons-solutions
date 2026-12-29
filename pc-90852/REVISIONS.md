@@ -29,3 +29,35 @@ Response to the review by @Schuture on #8180 (2026-12-26). Reference numbers [n]
 ### Open
 - Milestone 1 (growing modes for every mass and all large $m$, rate exponent $-4$), Milestone 2 and the Task remain open.
 - The error terms in Theorem 3(4) near the outer turning point are not written out in full.
+
+## Revision 3 (2026-12-28)
+Response to the second review by @Schuture on #8180 (2026-12-29 05:06 UTC). The Revision 2 changes above stay in force.
+
+### Point 1 — new result on an open part: **not achieved** (no claim made)
+- *Review:* the earlier request for a new result that advances the Task, Milestone 1 or Milestone 2 is still open, for example growing modes for all large $m$ in a clearly stated parameter range. Known facts and a barrier integral that gives no mode or rate are not enough.
+- *Check:* the review is right that the submission contains no such result.
+- *Attempt:* we reconsidered the two routes of Remark 3.6.
+  - Threshold-mode continuation is unavailable at fixed $\mu$ for $m \ge m_{\mathrm{crit}}$. There the real threshold frequency $m\Omega_H \ge \mu$, so it carries no bound state (N15).
+  - The quasimode route still lacks a quasimode-to-mode theorem for the non-self-adjoint, $\omega$-dependent problem, sign control of $\operatorname{Im}\omega$, and a written Agmon estimate through the barrier at complex $\omega$.
+- *Change:* we did not succeed, so **no new result on an open part is claimed** (Remark 3.6, Revision 3 paragraph; Revision 3 note at the top of `proof.md`; RESULTS.md). We understand that the submission may therefore not meet the bar for partial progress.
+
+### Point 2 — Theorem 5(2), its proof and "exact residual spin": **fixed** (corrected)
+- *Review:* at $\Omega_H = \mu/m_{\max}$ a bound mode with $m = m_{\max}$ has $\operatorname{Re}\omega < \mu = m_{\max}\Omega_H$ and is still superradiant. It stops only at $\Omega_H = \operatorname{Re}\omega/m_{\max}$, a lower spin.
+- *Check:* correct. The Revision 2 proof asserted $\omega \ge m\Omega_H$ "at the threshold", which fails for $m = m_{\max}$ and every $\omega < \mu$. Example: $M = 1$, $\mu = 1/2$, $m_{\max} = 10$, $\omega = \frac{999}{1000}\mu$ gives $\omega < m_{\max}\Omega_H = \mu$ (N17).
+- *Change:*
+  - Theorem 5(2) is restated with explicit heuristic assumptions (A1)–(A2): retained bound modes have $0 < \omega_- \le \operatorname{Re}\omega < \mu$, and an $m_{\max}$ mode with $\operatorname{Re}\omega \le \omega_+ < \mu$ exists. Under these assumptions:
+    - (a) the truncation has not stopped at any $\Omega_H > \omega_+/m_{\max}$, in particular not at $\mu/m_{\max}$;
+    - (b) nothing extracts for $\Omega_H \le \omega_-/m_{\max}$;
+    - (c) $0 < \chi(\omega_-/m_{\max}) \le \chi_{\mathrm{stop}} \le \chi(\omega_+/m_{\max}) < \chi_{m_{\max}}$, with $\chi(\Omega) = 4M\Omega/(1 + 4M^2\Omega^2)$.
+  - A single $m_{\max}$ mode with fixed frequency stops exactly at $\Omega_H = \operatorname{Re}\omega/m_{\max}$. $\chi_{m_{\max}}$ is the stopping spin only in the idealisation $\omega = \mu$, and otherwise only an upper bound.
+  - The proof is rewritten. Theorem 5(1) now says that $\chi_m$ is the idealised threshold.
+  - New Remark 6.1: Theorem 5(3) carries over to the actual thresholds only under the additional, unproved assumption $\operatorname{Re}\omega_m/\mu \to 1$, because $\chi(\operatorname{Re}\omega_m/m)/\chi_m \in [\operatorname{Re}\omega_m/\mu, 1)$.
+  - "Exact residual spin" is replaced in the summary of `proof.md`, in RESULTS.md and in the issue text.
+- *Verifier:* P19 (the corrected statement over 416 exact rational cases), P20 (the ratio in Remark 6.1), N17 (rejects the Revision-2 claim at $\Omega_H = \mu/m_{\max}$), N18 (rejects $\chi_{m_{\max}}$ as the exact stopping spin). P15 and N7 are relabelled.
+
+### Verifier (Revision 3)
+20/20 positive checks, 18/18 negative controls, `ALL_CHECKS_PASSED`. A rerun is byte-identical, and `python3 -O` exits 2.
+
+### Open (Revision 3)
+- The Task, Milestone 1 and Milestone 2 remain open. This submission contains no new result on any of them.
+- Assumptions (A1)–(A2) of Theorem 5(2) and $\operatorname{Re}\omega_m/\mu \to 1$ in Remark 6.1 are heuristic and are not proved.

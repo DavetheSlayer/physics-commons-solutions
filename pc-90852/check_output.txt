@@ -1,5 +1,5 @@
 === PC-90852 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===
-Positive checks passed: 18/18
+Positive checks passed: 20/20
   [PASS] P1: Exact Einstein-Klein-Gordon DEC identity g(J,J) <= 0 and NEC T(L,L) = (L phi)^2 >= 0
   [PASS] P2: Exact stereographic rational Kerr parametrization across 10 spins x in [1/100, 99/100]
   [PASS] P3: Exact Christodoulou-Ruffini mass formula and Smarr identity across 10 rational Kerr holes
@@ -14,18 +14,20 @@ Positive checks passed: 18/18
   [PASS] P12: Exact Schwarzschild (a=0) non-superradiance F_T >= 0 and M_irr = M
   [PASS] P13: Exact quadratic scaling of scalar constraint sources (zero linearization at D_{M,a})
   [PASS] P14: Exact axisymmetric zero angular-momentum flux T(Phi, n) = 0
-  [PASS] P15: Exact multi-mode cascade threshold inversion chi_m = 4 M mu m / (m^2 + 4 M^2 mu^2)
+  [PASS] P15: Exact idealised (omega = mu) threshold inversion chi_m = 4 M mu m / (m^2 + 4 M^2 mu^2)
   [PASS] P16: Exact mass-floor margin M_irr > 7/10 M > M/2 (Theorem 1(3); no reduction claimed)
   [PASS] P17: Explicit barrier threshold: m^2 > 20 M^2 mu^2 gives V_eff(3M) > mu^2 at omega = mu (6 regimes, 41 m each)
   [PASS] P18: Corrected Baire criterion: D in closure of int(F) gives an open failing set in every neighbourhood (toy model)
-Negative controls passed: 16/16
+  [PASS] P19: Corrected Theorem 5(2): bound modes still superradiant at mu/m_max; stopping spin in [chi(w_lo/m_max), chi(w/m_max)] below chi_m_max (416 cases)
+  [PASS] P20: Exact ratio chi(w/m)/chi_m in [w/mu, 1) for 0 < w < mu (Remark 6.1)
+Negative controls passed: 18/18
   [PASS] N1: Rejected M_f = 0.7 M < M_irr (violates Hawking area law A_f >= A_0)
   [PASS] N2: Rejected superradiant extraction from Schwarzschild (F_T = omega^2/2 > 0)
   [PASS] N3: Rejected superradiance for omega > m Omega_H (strictly absorptive)
   [PASS] N4: Rejected superradiance for counter-rotating mode m < 0, Omega_H > 0
   [PASS] N5: Rejected stationary T_{ab} for non-zero real monochromatic mode (|A_{2w}|^2 > 0)
   [PASS] N6: Rejected Coulombic potential well at infinity for massless scalar (mu = 0 => V_eff > 0)
-  [PASS] N7: Rejected full spin-down under finite-m truncation (residual spin chi > 0)
+  [PASS] N7: Rejected full spin-down under finite-m truncation (stopping spin chi > 0)
   [PASS] N8: Rejected superradiance at omega = mu for sub-threshold mode m < mu / Omega_H
   [PASS] N9: Rejected DEC violation in ergoregion (pointwise g(J, J) <= 0 everywhere)
   [PASS] N10: Rejected angular-momentum extraction by axisymmetric real scalar field
@@ -35,4 +37,6 @@ Negative controls passed: 16/16
   [PASS] N14: Rejected Theorem 6(1) as a reduction ((H2) Omega_H = 0 is the Schwarzschild conclusion itself)
   [PASS] N15: Rejected Theorem 3 (omega = mu) as a mode or growth rate (mu^2 - omega^2 = 0, no decay)
   [PASS] N16: Rejected barrier V_eff(3M) > mu^2 for all m (fails at M=1, x=1/10, mu=5, m=18)
+  [PASS] N17: Rejected Revision-2 claim that no m_max mode extracts at Omega_H = mu/m_max (Re w < m_max Omega_H)
+  [PASS] N18: Rejected chi_m_max as the exact stopping spin (mode with Re w < mu stops at a lower spin)
 ALL_CHECKS_PASSED
