@@ -10,13 +10,17 @@
 [PASS P10] Exact half-flux (pi/L)-periodicity at J0=0 (Tr(H_PBC^3) = Tr(H_APBC^3)) and E[<C_e>]=0 verified over all 8 sign configs.
 [PASS P11] Exact Quantum-Classical Nishimori Gauge Identity (E[O]=-9/32 = E[<s0 s1>O]) and Nishimori identity (E[s]=E[s^2]=2/7) verified.
 [PASS P12] Exact Ginibre domination across all 16 plaquette sign configs, SAW bound, and R_Nish cone inequality verified.
-[PASS P13] Exact zero-leakage 3-state rational reduction (H U = U H_red, K U = U K_red, I U = U I_red) verified for J = 2, -10/9, -4.
-[PASS P14] Exact rational 3-ring certificates: J=2 (Ups=6/5, |I0-|^2=0) and J=-10/9 (Ups=-100/31<0, sig(1/2)=-18560/5611<0).
-[PASS P15] Exact J=-4 chiral crossing (D(0+)=144/121, T*(D-Ups)->144/11) and Griffiths AM-GM bound verified.
+[PASS P13] Truncated toy ring (|n_x|<=1, 7 states): exact 3-state rational reduction of the TRUNCATED H, K, I (H U = U H_red etc.) verified for J = 2, -10/9, -4.
+[PASS P14] Truncated toy ring certificates: J=2 (Ups=6/5, |I0-|^2=0) and J=-10/9 (Ups=-100/31<0, sig(1/2)=-18560/5611<0).
+[PASS P15] Truncated toy ring J=-4 level crossing (D(0+)=144/121, T*(D-Ups)->144/11; toy model only) and Griffiths AM-GM bound verified.
+[PASS P16] Corrected Kubo display: -i int e^{-eta t}<[I(t),I]> dt = -sum (pa-pb)/(Eb-Ea)|Iab|^2 (Eb-Ea)^2/(eta^2+(Eb-Ea)^2) (overall minus), consistent with <K> - i int = L^2 D + eta L^2 sigma_reg.
+[PASS P17] Corrected (C3): regular weight = <K>/vol - D exactly (generic data; toy J=2: D=6/5>=0, weight 0; toy J=-10/9: weight 980/279 = 80/279 - (-100/31)). Bound by <K>/vol only when D >= 0.
+[PASS P18] Truncation is not exact: ||(1-P_7) H (sqrt6 u_+)||^2 = 30, 250/27, 120 at J = 2, -10/9, -4 (leakage into |n_x| = 2 states).
+[PASS P19] Untruncated 3-site rotor ring, J=-4: exact Rayleigh quotient of an integer trial vector (|n_x|<=4) is -8014589/2083670 < -3.846 < -3, so the true E_0 < -3 (min-max).
 [PASS N1] Dropping <K> falsified: breaks Kubo conductivity and f-sum rule.
-[PASS N2] Equating Upsilon = D falsified at J=-4 chiral level crossing (D - Upsilon = 144/(11T) > 0).
-[PASS N3] Pointwise stiffness positivity falsified at J=-10/9 (Upsilon = -100/31 < 0).
-[PASS N4] Order-of-limits inversion (eta->0 at fixed L=3) falsified: sigma_eta diverges to -infty.
+[PASS N2] Equating Upsilon = D in general falsified in the truncated toy ring at J=-4 (D - Upsilon = 144/(11T) > 0).
+[PASS N3] Pointwise stiffness positivity falsified in the truncated toy ring at J=-10/9 (Upsilon = -100/31 < 0).
+[PASS N4] Order-of-limits inversion (eta->0 at fixed size) falsified in the truncated toy ring: sigma_eta -> -infty.
 [PASS N5] Wrong Kubo commutator sign falsified: violates universal upper bound sigma_eta <= <K>/(eta L^2).
 [PASS N6] Flipped winding-number sign falsified: violates universal compressibility bound chi <= 1.
 [PASS N7] Forged stronger charge-gap bound q^2/|V| falsified against sharp uniform-phase bound q^2/(2|V|) (1/4 < 1/2 for M=2).
@@ -25,5 +29,9 @@
 [PASS N10] Off-Nishimori identity falsified at r=5 != r_N=3 (E[s]=48/133 != E[s^2]=8082/17689).
 [PASS N11] Point (J0,Delta)=(1,1) outside R_Nish correctly rejected by 9 J0^2(J0^2+Delta^2) < Delta^4.
 [PASS N12] Dropping either compressibility or finite-upper-conductivity condition falsified against PC-90860 metallic definition.
-SUMMARY: 15/15 positive checks passed, 12/12 negative controls passed in 0.5376s.
+[PASS N13] Superseded claim that the 3-site rotor ring at J=-4 has ground energy -3 (chiral crossing) rejected by the P19 certificate E_0 < -3.846.
+[PASS N14] Superseded unconditional (C3) weight bound rejected: toy J=-10/9 has D<0 and weight 980/279 > <K>/vol = 80/279 and > |J| = 10/9.
+[PASS N15] Superseded Kubo display (no overall minus sign) rejected: it differs from the exact complex-rational evaluation at 4 eta values.
+[PASS N16] Superseded claim that V_3 is invariant under the rotor Hamiltonian rejected (nonzero leakage, P18).
+SUMMARY: 19/19 positive checks passed, 16/16 negative controls passed.
 ALL_CHECKS_PASSED

@@ -1,4 +1,4 @@
-# Rigorous Spectral, Diamagnetic, Nishimori-Gauge, and Finite-Ring Constraints on the 2D Random-Gaussian-Josephson Quantum Rotor Model (`PC-90860`)
+# Spectral, Diamagnetic and Nishimori-Gauge Constraints on the 2D Random-Gaussian-Josephson Quantum Rotor Model (`PC-90860`), with a Truncated Three-Site Toy Ring
 
 ## 0. Scope and Honest Summary
 
@@ -8,7 +8,19 @@ $$H = \frac{1}{2}\sum_{x\in\Lambda_L} n_x^2 - \sum_{\langle x,y\rangle} J_{xy}\c
 
 acting on $\mathcal{H}_L = L^2([0,2\pi)^{\Lambda_L})$ with periodic wave functions, $n_x = -i\,\partial/\partial\theta_x$, and i.i.d. couplings $J_{xy} \sim \mathcal{N}(J_0, \Delta^2)$ for $(J_0, \Delta) \in (0,\infty)^2$.
 
-**Honest status:** We do **not** settle the full open Task of `PC-90860` (proving or disproving that the set of metallic points in $(0,\infty)^2$ has nonempty interior). Instead, we prove **five unconditional, self-contained mathematical theorems** directly on the exact `PC-90860` Hamiltonian and observables, together with an **Exact Conditional Reduction Corollary** that isolates the precise remaining mathematical gap (controlling the $L\to\infty$, $\eta\downarrow 0$, $T\downarrow 0$ low-frequency current-autocorrelation tail and weak-bond tunneling between rare strong-coupling clusters). Every algebraic and finite-size identity is independently verified in pure rational arithmetic (`fractions.Fraction`, zero floats, zero `math` imports) in `verify_certificate.py` (`15/15` positive checks, `12/12` negative controls).
+**Honest status (revised 2026-12-28, Revision 2):** We do **not** settle the full open Task of `PC-90860` (proving or disproving that the set of metallic points in $(0,\infty)^2$ has nonempty interior). We prove five theorems and a conditional reduction corollary. They do **not** all concern the exact `PC-90860` Hamiltonian; the model each result covers is:
+
+| Result | Model covered |
+| --- | --- |
+| Theorem 1 | Every realization $J \in \mathbb{R}^{E(\Lambda_L)}$ of the exact finite-volume `PC-90860` Hamiltonian (hence also the disorder average). |
+| Theorem 2 | Any finite graph with arbitrary real couplings; in particular the exact `PC-90860` model. |
+| Theorem 3 | The exact `PC-90860` model with i.i.d. Gaussian couplings. |
+| Theorem 4(1) | The decoupled model $J \equiv 0$ only. |
+| Theorem 4(2) | A **bond-diluted** model (subcritical bond percolation with arbitrary couplings on occupied bonds), not the `PC-90860` model. |
+| Theorem 5 | A **truncated toy model**: the one-dimensional three-site ring with uniform coupling, projected onto the 7 charge states with $N=0$, $|n_x| \le 1$. Its values do **not** carry over to the actual rotor ring (Remark 5.1). |
+| Corollary 6 | The exact `PC-90860` model; a reformulation of the metallic criterion using Theorems 1--3, not a proof of metallicity or of its absence. |
+
+**Theorems 4 and 5 give no result for the full Gaussian `PC-90860` model.** Corollary 6 isolates the remaining gap (controlling the $L\to\infty$, $\eta\downarrow 0$, $T\downarrow 0$ low-frequency current-autocorrelation tail and weak-bond tunneling between rare strong-coupling clusters). The algebraic and finite-size identities used are checked in exact rational arithmetic (`fractions.Fraction`, no floats, no `math` imports) in `verify_certificate.py` (`19` positive checks, `16/16` negative controls). Revision 2 changes are recorded in `REVISIONS.md`.
 
 ---
 
@@ -55,8 +67,8 @@ $$\sigma^{\mathrm{auto}}_{L,\eta}(J,T) := \frac{D_L(J,T) - \Upsilon_L(J,T)}{\eta
 
 ### Proof of Theorem 1
 Expanding $\langle [I(t), I]\rangle_{L,T} = \sum_{a,b} (p_a - p_b)|I_{ab}|^2 e^{i(E_a - E_b)t}$ (absolutely convergent since $e^{-\beta H}$ is trace-class and $I$ is bounded) and integrating against $-i e^{-\eta t}$ over $t \in [0,\infty)$ gives
-$$-i\int_0^\infty e^{-\eta t}\langle [I(t),I]\rangle_{L,T}\,dt = -i\sum_{a,b}\frac{p_a - p_b}{\eta - i(E_a - E_b)}|I_{ab}|^2 = \sum_{E_a \neq E_b}\frac{p_a - p_b}{E_b - E_a}\,|I_{ab}|^2\,\frac{(E_b - E_a)^2}{\eta^2 + (E_b - E_a)^2},$$
-because the imaginary part $-i\eta (p_a - p_b)/(\eta^2 + (E_b - E_a)^2)$ is odd under $a \leftrightarrow b$ and cancels identically, while $E_a = E_b$ contributes $0$ since $p_a - p_b = 0$.
+$$-i\int_0^\infty e^{-\eta t}\langle [I(t),I]\rangle_{L,T}\,dt = -i\sum_{a,b}\frac{p_a - p_b}{\eta - i(E_a - E_b)}|I_{ab}|^2 = -\sum_{E_a \neq E_b}\frac{p_a - p_b}{E_b - E_a}\,|I_{ab}|^2\,\frac{(E_b - E_a)^2}{\eta^2 + (E_b - E_a)^2},$$
+because $-i/(\eta - i\omega) = (\omega - i\eta)/(\eta^2+\omega^2)$ with $\omega = E_a - E_b = -(E_b - E_a)$, so the real part of each term is $-(p_a-p_b)(E_b-E_a)|I_{ab}|^2/(\eta^2+(E_b-E_a)^2)$; the imaginary part $-i\eta (p_a - p_b)|I_{ab}|^2/(\eta^2 + (E_b - E_a)^2)$ is odd under $a \leftrightarrow b$ and cancels identically, while $E_a = E_b$ contributes $0$ since $p_a - p_b = 0$. (Revision 2: the overall minus sign on the right-hand side was missing in the first version; the next display, and hence Theorem 1, already used the correct sign. Check `P16`, negative control `N15`.)
 
 Using the elementary algebraic identity
 $$\frac{(E_b - E_a)^2}{\eta^2 + (E_b - E_a)^2} = 1 - \frac{\eta^2}{\eta^2 + (E_b - E_a)^2}$$
@@ -160,12 +172,14 @@ where we used $\tanh u \le u$, $\mathbb{E}|J_e| \le \sqrt{J_0^2+\Delta^2}$, and 
 
 ## 5. Theorem 4: Exact Single-Site Insulating Benchmark and Rare-Region Griffiths Incompressibility Bound
 
+**Scope (Revision 2):** Theorem 4(1) treats the decoupled model $J \equiv 0$ and Theorem 4(2) a bond-diluted model. Neither gives a result for the full Gaussian `PC-90860` model; extending 4(2) to the connected Gaussian model is listed as an open gap after Corollary 6.
+
 **Theorem 4.**
 1. *(Exact $J=0$ Charging Benchmark)* *At $J \equiv 0$, $\sigma_{L,\eta}(0,T) = 0$ identically and*
    $$\chi_0(T) = \frac{1}{T}\frac{\sum_{n\in\mathbb{Z}} n^2 e^{-n^2/(2T)}}{\sum_{n\in\mathbb{Z}} e^{-n^2/(2T)}} = 1 - 4\pi^2 T\,\frac{\sum_{w\in\mathbb{Z}} w^2 e^{-2\pi^2 T w^2}}{\sum_{w\in\mathbb{Z}} e^{-2\pi^2 T w^2}} \le \frac{2}{T}\frac{e^{-1/(2T)}}{(1 - e^{-1/(2T)})^2} \xrightarrow{T\downarrow 0} 0 \qquad \bigl(0 < T \le (2\ln 2)^{-1}\bigr).$$
 2. *(Exact Disconnected-Cluster / Subcritical-Percolation Incompressibility)* *Suppose the edges of $\Lambda_L$ are diluted by i.i.d. bond percolation with occupation probability $p < p_c(\mathbb{Z}^2) = 1/2$, while occupied edges carry arbitrary real (e.g. unbounded Gaussian $\mathcal{N}(J_0,\Delta^2)$) couplings $J_{xy}$. Let $C_0$ be the open cluster of the origin, which satisfies the exponential tail $\mathbb{P}(|C_0| \ge m) \le C_0 e^{-c m}$ ($c = c(p) > 0$). Then the exact compressibility satisfies*
    $$\lim_{T\downarrow 0} \chi_{\mathrm{perc}}(T) = 0,$$
-   *showing unconditionally that isolated rare strong-coupling clusters of unbounded Gaussian couplings cannot produce a nonzero $T\downarrow 0$ compressibility; moreover, balancing the Theorem 2(1) cluster gap $1/(2m)$ against the cluster probability $e^{-cm}$ gives the Griffiths--Lifshitz AM--GM exponent $\frac{1}{2mT} + cm \ge \sqrt{\frac{2c}{T}}$.*
+   *showing that, in this bond-diluted model, isolated rare strong-coupling clusters of unbounded Gaussian couplings cannot produce a nonzero $T\downarrow 0$ compressibility; moreover, balancing the Theorem 2(1) cluster gap $1/(2m)$ against the cluster probability $e^{-cm}$ gives the Griffiths--Lifshitz AM--GM exponent $\frac{1}{2mT} + cm \ge \sqrt{\frac{2c}{T}}$.*
 
 ### Proof of Theorem 4
 **(1)** For $J \equiv 0$, $I = K = 0$ so $\sigma_{L,\eta}(0,T) = 0$, and $H_0$ factorizes across sites; Poisson summation yields the winding-number form. With $r = e^{-1/(2T)} \le 1/2$ (i.e. $T \le (2\ln 2)^{-1}$), every $n \ge 2$ satisfies $n r^{n^2 - n} \le n(1/2)^{n(n-1)} \le 1$, hence $n^2 r^{n^2} \le n r^n$ for all $n \ge 1$. Since $\sum_{n\in\mathbb{Z}} r^{n^2} \ge 1$, $\chi_0(T) \le \frac{2}{T}\sum_{n=1}^\infty n r^n = \frac{2r}{T(1-r)^2} \to 0$ as $T\downarrow 0$.
@@ -176,38 +190,48 @@ Letting $m_* \to \infty$ proves $\lim_{T\downarrow 0}\chi_{\mathrm{perc}}(T) = 0
 
 ---
 
-## 6. Theorem 5: Exact Pure-Rational 3-Site Frustrated Ring and Order-of-Limits / Stiffness-vs-Drude Separation Certificates
+## 6. Theorem 5 (Truncated Toy Model): Rational 3-Site Ring Certificates
 
-Consider the 3-site quantum rotor ring ($L=3$ in 1D, volume $3$) with uniform coupling $J_1 = J_2 = J_3 = J \in \mathbb{R}$, restricted to the exact 7-dimensional $N = 0, |n_x| \le 1$ charge subspace spanned by $|0,0,0\rangle$ and the six permutations of $(+1,-1,0)$.
+**Scope (Revision 2): Theorem 5 is a statement about a truncated toy model, not about the rotor model.** Consider the 3-site quantum rotor ring ($L=3$ in 1D, volume $3$) with uniform coupling $J_1 = J_2 = J_3 = J \in \mathbb{R}$, and let $P_7$ be the orthogonal projection onto the 7-dimensional span of $|0,0,0\rangle$ and the six permutations of $(+1,-1,0)$ (the charge states with $N = 0$, $|n_x| \le 1$). Throughout this section $H$, $K$, $I$ denote the **truncated** operators $P_7 H P_7$, $P_7 K P_7$, $P_7 I P_7$, and all thermal quantities are computed in the 7-dimensional truncated space. The 7-state space is not invariant under the rotor Hamiltonian (check `P18`), and the numbers below do not carry over to the untruncated ring (Remark 5.1). All conclusions of the first version about the rotor model drawn from Theorem 5, including the chiral level crossing at $J=-4$, are **withdrawn**.
 
-**Theorem 5.** *Define the $C_3$-invariant 3-dimensional subspace $\mathcal{V}_3 = \mathrm{span}\{|u_0\rangle, |u_+\rangle, |u_-\rangle\}$ where $|u_0\rangle = |0,0,0\rangle$, $|u_+\rangle = \frac{1}{\sqrt{6}}\sum_{\pi}|n_\pi\rangle$, and $|u_-\rangle = \frac{1}{\sqrt{6}}(|1,-1,0\rangle+|0,1,-1\rangle+|-1,0,1\rangle - |-1,1,0\rangle-|0,-1,1\rangle-|1,0,-1\rangle)$.*
-1. *(Zero-Leakage Exact Reduction)* *$\mathcal{V}_3$ is strictly invariant under $H$, $K$, and $I$. On $\mathcal{V}_3$, the exact eigenvalues of $H$ are*
+**Theorem 5 (truncated toy model).** *Define the $C_3$-invariant 3-dimensional subspace $\mathcal{V}_3 = \mathrm{span}\{|u_0\rangle, |u_+\rangle, |u_-\rangle\}$ where $|u_0\rangle = |0,0,0\rangle$, $|u_+\rangle = \frac{1}{\sqrt{6}}\sum_{\pi}|n_\pi\rangle$, and $|u_-\rangle = \frac{1}{\sqrt{6}}(|1,-1,0\rangle+|0,1,-1\rangle+|-1,0,1\rangle - |-1,1,0\rangle-|0,-1,1\rangle-|1,0,-1\rangle)$.*
+1. *(Exact Reduction of the Truncated Model)* *$\mathcal{V}_3$ is invariant under the truncated operators $H$, $K$, and $I$. On $\mathcal{V}_3$, the exact eigenvalues of $H$ are*
    $$E_0(J) = \frac{1 - J - s(J)}{2}, \qquad E_1(J) = \frac{1 - J + s(J)}{2}, \qquad E_-(J) = 1 + J, \qquad s(J) := \sqrt{7J^2 - 2J + 1},$$
    *with rational parameterization $J(t) = \frac{2(t+1)}{7 - t^2}$ ($t \in \mathbb{Q}$) making $s(J) \in \mathbb{Q}$ and every observable exact in $\mathbb{Q}$.*
-2. *(Exact Ferromagnetic Superconducting Certificate, $J = 2$)* *At $J = 2$ ($t = -3$, $s = 5$): $(E_0, E_1, E_-) = (-3, 2, 3)$, the ground state $|v_0\rangle$ is non-degenerate, $\langle v_0|K|v_0\rangle = \frac{18}{5}$, and $|\langle u_-|I|v_0\rangle|^2 = 0$. Hence at $T = 0$,*
+2. *(Toy Ferromagnetic Certificate, $J = 2$)* *At $J = 2$ ($t = -3$, $s = 5$): $(E_0, E_1, E_-) = (-3, 2, 3)$, the ground state $|v_0\rangle$ is non-degenerate, $\langle v_0|K|v_0\rangle = \frac{18}{5}$, and $|\langle u_-|I|v_0\rangle|^2 = 0$. Hence at $T = 0$,*
    $$\Upsilon(2, 0) = D(2, 0) = \frac{6}{5} > 0, \qquad \sigma^{\mathrm{reg}}_\eta(2,0) = 0, \qquad \sigma_\eta(2,0) = \frac{6}{5\eta} \xrightarrow{\eta\downarrow 0} +\infty.$$
-3. *(Exact Frustrated Negative-Stiffness and Order-of-Limits Obstruction Certificate, $J = -\frac{10}{9}$)* *At $J = -\frac{10}{9}$ ($t = 4$, $s = \frac{31}{9}$): $(E_0, E_-, E_1) = (-\frac{2}{3}, -\frac{1}{9}, \frac{25}{9})$, the ground state $|v_0\rangle$ is non-degenerate, $\langle v_0|K|v_0\rangle = \frac{80}{93}$, $|\langle u_-|I|v_0\rangle|^2 = \frac{2450}{837}$, and $\frac{2|I_{0-}|^2}{E_- - E_0} = \frac{980}{93}$. Hence at $T = 0$,*
+3. *(Toy Frustrated Negative-Stiffness Certificate, $J = -\frac{10}{9}$)* *At $J = -\frac{10}{9}$ ($t = 4$, $s = \frac{31}{9}$): $(E_0, E_-, E_1) = (-\frac{2}{3}, -\frac{1}{9}, \frac{25}{9})$, the ground state $|v_0\rangle$ is non-degenerate, $\langle v_0|K|v_0\rangle = \frac{80}{93}$, $|\langle u_-|I|v_0\rangle|^2 = \frac{2450}{837}$, and $\frac{2|I_{0-}|^2}{E_- - E_0} = \frac{980}{93}$. Hence at $T = 0$,*
    $$\Upsilon\!\left(-\frac{10}{9}, 0\right) = D\!\left(-\frac{10}{9}, 0\right) = -\frac{100}{31} < 0, \qquad \sigma^{\mathrm{reg}}_\eta\!\left(-\frac{10}{9}, 0\right) = \frac{980}{279}\,\frac{\eta}{\eta^2 + (5/9)^2} > 0,$$
-   *so $\sigma_{\eta=1/2}(-\frac{10}{9}, 0) = -\frac{18560}{5611} < 0$ and $\lim_{\eta\downarrow 0}\sigma_\eta(-\frac{10}{9}, 0) = -\infty$. This proves in pure rational arithmetic that (a) $\Upsilon_L(J,T)$ can be strictly negative in frustrated realizations, (b) reversing the order of limits ($\eta\downarrow 0$ before $L\to\infty$) destroys positivity, and (c) dropping $\langle K\rangle$ or $\Upsilon/\eta$ violates the exact Kubo response.*
-4. *(Exact Chiral-Degeneracy Drude-vs-Stiffness Separation Certificate, $J = -4$)* *At $J = -4$ ($t = 3$, $s = 11$): $E_0 = E_- = -3 < E_1 = 8$ is an exact two-fold chiral ground-state level crossing with $|\langle u_-|I|v_0\rangle|^2 = \frac{432}{11} > 0$. Consequently, in the $T\downarrow 0$ limit over the thermal Gibbs state,*
+   *so $\sigma_{\eta=1/2}(-\frac{10}{9}, 0) = -\frac{18560}{5611} < 0$ and $\lim_{\eta\downarrow 0}\sigma_\eta(-\frac{10}{9}, 0) = -\infty$. This shows, for the truncated toy model only, that (a) the stiffness can be strictly negative in a frustrated finite system, (b) taking $\eta\downarrow 0$ at fixed size can give $\sigma_\eta \to -\infty$, and (c) dropping $\langle K\rangle$ or $\Upsilon/\eta$ breaks the Kubo identity of Theorem 1. These are illustrations of the general formulas of Theorem 1 on a finite matrix model; they are not statements about the rotor ring or about the `PC-90860` model.*
+4. *(Toy Level-Crossing Certificate, $J = -4$; truncated model only)* *At $J = -4$ ($t = 3$, $s = 11$): in the truncated model, $E_0 = E_- = -3 < E_1 = 8$ is a two-fold ground-state level crossing with $|\langle u_-|I|v_0\rangle|^2 = \frac{432}{11} > 0$. Consequently, in the $T\downarrow 0$ limit over the thermal Gibbs state,*
    $$\lim_{T\downarrow 0} D(-4, T) = \frac{144}{121} > 0, \qquad \lim_{T\downarrow 0} T\,\bigl(D(-4, T) - \Upsilon(-4, T)\bigr) = \frac{144}{11} > 0,$$
-   *so $\Upsilon(-4, T) \sim -\frac{144}{11 T} \to -\infty$ while $D(-4, T) \to +\frac{144}{121} > 0$, proving strict separation between Drude weight and phase stiffness.*
+   *so in the truncated model $\Upsilon(-4, T) \sim -\frac{144}{11 T} \to -\infty$ while $D(-4, T) \to +\frac{144}{121} > 0$. This crossing is an artefact of the truncation: the untruncated ring at $J=-4$ has a non-degenerate ground state and $D = \Upsilon$ as $T \to 0$ (Remark 5.1).*
 
 ### Proof of Theorem 5
 Direct matrix multiplication in the scaled integer-entry basis $U_{\mathrm{rat}} = [u_0, \sqrt{6}u_+, \sqrt{6}u_-]$ (verified identically in `verify_certificate.py`, check `P13`) gives $H U_{\mathrm{rat}} = U_{\mathrm{rat}} H_{\mathrm{red}}$, $K U_{\mathrm{rat}} = U_{\mathrm{rat}} K_{\mathrm{red}}$, and $\operatorname{Im}(I) U_{\mathrm{rat}} = U_{\mathrm{rat}} I_{\mathrm{red}}$, establishing exact zero leakage. On the orthonormal basis $\{|u_0\rangle, |u_+\rangle, |u_-\rangle\}$:
 $$H|_{\mathcal{V}_3} = \begin{pmatrix} 0 & -\frac{\sqrt{6}}{2}J & 0 \\ -\frac{\sqrt{6}}{2}J & 1-J & 0 \\ 0 & 0 & 1+J \end{pmatrix}, \qquad K|_{\mathcal{V}_3} = \begin{pmatrix} 0 & \frac{\sqrt{6}}{2}J & 0 \\ \frac{\sqrt{6}}{2}J & J & 0 \\ 0 & 0 & -J \end{pmatrix}, \qquad I|_{\mathcal{V}_3} = i\begin{pmatrix} 0 & 0 & \frac{\sqrt{6}}{2}J \\ 0 & 0 & -J \\ -\frac{\sqrt{6}}{2}J & J & 0 \end{pmatrix}.$$
-The upper-left $2\times 2$ block of $H$ has characteristic polynomial $E^2 - (1-J)E - \frac{3}{2}J^2 = 0$, giving $E_{0,1} = \frac{1-J \mp s(J)}{2}$ with $s(J) = \sqrt{7J^2 - 2J + 1}$. Setting $s(J) = 1 + tJ$ gives $J(t) = \frac{2(t+1)}{7 - t^2}$. For the unnormalized ground eigenvector $w_0 = (\sqrt{6}a, b, 0)$ with $a = -J$ and $b = 2E_0$, $\|w_0\|^2 = 6a^2 + b^2$, $\langle K\rangle_0 = \frac{Jb(6a+b)}{6a^2+b^2}$, and $|\langle u_-|I|v_0\rangle|^2 = \frac{J^2(b-3a)^2}{6a^2+b^2} = \frac{J^2(1+2J-s)^2}{6a^2+b^2}$. Substituting $J = 2, -\frac{10}{9}, -4$ yields all exact rational fractions in (2)--(4). At $J = -4$, the thermal weights satisfy $p(v_0) = p(u_-) = \frac{1}{2} + O(e^{-11/T})$ and $p(v_1) = O(e^{-11/T})$, so $D(-4,T) \to \frac{1}{3}(\frac{K_{00}+K_{--}}{2} - \frac{|I_{1-}|^2}{E_1 - E_-}) = \frac{1}{3}(\frac{40}{11} - \frac{8}{121}) = \frac{144}{121}$ and $T(D-\Upsilon) \to \frac{1}{3}(2\cdot\frac{1}{2}|I_{0-}|^2) = \frac{144}{11}$. $\square$
+The upper-left $2\times 2$ block of $H$ has characteristic polynomial $E^2 - (1-J)E - \frac{3}{2}J^2 = 0$, giving $E_{0,1} = \frac{1-J \mp s(J)}{2}$ with $s(J) = \sqrt{7J^2 - 2J + 1}$. Setting $s(J) = 1 + tJ$ gives $J(t) = \frac{2(t+1)}{7 - t^2}$. For the unnormalized ground eigenvector $w_0 = (\sqrt{6}a, b, 0)$ with $a = -J$ and $b = 2E_0$, $\|w_0\|^2 = 6a^2 + b^2$, $\langle K\rangle_0 = \frac{Jb(6a+b)}{6a^2+b^2}$, and $|\langle u_-|I|v_0\rangle|^2 = \frac{J^2(b-3a)^2}{6a^2+b^2} = \frac{J^2(1+2J-s)^2}{6a^2+b^2}$. Substituting $J = 2, -\frac{10}{9}, -4$ yields all exact rational fractions in (2)--(4). At $J = -4$, the thermal weights (in the truncated 7-state Gibbs state; the four states outside $\mathcal{V}_3$ have energies $-1, -1, 3, 3$ and contribute $O(e^{-2/T})$) satisfy $p(v_0) = p(u_-) = \frac{1}{2} + O(e^{-11/T})$ and $p(v_1) = O(e^{-11/T})$, so $D(-4,T) \to \frac{1}{3}(\frac{K_{00}+K_{--}}{2} - \frac{|I_{1-}|^2}{E_1 - E_-}) = \frac{1}{3}(\frac{40}{11} - \frac{8}{121}) = \frac{144}{121}$ and $T(D-\Upsilon) \to \frac{1}{3}(2\cdot\frac{1}{2}|I_{0-}|^2) = \frac{144}{11}$. $\square$
+
+**Remark 5.1 (Revision 2: the truncation does not represent the rotor ring).** The maintainer pointed out that the values of Theorem 5 do not survive removal of the cutoff. We confirm this:
+- *Exact:* the untruncated ring Hamiltonian maps $\mathcal{V}_3$ out of the 7-state space; for example $\|(1-P_7)H\sqrt{6}u_+\|^2 = 30,\ 250/27,\ 120$ at $J = 2, -10/9, -4$ (check `P18`).
+- *Exact:* at $J=-4$ an integer trial vector supported on $|n_x| \le 4$, $N=0$ has Rayleigh quotient $-8014589/2083670 < -3.846$, so by min-max the true ground energy of the ring is below $-3.846$, not $-3$ (check `P19`, negative control `N13`).
+- *Numerical (floating point, scratch only; `_revision/float_ring.py`, output in `_revision/float_ring_output.txt`, not part of the exact verifier):* diagonalizing the $N=0$ sector with cutoffs $|n_x| \le M$, $M = 1,\dots,14$, converges by $M \approx 6$ to the lowest levels $-3.846494$ and $-3.611898$ at $J=-4$ (non-degenerate, gap $0.2346$), and $D = \Upsilon \approx -181.94$ at $T = 0.01$ and below, in agreement with the maintainer's values. The lowest $N=\pm1$ level is $-3.578$, above the $N=0$ ground state. At $J = 2$ and $J = -10/9$ the converged low-$T$ values are $D=\Upsilon \approx 1.579$ and $\approx -3.959$ (toy values $6/5$ and $-100/31$); we do not claim these signs rigorously for the rotor ring.
+
+Hence Theorem 5 is kept only as an exactly solvable illustration of the formulas of Theorem 1 on a finite matrix model. It gives no result about the rotor ring or the full Gaussian `PC-90860` model.
 
 ---
 
-## 7. Corollary 6: Exact Conditional Reduction of `PC-90860`
+## 7. Corollary 6: Conditional Reduction of `PC-90860`
 
-**Corollary 6 (Exact Conditional Reduction).** *Combining Theorems 1--4, a parameter point $(J_0, \Delta) \in (0,\infty)^2$ is metallic in the exact sense of `PC-90860` if and only if all three conditions hold simultaneously:*
+**Corollary 6 (Conditional Reduction).** *Combining Theorems 1--3 with the definitions, a parameter point $(J_0, \Delta) \in (0,\infty)^2$ is metallic in the exact sense of `PC-90860` if and only if all three conditions hold simultaneously:*
 - **(C1 -- Sub-maximal imaginary-time winding):**
   $$\limsup_{T\downarrow 0}\,\limsup_{L\to\infty}\,\frac{4\pi^2 T}{L^2}\,\mathbb{E}\!\left[\mathbb{E}_{\mathrm{FK}}\!\left[W_{\mathrm{tot}}^2\right]\right] < 1.$$
 - **(C2 -- Non-positive thermodynamic stiffness and Drude weight):** *For all sufficiently small $T > 0$,*
-  $$\limsup_{L\to\infty}\,\mathbb{E}\!\left[\Upsilon_L(J,T)\right] \le 0 \qquad \text{and} \qquad \limsup_{L\to\infty}\,\mathbb{E}\!\left[D_L(J,T)\right] \le 0.$$
-- **(C3 -- Bounded, strictly positive low-frequency regular optical weight):** *The total regular spectral weight is uniformly bounded by $\sqrt{J_0^2 + \Delta^2}$, and the ordered limit $\sigma_\pm(T)$ of $\frac{\mathbb{E}[D_L(J,T)]}{\eta} + \mathbb{E}[\sigma^{\mathrm{reg}}_{L,\eta}(J,T)]$ ($L\to\infty$, then $\eta\downarrow 0$) satisfies $0 < \liminf_{T\downarrow 0}\sigma_-(T) \le \limsup_{T\downarrow 0}\sigma_+(T) < \infty$.*
+  $$\liminf_{L\to\infty}\,\mathbb{E}\!\left[\Upsilon_L(J,T)\right] \le \liminf_{L\to\infty}\,\mathbb{E}\!\left[D_L(J,T)\right] \le 0.$$
+  *(C2 is a necessary consequence of the finiteness part of (C3), by Theorem 1(1),(4) and $\Upsilon_L \le D_L$; it is listed separately because it is the condition a proof would have to establish. Revision 2: the first version wrote $\limsup$, which Theorem 1(4) does not give.)*
+- **(C3 -- Finite, strictly positive conductivity):** *The ordered limit $\sigma_\pm(T)$ of $\frac{\mathbb{E}[D_L(J,T)]}{\eta} + \mathbb{E}[\sigma^{\mathrm{reg}}_{L,\eta}(J,T)]$ ($L\to\infty$, then $\eta\downarrow 0$) satisfies $0 < \liminf_{T\downarrow 0}\sigma_-(T) \le \limsup_{T\downarrow 0}\sigma_+(T) < \infty$.*
+
+*Remark on the regular spectral weight (Revision 2).* The first version also asserted in (C3) that the total regular spectral weight is uniformly bounded by $\sqrt{J_0^2+\Delta^2}$. That claim is **withdrawn**: by the sum rule of Theorem 1(2) the disorder-averaged weight equals $L^{-2}\mathbb{E}\langle K\rangle_{L,T} - \mathbb{E}[D_L(J,T)]$, and Theorem 3 bounds the first term by $\sqrt{J_0^2+\Delta^2}$, so the bound follows only when $\mathbb{E}[D_L(J,T)] \ge 0$, which we have not shown. (In the truncated toy ring at $J = -10/9$, $D = -100/31 < 0$ and the regular weight $980/279$ exceeds both $\langle K\rangle/3 = 80/279$ and $|J| = 10/9$; checks `P17`, `N14`.) We keep only the exact identity $\frac{2}{\pi}\int_{0^+}^\infty \mathbb{E}\operatorname{Re}\sigma^{\mathrm{reg}}_L\,d\omega = L^{-2}\mathbb{E}\langle K\rangle_{L,T} - \mathbb{E}[D_L(J,T)]$, with the bound by $\sqrt{J_0^2+\Delta^2}$ holding whenever $\mathbb{E}[D_L(J,T)] \ge 0$.
 
 *Furthermore, inside the open high-disorder cone $\mathcal{R}_{\mathrm{Nish}} = \{9J_0^2(J_0^2+\Delta^2) < \Delta^4\}$, any metallic or superconducting phase has exponentially decaying uniform phase order $\mathbb{E}\langle e^{i(\theta_0-\theta_x)}\rangle_{L,T}$.*
 

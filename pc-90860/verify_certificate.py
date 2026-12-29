@@ -4,10 +4,14 @@ Pure-rational (fractions.Fraction) verification certificate for PC-90860:
   2D random-Gaussian-Josephson quantum rotor model
   H = (1/2) sum_x n_x^2 - sum_{<x,y>} J_{xy} cos(theta_x - theta_y).
 
-Zero external dependencies, zero floats, zero math imports.
+Zero external dependencies, zero floats, zero math imports, no timing output.
+
+Revision 2 (2026-12-28): Theorem 5 checks (P13-P15, N2-N4) concern the TRUNCATED 7-state
+(|n_x| <= 1) toy ring only.  New checks P16-P19 and N13-N16 cover the corrected Kubo sign,
+the corrected (C3) sum-rule statement, the non-invariance of the truncated subspace under the
+rotor Hamiltonian, and an exact min-max certificate that the untruncated J=-4 ring has E_0 < -3.
 """
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -67,6 +71,52 @@ def build_7state_3ring_rational(J1: Fraction, J2: Fraction, J3: Fraction):
                     # <k | I | m> = (-i/2) * Jv * sgn => I_im[k][m] = -Jv * sgn / 2
                     I_im[k][m] += -Jv * sgn / 2
     return H, K, I_im
+
+
+def build_ring_N0(J: Fraction, M: int):
+    """
+    Exact N=0 sector of the UNTRUNCATED-in-principle 3-site rotor ring, restricted to the finite
+    charge window |n_x| <= M (used only for leakage and min-max certificates).
+    Returns (states, H) with H a dict {(i, j): Fraction} of matrix elements of the full rotor
+    Hamiltonian between charge states inside the window.
+    """
+    states = [(a, b, -a - b) for a in range(-M, M + 1) for b in range(-M, M + 1) if abs(-a - b) <= M]
+    idx = {s: i for i, s in enumerate(states)}
+    H = {}
+    for i, s in enumerate(states):
+        H[(i, i)] = H.get((i, i), F(0)) + F(sum(n * n for n in s), 2)
+        for a, b in [(0, 1), (1, 2), (2, 0)]:
+            for da, db in [(-1, 1), (1, -1)]:
+                t = list(s)
+                t[a] += da
+                t[b] += db
+                t = tuple(t)
+                if t in idx:
+                    j = idx[t]
+                    H[(j, i)] = H.get((j, i), F(0)) - J / 2
+    return states, H
+
+
+def hop_image(J: Fraction, vec: dict):
+    """Exact image H v of a finitely supported charge-basis vector v (dict state->coeff) under the
+    full (untruncated) 3-site rotor Hamiltonian; no cutoff is applied."""
+    out = {}
+    for s, c in vec.items():
+        out[s] = out.get(s, F(0)) + F(sum(n * n for n in s), 2) * c
+        for a, b in [(0, 1), (1, 2), (2, 0)]:
+            for da, db in [(-1, 1), (1, -1)]:
+                t = list(s)
+                t[a] += da
+                t[b] += db
+                t = tuple(t)
+                out[t] = out.get(t, F(0)) - J / 2 * c
+    return out
+
+
+# Integer-rounded (scale 10^4) ground-state trial vector of the J=-4 ring in the |n_x| <= 4, N=0
+# window, listed in the order of build_ring_N0(J, 4)'s states.  It was produced by a floating-point
+# scratch diagonalization (_revision/gen_vec.py); its Rayleigh quotient is evaluated EXACTLY below.
+TRIAL_VEC_JM4_M4 = [-12, 13, 61, 13, -12, 13, 92, -253, -253, 92, 13, 61, -253, -99, 1560, -99, -253, 61, 13, -253, 1560, -2318, -2318, 1560, -253, 13, -12, 92, -99, -2318, 7230, -2318, -99, 92, -12, 13, -253, 1560, -2318, -2318, 1560, -253, 13, 61, -253, -99, 1560, -99, -253, 61, 13, 92, -253, -253, 92, 13, -12, 13, 61, 13, -12]
 
 
 def mat_mul(A, B):
@@ -154,7 +204,6 @@ def ising_2pt_exact(edges, weights_exp_2betaJ, x_target):
 
 
 def run_all_checks():
-    t0 = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -169,7 +218,7 @@ def run_all_checks():
         print(f"[PASS {tag}] {msg}")
 
     # =========================================================================
-    # POSITIVE CHECKS (P1 - P15)
+    # POSITIVE CHECKS (P1 - P19)
     # =========================================================================
 
     # P1: Exact Kubo-Lehmann-Matsubara decomposition (Theorem 1)
@@ -439,7 +488,7 @@ def run_all_checks():
         assert mat_mul(H7, U_rat) == mat_mul(U_rat, H_red)
         assert mat_mul(K7, U_rat) == mat_mul(U_rat, K_red)
         assert mat_mul(I7, U_rat) == mat_mul(U_rat, I_red)
-    ok_pos("P13", "Exact zero-leakage 3-state rational reduction (H U = U H_red, K U = U K_red, I U = U I_red) verified for J = 2, -10/9, -4.")
+    ok_pos("P13", "Truncated toy ring (|n_x|<=1, 7 states): exact 3-state rational reduction of the TRUNCATED H, K, I (H U = U H_red etc.) verified for J = 2, -10/9, -4.")
 
     # P14: Exact pure-rational ferromagnetic (J=2) and frustrated negative-stiffness (J=-10/9) certificates (Theorem 5)
     def exact_3ring_gs(J: Fraction, s: Fraction):
@@ -474,7 +523,7 @@ def run_all_checks():
     sig_reg_frust = (para_frust / 3) * eta_test / (eta_test**2 + (Em - E0) ** 2)
     sig_tot_frust = Ups_frust / eta_test + sig_reg_frust
     assert sig_reg_frust > 0 and sig_tot_frust < 0
-    ok_pos("P14", f"Exact rational 3-ring certificates: J=2 (Ups={Ups_ferro}, |I0-|^2=0) and J=-10/9 (Ups={Ups_frust}<0, sig(1/2)={sig_tot_frust}<0).")
+    ok_pos("P14", f"Truncated toy ring certificates: J=2 (Ups={Ups_ferro}, |I0-|^2=0) and J=-10/9 (Ups={Ups_frust}<0, sig(1/2)={sig_tot_frust}<0).")
 
     # P15: Exact chiral-degeneracy Drude-vs-stiffness separation (J=-4) & Griffiths exponent check (Theorem 4 & 5)
     E0, E1, Em, K00, I0m_sq, I1m_sq = exact_3ring_gs(F(-4), F(11))
@@ -491,10 +540,76 @@ def run_all_checks():
         for m_g in [1, 2, 5, 10, 25]:
             val = F(1, 2 * m_g) / T_g + c_g * m_g
             assert val * val >= 2 * c_g / T_g
-    ok_pos("P15", f"Exact J=-4 chiral crossing (D(0+)={D_lim}, T*(D-Ups)->{curie_coeff}) and Griffiths AM-GM bound verified.")
+    ok_pos("P15", f"Truncated toy ring J=-4 level crossing (D(0+)={D_lim}, T*(D-Ups)->{curie_coeff}; toy model only) and Griffiths AM-GM bound verified.")
+
+    # P16: Corrected sign of the displayed Kubo integral in the proof of Theorem 1 (revision 2).
+    # -i * sum_{a,b} (p_a - p_b)|I_ab|^2 / (eta - i(E_a - E_b)), evaluated in exact complex rationals,
+    # equals MINUS sum_{Ea!=Eb} (p_a-p_b)/(E_b-E_a) |I_ab|^2 (E_b-E_a)^2/(eta^2+(E_b-E_a)^2).
+    def kubo_integral_complex(eta):
+        re_sum, im_sum = F(0), F(0)
+        for a in range(4):
+            for b in range(4):
+                c = (weights[a] - weights[b]) * I_sq[a][b]
+                w = energies[a] - energies[b]
+                # c / (eta - i w) = c (eta + i w) / (eta^2 + w^2); then multiply by -i
+                den = eta * eta + w * w
+                zr, zi = c * eta / den, c * w / den
+                re_sum += zi       # (-i)(zr + i zi) = zi - i zr
+                im_sum += -zr
+        return re_sum, im_sum
+
+    kubo_disp = {}
+    for eta in [F(1, 4), F(1, 2), F(2), F(10)]:
+        re_k, im_k = kubo_integral_complex(eta)
+        r = kubo_from_lehmann(energies, weights, K_exp, I_sq, beta, eta, vol)
+        assert im_k == 0
+        assert re_k == -r["Lambda_iw"] * vol
+        assert r["Lambda_iw"] != 0
+        assert K_exp + re_k == vol * r["Drude"] + eta * vol * r["sigma_reg"]
+        kubo_disp[eta] = (re_k, r["Lambda_iw"] * vol)
+    ok_pos("P16", "Corrected Kubo display: -i int e^{-eta t}<[I(t),I]> dt = -sum (pa-pb)/(Eb-Ea)|Iab|^2 (Eb-Ea)^2/(eta^2+(Eb-Ea)^2) (overall minus), consistent with <K> - i int = L^2 D + eta L^2 sigma_reg.")
+
+    # P17: Corrected (C3): the regular weight equals <K>/vol - D exactly; it is <= <K>/vol iff D >= 0.
+    reg_toy_ferro = F(0)  # J=2 toy: |I_{0-}|^2 = 0 so no regular weight at T=0
+    K_toy_ferro = F(18, 5) / 3
+    assert reg_toy_ferro == K_toy_ferro - Ups_ferro and Ups_ferro >= 0 and reg_toy_ferro <= K_toy_ferro
+    reg_toy_frust = para_frust / 3
+    K_toy_frust = F(80, 93) / 3
+    assert reg_toy_frust == K_toy_frust - Ups_frust
+    assert reg_toy_frust == F(980, 279) and K_toy_frust == F(80, 279)
+    assert reg_weight == K_exp / vol - r_ref["Drude"]
+    ok_pos("P17", f"Corrected (C3): regular weight = <K>/vol - D exactly (generic data; toy J=2: D={Ups_ferro}>=0, weight 0; toy J=-10/9: weight {reg_toy_frust} = {K_toy_frust} - ({Ups_frust})). Bound by <K>/vol only when D >= 0.")
+
+    # P18: Theorem 5 is a truncation: the 7-state subspace is NOT invariant under the rotor Hamiltonian.
+    seven = [(0, 0, 0), (1, -1, 0), (0, 1, -1), (-1, 0, 1), (-1, 1, 0), (0, -1, 1), (1, 0, -1)]
+    u_plus6 = {s: F(1) for s in seven[1:]}
+    leak = {}
+    for J_val in [F(2), F(-10, 9), F(-4)]:
+        img = hop_image(J_val, u_plus6)
+        outside = {s: c for s, c in img.items() if s not in seven and c != 0}
+        leak[J_val] = sum(c * c for c in outside.values())
+        assert leak[J_val] > 0
+        assert all(max(abs(n) for n in s) == 2 for s in outside)
+    ok_pos("P18", f"Truncation is not exact: ||(1-P_7) H (sqrt6 u_+)||^2 = {leak[F(2)]}, {leak[F(-10, 9)]}, {leak[F(-4)]} at J = 2, -10/9, -4 (leakage into |n_x| = 2 states).")
+
+    # P19: Exact min-max certificate for the UNTRUNCATED 3-site rotor ring at J=-4: E_0 < -3846/1000 < -3.
+    states4, H4 = build_ring_N0(F(-4), 4)
+    assert len(states4) == len(TRIAL_VEC_JM4_M4) == 61
+    vH = [F(0)] * len(states4)
+    for (i, j), hij in H4.items():
+        vH[i] += hij * TRIAL_VEC_JM4_M4[j]
+    num = sum(TRIAL_VEC_JM4_M4[i] * vH[i] for i in range(len(states4)))
+    den = sum(x * x for x in TRIAL_VEC_JM4_M4)
+    rayleigh = num / den
+    assert rayleigh < F(-3846, 1000) < F(-3)
+    # consistency: the same Rayleigh quotient via the uncut hop_image (support stays finite)
+    img4 = hop_image(F(-4), {s: F(c) for s, c in zip(states4, TRIAL_VEC_JM4_M4)})
+    num2 = sum(F(c) * img4.get(s, F(0)) for s, c in zip(states4, TRIAL_VEC_JM4_M4))
+    assert num2 == num
+    ok_pos("P19", f"Untruncated 3-site rotor ring, J=-4: exact Rayleigh quotient of an integer trial vector (|n_x|<=4) is {rayleigh.numerator}/{rayleigh.denominator} < -3.846 < -3, so the true E_0 < -3 (min-max).")
 
     # =========================================================================
-    # NEGATIVE CONTROLS (N1 - N12)
+    # NEGATIVE CONTROLS (N1 - N16)
     # =========================================================================
 
     # N1: Dropping diamagnetic term <K> violates Kubo-Lehmann identity & f-sum rule
@@ -506,16 +621,16 @@ def run_all_checks():
 
     # N2: Equating Upsilon = Drude fails at chiral degeneracy J = -4
     assert curie_coeff > 0  # D - Upsilon = curie_coeff / T != 0
-    ok_neg("N2", "Equating Upsilon = D falsified at J=-4 chiral level crossing (D - Upsilon = 144/(11T) > 0).")
+    ok_neg("N2", "Equating Upsilon = D in general falsified in the truncated toy ring at J=-4 (D - Upsilon = 144/(11T) > 0).")
 
     # N3: Claiming Upsilon_L(J, T) >= 0 pointwise in J is falsified at J = -10/9
     assert not (Ups_frust >= 0)
-    ok_neg("N3", f"Pointwise stiffness positivity falsified at J=-10/9 (Upsilon = {Ups_frust} < 0).")
+    ok_neg("N3", f"Pointwise stiffness positivity falsified in the truncated toy ring at J=-10/9 (Upsilon = {Ups_frust} < 0).")
 
     # N4: Reversing order of limits (eta -> 0 before L -> infty) fails positivity on frustrated ring
     sig_small_eta = Ups_frust / F(1, 100) + (para_frust / 3) * F(1, 100) / (F(1, 100)**2 + (F(5, 9))**2)
     assert sig_small_eta < F(-300)
-    ok_neg("N4", "Order-of-limits inversion (eta->0 at fixed L=3) falsified: sigma_eta diverges to -infty.")
+    ok_neg("N4", "Order-of-limits inversion (eta->0 at fixed size) falsified in the truncated toy ring: sigma_eta -> -infty.")
 
     # N5: Wrong sign in Kubo commutator (+i int instead of -i int) violates upper bound sigma <= <K>/(eta L^2)
     r_n5 = kubo_from_lehmann(energies, weights, K_exp, I_sq, beta, F(1), vol)
@@ -606,9 +721,25 @@ def run_all_checks():
     assert is_metallic(F(1, 2), F(1, 4), True)
     ok_neg("N12", "Dropping either compressibility or finite-upper-conductivity condition falsified against PC-90860 metallic definition.")
 
-    dt = time.monotonic() - t0
-    assert pos_passed == 15 and neg_passed == 12
-    print(f"SUMMARY: {pos_passed}/15 positive checks passed, {neg_passed}/12 negative controls passed in {dt:.4f}s.")
+    # N13: Superseded Theorem 5(4) reading "E_0 = E_- = -3 is the J=-4 ground level of the rotor ring" rejected.
+    assert not (rayleigh >= F(-3))
+    ok_neg("N13", "Superseded claim that the 3-site rotor ring at J=-4 has ground energy -3 (chiral crossing) rejected by the P19 certificate E_0 < -3.846.")
+
+    # N14: Superseded (C3) bound "regular weight <= <K>/vol (<= |J|)" without D >= 0 rejected.
+    assert reg_toy_frust > K_toy_frust and reg_toy_frust > F(10, 9)
+    ok_neg("N14", f"Superseded unconditional (C3) weight bound rejected: toy J=-10/9 has D<0 and weight {reg_toy_frust} > <K>/vol = {K_toy_frust} and > |J| = 10/9.")
+
+    # N15: Superseded Kubo display without the overall minus sign rejected.
+    for eta, (re_k, plus_version) in kubo_disp.items():
+        assert re_k != plus_version
+    ok_neg("N15", "Superseded Kubo display (no overall minus sign) rejected: it differs from the exact complex-rational evaluation at 4 eta values.")
+
+    # N16: Superseded "zero leakage" reading of Theorem 5 for the rotor Hamiltonian rejected.
+    assert not all(leak[j] == 0 for j in leak)
+    ok_neg("N16", "Superseded claim that V_3 is invariant under the rotor Hamiltonian rejected (nonzero leakage, P18).")
+
+    assert pos_passed == 19 and neg_passed == 16
+    print(f"SUMMARY: {pos_passed}/19 positive checks passed, {neg_passed}/16 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 
