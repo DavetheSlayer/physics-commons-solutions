@@ -17,7 +17,7 @@ $$
 41.37 < \liminf_{\delta\downarrow 0} \delta B(\delta) \le \limsup_{\delta\downarrow 0} \delta B(\delta) < 141.225.
 $$
 
-In this paper we substantially sharpen both sides of this enclosure, cutting the uncertainty interval width by more than $55\%$ (from $99.855$ down to $< 44.844$), and diagnose the exact geometric barrier governing the remaining gap:
+In this paper we substantially sharpen both sides of this enclosure, cutting the uncertainty interval width by more than $55\%$ (from $99.855$ down to $< 44.844$), and give a sufficient embeddedness criterion for a 3-turn conical family. (Revision 2: the earlier claim that this criterion is an exact embedded/immersed barrier, and the conditional reduction built on it, are withdrawn; see Remark 2.1, Section 7 and REVISIONS.md.)
 
 **Main Theorem (Unconditional Bilateral Enclosure).** *We have*
 $$
@@ -26,9 +26,9 @@ $$
 *More specifically:*
 1. *(Tilted-Panel Cylindrical Upper Bound, Theorem 3)* Tilting the three flat panels by angle $O(\delta)$ removes the horizontal height-ratio bottleneck ($r = 2M_P/M_Q$) of [6] and yields $\limsup_{\delta\downarrow 0} \delta B(\delta) \le 12\pi^2 \in (118.43525281, 118.43525282)$.
 2. *(Conical Varying-Slope Upper Bound, Theorem 4)* Replacing cylindrical turns ($m' \equiv 0$) by smooth conical developable turns ($\sigma = m'/2 \ne 0$) integrated via the exact skew-symmetric Darboux ODE lowers the upper bound to $C_{\cos}(2/3) \in (86.425479449, 86.425479450)$ (and gives the elementary closed-form benchmark $12\pi(\pi-1)\ln 3 \in (88.697716, 88.697717)$ at constant $|\sigma| = 1/2$).
-3. *(Exact Global Embeddedness Threshold, Theorem 2)* Within the 3-turn tilted-panel conical family, exact 3D closure holds via an Implicit Function Theorem with constant rational $6 \times 6$ Jacobian determinant $\det J = 27/8$, and global embeddedness (non-self-intersection) holds whenever the turn-coupling functional satisfies $K_{\Phi,\zeta} := \int_0^1 \zeta(t)\cos\Phi(t)\,dt < 1/3$, which simultaneously guarantees Turn-vs-Non-Adjacent-Panel clearance and separating hyperplanes between all distinct turns.
+3. *(Sufficient Global Embeddedness Criterion, Theorem 2)* Within the 3-turn tilted-panel conical family, exact 3D closure holds via an Implicit Function Theorem with constant rational $6 \times 6$ Jacobian determinant $\det J = 27/8$, and, for the choice $g_0 = (1+K)\varepsilon$, global embeddedness (non-self-intersection) holds whenever the turn-coupling functional satisfies $K_{\Phi,\zeta} := \int_0^1 \zeta(t)\cos\Phi(t)\,dt < 1/3$, which is sufficient for both Turn-vs-Non-Adjacent-Panel clearance and separating hyperplanes between all distinct turns. This is a sufficient condition only; it is not claimed to be necessary (Remark 2.1).
 4. *(Pure-Rational Lower Bound, Theorem 5)* Using Schwartz's T-pattern, a 2,880-bin non-uniform rational partition of $[0, 1)$, dyadic range reduction for $G(z) = \operatorname{atanh}(z)/z$, and exact alternating Taylor bounds for $\cos$ on 1,024 cells of $[0, \pi/2]$, we certify $\liminf_{\delta\downarrow 0} \delta B(\delta) > 41.5817$ in pure integer/rational arithmetic (zero floating-point operations).
-5. *(Conditional Reduction & Immersed-vs-Embedded Barrier, Theorem 6)* Removing the non-piercing constraint $K < 1/3$ drops the 3-turn conical infimum to $\approx 55.34$ (immersed, with Turn 2 piercing Panel 0), proving that any resolution of PC-91198 must either incorporate global 3D non-self-intersection into the lower bound or construct non-flat-panel embedded competitors bypassing $K < 1/3$.
+5. *(Withdrawn in Revision 2)* The former Theorem 6 (the claim that $K < 1/3$ is the exact embedded/immersed barrier, the value $\approx 85.59$ as the embedded 3-turn conical infimum, the conditional reduction and the Route A / Route B dichotomy) is withdrawn; see Section 7. The main enclosure above does not depend on it.
 
 Because the exact existence and value of $\lim_{\delta\downarrow 0} \delta B(\delta)$ remain open within $(41.5817, 86.4255)$, we classify this contribution honestly as **Partial progress**.
 
@@ -152,9 +152,9 @@ Hence $\delta\theta_i = w\big(-\eta_i a_i a_i - \frac{3}{2}\operatorname{sgn}_i(
 
 ---
 
-## 4. Global Embeddedness Criterion $K_{\Phi,\zeta} < 1/3$
+## 4. A Sufficient Global Embeddedness Criterion ($K_{\Phi,\zeta} < 1/3$, $g_0 = (1+K)\varepsilon$)
 
-**Theorem 2 (Strict $C^\infty$ Embeddedness).** *Let $(\Phi, \zeta)$ be admissible with $K_{\Phi,\zeta} < 1/3$. Fix $\varepsilon \in (0, 1)$ and set $g_0 := (1 + K)\varepsilon$. Then there exists $w_1 \in (0, w_0]$ such that for every $w \in (0, w_1)$, the exact closed Möbius band $F: M_{\sqrt{3}+\delta(w)} \to \mathbb{R}^3$ of Theorem 1 is a strict $C^\infty$ embedding (globally injective, including on the boundary $|y| = 1/2$ and seam).*
+**Theorem 2 (Strict $C^\infty$ Embeddedness: a Sufficient Condition).** *Let $(\Phi, \zeta)$ be admissible with $K_{\Phi,\zeta} < 1/3$. Fix $\varepsilon \in (0, 1)$ and set $g_0 := (1 + K)\varepsilon$. Then there exists $w_1 \in (0, w_0]$ such that for every $w \in (0, w_1)$, the exact closed Möbius band $F: M_{\sqrt{3}+\delta(w)} \to \mathbb{R}^3$ of Theorem 1 is a strict $C^\infty$ embedding (globally injective, including on the boundary $|y| = 1/2$ and seam).*
 
 *Proof.* Since $M_L$ is compact, it suffices to verify global injectivity across all pairs of regions (three flat panels and three turns) for all sufficiently small $w > 0$.
 
@@ -196,6 +196,15 @@ Hence $\delta\theta_i = w\big(-\eta_i a_i a_i - \frac{3}{2}\operatorname{sgn}_i(
    so $s_i \ge m_0/2 + w g_i$ on all of Turn $i+1$. Hence the hyperplane $s_i = m_0/2 + \frac{1}{2}w g_i$ strictly separates Turn $i$ from Turn $i+1$ by distance $w g_i > 0$.
 
 This exhausts all pairs of regions and proves $F$ is a strict $C^\infty$ embedding. $\square$
+
+**Remark 2.1 (Scope of Theorem 2; added in Revision 2).** Theorem 2 is a sufficient condition for the particular choice $g_0 = (1+K)\varepsilon$. It is not a characterisation, and $K < 1/3$ is not claimed to be necessary for embeddedness.
+1. *$g_0$ is free.* In Theorem 1, $g_0 > 0$ is a free parameter. Keeping $g_0$ free in Step 5, the same estimates ($\int_0^t \cos\Phi \ge 0$, $|K - 2\int_0^t \zeta\cos\Phi| \le K$, $|y| \le 1/2$) give
+   $$
+   \frac{dy_0(t, y)}{h} \le \frac{3K - 1}{2} + \frac{(3K + 1)\varepsilon}{2} - g_0,
+   $$
+   which reduces to (9) at $g_0 = (1+K)\varepsilon$ (certificate P23). For any $K$, choosing $g_0 > \frac{3K-1}{2} + \frac{(3K+1)\varepsilon}{2}$ makes this bound negative (certificate P24; for $K = 3/8$ and $\varepsilon = 1/100$ the threshold is $117/1600$). So $K < 1/3$ is not a barrier for Step 5. We have not checked whether the remaining steps (in particular Step 6, which as written uses $1 - 3K > 0$) can be completed for $K \ge 1/3$ with such $g_0$, so no embeddedness statement for $K \ge 1/3$ is claimed.
+2. *A failed bound is not a piercing.* A positive Step 5 bound (as for $K \ge 1/3$ at $g_0 = (1+K)\varepsilon$; controls N03--N05) only means that the argument does not apply. It does not show that Turn 2 pierces Panel 0: entering the strip $y_0 > -1/2$ of Panel 0 is not by itself an intersection, since an intersection also needs the two surfaces to meet in the direction normal to Panel 0, which Step 5 does not examine. The maintainer's floating-point reconstruction of the band $\Phi = \pi t$, $\zeta = \frac{3}{4}\cos(\pi t)$ ($K = 3/8$), $\varepsilon = 0.01$, $g_0 = (1+K)\varepsilon$ found no self-intersection at $w = 0.005$ and $w = 0.001$. We have not proved this. (Our own exploratory point-cloud audit found piercing for the much larger constant profile $|\zeta| = 0.8$, $K = 1.6/\pi \approx 0.51$; see log.md. That is a single numerical observation, not a threshold.)
+3. *Enlarging $g_0$ alone does not help the cosine family.* At $g_0 = \frac{3K-1}{2} + \frac{(3K+1)\varepsilon}{2}$, (8) gives $\delta/w = \frac{3(1+K)}{2} + \frac{(5K+3)\varepsilon}{2} + O(w)$, so the $\varepsilon \downarrow 0$ cost of this route is $6\pi^2(1+K)J_{\Phi,\zeta}$. It equals $12\pi^2(1-K)J_{\Phi,\zeta}$ at $K = 1/3$ and is larger for $K > 1/3$. For the cosine profiles $\zeta_c$ with $c > 2/3$, both $1 + c/2$ and $J(\Phi_0, \zeta_c)$ increase with $c$ (the series has positive coefficients), so this route does not beat $C_{\cos}(2/3)$ (certificate P25 checks $c = 3/4$).
 
 ---
 
@@ -272,23 +281,22 @@ $$
 
 ---
 
-## 7. Exact Conditional Reduction Theorem and Structural Obstruction
+## 7. Withdrawn in Revision 2: Former Theorem 6 (Conditional Reduction and Immersed-vs-Embedded Barrier)
 
-**Theorem 6 (Immersed-vs-Embedded Barrier and Conditional Reduction).**
-1. *(Immersed Conical Lower Ceiling)* Within the 3-turn flat-panel conical family of Theorem 1, if the non-piercing constraint $K_{\Phi,\zeta} < 1/3$ is dropped (allowing Turn 2 to pierce Panel 0, as occurs at $K > 1/3$; see negative control N04), the unconstrained variational infimum of $12\pi^2(1-K)J$ drops to
-   $$
-   C_{\text{imm}} = 48\left(\int_0^{\pi/2} \sqrt{\min_{z \in [0, 1)} G(z)(1 - z\cos\phi)}\,d\phi\right)^2 \approx 55.3408,
-   $$
-   whereas enforcing $K_{\Phi,\zeta} \le 1/3$ raises the constrained 3-turn conical infimum to $C_{\text{emb,3-turn}} \approx 85.5867$ (only $0.84$ below our explicit cosine construction $C_{\cos}(2/3) \approx 86.4255$).
-2. *(Exact Conditional Reduction)* If every sequence of nearly minimizing smooth embeddings $F_n \in \mathcal{E}(M_{\sqrt{3}+\delta_n})$ admits a 3-turn flat-panel asymptotic decomposition obeying the non-piercing bound $K_i \le 1/3 + o(1)$, then $\liminf_{\delta\downarrow 0} \delta B(\delta) \ge C_{\text{emb,3-turn}} \approx 85.5867$. Conversely, any complete resolution of PC-91198 must either:
-   - *(Route A: Lower Bound)* Incorporate global 3D non-self-intersection (beyond the single T-pattern chord deficit, whose local ceiling is $41.6792$) to bridge the gap past $55.34$ toward $85.59$, or
-   - *(Route B: Upper Bound)* Construct globally embedded smooth bands with curved panels or non-3-turn ruling foliations that evade the $K < 1/3$ barrier of flat-panel 3-turn constructions.
+Revision 1 stated a Theorem 6 claiming that $K_{\Phi,\zeta} < 1/3$ is the exact barrier between embedded and immersed 3-turn conical bands; that $C_{\text{emb,3-turn}} \approx 85.5867$ is the embedded 3-turn conical infimum (against $\approx 55.34$ without the constraint, with Turn 2 piercing Panel 0); a conditional lower bound $\liminf_{\delta\downarrow 0} \delta B(\delta) \ge 85.5867$ for 3-turn flat-panel asymptotics obeying $K \le 1/3 + o(1)$; and a Route A / Route B dichotomy. All of this is withdrawn:
+- Theorem 2 is only a sufficient condition for the choice $g_0 = (1+K)\varepsilon$ (Remark 2.1). So $K < 1/3$ is not shown to be an exact barrier, and the reading of $K > 1/3$ as "immersed, with Turn 2 piercing Panel 0" is not established.
+- The value $\approx 85.59$ was the infimum of $12\pi^2(1-K)J_{\Phi,\zeta}$ under the restriction $K \le 1/3$, which is not shown to be necessary for embeddedness. For the maintainer's band $\Phi_0 = \pi t$, $\zeta = \frac{3}{4}\cos(\pi t)$ ($K = 3/8$) with $\varepsilon = 1/100$ and $g_0 = (1+K)\varepsilon$, the limiting cost formula $\frac{4\pi^2}{3}\big(2 + \frac{1}{1+\varepsilon}\big)\big(3(1-K) + (3+K)\varepsilon\big)J$ lies in $(84.925767, 84.925768)$ (certificate P26), below $85.59$. The maintainer reports this band embedded at $w = 0.005$ and $w = 0.001$, and about $85.2$ for a smoothed, flat-ended version at $w = 0.001$.
+- The conditional reduction and the Route A / Route B dichotomy relied on these statements and are withdrawn with them (controls N15, N16 reject the two withdrawn statements).
+
+The main enclosure $41.5817 < \liminf_{\delta\downarrow 0} \delta B(\delta) \le \limsup_{\delta\downarrow 0} \delta B(\delta) < 86.4255$ (Theorems 3--5) does not use the former Theorem 6.
+
+**Open (not claimed).** If the $K = 3/8$ cosine band were proved embedded for all small $w$ and every small $\varepsilon > 0$ (with $g_0 = (1+K)\varepsilon$), then (10) would extend to it and give $\limsup_{\delta\downarrow 0} \delta B(\delta) \le 12\pi^2 \cdot \frac{5}{8}\, J(\Phi_0, \zeta_{3/4}) \in (83.700372, 83.700373)$ (certificate P26). We do not prove this. Whether the 3-turn conical family has any genuine embeddedness threshold in $K$ is open.
 
 ---
 
 ## 8. Verification and Sources
 
-All 22 positive certificates (P01--P22) and 14 adversarial negative controls (N01--N14) are independently verified in verify_certificate.py using only Python 3 standard-library exact int and fractions.Fraction arithmetic (zero floats, failing closed with exit code 2 under python3 -O).
+All 26 positive certificates (P01--P26) and 16 negative controls (N01--N16) are independently verified in verify_certificate.py using only Python 3 standard-library exact int and fractions.Fraction arithmetic (zero floats, failing closed with exit code 2 under python3 -O).
 
 ### References
 

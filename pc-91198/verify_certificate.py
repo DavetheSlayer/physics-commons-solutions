@@ -3,14 +3,14 @@
 Standalone pure-rational / pure-integer certificate verifier for PC-91198:
 "What is the leading bending cost of a nearly shortest Mobius band?"
 
-Uses ONLY Python 3 standard library (int, fractions.Fraction, math.isqrt).
+Uses ONLY the Python 3 standard library modules sys and fractions (exact int and
+fractions.Fraction arithmetic; integer square roots and binomials are computed by
+local exact integer routines). No math, time or random imports.
 ZERO floating-point arithmetic is used in any mathematical check.
 Fails closed under python3 -O (exits with code 2 when not __debug__).
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -24,6 +24,45 @@ if not __debug__:
 
 S = 10**12
 S2 = S * S
+
+
+def isqrt(n: int) -> int:
+    """Exact integer floor square root (Newton iteration on ints only)."""
+    assert n >= 0
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
+def comb(n: int, k: int) -> int:
+    """Exact binomial coefficient using integer arithmetic only."""
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    r = 1
+    for i in range(1, k + 1):
+        r = r * (n - k + i) // i
+    return r
+
+
+def J_cos_bounds(c: Fraction, n_terms: int):
+    """Exact rational enclosure of J(c) = sum_k binom(2k,k)/((2k+1)4^k) c^(2k), 0 < c < 1.
+    Tail bound: binom(2k,k)/4^k <= 1, so tail <= c^(2n)/((2n+1)(1-c^2))."""
+    c2 = c * c
+    s = Fraction(0, 1)
+    b = Fraction(1, 1)
+    pw = Fraction(1, 1)
+    for k in range(n_terms):
+        s += b * pw / (2 * k + 1)
+        b = b * Fraction(2 * k + 1, 2 * k + 2)
+        pw *= c2
+    tail = pw / ((2 * n_terms + 1) * (1 - c2))
+    return s, s + tail
 
 
 def rat_floor_scaled(q: Fraction, scale: int = S) -> int:
@@ -216,11 +255,11 @@ def eval_lower_bound(N: int, bins, pi_lo_num: int, pi_lo_den: int) -> Fraction:
         c_min = c_lo[k + 1]
         c_max = c_hi[k]
         rf = R_lo_int((3 * S) // 2, (3 * (S - c_max)) // 2)
-        sum_f += math.isqrt(rf * S)
+        sum_f += isqrt(rf * S)
         rg1 = R_lo_int((3 * (S + c_min)) // 4, (3 * (S - c_max)) // 2)
-        sum_g += math.isqrt(rg1 * S)
+        sum_g += isqrt(rg1 * S)
         rg2 = R_lo_int((3 * (S - c_max)) // 4, (3 * (S + c_min)) // 2)
-        sum_g += math.isqrt(rg2 * S)
+        sum_g += isqrt(rg2 * S)
 
     dh = Fraction(pi_lo_num, 2 * N * pi_lo_den)
     If_lo = Fraction(2 * sum_f, S) * dh
@@ -229,7 +268,6 @@ def eval_lower_bound(N: int, bins, pi_lo_num: int, pi_lo_den: int) -> Fraction:
 
 
 def main():
-    t_start = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -418,7 +456,7 @@ def main():
             c20_ok = False
     record_pos(
         "P08",
-        "Turn 2 vs Panel 0 horizontal clearance strictly negative (disjoint) for all K < 1/3",
+        "Theorem 2 Step 5 bound with g0 = (1+K)*eps: max(dy_0/h) < 0 for K < 1/3 (sufficient condition only)",
         c20_ok,
         "max(dy_0/h) = -(1-3K)/2 - (1-K)*eps/2 < 0",
     )
@@ -427,7 +465,7 @@ def main():
     sep_hyp_ok = all((1 - 3 * K) / 4 > 0 for K in [Fraction(0, 1), Fraction(1, 4), Fraction(33, 100), Fraction(999, 3000)])
     record_pos(
         "P09",
-        "Separating hyperplane margin (1 - 3K)/4 > 0 strictly separates Turn i from Turn i+1",
+        "Theorem 2 Step 6 margin (1 - 3K)/4 > 0 for K < 1/3 (sufficient condition only)",
         sep_hyp_ok,
         "Turn i: s_i <= m/2; Turn i+1: s_i >= m/2 + g_i*w",
     )
@@ -482,7 +520,7 @@ def main():
     wallis_ok = True
     I_k = Fraction(1, 1)
     for k in range(16):
-        b_k = Fraction(math.comb(2 * k, k), 4**k)
+        b_k = Fraction(comb(2 * k, k), 4**k)
         if I_k != b_k:
             wallis_ok = False
         I_k = I_k * Fraction(2 * k + 1, 2 * k + 2)
@@ -623,6 +661,89 @@ def main():
         f"x_bump={x_bump}",
     )
 
+
+    # ---- Revision 2 (maintainer review of 2026-12-28) ----
+    def step5_bound(K, eps, g0):
+        # dy_0/h = A - (1+eps)*int_0^t cos(Phi) + y*(1+eps)*(K - 2*int_0^t zeta*cos(Phi)),
+        # with int_0^t cos(Phi) >= 0 and |K - 2*int_0^t zeta*cos(Phi)| <= K, |y| <= 1/2.
+        A = K * (1 + eps) + eps / 2 - g0 - Fraction(1, 2)
+        return A + (1 + eps) * K / 2
+
+    # P23: Step 5 bound for a free g0
+    p23_ok = True
+    for K in [Fraction(0), Fraction(1, 4), Fraction(1, 3), Fraction(3, 8), Fraction(2, 5), Fraction(1, 2)]:
+        for eps in [Fraction(1, 100), Fraction(1, 10), Fraction(1, 2)]:
+            for g0 in [Fraction(0), (1 + K) * eps, Fraction(1, 10), Fraction(1, 3)]:
+                b = step5_bound(K, eps, g0)
+                if b != (3 * K - 1) / 2 + (3 * K + 1) * eps / 2 - g0:
+                    p23_ok = False
+            if step5_bound(K, eps, (1 + K) * eps) != -(1 - 3 * K) / 2 - (1 - K) * eps / 2:
+                p23_ok = False
+    record_pos(
+        "P23",
+        "Step 5 bound for free g0: max(dy_0/h) <= (3K-1)/2 + (3K+1)*eps/2 - g0; equals (9) at g0 = (1+K)*eps",
+        p23_ok,
+        "exact identity on 72 rational (K, eps, g0) samples",
+    )
+
+    # P24: K < 1/3 is not a barrier for the Step 5 bound: enlarging g0 makes it negative for K >= 1/3
+    p24_ok = True
+    p24_detail = []
+    for K in [Fraction(1, 3), Fraction(3, 8), Fraction(2, 5), Fraction(1, 2)]:
+        eps = Fraction(1, 100)
+        g_star = (3 * K - 1) / 2 + (3 * K + 1) * eps / 2
+        b_old = step5_bound(K, eps, (1 + K) * eps)
+        b_new = step5_bound(K, eps, g_star + Fraction(1, 1000))
+        g1_new = g_star + Fraction(1, 1000) - (1 + K) * eps / 2
+        if not (b_new < 0 and g1_new > 0):
+            p24_ok = False
+        if K > Fraction(1, 3) and not (b_old > 0):
+            p24_ok = False
+        if K == Fraction(3, 8):
+            p24_detail.append(f"K=3/8, eps=1/100: g0*={g_star}, bound at g0=(1+K)eps is +{b_old}, at g0*+1/1000 is {b_new}")
+    record_pos(
+        "P24",
+        "For K >= 1/3, g0 > (3K-1)/2 + (3K+1)*eps/2 makes the Step 5 bound negative (maintainer point 1)",
+        p24_ok,
+        "; ".join(p24_detail),
+    )
+
+    # P25: enlarging g0 alone does not lower the cosine-family cost below C_cos(2/3)
+    # delta/w at g0 = g0* is 3(1+K)/2 + (5K+3)*eps/2, so the eps -> 0 cost is 6*pi^2*(1+K)*J.
+    p25_ok = True
+    for K in [Fraction(1, 3), Fraction(3, 8), Fraction(2, 5)]:
+        for eps in [Fraction(1, 100), Fraction(1, 10)]:
+            g_star = (3 * K - 1) / 2 + (3 * K + 1) * eps / 2
+            if 3 * (1 - K) + 3 * g_star - 2 * K * eps != Fraction(3, 2) * (1 + K) + (5 * K + 3) * eps / 2:
+                p25_ok = False
+    # at K = 1/3 the two cost prefactors agree: 6*(1+K) = 12*(1-K) = 8
+    p25_ok = p25_ok and 6 * (1 + Fraction(1, 3)) == 12 * (1 - Fraction(1, 3)) == 8
+    J34_lo, J34_hi = J_cos_bounds(Fraction(3, 4), 120)
+    J23_lo, J23_hi = J_cos_bounds(Fraction(2, 3), 120)
+    p25_ok = p25_ok and 6 * (1 + Fraction(3, 8)) * J34_lo > 8 * J23_hi
+    record_pos(
+        "P25",
+        "Enlarged g0 gives eps->0 cost 6*pi^2*(1+K)*J; at c = 3/4 this exceeds C_cos(2/3) = 8*pi^2*J(2/3)",
+        p25_ok,
+        f"6*(11/8)*J(3/4) > {frac_to_dec(6 * Fraction(11, 8) * J34_lo, 6)} > {frac_to_dec_ceil(8 * J23_hi, 6)} > 8*J(2/3)",
+    )
+
+    # P26: certified values of the maintainer's K = 3/8 (c = 3/4) cost formula
+    eps = Fraction(1, 100)
+    Kc = Fraction(3, 8)
+    pref_eps = (2 + 1 / (1 + eps)) * (3 * (1 - Kc) + (3 + Kc) * eps) * Fraction(4, 3)
+    V_eps_lo = pref_eps * pi_lo * pi_lo * J34_lo
+    V_eps_hi = pref_eps * pi_hi * pi_hi * J34_hi
+    V0_lo = 12 * (1 - Kc) * pi_lo * pi_lo * J34_lo
+    V0_hi = 12 * (1 - Kc) * pi_hi * pi_hi * J34_hi
+    record_pos(
+        "P26",
+        "K = 3/8 cosine band cost formula: (4pi^2/3)(2+1/(1+eps))(3(1-K)+(3+K)eps)J(3/4) in (84.92, 84.93) at eps = 1/100",
+        Fraction(8492, 100) < V_eps_lo < V_eps_hi < Fraction(8493, 100)
+        and Fraction(8370, 100) < V0_lo < V0_hi < Fraction(8371, 100),
+        f"eps=1/100: [{frac_to_dec(V_eps_lo, 6)}, {frac_to_dec_ceil(V_eps_hi, 6)}]; eps->0: [{frac_to_dec(V0_lo, 6)}, {frac_to_dec_ceil(V0_hi, 6)}]",
+    )
+
     print("\n--- PART B: ADVERSARIAL NEGATIVE CONTROLS ---")
 
     # N01: Untwisted cylinder identification (T -> T, U -> +U) fails Mobius seam condition U_3 = -U_0
@@ -649,26 +770,26 @@ def main():
     dy0_crit = (3 * K_crit - 1) / 2
     record_neg(
         "N03",
-        "Critical threshold K = 1/3 fails strict Turn 2 vs Panel 0 separation at eps = 0",
+        "Theorem 2 does not cover K = 1/3 at eps = 0 (Step 5 bound not strict)",
         not (dy0_crit < 0),
         f"max(dy_0/h) = {dy0_crit} (not < 0)",
     )
 
-    # N04: Supercritical K = 2/5 > 1/3 causes Turn 2 to pierce Panel 0
+    # N04: Theorem 2 (with g0 = (1+K)*eps) does not cover K = 2/5; this is NOT a piercing claim (Revision 2)
     K_super = Fraction(2, 5)
     dy0_super = (3 * K_super - 1) / 2
     record_neg(
         "N04",
-        "Supercritical K = 2/5 > 1/3 rejected (Turn 2 enters Panel 0 projection)",
+        "Theorem 2 with g0 = (1+K)*eps does not cover K = 2/5 (Step 5 bound > 0; no piercing claimed)",
         dy0_super > 0,
-        f"max(dy_0/h) = +{dy0_super} > 0 (pierces Panel 0)",
+        f"max(dy_0/h) bound = +{dy0_super} > 0 at eps = 0",
     )
 
     # N05: Supercritical K = 2/5 > 1/3 fails separating hyperplane positivity
     margin_super = (1 - 3 * K_super) / 4
     record_neg(
         "N05",
-        "Supercritical K = 2/5 > 1/3 fails Turn i vs Turn i+1 separating hyperplane",
+        "Theorem 2 Step 6 argument does not cover K = 2/5 (margin < 0; no intersection claimed)",
         margin_super < 0,
         f"margin = {margin_super} < 0",
     )
@@ -761,12 +882,30 @@ def main():
         f"LB_fine = {frac_to_dec(LB_fine, 6)} < 41.70",
     )
 
-    elapsed_ms = int((time.monotonic() - t_start) * 1000)
+
+    # N15: withdrawn claim "K < 1/3 is the exact barrier" (Step 5 needs K < 1/3 for every g0) rejected
+    K_bad = Fraction(2, 5)
+    eps_bad = Fraction(1, 100)
+    g0_big = (3 * K_bad - 1) / 2 + (3 * K_bad + 1) * eps_bad / 2 + Fraction(1, 1000)
+    record_neg(
+        "N15",
+        "Withdrawn claim 'K < 1/3 is the exact embedded/immersed barrier' rejected: Step 5 bound < 0 at K = 2/5",
+        step5_bound(K_bad, eps_bad, g0_big) < 0,
+        f"K=2/5, eps=1/100, g0={g0_big}: bound = {step5_bound(K_bad, eps_bad, g0_big)} < 0",
+    )
+
+    # N16: withdrawn claim "~85.5867 is the embedded 3-turn conical infimum" rejected as established
+    record_neg(
+        "N16",
+        "Withdrawn claim '85.5867 is the embedded 3-turn conical infimum' rejected: K = 3/8 cost formula < 85.58",
+        V_eps_hi < Fraction(8558, 100),
+        f"K=3/8, eps=1/100 cost formula < {frac_to_dec_ceil(V_eps_hi, 6)} < 85.58 (embeddedness of this band is not excluded by Theorem 2)",
+    )
     print("\n" + "=" * 76)
-    print(f"SUMMARY: {pos_passed}/22 positive certificates PASSED, {neg_passed}/14 negative controls REJECTED-OK")
-    print(f"TOTAL:   {pos_passed + neg_passed}/36 checks PASSED (0 floats used, runtime {elapsed_ms} ms)")
+    print(f"SUMMARY: {pos_passed}/26 positive certificates PASSED, {neg_passed}/16 negative controls REJECTED-OK")
+    print(f"TOTAL:   {pos_passed + neg_passed}/42 checks PASSED (exact int/Fraction arithmetic only)")
     print("=" * 76)
-    assert pos_passed == 22 and neg_passed == 14
+    assert pos_passed == 26 and neg_passed == 16
 
 
 if __name__ == "__main__":

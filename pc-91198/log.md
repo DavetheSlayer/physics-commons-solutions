@@ -30,3 +30,13 @@
 
 ## Final Audit
 - All 6 deliverables checked for zero tabs, zero guillemets, exact file count, exact `submit-solution.yml` formatting, `36/36` verifier pass, and `-O` exit code `2`.
+
+## Revision 2 (2026-12-28)
+
+Response to the maintainer's needs-changes review on issue #11395 (Schuture, 2026-12-28). Entries above are kept as history; where they conflict with this entry, this entry supersedes them.
+
+- **Point 1 (K < 1/3 as an exact barrier): weakened.** Re-derived the Step 5 estimate of Theorem 2 with g0 kept free: the bound is (3K-1)/2 + (3K+1)eps/2 - g0, which reduces to (9) at g0 = (1+K)eps and becomes negative for any K once g0 is large enough. So the Pivot 2 statement above ("if and only if K < 1/3") is wrong: Theorem 2 is only a sufficient condition for the choice g0 = (1+K)eps. A positive Step 5 bound only means the argument does not apply; it is not a piercing. The z = 0.80 point-cloud observation (K = 1.6/pi, about 0.51) stays a single numerical observation. Theorem 2 is restated, Remark 2.1 is added, and N03-N05 are reworded (no piercing claimed). New checks P23, P24, P25 and N15.
+- **Point 2 (85.59 as the embedded 3-turn conical infimum): weakened (withdrawn).** The value 85.59 was the infimum of 12 pi^2 (1-K) J under K <= 1/3, a restriction that is not shown to be necessary. The maintainer's K = 3/8 cosine band (eps = 1/100, g0 = (1+K)eps) has cost formula in (84.925767, 84.925768), certified in P26. The former Theorem 6 (barrier, 85.59 infimum, conditional reduction, Route A / Route B) is withdrawn; the Pivot 2 remark "within 0.84 of the constrained K <= 1/3 variational optimum" no longer has a role. New control N16.
+- **Unchanged:** the main enclosure 41.5817 < liminf <= limsup < 86.4255 (Theorems 3-5) does not use the withdrawn statements.
+- **Verifier:** removed the `math` and `time` imports (local exact `isqrt` and `comb`), removed the timing output, and added P23-P26 and N15-N16. 42/42 checks pass (26 positive, 16 negative); `python3 -O` exits 2; `check_output.txt` regenerated and byte-identical on rerun.
+- **Open:** whether the K = 3/8 band (or any K >= 1/3 band) is embedded for all small w; this would improve the upper bound but is not claimed.
