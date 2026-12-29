@@ -4,12 +4,11 @@ Pure-rational exact verification certificate for PC-90849 (Issue #7038):
 Sign-problem-free 2D electron-Ising-nematic lattice model.
 
 Zero floating-point arithmetic, zero external dependencies, zero math imports.
-Uses only Python 3 standard library: fractions.Fraction, itertools, sys, time.
+Uses only Python 3 standard library: fractions.Fraction, itertools, sys.
 """
 
 import itertools
 import sys
-import time
 from fractions import Fraction
 
 # Mandatory -O guard: assertions must be active.
@@ -338,7 +337,6 @@ def build_lcorner_trial_v36():
 
 
 def run_all_checks():
-    t0 = time.perf_counter()
     pos_passed = 0
     neg_passed = 0
 
@@ -442,7 +440,7 @@ def run_all_checks():
     assert sum_sq == Fraction(1)
     assert sum_sq / Fraction(9) == Fraction(1, 9)
     pos_passed += 1
-    print("[PASS P09] Exact h=0 free-fermion projector identity sum_{x,y} P(x,y)^2 = Tr(P) = 1, S_3(h=0) = 1/9")
+    print("[PASS P09] Exact h=0 free-fermion projector identity (no single-particle level at the Fermi level) sum_{x,y} P(x,y)^2 = Tr(P) = 1, S_3(h=0) = 1/9")
 
     # [P10] Exact Nambu-Banks-Casher determinant identity (Theorem 5, Part 1)
     M_bc = [
@@ -653,10 +651,263 @@ def run_all_checks():
     neg_passed += 1
     print("[PASS N12] Negative control: quasiparticle exponent p=1 gives 1-p=0 (diverges) vs cold-spot p=3/4 (1-p=1/4 > 0)")
 
-    elapsed = time.perf_counter() - t0
-    print(f"=== SUMMARY: {pos_passed}/16 positive checks passed, {neg_passed}/12 negative controls passed in {elapsed:.4f}s ===")
-    assert pos_passed == 16 and neg_passed == 12
+    # =========================================================================
+    # Revision 2 (2026-12-28) checks
+    # =========================================================================
+
+    # [P17] Corrected Theorem 2 Part 1 on the L=4 torus at alpha=0, mu=0, t=1 (maintainer's example).
+    # h1 = -A (A = adjacency of the 4x4 torus). Spectrum of h1 is {-4,-2,0,2,4}; exact spectral projectors by
+    # Lagrange interpolation. Uniform ground-space average of the free electrons: per spin the quasi-free state with
+    # one-body matrix C = P_{<0} + (1/2) P_0. Then L^4 S_L = Tr C^2 and <N_up> = Tr C.
+    Lt = 4
+    nt = Lt * Lt
+    A4 = mat_zero(nt)
+    for i in range(Lt):
+        for j in range(Lt):
+            s0 = Lt * i + j
+            for (di, dj) in ((1, 0), (0, 1)):
+                s1 = Lt * ((i + di) % Lt) + (j + dj) % Lt
+                A4[s0][s1] += Fraction(1)
+                A4[s1][s0] += Fraction(1)
+    h1t = [[-A4[a][b] for b in range(nt)] for a in range(nt)]
+    spec = [Fraction(v) for v in (-4, -2, 0, 2, 4)]
+    minpoly = mat_eye(nt)
+    for lam in spec:
+        minpoly = mat_mul(minpoly, mat_add(h1t, mat_eye(nt), Fraction(1), -lam))
+    assert minpoly == mat_zero(nt)
+    def spec_proj(H, lam, evals):
+        n = len(H)
+        Pm = mat_eye(n)
+        for mu_ in evals:
+            if mu_ != lam:
+                Pm = mat_mul(Pm, mat_add(H, mat_eye(n), Fraction(1) / (lam - mu_), -mu_ / (lam - mu_)))
+        return Pm
+    projs = {lam: spec_proj(h1t, lam, spec) for lam in spec}
+    traces = [mat_trace(projs[lam]) for lam in spec]
+    assert traces == [1, 4, 6, 4, 1]
+    P_neg = mat_add(projs[Fraction(-4)], projs[Fraction(-2)])
+    P_zero = projs[Fraction(0)]
+    C4 = mat_add(P_neg, P_zero, Fraction(1), Fraction(1, 2))
+    trC4 = mat_trace(C4)
+    trC4sq = sum(C4[a][b] * C4[a][b] for a in range(nt) for b in range(nt))
+    assert trC4 == Fraction(8) and trC4sq == Fraction(13, 2)
+    # Independent route: explicit orthogonal integer basis of the 6 zero modes; average of the Slater one-body
+    # matrices Q_A = P_neg + sum_{v in A} v v^T / |v|^2 over all 64 subsets A equals C (uniform ground-space average).
+    ca = [1, 0, -1, 0]
+    sa = [0, 1, 0, -1]
+    on = [1, 1, 1, 1]
+    al = [1, -1, 1, -1]
+    zvecs = []
+    for (f, g) in ((ca, ca), (ca, sa), (sa, ca), (sa, sa), (on, al), (al, on)):
+        zvecs.append([Fraction(f[i] * g[j]) for i in range(Lt) for j in range(Lt)])
+    for zv in zvecs:
+        assert all(sum(h1t[a][b] * zv[b] for b in range(nt)) == 0 for a in range(nt))
+    for p_ in range(6):
+        for q_ in range(p_ + 1, 6):
+            assert sum(zvecs[p_][a] * zvecs[q_][a] for a in range(nt)) == 0
+    zproj = []
+    for zv in zvecs:
+        nn = sum(c * c for c in zv)
+        zproj.append([[zv[a] * zv[b] / nn for b in range(nt)] for a in range(nt)])
+    Qsum = mat_zero(nt)
+    for mask in range(64):
+        Q = [row[:] for row in P_neg]
+        for p_ in range(6):
+            if (mask >> p_) & 1:
+                Q = mat_add(Q, zproj[p_])
+        assert mat_mul(Q, Q) == Q
+        Qsum = mat_add(Qsum, Q)
+    Qavg = [[Qsum[a][b] / 64 for b in range(nt)] for a in range(nt)]
+    assert Qavg == C4
+    pos_passed += 1
+    print("[PASS P17] L=4 torus, alpha=0, mu=0: 6 single-particle levels at mu; uniform ground-space average gives L^4 S_L = Tr C^2 = 13/2 and <N_up> = Tr C = 8 (C = P_<0 + P_0/2, checked two ways)")
+
+    # [P18] Brute-force many-body check of the same mechanism on the 4-site ring, H = -sum_b K_b (t=1, mu=0).
+    # Modes m = 2*x + s (s=0 up, s=1 down); Jordan-Wigner signs. Ground energy -4, ground space dimension 16.
+    nm = 8
+    def fsign(state, mode):
+        return -1 if bin(state & ((1 << mode) - 1)).count("1") % 2 else 1
+    def op_cdag(vec, mode):
+        out = {}
+        for st, amp in vec.items():
+            if not (st >> mode) & 1:
+                ns = st | (1 << mode)
+                out[ns] = out.get(ns, 0) + fsign(st, mode) * amp
+        return out
+    def op_c(vec, mode):
+        out = {}
+        for st, amp in vec.items():
+            if (st >> mode) & 1:
+                ns = st & ~(1 << mode)
+                out[ns] = out.get(ns, 0) + fsign(st, mode) * amp
+        return out
+    def vadd(u, w, cw=1):
+        out = dict(u)
+        for k_, a_ in w.items():
+            out[k_] = out.get(k_, 0) + cw * a_
+        return {k_: a_ for k_, a_ in out.items() if a_ != 0}
+    def vdot(u, w):
+        return sum(a_ * w.get(k_, 0) for k_, a_ in u.items())
+    ring = [(0, 1), (1, 2), (2, 3), (3, 0)]
+    def H_ring(vec):
+        out = {}
+        for (x, y) in ring:
+            for s_ in (0, 1):
+                out = vadd(out, op_cdag(op_c(vec, 2 * y + s_), 2 * x + s_), -1)
+                out = vadd(out, op_cdag(op_c(vec, 2 * x + s_), 2 * y + s_), -1)
+        return out
+    # H + 4 >= 0 with kernel dimension 16, sector by sector (N_up, N_dn) via exact LDL^T inertia.
+    null_total = 0
+    for nu in range(5):
+        for nd in range(5):
+            basis = [st for st in range(1 << nm)
+                     if bin(st & 0x55).count("1") == nu and bin(st & 0xAA).count("1") == nd]
+            idx = {st: i for i, st in enumerate(basis)}
+            Hs = mat_zero(len(basis))
+            for st in basis:
+                for st2, amp in H_ring({st: 1}).items():
+                    Hs[idx[st2]][idx[st]] += Fraction(amp)
+            inert = ldlt_inertia(mat_add(Hs, mat_eye(len(basis)), Fraction(1), Fraction(4)))
+            assert inert[0] == 0
+            null_total += inert[1]
+    assert null_total == 16
+    f0 = [1, 1, 1, 1]
+    z1 = [1, 0, -1, 0]
+    z2 = [0, 1, 0, -1]
+    def cdag_orb(vec, orb, s_):
+        out = {}
+        for x in range(4):
+            if orb[x] != 0:
+                out = vadd(out, op_cdag(vec, 2 * x + s_), orb[x])
+        return out
+    subsets = [[], [z1], [z2], [z1, z2]]
+    gstates = []
+    for su in subsets:
+        for sd in subsets:
+            vec = {0: 1}
+            for orb in [f0] + su:
+                vec = cdag_orb(vec, orb, 0)
+            for orb in [f0] + sd:
+                vec = cdag_orb(vec, orb, 1)
+            gstates.append(vec)
+    for i_, g_ in enumerate(gstates):
+        assert vdot(g_, g_) > 0
+        hv = H_ring(g_)
+        assert vadd(hv, g_, 4) == {}
+        for g2 in gstates[i_ + 1:]:
+            assert vdot(g_, g2) == 0
+    def pair_sum(vec):
+        tot = {}
+        for y in range(4):
+            w = op_c(op_c(vec, 2 * y + 0), 2 * y + 1)        # Delta_y = c_{y,dn} c_{y,up}
+            for x in range(4):
+                tot = vadd(tot, op_cdag(op_cdag(w, 2 * x + 1), 2 * x + 0))   # Delta_x^dag = c^dag_{x,up} c^dag_{x,dn}
+        return tot
+    def n_up(vec):
+        out = {}
+        for x in range(4):
+            out = vadd(out, op_cdag(op_c(vec, 2 * x), 2 * x))
+        return out
+    avg_pair = sum(Fraction(vdot(g_, pair_sum(g_)), vdot(g_, g_)) for g_ in gstates) / 16
+    avg_nup = sum(Fraction(vdot(g_, n_up(g_)), vdot(g_, g_)) for g_ in gstates) / 16
+    assert avg_pair == Fraction(3, 2) and avg_nup == Fraction(2)
+    # quasi-free prediction on the ring: C = P_f0 + (1/2) P_zero, Tr C^2 = 3/2
+    Cr = [[Fraction(f0[a] * f0[b], 4) + Fraction(z1[a] * z1[b] + z2[a] * z2[b], 4) for b in range(4)] for a in range(4)]
+    assert sum(Cr[a][b] * Cr[a][b] for a in range(4) for b in range(4)) == Fraction(3, 2)
+    assert mat_trace(Cr) == Fraction(2)
+    pos_passed += 1
+    print("[PASS P18] Brute-force Fock-space check, 4-site ring at mu=0: ground space dim 16 (LDL^T, all sectors), uniform average sum_{x,y}<Delta_x^dag Delta_y> = 3/2 = Tr C^2 < <N_up> = 2")
+
+    # [P19] Corrected bound: 0 <= C <= 1 implies Tr C^2 <= Tr C (= <N_up> <= L^2), checked on both examples.
+    CmC2 = mat_add(C4, mat_mul(C4, C4), Fraction(1), Fraction(-1))
+    assert CmC2 == [[P_zero[a][b] / 4 for b in range(nt)] for a in range(nt)]
+    assert ldlt_inertia(CmC2)[0] == 0
+    assert ldlt_inertia(mat_add(mat_eye(nt), C4, Fraction(1), Fraction(-1)))[0] == 0
+    assert ldlt_inertia(C4)[0] == 0
+    assert ldlt_inertia(mat_add(Cr, mat_mul(Cr, Cr), Fraction(1), Fraction(-1)))[0] == 0
+    assert trC4sq <= trC4 <= nt
+    pos_passed += 1
+    print("[PASS P19] Corrected Theorem 2(1) bound: 0 <= C <= 1, C - C^2 = P_0/4 >= 0, so L^4 S_L = Tr C^2 <= Tr C = <N_up> <= L^2 (13/2 <= 8 <= 16)")
+
+    # [N13] Superseded identity L^4 S_L(t,alpha,0,mu) = <N_up>_L rejected on both degenerate examples.
+    assert trC4sq != trC4 and avg_pair != avg_nup
+    neg_passed += 1
+    print("[PASS N13] Negative control: old identity L^4 S_L = <N_up> fails with levels at mu (13/2 != 8 on L=4 torus; 3/2 != 2 on ring)")
+
+    # [N14] Withdrawn Theorem 6(1) inference 'source-induced amplitude m0 > 0 implies S >= m0^2/4' fails for the
+    # uniform ground-space average: atomic limit H = sum_x [-U n_up n_dn + (U/2) n_x], U = 2, V = 3 sites.
+    # With source -j(P + P^dag), j > 0, the ground state is the product of (|0> + |updn>)/sqrt2, so m = <P+P^dag>/V = 1
+    # for every j > 0 and every V; at j = 0 the ground space has dim 2^V and sum_{x,y}<Delta_x^dag Delta_y> = V/2,
+    # so S_V = 1/(2V) -> 0 < 1/4 = m0^2/4.
+    Va = 3
+    nma = 2 * Va
+    def H_atomic(vec, jsrc):
+        out = {}
+        for x in range(Va):
+            nupv = op_cdag(op_c(vec, 2 * x), 2 * x)
+            ndnv = op_cdag(op_c(vec, 2 * x + 1), 2 * x + 1)
+            dbl = op_cdag(op_c(ndnv, 2 * x), 2 * x)
+            out = vadd(out, dbl, -2)
+            out = vadd(out, nupv, 1)
+            out = vadd(out, ndnv, 1)
+            if jsrc != 0:
+                out = vadd(out, op_c(op_c(vec, 2 * x), 2 * x + 1), -jsrc)          # Delta_x
+                out = vadd(out, op_cdag(op_cdag(vec, 2 * x + 1), 2 * x), -jsrc)    # Delta_x^dag
+        return out
+    dim_a = 1 << nma
+    Hj0 = mat_zero(dim_a)
+    for st in range(dim_a):
+        for st2, amp in H_atomic({st: Fraction(1)}, 0).items():
+            Hj0[st2][st] += amp
+    inert0 = ldlt_inertia(Hj0)
+    assert inert0[0] == 0 and inert0[1] == 2 ** Va
+    gbasis = [st for st in range(dim_a) if Hj0[st][st] == 0]
+    assert len(gbasis) == 2 ** Va and all(Hj0[a][b] == 0 for a in gbasis for b in range(dim_a))
+    def pair_sum_a(vec):
+        tot = {}
+        for y in range(Va):
+            w = op_c(op_c(vec, 2 * y), 2 * y + 1)
+            for x in range(Va):
+                tot = vadd(tot, op_cdag(op_cdag(w, 2 * x + 1), 2 * x))
+        return tot
+    S_sym = sum(Fraction(vdot({st: 1}, pair_sum_a({st: 1}))) for st in gbasis) / (2 ** Va) / Va ** 2
+    assert S_sym == Fraction(1, 2 * Va)
+    jv = Fraction(1, 2)
+    psi = {0: Fraction(1)}
+    for x in range(Va):
+        psi = vadd(psi, op_cdag(op_cdag(psi, 2 * x + 1), 2 * x))   # (1 + Delta_x^dag) applied site by site
+    Epsi = -Va * jv
+    assert vadd(H_atomic(psi, jv), psi, -Epsi) == {}
+    Hj = mat_zero(dim_a)
+    for st in range(dim_a):
+        for st2, amp in H_atomic({st: Fraction(1)}, jv).items():
+            Hj[st2][st] += amp
+    inertj = ldlt_inertia(mat_add(Hj, mat_eye(dim_a), Fraction(1), -Epsi))
+    assert inertj[0] == 0 and inertj[1] == 1
+    Pv = {}
+    for x in range(Va):
+        Pv = vadd(Pv, op_c(op_c(psi, 2 * x), 2 * x + 1))
+        Pv = vadd(Pv, op_cdag(op_cdag(psi, 2 * x + 1), 2 * x))
+    m_src = Fraction(vdot(psi, Pv), vdot(psi, psi)) / Va
+    assert m_src == 1
+    assert S_sym < m_src * m_src / 4
+    neg_passed += 1
+    print(f"[PASS N14] Negative control: withdrawn Theorem 6(1) inference fails in the atomic limit (V=3): sourced amplitude m = 1 for j = 1/2 (unique ground state), but symmetric S_V = {S_sym} = 1/(2V) < m^2/4 = 1/4")
+
+    # [N15] Withdrawn Theorem 6(2): the second-order Schrieffer-Wolff energy is not exact. Two-level bond
+    # -h tau^x - a tau^z (a = t alpha kappa): exact ground energy -sqrt(h^2 + a^2); second order gives -h - a^2/(2h).
+    # At h = 2, a = 1: (9/4)^2 = 81/16 != 5 = h^2 + a^2, so the remainder is nonzero (it is a^4/(8h^3) + ...).
+    hh, aa = Fraction(2), Fraction(1)
+    e2 = hh + aa * aa / (2 * hh)
+    assert e2 * e2 != hh * hh + aa * aa
+    assert e2 * e2 > hh * hh + aa * aa
+    neg_passed += 1
+    print("[PASS N15] Negative control: second-order Schrieffer-Wolff energy -9/4 differs from exact -sqrt(5) on a single bond (h=2, a=1), so H_eff^(2) alone does not control H_L")
+
+    print(f"=== SUMMARY: {pos_passed}/19 positive checks passed, {neg_passed}/15 negative controls passed ===")
+    assert pos_passed == 19 and neg_passed == 15
     print("ALL_CHECKS_PASSED")
+
 
 
 def int_isqrt_floor(n):
