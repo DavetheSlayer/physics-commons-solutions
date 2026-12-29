@@ -6,9 +6,29 @@ dyadic integer arithmetic for square roots. No inexact number types are used.
 Run: python3 -I -B verify_certificate.py   (exit 0 on PASS)
 Under python3 -O the script refuses to run and exits 2 (fail-closed).
 """
+import os
 import sys
 from fractions import Fraction as F
-from math import isqrt
+
+_SQRT_CACHE = {}
+
+
+def isqrt(n):
+    # Exact integer square root by Newton iteration.
+    cached = _SQRT_CACHE.get(n)
+    if cached is not None:
+        return cached
+    assert n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            assert x * x <= n < (x + 1) * (x + 1)
+            _SQRT_CACHE[n] = x
+            return x
+        x = y
 
 if not __debug__:
     print("REFUSED: assertions disabled (-O); this verifier is fail-closed.")
@@ -206,6 +226,150 @@ def machin_bracket():
     return 16 * a5l - 4 * a239h, 16 * a5h - 4 * a239l
 
 
+# ---------------------------------------------------------------- Block D
+# Revision 2: decomposition of E_N - E_M, attribution wording, and
+# non-uniformity of the lower bound in Corollary 4.
+# Formal arrays below are algebraic data satisfying the individual bounds.
+# They are not a simulation of the evaporation model.
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def sites(N):
+    return [(i, j) for i in range(-N, N + 1) for j in range(-N, N + 1) if (i, j) != (0, 0)]
+
+
+def inside(k, M):
+    return abs(k[0]) <= M and abs(k[1]) <= M
+
+
+def dval(arr, k):
+    return arr[k][0] + arr[k][1]
+
+
+def energy(arr):
+    return sum((dval(arr, k) for k in arr), F(0))
+
+
+def split(small, large, M):
+    inner = sum((dval(large, k) - dval(small, k) for k in small), F(0))
+    outer = sum((dval(large, k) for k in large if not inside(k, M)), F(0))
+    return energy(large) - energy(small), inner, outer
+
+
+def admissible(arr):
+    for k, (d, r) in arr.items():
+        n2 = k[0] ** 2 + k[1] ** 2
+        if not (-A ** 4 / (3 * n2) <= d <= 0):
+            return False
+        # Sufficient condition |r| <= a^5/(3 |k|^3) <= a^5/(3 |k|^2 (|k|-a)).
+        if r * r * n2 ** 3 > (A ** 5 / 3) ** 2:
+            return False
+    return True
+
+
+def scenario(M, N, outer_mode):
+    small, large = {}, {}
+    for k in sites(M):
+        n2 = k[0] ** 2 + k[1] ** 2
+        small[k] = (-A ** 4 / (3 * n2), F(0))
+        large[k] = (F(0), F(0))
+    for k in sites(N):
+        if not inside(k, M):
+            n2 = k[0] ** 2 + k[1] ** 2
+            if outer_mode == "dipole":
+                large[k] = (-A ** 6 / (3 * n2), F(0))
+            elif outer_mode == "remainder":
+                # |k|_2 <= |k_1| + |k_2|
+                large[k] = (F(0), A ** 5 / (3 * n2 * (abs(k[0]) + abs(k[1]))))
+            else:
+                large[k] = (F(0), F(0))
+    return small, large
+
+
+def read_text_file(name):
+    with open(os.path.join(HERE, name), "r", encoding="utf-8") as fh:
+        return fh.read()
+
+
+ATTRIBUTION = [
+    "3453a170fff1059dce13318b0ad7ec034bf768f0/proof.md",
+    "ZC Section 4",
+    "ZC Section 5",
+    "ZC Section 6",
+    "ZC Section 10",
+    "E_N\\to C(a)<0",
+]
+
+OLD_WORDING = [
+    "distant drops raise",
+    "Distant drops can raise",
+    "distant drops can raise",
+    "slower far-field effect",
+    "far-field localization",
+    "exact, unconditional theorems",
+]
+
+
+def current_text(t):
+    # Lines recording a withdrawal quote or paraphrase the old wording.
+    return "\n".join(line for line in t.splitlines() if "withdrawn" not in line.lower())
+
+
+def attribution_ok(t):
+    return all(phrase in t for phrase in ATTRIBUTION)
+
+
+def blockD():
+    start = CHECKS[0]
+    # Exact center term of a point mass shifted radially from k.
+    for (x, y, rr) in [(3, 4, 5), (4, 0, 4), (0, -1, 1), (-6, -8, 10)]:
+        check(x * x + y * y == rr * rr, "D lattice distance")
+        for shift in [F(-1, 10), F(0), F(1, 10), F(1, 4)]:
+            q = A ** 3 / 3
+            dist = rr + shift
+            exact = q * (1 / dist - F(1, rr))
+            dipole = -q * shift / (rr * rr)
+            rem = exact - dipole
+            check(rem == q * shift * shift / (rr * rr * dist), "D exact radial remainder")
+            check(abs(rem) <= q * abs(shift) ** 2 / (rr * rr * (rr - abs(shift))), "D remainder bound")
+            if shift >= 0:
+                check(dipole <= 0, "D outward dipole sign")
+    for M, N in [(1, 4), (2, 3), (10, 11)]:
+        for mode in ["dipole", "remainder", "zero"]:
+            sm, lg = scenario(M, N, mode)
+            bound = A ** 5 / 3 * tail_bound(M, A)
+            check(admissible(sm) and admissible(lg), "D formal data admissible")
+            diff, inner, outer = split(sm, lg, M)
+            check(diff == inner + outer, "D decomposition")
+            check(outer <= bound, "D outer center terms bounded")
+            check(diff <= inner + bound, "D difference with inner change")
+        sm, lg = scenario(M, N, "remainder")
+        for k in sm:
+            lg[k] = sm[k]
+        diff, inner, outer = split(sm, lg, M)
+        check(inner == 0 and diff == outer and diff <= A ** 5 / 3 * tail_bound(M, A),
+              "D unchanged inner histories")
+    # Monotonicity factor of Theorem 5: M/(M-c) decreases, M > c > 0.
+    for M in range(1, 20):
+        for c in [F(1, 5), F(1, 4), F(1, 2), F(3, 4)]:
+            check(F(M + 1) / (M + 1 - c) - F(M) / (M - c) < 0, "D decreasing factor")
+    # The lower bound of Corollary 4 tends to -infinity.
+    total = F(0)
+    for n in range(1, 33):
+        shell = [(i, j) for i in range(-n, n + 1) for j in range(-n, n + 1) if max(abs(i), abs(j)) == n]
+        part = sum((F(1, i * i + j * j) for i, j in shell), F(0))
+        check(part >= F(4, n), "D shell lower sum")
+        total += part
+    check(total >= 14, "D harmonic growth to N=32")
+
+    for name in ["proof.md", "RESULTS.md"]:
+        t = read_text_file(name)
+        for phrase in ATTRIBUTION:
+            check(phrase in t, "D attribution %s: %s" % (name, phrase))
+        check("Theorem 5 (upper bound on the outer center terms)" in t or
+              "Upper bound on the outer center terms (Thm 5)" in t, "D restricted Theorem 5 in " + name)
+    return CHECKS[0] - start
+
 # ---------------------------------------------------------------- Block N
 # Adversarial negative controls: each must be REJECTED.
 def negatives(Sl):
@@ -241,6 +405,34 @@ def negatives(Sl):
     neg(2 * F(1, 2) < 1, "a = 1/2 disjointness")
     # 8 wrong single-drop lifetime a^2/3
     neg(A * A / 3 - A * A / 2 == 0, "single-drop lifetime a^2/3")
+    # Revision 2 controls: superseded statements.
+    M, N = 10, 11
+    bound = A ** 5 / 3 * tail_bound(M, A)
+    sm, lg = scenario(M, N, "dipole")
+    diff, inner, outer = split(sm, lg, M)
+    neg(diff <= 8 * A ** 5 / (3 * M), "superseded: outer drops raise E_N by at most 8a^5/(3M)")
+    neg(not (outer < 0 and diff > 0), "superseded: negative outer terms imply E_N <= E_M")
+    neg(diff == outer, "superseded: inner center terms unchanged by outer drops")
+    sm2, lg2 = scenario(10, 11, "zero")
+    diff2, inner2, outer2 = split(sm2, lg2, 10)
+    outer_dipole2 = sum((lg2[k][0] for k in lg2 if not inside(k, 10)), F(0))
+    neg(not (outer_dipole2 == 0 and outer2 == 0 and diff2 > bound),
+        "superseded: excess enters only via outer dipole channel")
+    # Corollary 4's own lower bound is not uniform in N.
+    lower = []
+    for nmax in (1, 32):
+        L = sum((F(1, i * i + j * j) for (i, j) in sites(nmax)), F(0))
+        lower.append(-A ** 4 / 3 * L)
+    neg(lower[1] >= F(3, 2) * lower[0], "superseded: Corollary 4 lower bound uniform in N")
+    neg(attribution_ok(read_text_file("proof.md").replace("ZC Section", "prior Section")),
+        "missing attribution to Zhang and Cui")
+    current = "\n".join(current_text(read_text_file(n)) for n in ["proof.md", "RESULTS.md"])
+    for idx, phrase in enumerate(OLD_WORDING):
+        if idx in (0, 1):
+            continue
+        neg(phrase in current, "superseded wording: " + phrase)
+    neg("distant drops raise" in current.lower().replace("can raise", "raise"),
+        "superseded wording: distant drops can raise E_N")
     return rej, total
 
 
@@ -255,6 +447,8 @@ def main():
     print("  finite sum K=200 in [%s, %s] (lower rounded down, upper rounded up)" % (dec(Sl), dec(Su, up=True)))
     print("  tail bound K=200 <= %s" % dec(Tu, up=True))
     print("  U(1/4) = (a^5/3) S <= %s < 1/280" % dec(U_hi, up=True))
+    nD = blockD()
+    print("Block D (difference decomposition, explicit remainder, attribution): %d checks PASS" % nD)
     print("Negative controls:")
     rej, tot = negatives(Sl)
     print("Negative controls rejected: %d/%d" % (rej, tot))

@@ -10,3 +10,11 @@
 - **Exploration (heuristic only).** Continuum conductor-patch model. The Abel equation for the edge history solves exactly as $L^2=N^2-(t/2\pi m_0)^2$, which reproduces the $P_N$ leading order. Scaling of the edge masses ($m\sim N^{-1/2}$, $R\sim N^{-1/6}$) suggests dipole corrections of order $N^{-5/6}$. This is recorded as a conjecture direction and not claimed; the discrete edge problem was not solved within the run.
 - **Verification.** Wrote a stdlib exact verifier with blocks A (mirror combinatorics), B (remainder and Legendre bounds), C (certified constants) and 8 adversarial negative controls (all rejected). PASS with exit 0; exit 2 under -O. Hostile self-review: checked that Lemma R uses only same-plane constraints (needed for Nagumo tangency), that the $k_1=0$ dipole term vanishes without any symmetry assumption, that $R_k\le a$ follows from $Q_k>0$, and that the tail comparison needs $|x|-h>a$.
 - **Status.** Partial progress, frozen.
+
+## 2026-12-29 Revision 2
+
+- Runtime: rmpr4-alpha 4.0.0-alpha.5 (manifest_sha256 daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627). Hostile revision of the existing package; no new project initialised.
+- Opened Issue #11308 and Zhang and Cui's proof.md at commit 3453a170fff1059dce13318b0ad7ec034bf768f0. Credited the overlaps in their Sections 3–6 and 10, and their stronger convergence claim (Section 2). The steps above repeat that analysis in several places; the text now identifies the explicit finite-$N$ constants as the addition.
+- Rechecked Theorem 5. Its inequality controls only the sum of the outer center terms in the larger array. Narrowed the statement and withdrew the earlier inferences about $E_N-E_M$. Recorded the maintainer's truncated simulation as theirs; did not reproduce it.
+- Note on Corollary 4: its lower bound tends to $-\infty$ with $N$. This is now stated; uniform boundedness is credited to Zhang and Cui.
+- Added Block D and negative controls; replaced math.isqrt with exact integer arithmetic. 5325 positive checks pass, 19/19 negative controls rejected (5344 total). Prepared for review.

@@ -5,6 +5,7 @@ Block C (certified lattice sums and constants): 108 checks PASS
   finite sum K=200 in [10.9258490993, 10.9258490994] (lower rounded down, upper rounded up)
   tail bound K=200 <= 0.0315993673
   U(1/4) = (a^5/3) S <= 0.0035668778 < 1/280
+Block D (difference decomposition, explicit remainder, attribution): 210 checks PASS
 Negative controls:
   NEG plane lam=0 strictly-closer property                       rejected
   NEG plane lam=-3/2 mirror stays in array                       rejected
@@ -14,7 +15,18 @@ Negative controls:
   NEG tail bound with pi in place of 2 pi                        rejected
   NEG a = 1/2 disjointness                                       rejected
   NEG single-drop lifetime a^2/3                                 rejected
-Negative controls rejected: 8/8
-Positive exact checks: 5115
-Total exact checks: 5123
+  NEG superseded: outer drops raise E_N by at most 8a^5/(3M)     rejected
+  NEG superseded: negative outer terms imply E_N <= E_M          rejected
+  NEG superseded: inner center terms unchanged by outer drops    rejected
+  NEG superseded: excess enters only via outer dipole channel    rejected
+  NEG superseded: Corollary 4 lower bound uniform in N           rejected
+  NEG missing attribution to Zhang and Cui                       rejected
+  NEG superseded wording: distant drops can raise                rejected
+  NEG superseded wording: slower far-field effect                rejected
+  NEG superseded wording: far-field localization                 rejected
+  NEG superseded wording: exact, unconditional theorems          rejected
+  NEG superseded wording: distant drops can raise E_N            rejected
+Negative controls rejected: 19/19
+Positive exact checks: 5325
+Total exact checks: 5344
 VERDICT: PASS
