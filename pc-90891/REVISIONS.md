@@ -37,3 +37,31 @@ Response to the maintainer review by @Schuture on OpenRSI-Foundation/physics-com
 ### Not re-audited
 
 Theorems 1, 2, 5 and 6 were not re-checked beyond the existing certificates. The dyadic recursion of Theorem 7 remains an outline.
+
+## Revision 3 (2026-12-28)
+
+Response to the second maintainer review by @Schuture on OpenRSI-Foundation/physics-commons#8526 (2026-12-29). The Revision 2 section above is kept as history.
+
+### Point 1: hypothesis (a) of Theorem 7. Verdict: withdrawn (Theorem 7 removed from the package, the title and the summary)
+
+- The maintainer is right. Take $N = 4\ell$, $\ell = c_0\beta$, two parallel non-contractible loops $\gamma_1, \gamma_2$ at distance $2\ell$, and $A = \Lambda_N\setminus\gamma_1$, $B = \Lambda_N\setminus\gamma_2$. Then $A \cup B = \Lambda_N$, and testing $\Pi_A\Pi_B - \Pi_{A\cup B}$ on the centred vectors $(W_\chi(\gamma_i) - \langle W_\chi(\gamma_i)\rangle)\sigma_\beta^{1/2}$ shows that the norm in (a) is at least the correlation of the two loops.
+- Without plaquette defects the two holonomies are conjugate, so the loops agree. With defect probability $O(N^2e^{-\beta}) \to 0$ (the maintainer's estimate, not re-derived here), the correlation tends to $1$, while (a) needs $\varepsilon(\ell,\beta) \le 1/4$ and $\varepsilon(2\ell,\beta) \le 1/8$.
+- Checked exactly: on the $2 \times 2$ $S_3$ torus, all $3888$ flat configurations have conjugate holonomies on the two horizontal loops, so $W_\chi(\gamma_1) = W_\chi(\gamma_2)$ for all three irreducible characters (P22). In the ground space (GSD $8$ from brute-force gauge stabilisers), $\mathrm{Var}(W_{\mathrm{sgn}}) = 3/4$, $\mathrm{Var}(W_E) = 111/64$, and the correlation is exactly $1$ (P23). Negative control N16 rejects hypothesis (a).
+- The maintainer's remark on mixing scales of order $e^{\beta}$ is recorded in proof.md Section 8.1 with negative control N18: a block bound $e^{-C_1\ell\beta}$ at such a scale does not give the $\beta^2$ milestone. The maintainer attributes the $e^{\beta}$ scale to Theorem 44 of arXiv:2505.08991; we could not check that theorem number, because the text of the paper we fetched stops after Theorem 33.
+- Withdrawn: Theorem 7 (both parts) in proof.md, its row in RESULTS.md, item 7 and the Claim in the issue text, and "conditional reduction" in the title (proposed title in title_new.txt). The proof.md heading no longer mentions a conditional reduction.
+
+### Point 2: the recursion. Verdict: withdrawn with Theorem 7 (no version is kept); the error is acknowledged
+
+- The maintainer is right. Since $\mathbf{H}_A + \mathbf{H}_B$ counts the sites of $A\cap B$ twice, one decomposition per scale gives only the factor $(1-\varepsilon)/2$ (Lemma 15 of arXiv:2505.08991, eq. (27), with $s = 1$), and the product over scales tends to zero (N17). The Revision 2 outline claimed $\prod_k(1-\varepsilon_k) > 1/2$.
+- A repair needs $s_k$ disjoint overlaps with $\sum_k 1/s_k < \infty$, as in the 1D argument of arXiv:2505.08991, Section 3.3 ($s_k = \lfloor(4/3)^k\rfloor$; P24 checks the resulting product bound as an illustration). We do not attempt it, because hypothesis (a) fails anyway.
+
+### Verifier
+
+- New: P22 (flat-sector equality of parallel Wilson loops, $2\times 2$ $S_3$ torus), P23 (ground-space correlation exactly $1$), P24 (Lemma 15 overlap product with $s_k = \lfloor(4/3)^k\rfloor$, illustration only).
+- New negative controls: N16 (hypothesis (a)), N17 (single-decomposition product $\ge 1/2$), N18 ($\beta^2$ milestone at a mixing scale $\ell \ge e^{\beta}$).
+- P18 and P21 are relabelled as arithmetic only; they no longer support any theorem.
+- Result: 24/24 positive, 18/18 negative, exit 0. A rerun is byte-identical to check_output.txt, and `python3 -O` exits 2.
+
+### Not re-audited
+
+Theorems 1-6 were not re-checked beyond the existing certificates. The defect-probability estimate $O(N^2e^{-\beta})$ in Point 1 is the maintainer's and is not re-derived here.

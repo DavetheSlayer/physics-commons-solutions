@@ -17,10 +17,13 @@ Positive certificates:
   [PASS] P15: Exact rational S3 1x1 bound ((2q+3q^2)(8+13q+15q^2))/(7+17q+30q^2+45/2 q^3+27/2 q^4) ~ (16/7)q certified
   [PASS] P16: Cor 45 exponent chasm certified for S3: beta=1 > 3954561777664 (mu_1 >= 3884, vs Arrhenius 2)
   [PASS] P17: Simply-connected 6-edge S3 patch certified: R_open=1, Z_open = 6^4 (e^beta + 5)^2
-  [PASS] P18: Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact rational check)
+  [PASS] P18: Arithmetic only (Theorem 7 withdrawn in Revision 3): prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2; this is not the factor the recursion gives (see N17)
   [PASS] P19: Thm 3 Davies part: [S(om),Q] = Bb S(om) Pi Q - Q Pi S(om) Bb and detailed balance verified exactly (27 Bohr components, 8 with X1 != 0, Z2/Z3 1x2 torus)
   [PASS] P20: Z_n clock operator at beta=0: E_x(Q,Q) = 2n-3 exactly (n=3..60), ||Q||=1, Q orthogonal to ker D_x (atoms checked n=3,4,5)
-  [PASS] P21: Thm 7(1) exponent bookkeeping: block bound e^{-C1 l beta} at l=c0 beta gives e^{-C1 c0 beta^2}; e^{-C1 l^2 beta} gives e^{-C1 c0^2 beta^3}
+  [PASS] P21: Arithmetic only (Theorem 7 withdrawn in Revision 3): at l=c0 beta, C1 l beta = C1 c0 beta^2 and C1 l^2 beta = C1 c0^2 beta^3
+  [PASS] P22: Flat S3 configurations on the 2x2 torus (3888 = 6^3 * 18): the two parallel horizontal loop holonomies are conjugate, so W_chi(g1) = W_chi(g2) for all 3 irreducible characters
+  [PASS] P23: Ground space of D(S3) on the 2x2 torus (GSD = 8 by brute-force gauge stabilizers): Var(W_sgn) = 3/4, Var(W_E) = 111/64, Corr(W_chi(g1), W_chi(g2)) = 1 exactly for both
+  [PASS] P24: Lemma 15 (arXiv:2505.08991, eq. (27)) with s_k = floor((4/3)^k): sum_k 1/s_k <= 5, prod_{k<120}(1 + 1/s_k) < 149 (illustration of the repair the maintainer describes; not used by any theorem)
 Adversarial negative controls:
   [PASS] N01: Wrong all-L^g star orientation breaks B_p commutation (rejected)
   [PASS] N02: Naive commuting-pair formula gives 3 != 8 for S3 (rejected)
@@ -37,4 +40,7 @@ Adversarial negative controls:
   [PASS] N13: Withdrawn gap(D_x) >= |G|^2 e^{-4b}/(9(1+e^{4b})) refuted: Z_n clock operator, E_x = 2n-3 < n^2/18 for all n >= 35 (rejected)
   [PASS] N14: Superseded e^{-C beta^2} from e^{-c1 l^2 beta} at l=c0 beta refuted: exponent beta^3 beats every C beta^2 (rejected)
   [PASS] N15: Superseded 'omega <= -2 for (1,1)->(0,0)' refuted: Z2 jump X_x Z_x with two star defects removed has omega = 0 (rejected)
-SUMMARY: 21/21 positive certificates passed, 15/15 adversarial negative controls rejected (exact rational/integer arithmetic, zero floats in checks).
+  [PASS] N16: Superseded Thm 7 hypothesis (a) eps(2^k l, beta) <= 2^{-k-2} contradicted: ground-state correlation of parallel loops at distance 2l is 1 > 1/8 (rejected)
+  [PASS] N17: Superseded dyadic product >= 1/2 refuted: with one overlap per scale the factor is (1-eps_k)/2 and prod_{k<40} < 2^{-40} (rejected)
+  [PASS] N18: Superseded beta^2 milestone at a mixing scale l >= e^beta refuted: C1 l beta >= C1 beta^4/6 beats C beta^2 (rejected)
+SUMMARY: 24/24 positive certificates passed, 18/18 adversarial negative controls rejected (exact rational/integer arithmetic, zero floats in checks).

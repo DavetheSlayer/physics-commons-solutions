@@ -755,7 +755,7 @@ def cert_P17_open_patch_factorization():
 
 
 def cert_P18_conditional_reduction_martingale():
-    """Exact rational verification of dyadic martingale recursion product lower bound."""
+    """Arithmetic only since Revision 3 (Theorem 7 withdrawn): dyadic product lower bound."""
     # If eps_k = (1/4) * (1/2)^k for k >= 0 (geometric decay beyond ell(beta)),
     # then prod_{k=0}^K (1 - eps_k) >= 1 - sum_{k>=0} eps_k = 1 - 1/2 = 1/2 > 0!
     prod_val = Fraction(1)
@@ -766,7 +766,7 @@ def cert_P18_conditional_reduction_martingale():
         sum_eps += ek
     assert sum_eps < Fraction(1, 2)
     assert prod_val > Fraction(1, 2)
-    return "Dyadic martingale product certified: prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2 (exact rational check)"
+    return "Arithmetic only (Theorem 7 withdrawn in Revision 3): prod_{k=0}^{11} (1 - 2^{-k-2}) > 1/2; this is not the factor the recursion gives (see N17)"
 
 
 # =============================================================================
@@ -1127,14 +1127,14 @@ def cert_P20_zn_clock_local_dirichlet():
 
 
 def cert_P21_corrected_theorem7_exponent():
-    """Point 2: with l = c0 beta, a block bound exp(-C1 l beta) gives exp(-C1 c0 beta^2) (exponent identity)."""
+    """Arithmetic only since Revision 3 (Theorem 7 withdrawn): exponent identities at l = c0 beta."""
     for c0 in (Fraction(1), Fraction(5, 2), Fraction(1, 3)):
         for C1 in (Fraction(1), Fraction(7, 4)):
             for beta in range(1, 30):
                 ell = c0 * beta
                 assert C1 * ell * beta == (C1 * c0) * beta * beta
                 assert C1 * ell * ell * beta == (C1 * c0 * c0) * beta ** 3
-    return "Thm 7(1) exponent bookkeeping: block bound e^{-C1 l beta} at l=c0 beta gives e^{-C1 c0 beta^2}; e^{-C1 l^2 beta} gives e^{-C1 c0^2 beta^3}"
+    return "Arithmetic only (Theorem 7 withdrawn in Revision 3): at l=c0 beta, C1 l beta = C1 c0 beta^2 and C1 l^2 beta = C1 c0^2 beta^3"
 
 
 def neg_N13_withdrawn_local_gap_bound():
@@ -1177,6 +1177,165 @@ def neg_N15_superseded_omega_le_minus2():
     return "Superseded 'omega <= -2 for (1,1)->(0,0)' refuted: Z2 jump X_x Z_x with two star defects removed has omega = 0 (rejected)"
 
 
+# =============================================================================
+# Revision 3 certificates (P22 .. P24) and controls (N16 .. N18): Theorem 7 withdrawn
+# =============================================================================
+def _s3_flat_2x2():
+    """All flat S3 connections on the 2x2 torus, with the holonomies of the two horizontal loops.
+
+    Edges: h[x][y] from (x,y) to (x+1,y), v[x][y] from (x,y) to (x,y+1) (indices mod 2).
+    Plaquette (x,y) holonomy: h[x][y] v[x+1][y] h[x][y+1]^{-1} v[x][y]^{-1}.
+    Horizontal loop gamma_y: h[0][y] h[1][y] (based at (0,y)).
+    """
+    elems, mul, inv, e = build_group_S3()
+    def plaq(h, v, x, y):
+        x1, y1 = (x + 1) % 2, (y + 1) % 2
+        return mul(mul(mul(h[x][y], v[x1][y]), inv(h[x][y1])), inv(v[x][y]))
+    out = []
+    for h00, h10, h01, h11, v00, v10 in product(elems, repeat=6):
+        h = [[h00, h01], [h10, h11]]
+        v0 = [[v00, None], [v10, None]]
+        if plaq(h, v0, 0, 0) != e or plaq(h, v0, 1, 0) != e:
+            continue
+        for v01, v11 in product(elems, repeat=2):
+            v = [[v00, v01], [v10, v11]]
+            if plaq(h, v, 0, 1) != e or plaq(h, v, 1, 1) != e:
+                continue
+            out.append((h, v))
+    return elems, mul, inv, e, out
+
+
+def _gauge_stab_size(elems, mul, inv, e, h, v):
+    """Exact size of the gauge stabilizer {g : g_u c_e g_w^{-1} = c_e for all edges e = (u -> w)} on the 2x2 torus.
+
+    A stabilizing g is fixed by g_(0,0) along the spanning tree (0,0)->(1,0), (0,0)->(0,1), (0,1)->(1,1)
+    (g_w = c^{-1} g_u c), so enumerating g_(0,0) over G and propagating lists every candidate; all 8 edges are then checked.
+    """
+    edges = []
+    for x in range(2):
+        for y in range(2):
+            edges.append(((x, y), ((x + 1) % 2, y), h[x][y]))
+            edges.append(((x, y), (x, (y + 1) % 2), v[x][y]))
+    count = 0
+    for g00 in elems:
+        g = {(0, 0): g00}
+        g[(1, 0)] = mul(mul(inv(h[0][0]), g00), h[0][0])
+        g[(0, 1)] = mul(mul(inv(v[0][0]), g00), v[0][0])
+        g[(1, 1)] = mul(mul(inv(h[0][1]), g[(0, 1)]), h[0][1])
+        if all(mul(mul(g[u], c), inv(g[w])) == c for (u, w, c) in edges):
+            count += 1
+    return count
+
+
+def cert_P22_flat_parallel_wilson_loops():
+    """Point 1: on every flat S3 configuration of the 2x2 torus, the two parallel horizontal loops have equal characters."""
+    elems, mul, inv, e, flat = _s3_flat_2x2()
+    assert len(flat) == 6 ** 3 * 18  # |G|^{|V|-1} * #{commuting pairs} = 216 * 18
+    chars = (lambda a: 1, perm_sgn, s3_chi_E)
+    for (h, v) in flat:
+        g0 = mul(h[0][0], h[1][0])
+        g1 = mul(h[0][1], h[1][1])
+        conj = mul(mul(inv(v[0][0]), g0), v[0][0])
+        assert conj == g1  # holonomies conjugate via the vertical edge v[0][0]
+        for chi in chars:
+            assert chi(g0) == chi(g1)
+    return "Flat S3 configurations on the 2x2 torus (3888 = 6^3 * 18): the two parallel horizontal loop holonomies are conjugate, so W_chi(g1) = W_chi(g2) for all 3 irreducible characters"
+
+
+def _gs_parallel_loop_stats():
+    elems, mul, inv, e, flat = _s3_flat_2x2()
+    n = len(elems)
+    # Ground-state expectation of a gauge-invariant diagonal f is (1/|G|^|V|) sum_{flat c} |Stab(c)| f(c), divided by GSD
+    # (Burnside: the ground space has one state per gauge orbit of flat configurations).
+    tot = 0
+    rows = []
+    for (h, v) in flat:
+        g0 = mul(h[0][0], h[1][0])
+        g1 = mul(h[0][1], h[1][1])
+        s = _gauge_stab_size(elems, mul, inv, e, h, v)
+        tot += s
+        rows.append((s, g0, g1))
+    assert tot % (n ** 4) == 0
+    gsd = tot // (n ** 4)
+    stats = []
+    for chi in (perm_sgn, s3_chi_E):
+        Z = Fraction(tot)
+        m1 = sum(Fraction(s * chi(a)) for (s, a, b) in rows) / Z
+        m2 = sum(Fraction(s * chi(b)) for (s, a, b) in rows) / Z
+        v1 = sum(Fraction(s * chi(a) * chi(a)) for (s, a, b) in rows) / Z - m1 * m1
+        v2 = sum(Fraction(s * chi(b) * chi(b)) for (s, a, b) in rows) / Z - m2 * m2
+        cov = sum(Fraction(s * chi(a) * chi(b)) for (s, a, b) in rows) / Z - m1 * m2
+        stats.append((v1, v2, cov))
+    return gsd, stats
+
+
+def cert_P23_ground_state_loop_correlation_one():
+    """Point 1: in the ground space the correlation of the two parallel Wilson loops equals 1 (S3, chi_sgn and chi_E)."""
+    gsd, stats = _gs_parallel_loop_stats()
+    assert gsd == 8
+    (v1s, v2s, cs), (v1e, v2e, ce) = stats
+    assert v1s == v2s == Fraction(3, 4) and cs == v1s
+    assert v1e == v2e == Fraction(111, 64) and ce == v1e
+    for (v1, v2, cov) in stats:
+        assert v1 > 0 and cov * cov == v1 * v2 and cov > 0  # correlation coefficient exactly 1
+    return "Ground space of D(S3) on the 2x2 torus (GSD = 8 by brute-force gauge stabilizers): Var(W_sgn) = 3/4, Var(W_E) = 111/64, Corr(W_chi(g1), W_chi(g2)) = 1 exactly for both"
+
+
+def cert_P24_lemma15_overlap_product():
+    """Point 2 (illustration only): with s_k = floor((4/3)^k) disjoint overlaps, prod_k 1/(1+1/s_k) stays >= e^{-5}."""
+    def s_k(k):
+        return max(1, (4 ** k) // (3 ** k))
+    head = sum(Fraction(1, s_k(k)) for k in range(7))
+    tail_bound = Fraction(3, 4) ** 6 / (1 - Fraction(3, 4))  # sum_{k>=7} (3/4)^{k-1}
+    assert head + tail_bound <= 5
+    for k in range(7, 400):
+        assert Fraction(1, s_k(k)) <= Fraction(3, 4) ** (k - 1)
+    # Partial products of (1 + 1/s_k) stay below 149 > e^5 (e < 272/100, (272/100)^5 < 149).
+    assert Fraction(272, 100) ** 5 < 149
+    prod_val = Fraction(1)
+    for k in range(120):
+        prod_val *= (1 + Fraction(1, s_k(k)))
+    assert prod_val < 149
+    # With s = 1 at every scale (one decomposition) the factor is (1 - eps_k)/2; see N17.
+    return "Lemma 15 (arXiv:2505.08991, eq. (27)) with s_k = floor((4/3)^k): sum_k 1/s_k <= 5, prod_{k<120}(1 + 1/s_k) < 149 (illustration of the repair the maintainer describes; not used by any theorem)"
+
+
+def neg_N16_superseded_theorem7_hypothesis_a():
+    # Superseded hypothesis (a) of Theorem 7: eps(l, beta) <= 1/4 and eps(2l, beta) <= 1/8.
+    # eps(2l, beta) is at least the correlation of W_chi(g1), W_chi(g2) for parallel loops at distance 2l on the
+    # N = 4l torus; in the ground space this correlation is exactly 1 (P23).
+    gsd, stats = _gs_parallel_loop_stats()
+    for (v1, v2, cov) in stats:
+        assert cov > 0 and cov * cov == v1 * v2  # correlation exactly 1
+    corr = Fraction(1)
+    for k in range(0, 4):
+        assert not (corr <= Fraction(1, 2 ** (k + 2)))
+    return "Superseded Thm 7 hypothesis (a) eps(2^k l, beta) <= 2^{-k-2} contradicted: ground-state correlation of parallel loops at distance 2l is 1 > 1/8 (rejected)"
+
+
+def neg_N17_superseded_single_decomposition_recursion():
+    # Superseded recursion: one decomposition per scale gives factor (1 - eps_k) and prod >= 1/2.
+    # Correct factor with one overlap (Lemma 15, s = 1) is (1 - eps_k)/2, whose product tends to 0.
+    prod_val = Fraction(1)
+    for k in range(40):
+        prod_val *= (1 - Fraction(1, 2 ** (k + 2))) / 2
+        if k >= 1:
+            assert prod_val < Fraction(1, 2)
+    assert prod_val < Fraction(1, 2 ** 40)
+    return "Superseded dyadic product >= 1/2 refuted: with one overlap per scale the factor is (1-eps_k)/2 and prod_{k<40} < 2^{-40} (rejected)"
+
+
+def neg_N18_superseded_beta2_at_exponential_mixing_scale():
+    # If the mixing scale is l ~ e^beta, a block bound exp(-C1 l beta) has exponent C1 beta e^beta.
+    # e^beta >= 1 + beta + beta^2/2 + beta^3/6, so the exponent beats every C beta^2.
+    C1 = Fraction(1)
+    for C in (1, 10, 1000, 10 ** 6):
+        beta = Fraction(6 * C + 1)
+        lower_ell = 1 + beta + beta ** 2 / 2 + beta ** 3 / 6
+        assert C1 * lower_ell * beta > C * beta ** 2
+    return "Superseded beta^2 milestone at a mixing scale l >= e^beta refuted: C1 l beta >= C1 beta^4/6 beats C beta^2 (rejected)"
+
+
 def main():
     positives = [
         ("P01", cert_P01_local_commutation),
@@ -1200,6 +1359,9 @@ def main():
         ("P19", cert_P19_davies_two_defect_detailed_balance),
         ("P20", cert_P20_zn_clock_local_dirichlet),
         ("P21", cert_P21_corrected_theorem7_exponent),
+        ("P22", cert_P22_flat_parallel_wilson_loops),
+        ("P23", cert_P23_ground_state_loop_correlation_one),
+        ("P24", cert_P24_lemma15_overlap_product),
     ]
     negatives = [
         ("N01", neg_N01_wrong_star_orientation),
@@ -1217,6 +1379,9 @@ def main():
         ("N13", neg_N13_withdrawn_local_gap_bound),
         ("N14", neg_N14_superseded_beta2_from_trivial_block_bound),
         ("N15", neg_N15_superseded_omega_le_minus2),
+        ("N16", neg_N16_superseded_theorem7_hypothesis_a),
+        ("N17", neg_N17_superseded_single_decomposition_recursion),
+        ("N18", neg_N18_superseded_beta2_at_exponential_mixing_scale),
     ]
 
     print("=== PC-90891 EXACT RATIONAL/INTEGER CERTIFICATE VERIFIER ===")
