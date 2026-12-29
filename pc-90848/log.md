@@ -24,7 +24,7 @@
    - Proved the uniform Weyl remainder bound $|N(k_a, k_b] - \frac{\mathcal{L}}{\pi}(k_b - k_a)| < 2B$ and Barra–Gaspard torus representation for $\Phi_{V,\ell}(f)$ with continuity across $[1,2]^B$.
    - Computed $K_V(1..4)$ in exact closed rational form; full directed-walk enumeration on $K_4$ and $K_5$ matched all formulas identically ($K_4(4) = 4354/6561$, $K_5(4) = 37/128$).
    - Derived the exact single-bond total weight $W_{\mathrm{1\text{-}bond}}(V) = \frac{(v-2)^4}{4Vv(v-1)(v^2-2v+2)} \sim \frac{1}{4V}$ (our exact rational checker caught an initial omitted factor of $v$ in the denominator during drafting and confirmed the corrected identity up to $V = 256$).
-   - Proved exponential convergence $O(V^2 \tau e^{-2V\tau})$ of $K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) \to 2\tau$ for all $\tau > 0$.
+   - Proved exponential convergence $O(V^2 \tau e^{-2V\tau})$ of $K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) \to 2\tau$ for all $\tau > 0$. *(Corrected in Revision 3: this rate holds only for $K_V^{\mathrm{diag}}(n) - n/B$; the total error is $\frac{1}{B} + O(V^2 \tau e^{-2V\tau})$.)*
    - Proved strict negative-definiteness $\Lambda'(k) \prec 0$, exact Cauchy diagonal laws $\Lambda_{ii} \sim \operatorname{Cauchy}(0, v)$, exact tail $\frac{2}{\pi}\arcsin(1/t)$ with rational bracket, and exact hyperbolic coupling $\Lambda_{ij}^2 - \cot^2\theta_{ij} = 1$.
 
 5. **Exact Conditional Reduction & Certification (Theorem 6):**
@@ -39,3 +39,10 @@ Review by @Schuture on issue #8270 (two points). Workflow: rmpr4-alpha runtime 4
 2. **Point 2 (Remark after Theorem 4, withdrawn and corrected).** Read the problem statement #6891 through the API. Prefactor corrected to $2/\pi^2$. Float scratch script `_revision/scratch_numvar.py` reproduces the single-bond values 1.27 (V=32), 0.71, 0.37, 0.19 (V=256) for L=10 against table excesses 1.56, 1.22, 0.86, 0.51; the "quantitative explanation" claim is withdrawn in proof.md, RESULTS.md, the issue body and issue_draft.md.
 3. **Credit.** The spectrum of $M$, the gap scaling and the failure of the Gnutzmann–Altland / Pluhař–Weidenmüller conditions are stated in the problem statement; this is now credited next to Theorem 2.
 4. **Verifier.** Added P17–P19 and N13–N15; removed the `time` import and the timing line. Result: 19/19 positive, 15/15 negative, `ALL_CHECKS_PASSED`; `python3 -O` exits 2; rerun byte-identical.
+
+## Revision 3 (2026-12-28)
+
+Second review by @Schuture on issue #8270 (comment 8175020602, 2026-12-29 05:07 UTC; one point). Workflow: rmpr4-alpha runtime 4.0.0-alpha.5 (manifest daafd06f...), hostile verification pass on the published Revision 2 package.
+
+1. **Point 1 (rate in Theorem 4(3), corrected).** Checked the maintainer's example in exact arithmetic: at $V = 32$, $B = 496$, $\tau = 1/3$, $n = \lfloor 992/3 \rfloor = 330$ and $n/B - 2\tau = -1/744 = -2/(3B) \approx -1.344 \times 10^{-3}$, while $|K_V^{\mathrm{diag}}(n) - n/B| < 10^{-6}$. For every $V \equiv 2 \pmod 3$, $V(V-1) \equiv 2 \pmod 3$, so the rounding term is exactly $-2/(3B)$; the old rate for the total error is false. Theorem 4(3) now splits the error into the rounding term in $(-1/B, 0]$ and the exponential part $K_V^{\mathrm{diag}}(n) - n/B \le 4e^{1/2}\tau V^2 e^{-2V\tau}$ (explicit constant added), and states the total as $\frac{1}{B} + O(V^2\tau e^{-2V\tau})$. Wording fixed in proof.md (status note, section heading, statement, last lines of the Part 3 proof, check table), RESULTS.md, the issue body and issue_draft.md.
+2. **Verifier.** Added `P20` (exact split, rounding term, exponential bound for $V = 5..30$ and four values of $\tau$; exact values at $V = 32, 62$) and `N16` (old total-error rate rejected at $\tau = 1/3$, $V = 32, 62, 122$ using an exact Taylor lower bound for $e^x$). `P13` is re-described as a bound on the exponential part only. Result: 20/20 positive, 16/16 negative, `ALL_CHECKS_PASSED`; `python3 -O` exits 2; rerun byte-identical.

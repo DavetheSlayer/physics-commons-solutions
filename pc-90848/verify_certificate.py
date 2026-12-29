@@ -7,6 +7,8 @@ Pure Python 3 standard library; exact integer and fractions.Fraction arithmetic 
 Zero floating-point operations, zero external dependencies, zero math imports.
 Revision 2 (2026-12-28): added P17-P19 and N13-N15 (diagonal short-time mass,
 number-variance prefactor, single-bond number-variance bound); timing output removed.
+Revision 3 (2026-12-28): added P20 and N16 (Theorem 4(3) rate: the 1/B rounding term
+is not exponentially small); P13 now described as a bound on K_diag(n) - n/B only.
 """
 
 import sys
@@ -465,10 +467,13 @@ def p12_single_bond_bounce_total_weight():
 
 
 def p13_diagonal_approximation_exponential_decay():
-    """Theorem 4: Exact rational decay bound for K_V^diag(n) -> 2*tau as V -> inf."""
+    """Theorem 4(3): exact rational bound on the exponential part |K_V^diag(n) - n/B|.
+    This is not a bound on |K_V^diag(n) - 2*tau|, which also contains the rounding
+    term n/B - 2*tau in (-1/B, 0] (see P20 and N16, Revision 3)."""
     # For V >= 5, |lambda_nontrivial| < 1 - 2/v.
     # Verify that for tau = 1/4, n = floor(2*B*tau) = V*(V-1)//4,
-    # the error bound E(V) = (2n/B)*(2B-1)*(1 - 2/v)^n decays rapidly and is < 10^{-6} by V=45.
+    # the bound E(V) = (2n/B)*(2B-1)*(1 - 2/v)^n on |K_diag(n) - n/B| decays rapidly
+    # and is < 10^{-6} by V=45 (there 2*B*tau = 495 is an integer, so n/B = 2*tau).
     for V in (10, 20, 45):
         v = V - 1
         B = (V * v) // 2
@@ -476,11 +481,12 @@ def p13_diagonal_approximation_exponential_decay():
         err_bound = Fraction(2 * n, B) * Fraction(2 * B - 1) * (Fraction(v - 2, v) ** n)
         if V == 45:
             assert err_bound < Fraction(1, 10 ** 6)
+            assert Fraction(n, B) == Fraction(1, 2)
     # Also verify exact K_V^diag(n) = (n/B) Tr(M^n) for V=5, n=1..4
     for n in range(1, 5):
         K_diag = Fraction(n, 10) * exact_M_trace_formula(5, n)
         assert K_diag == Fraction(n, 10) * (Fraction(1) + Fraction(4) * (Fraction(-1, 4) ** n))
-    return "Diagonal approximation K_V^diag(n) exact rational exponential decay (<10^-6 at V=45, tau=1/4) verified"
+    return "Exponential part |K_V^diag(n) - n/B| <= (2n/B)(2B-1)(1-2/v)^n (<10^-6 at V=45, tau=1/4, where n/B = 2tau) verified"
 
 
 def p14_vertex_form_strict_negative_definiteness():
@@ -803,6 +809,91 @@ def n15_wrong_number_variance_prefactor():
     return "Prefactor 1/pi^2 correctly refuted (gives L(N-L)/(2N), half the binomial variance)"
 
 
+def _taylor_exp_lower(x, K):
+    """Partial sum sum_{k=0}^{K} x^k/k! (exact); a lower bound for e^x when x >= 0."""
+    s = Fraction(0)
+    term = Fraction(1)
+    for k in range(K + 1):
+        if k > 0:
+            term = term * x / k
+        s += term
+    return s
+
+
+def _diag_split(V, tau):
+    """Return (n, rounding, expo) with K_diag(n) - 2*tau = rounding + expo exactly,
+    n = floor(2*B*tau), rounding = n/B - 2*tau, expo = (n/B)*(Tr(M^n) - 1)."""
+    v = V - 1
+    B = (V * v) // 2
+    two_B_tau = Fraction(2 * B) * tau
+    n = two_B_tau.numerator // two_B_tau.denominator
+    rounding = Fraction(n, B) - 2 * tau
+    expo = Fraction(n, B) * (exact_M_trace_formula(V, n) - 1)
+    return n, rounding, expo
+
+
+def p20_diagonal_rate_with_rounding_term():
+    """Theorem 4(3), Revision 3: K_diag(n) - 2 tau = (n/B - 2 tau) + (n/B)(Tr M^n - 1);
+    the first term lies in (-1/B, 0], only the second decays exponentially."""
+    taus = (Fraction(1, 4), Fraction(1, 3), Fraction(1, 2), Fraction(1))
+    for V in range(5, 31):
+        v = V - 1
+        B = (V * v) // 2
+        for tau in taus:
+            n, rounding, expo = _diag_split(V, tau)
+            K_diag = Fraction(n, B) * exact_M_trace_formula(V, n)
+            assert K_diag - 2 * tau == rounding + expo
+            assert -Fraction(1, B) < rounding <= 0
+            assert (rounding == 0) == ((2 * B * tau).denominator == 1)
+            bound = Fraction(2 * n, B) * Fraction(2 * B - 1) * (Fraction(v - 2, v) ** n)
+            assert abs(expo) <= bound
+            assert abs(K_diag - 2 * tau) <= Fraction(1, B) + bound
+        # tau = 1/3: rounding term is exactly -2/(3B) iff V = 2 mod 3, else 0
+        n, rounding, expo = _diag_split(V, Fraction(1, 3))
+        if V % 3 == 2:
+            assert rounding == Fraction(-2, 3 * B)
+        else:
+            assert rounding == 0
+    # The maintainer's subsequence V = 32, 62 (exact): error = -2/(3B) + tiny
+    for V in (32, 62):
+        v = V - 1
+        B = (V * v) // 2
+        n, rounding, expo = _diag_split(V, Fraction(1, 3))
+        assert rounding == Fraction(-2, 3 * B)
+        assert abs(expo) < Fraction(1, 10 ** 6)
+        err = rounding + expo
+        assert abs(err + Fraction(2, 3 * B)) < Fraction(1, 10 ** 6)
+        if V == 32:
+            assert B == 496 and n == 330 and Fraction(2, 3 * B) == Fraction(1, 744)
+            assert Fraction(134, 10 ** 5) < abs(err) < Fraction(135, 10 ** 5)
+    return ("Theorem 4(3) rate: K_diag(n) - 2tau = (n/B - 2tau) + (n/B)(Tr M^n - 1) exactly, "
+            "rounding term in (-1/B, 0] (= -2/(3B) at tau=1/3, V=2 mod 3), "
+            "exponential bound on the second term (V=5..30, 32, 62) verified")
+
+
+def n16_old_exponential_rate_for_total_error_fails():
+    """Superseded Revision 2 claim: |K_diag(floor(2B tau)) - 2 tau| = O(V^2 tau e^{-2 V tau}).
+    At tau = 1/3, V = 32, 62, 122, the ratio of the true error to V^2 tau e^{-2 V tau}
+    exceeds 10^3, 10^10, 10^25 (e^{-x} <= 1/T_K(x) with an exact Taylor partial sum)."""
+    tau = Fraction(1, 3)
+    thresholds = {32: 10 ** 3, 62: 10 ** 10, 122: 10 ** 25}
+    for V, thr in thresholds.items():
+        v = V - 1
+        B = (V * v) // 2
+        two_B_tau = Fraction(2 * B) * tau
+        n = two_B_tau.numerator // two_B_tau.denominator
+        rounding = Fraction(n, B) - 2 * tau
+        assert rounding == Fraction(-2, 3 * B)
+        expo_bound = Fraction(2 * n, B) * Fraction(2 * B - 1) * (Fraction(v - 2, v) ** n)
+        err_lower = Fraction(2, 3 * B) - expo_bound
+        assert err_lower > Fraction(1, 2 * B)
+        x = 2 * V * tau
+        rate_upper = Fraction(V * V) * tau / _taylor_exp_lower(x, 400)
+        assert err_lower > thr * rate_upper
+    return ("Old claim |K_diag(floor(2B tau)) - 2tau| = O(V^2 tau e^{-2V tau}) rejected: "
+            "error/rate > 10^3, 10^10, 10^25 at tau=1/3, V=32, 62, 122")
+
+
 def main():
     positives = [
         ("P01", p01_orthogonality_and_decomposition),
@@ -824,6 +915,7 @@ def main():
         ("P17", p17_diagonal_short_time_mass),
         ("P18", p18_number_variance_prefactor),
         ("P19", p19_single_bond_number_variance_bound),
+        ("P20", p20_diagonal_rate_with_rounding_term),
     ]
 
     negatives = [
@@ -842,6 +934,7 @@ def main():
         ("N13", n13_old_M1_short_time_mass_not_negligible),
         ("N14", n14_single_bond_does_not_explain_excess),
         ("N15", n15_wrong_number_variance_prefactor),
+        ("N16", n16_old_exponential_rate_for_total_error_fails),
     ]
 
     print("PC-90848 Exact Rational Verification Certificate")

@@ -40,3 +40,24 @@ This reproduces the maintainer's 1.27 and 0.19 and the table excesses of about 1
 - Overclaims softened ("Exact Conditional Reduction", "proved completely", "exact remaining open analytic bridges", "100% exact").
 - Verifier: `time` import and timing line removed; counts now 19/19 positive and 15/15 negative.
 - Issue title: unchanged (it does not mention the withdrawn claims).
+
+# Revision 3 (2026-12-28): point-by-point record
+
+Review: @Schuture on OpenRSI-Foundation/physics-commons#8270 (comment 8175020602, 2026-12-29 05:07 UTC). This section answers only that review; the Revision 2 section above is unchanged.
+
+## Point 1: rate in Theorem 4(3) and claim item 4. Verdict: corrected (the rate claimed for the total error is withdrawn)
+
+**Check.** With $n = \lfloor 2B\tau \rfloor$,
+$$K_V^{\mathrm{diag}}(n) - 2\tau = \Bigl(\frac{n}{B} - 2\tau\Bigr) + \frac{n}{B}\bigl(\operatorname{Tr}(M^n) - 1\bigr).$$
+The first (rounding) term lies in $(-1/B, 0]$ and is $0$ exactly when $2B\tau \in \mathbb{Z}$. For $\tau = 1/3$ and $V \equiv 2 \pmod 3$ (for example $V = 32, 62, 122$), $V(V-1) \equiv 2 \pmod 3$, so the rounding term is exactly $-\frac{2}{3B}$; at $V = 32$ this is $-1/744 \approx -1.344 \times 10^{-3}$, as the maintainer says. The second term is bounded by $\frac{2n}{B}(2B-1)(1 - \frac{2}{v})^n \le 4e^{1/2}\tau V^2 e^{-2V\tau}$ (using $n/B \le 2\tau$, $2B - 1 < V^2$, $1 - x \le e^{-x}$, $n > Vv\tau - 1$, $v \ge 4$), and at $V = 32$ it is below $10^{-6}$. So the total error is $\frac{1}{B} + O(V^2\tau e^{-2V\tau})$; the $1/B$ term is sharp in order along $V \equiv 2 \pmod 3$, and the Revision 2 claim that the total error is $O(V^2\tau e^{-2V\tau})$ is false.
+
+**Changes.**
+- `proof.md`: Theorem 4(3) restated with the split above; the exponential rate is claimed only for $K_V^{\mathrm{diag}}(n) - n/B$, with the explicit constant $4e^{1/2}$; the $\tau = 1/3$, $V \equiv 2 \pmod 3$ example is stated. The last lines of the Part 3 proof are rewritten. The section heading now says "Convergence Rate" instead of "Exponential Convergence". A Revision 3 note is added under the status paragraph. The check table entry for `P13` is corrected, and `P20` and `N16` are added.
+- `RESULTS.md`, the issue body and `issue_draft.md`: the "exponential convergence" wording in the Theorem 4 heading, claim item 4 and the summary sentence is corrected to the same statement.
+- `log.md`: Revision 3 entry; the original log line is annotated, not deleted.
+
+**Verifier.**
+- `P13` (unchanged check, new description): bounds only $|K_V^{\mathrm{diag}}(n) - n/B|$; at $V = 45$, $\tau = 1/4$ the rounding term is $0$ because $2B\tau = 495$ is an integer, which is why the old description looked right there.
+- `P20` (new): the exact split for $V = 5..30$ and $\tau \in \{1/4, 1/3, 1/2, 1\}$; rounding term in $(-1/B, 0]$ and zero iff $2B\tau \in \mathbb{Z}$; exponential bound on the second term; at $\tau = 1/3$ the rounding term is $-2/(3B)$ iff $V \equiv 2 \pmod 3$; at $V = 32, 62$ the exact error is within $10^{-6}$ of $-2/(3B)$, and at $V = 32$ its absolute value lies in $(1.34, 1.35) \times 10^{-3}$.
+- `N16` (new): rejects the old rate. At $\tau = 1/3$, $V = 32, 62, 122$, the error is at least $2/(3B)$ minus the exponential bound, which exceeds $1/(2B)$, while $V^2\tau e^{-2V\tau} \le V^2\tau/T_{400}(2V\tau)$ (exact Taylor partial sum of $e^x$); the ratio exceeds $10^3$, $10^{10}$ and $10^{25}$.
+- Result: 20/20 positive checks, 16/16 negative controls, `ALL_CHECKS_PASSED`; `python3 -O` exits 2; rerun byte-identical.

@@ -6,6 +6,8 @@
 
 **Revision 2 (2026-12-28).** After review by @Schuture: Theorem 6(2) is corrected (the old hypothesis (M1) missed a short-time term $\hat{h}(0)/16$ of the diagonal approximation, now Theorem 4(4); it is replaced by (M1')); the claim that single-bond bounces quantitatively explain the finite-size number-variance excess is withdrawn and the number-variance prefactor is corrected to $2/\pi^2$; the problem statement is credited for the spectrum of $M$. Details in `REVISIONS.md`.
 
+**Revision 3 (2026-12-28).** After the second review by @Schuture: the rate in Theorem 4(3) is corrected. $K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau$ is $\frac{1}{B} + O(V^2\tau e^{-2V\tau})$, not $O(V^2\tau e^{-2V\tau})$; the exponential rate holds only for $K_V^{\mathrm{diag}}(n) - n/B$. New check `P20` and negative control `N16`.
+
 ## Summary of Theorems (`proof.md`)
 
 1. **Theorem 1 (Unconditional — Exact Bond-Scattering Operator, $\mathcal{T}^2 = +I$ Time-Reversal Symmetry, and Rational Vertex-Form Determinant Factorization):**
@@ -26,12 +28,12 @@
    - Proves via Hellmann–Feynman eigenphase speeds $\theta_j'(k) \in [\ell_{\min}, \ell_{\max}] \subset [1, 2]$ and $\sum_j \theta_j'(k) = 2\mathcal{L}$ that $|N(k_a, k_b] - \frac{\mathcal{L}}{\pi}(k_b - k_a)| < 2B$ uniformly for all $0 < k_a < k_b$ and $\ell \in [1, 2]^B$.
    - Proves that $\Phi_{V,\ell}(f) = \int_{\mathbb{T}^B} F_{V,\ell,f}(\phi)\, d\mu_{\mathrm{Haar}}(\phi)$ is continuous on $[1,2]^B$, depends only on $w = \ell / \mathcal{L}$, and specializes at $\ell = \mathbf{1}$ to the unfolded eigenphase functional of the unitary ensemble $U(\phi) = D(\phi) S$.
 
-4. **Theorem 4 (Unconditional — Exact Rational Form Factor $K_V(1..4)$, Single-Bond Bounce Anomaly, and Exponential Diagonal-Approximation Convergence):**
+4. **Theorem 4 (Unconditional — Exact Rational Form Factor $K_V(1..4)$, Single-Bond Bounce Anomaly, and Diagonal-Approximation Convergence Rate):**
    - Proves exact closed-form rational formulas for $K_V(1) = 0$, $K_V(2) = 2(1 - 2/v)^4$, $K_V(3) = 384(V-2)/v^6$, and the 3-class decomposition of $K_V(4)$ (verified by direct walk enumeration on $K_4, K_5$: $K_4(4) = 4354/6561$, $K_5(4) = 37/128$).
    - Proves $K_V^{\mathrm{1\text{-}bond}}(2m) = 2(1 - 2/v)^{4m} \to 2$ for every fixed $m \ge 1$, while its total unfolded spectral weight is the exact rational sum
      $$W_{\mathrm{1\text{-}bond}}(V) = \frac{(v-2)^4}{4 V v (v-1)(v^2 - 2v + 2)} = \frac{1}{4V} + O(V^{-2}) \xrightarrow{V \to \infty} 0,$$
      (Revision 2: the claim that this quantitatively explains the finite-size excess in $\Sigma^2(L)$ is withdrawn. With the correct prefactor $2/\pi^2$, the single-bond orbits give about $1.27$ and $0.19$ at $V = 32, 256$ for $L = 10$, against table excesses of about $1.56$ and $0.51$ in the problem statement.)
-   - Proves exponential convergence $|K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau| \le \frac{1}{B} + \frac{2\lfloor 2B\tau \rfloor}{B}(2B-1)(1 - 2/v)^{\lfloor 2B\tau \rfloor} = O(V^2 \tau e^{-2V\tau}) \to 0$ for every $\tau > 0$ (pointwise, not uniform as $\tau \downarrow 0$).
+   - *(Rate corrected in Revision 3)* Proves $|K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau| \le \frac{1}{B} + \frac{2\lfloor 2B\tau \rfloor}{B}(2B-1)(1 - 2/v)^{\lfloor 2B\tau \rfloor} = \frac{1}{B} + O(V^2 \tau e^{-2V\tau}) \to 0$ for every $\tau > 0$ (pointwise, not uniform as $\tau \downarrow 0$). Only $K_V^{\mathrm{diag}}(n) - n/B$ with $n = \lfloor 2B\tau \rfloor$ decays exponentially, as $O(V^2 \tau e^{-2V\tau})$. The rounding term $n/B - 2\tau \in (-1/B, 0]$ does not: it equals $-2/(3B)$ at $\tau = 1/3$ for every $V \equiv 2 \pmod 3$ (about $-1.34 \times 10^{-3}$ at $V = 32$).
    - *(Revision 2, Theorem 4(4))* Proves the exact short-time mass of the diagonal approximation, $D(V) = \frac{1}{2B^2}\sum_n n(\operatorname{Tr}M^n - 1) = \frac{v^7 + v^6 - 59v^5 + 195v^4 - 178v^3 + 80v^2 - 104v + 32}{16v(v-2)^2(v+1)^4}$ with $|D(V) - \frac{1}{16}| < \frac{4}{v}$ ($V \ge 6$), so $\frac{1}{2B}\sum_n \hat{h}(\frac{n}{2B})K_V^{\mathrm{diag}}(n) \to \int_0^\infty 2\tau\hat{h} + \frac{\hat{h}(0)}{16}$. The excess comes from the eigenvalue $1 - 4/v$ at $n$ of order $V$, not from single-bond bounces.
 
 5. **Theorem 5 (Unconditional — Vertex-Form Strict Spectral Flow $\Lambda'(k) \prec 0$ and Coupled Heavy-Tailed Distribution):**
@@ -46,6 +48,7 @@
 
 - **Command:** `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
 - **Arithmetic:** Pure Python 3 standard library (`fractions.Fraction` and exact integers; zero floats, zero `math` imports, zero external packages).
-- **Result:** `19/19` positive checks passed, `12/12` original and `3` new negative controls (`15/15` in total) passed, final line `ALL_CHECKS_PASSED`; output is deterministic (timing line removed in Revision 2) and a rerun is byte-identical.
+- **Result:** `20/20` positive checks passed, `16/16` negative controls passed (`12` original, `3` from Revision 2, `1` from Revision 3), final line `ALL_CHECKS_PASSED`; output is deterministic (timing line removed in Revision 2) and a rerun is byte-identical.
 - **Revision 2 checks:** `P17` (Theorem 4(4) short-time mass), `P18` (number-variance prefactor $2/\pi^2$), `P19` (single-bond number-variance bound); `N13` (old (M1)), `N14` (old single-bond explanation), `N15` (old prefactor $1/\pi^2$).
+- **Revision 3 checks:** `P20` (Theorem 4(3): exact split of $K_V^{\mathrm{diag}}(n) - 2\tau$ into the rounding term and the exponential part; rounding term $-2/(3B)$ at $\tau = 1/3$, $V \equiv 2 \pmod 3$), `N16` (old rate $O(V^2\tau e^{-2V\tau})$ for the total error rejected at $V = 32, 62, 122$); `P13` is now described as a bound on the exponential part $K_V^{\mathrm{diag}}(n) - n/B$ only.
 - **`-O` guard:** `python3 -O verify_certificate.py` exits with code `2`.
