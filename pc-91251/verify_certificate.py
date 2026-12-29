@@ -9,10 +9,45 @@ fractions.Fraction). Fails closed with exit code 2 under python3 -O.
 """
 
 import sys
-import time
 from fractions import Fraction
-from itertools import combinations, product
-from math import comb
+
+
+def combinations(items, r):
+    """All r-element combinations, in lexicographic order."""
+    items = list(items)
+    out = []
+    def rec(start, chosen):
+        if len(chosen) == r:
+            out.append(tuple(chosen))
+            return
+        for i in range(start, len(items) - (r - len(chosen)) + 1):
+            chosen.append(items[i])
+            rec(i + 1, chosen)
+            chosen.pop()
+    if 0 <= r <= len(items):
+        rec(0, [])
+    return out
+
+
+def product(values, repeat):
+    """Cartesian product of a sequence with itself."""
+    values = list(values)
+    out = [()]
+    for _ in range(repeat):
+        out = [t + (v,) for t in out for v in values]
+    return out
+
+
+def comb(n, r):
+    """Exact binomial coefficient for nonnegative integers."""
+    if r < 0 or r > n:
+        return 0
+    num = 1
+    den = 1
+    for i in range(1, r + 1):
+        num *= n - r + i
+        den *= i
+    return num // den
 
 if (not __debug__) or (sys.flags.optimize != 0):
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O / optimization enabled.\n")
@@ -510,21 +545,177 @@ def verify_negative_controls(V):
     V.neg_check(not (B_nc[0]**2 <= J_nc), "NC10: reject unscaled ||B||^2 <= J_a (needs 1/(1-beta_p^2))")
 
 
+def verify_revision2_projected_rigidity(V):
+    """
+    Revision 2: the origin of R^N is outside the slightly enlarged full ellipsoids,
+    while the projected origin has explicit lifts into both of them.
+    Finite differences illustrate the descending mixed-derivative induction.
+    """
+    def rate(y, sigma, N, rho):
+        z = [Fraction(v) - sigma for v in y]
+        return Fraction(1, 2) * dot(z, mat_vec(equicorr_inv(N, rho), z))
+
+    def c(d, rho):
+        return Fraction(d, 2) / (1 + (d - 1) * rho)
+
+    def lift(N, S, rho, sigma):
+        k = len(S)
+        gamma = 1 / (1 + (k - 1) * rho)
+        return [Fraction(0) if i in S else sigma * (1 - k * gamma * rho) for i in range(N)]
+
+    def origin_inside(N, k, rho, sigma, eta):
+        return rate([0] * N, sigma, N, rho) < c(k, rho) + eta
+
+    def mixed(fn, y, A, step=Fraction(1, 3)):
+        A = list(A)
+        total = Fraction(0)
+        for mask in range(1 << len(A)):
+            z = [Fraction(v) for v in y]
+            sign = 1
+            for bit, i in enumerate(A):
+                if (mask >> bit) & 1:
+                    z[i] += step
+                else:
+                    sign = -sign
+            total += sign * fn(z)
+        return total
+
+    for N in range(3, 7):
+        rhos = [Fraction(-1, 2 * (N - 1)), Fraction(-1, N), Fraction(0), Fraction(1, 3), Fraction(3, 4)]
+        for k in range(2, N):
+            ok_gap = True
+            ok_lift = True
+            Sig = {}
+            for rho in rhos:
+                Sig[rho] = equicorr_matrix(N, rho)
+                gap = c(N, rho) - c(k, rho)
+                ok_gap = ok_gap and is_spd_exact(Sig[rho]) and gap > 0
+                for d in range(1, N):
+                    diff = (1 - rho) / (2 * (1 + d * rho) * (1 + (d - 1) * rho))
+                    ok_gap = ok_gap and c(d + 1, rho) - c(d, rho) == diff and diff > 0
+                for sigma in [1, -1]:
+                    zero = [Fraction(0)] * N
+                    ok_gap = ok_gap and rate(zero, sigma, N, rho) == c(N, rho)
+                    ok_gap = ok_gap and rate(zero[:k], sigma, k, rho) == c(k, rho)
+                    for S in combinations(range(N), k):
+                        y = lift(N, S, rho, sigma)
+                        r = [(-sigma / (1 + (k - 1) * rho)) if i in S else Fraction(0) for i in range(N)]
+                        z = [y[i] - sigma for i in range(N)]
+                        ok_lift = ok_lift and all(y[i] == 0 for i in S)
+                        ok_lift = ok_lift and mat_vec(Sig[rho], r) == z
+                        val = rate(y, sigma, N, rho)
+                        ok_lift = ok_lift and val == c(k, rho) and val < c(k, rho) + gap / 2
+            V.check(bool(ok_gap), f"Rev2: full origin rate c_N > c_k and successive gaps N={N}, k={k}")
+            V.check(bool(ok_lift), f"Rev2: explicit lifts of projected origin N={N}, k={k}")
+
+            ok_ind = True
+            rho = Fraction(-1, 2 * (N - 1))
+            q0 = 1 / (1 + (N - 1) * rho)
+            y = lift(N, tuple(range(k)), rho, 1)
+            hs = Fraction(1, 3)
+            for sigma in [1, -1]:
+                alpha = -sigma * q0 / comb(N - 1, k - 1)
+                def w(z, alpha=alpha, k=k):
+                    return alpha * sum(z, Fraction(0)) + 5
+                def F_of(fn):
+                    return lambda yy: sum((fn([yy[i] for i in S]) for S in combinations(range(N), k)), Fraction(0))
+                F = F_of(w)
+                ok_ind = ok_ind and mixed(F, y, [0]) == -sigma * q0 * hs
+                for i in range(k):
+                    ok_ind = ok_ind and mixed(w, y[:k], [i]) == alpha * hs
+            # General symmetric test function: check the counting identity for every order.
+            def wt(z):
+                out = Fraction(0)
+                for i in range(len(z)):
+                    out += z[i]**3 + 2 * z[i]
+                for i, j in combinations(range(len(z)), 2):
+                    out += (z[i] * z[j])**2 + z[i] * z[j]
+                prod = Fraction(1)
+                for v in z:
+                    prod *= v
+                return out + prod
+            Ft = lambda yy: sum((wt([yy[i] for i in S]) for S in combinations(range(N), k)), Fraction(0))
+            yt = [Fraction(i - 1, i + 1) for i in range(N)]
+            for m in range(1, k + 1):
+                R = tuple(range(N - m, N))
+                supers = [S for S in combinations(range(N), k) if all(i in S for i in R)]
+                ok_ind = ok_ind and len(supers) == comb(N - m, k - m)
+                lhs = mixed(Ft, yt, R)
+                rhs = sum((mixed(lambda yy, S=S: wt([yy[i] for i in S]), yt, R) for S in supers), Fraction(0))
+                ok_ind = ok_ind and lhs == rhs
+            V.check(bool(ok_ind), f"Rev2: mixed differences, gradients and superset counts N={N}, k={k}")
+
+    # N = 4, k = 3: compare the two limiting gradients and check the descending count
+    # on a symmetric sum of lower-order terms plus a linear term.
+    N, k, rho = 4, 3, Fraction(-1, 4)
+    q0 = 1 / (1 + (N - 1) * rho)
+    y0 = lift(N, (0, 1, 2), rho, 1)
+    gp = -q0 / comb(N - 1, k - 1)
+    gm = +q0 / comb(N - 1, k - 1)
+    V.check(gp == Fraction(-4, 3) and gm == Fraction(4, 3) and gm - gp == Fraction(8, 3),
+            "Rev2: opposite gradients at projected origin N=4, k=3, rho=-1/4")
+
+    # Lower-order symmetric term: each pair lies in N-2 = 2 triples.
+    # Its second mixed difference over R depends only on the coordinates in R,
+    # and the total second mixed difference is C(4-2, 3-2) = 2 times each contribution.
+    def lower(z):
+        return sum((z[i]**2 * z[j]**2 for i, j in combinations(range(len(z)), 2)), Fraction(0))
+    def term(S):
+        return lambda yy: lower([yy[i] for i in S])
+    def total(yy):
+        return sum((term(S)(yy) for S in combinations(range(N), k)), Fraction(0))
+    ya = [Fraction(1, 2), Fraction(-2, 3), Fraction(3, 4), Fraction(5, 6)]
+    yb = [Fraction(1, 2), Fraction(-2, 3), Fraction(-7, 5), Fraction(2)]
+    vals = [mixed(term(S), yy, [0, 1]) for S in [(0, 1, 2), (0, 1, 3)] for yy in [ya, yb]]
+    V.check(len(set(vals)) == 1 and vals[0] != 0 and mixed(total, ya, [0, 1]) == 2 * vals[0]
+            and mixed(total, ya, [0, 1, 2]) == 0,
+            "Rev2: descending mixed difference depends only on R and has multiplicity C(N-m,k-m)")
+
+    # Negative controls rejecting the superseded lower-bound step.
+    cases = []
+    for NN in range(3, 7):
+        for kk in range(2, NN):
+            for rr in [Fraction(-1, 2 * (NN - 1)), Fraction(0), Fraction(1, 3)]:
+                cases.append((NN, kk, rr))
+    V.neg_check(all(not origin_inside(NN, kk, rr, sg, (c(NN, rr) - c(kk, rr)) / 2)
+                    for NN, kk, rr in cases for sg in [1, -1]),
+                "NC11: reject superseded claim that the origin cube (-delta,delta)^N lies in the enlarged ellipsoids")
+    V.neg_check(all(rate([0] * NN, sg, NN, rr) != c(kk, rr) for NN, kk, rr in cases for sg in [1, -1]),
+                "NC12: reject identifying the full origin rate I_N(0) with the projected rate I_k(0)")
+    V.neg_check(not origin_inside(N, k, rho, 1, c(N, rho) - c(k, rho)),
+                "NC13: reject origin membership at the boundary threshold eta = c_N - c_k")
+    V.neg_check(not (rate(y0, 1, N, rho) < c(k, rho)),
+                "NC14: reject strict membership of the origin lift in the unenlarged ellipsoid")
+    # A genuine k-body interaction has a nonzero top mixed difference, so it cannot satisfy the lemma.
+    def interaction(z):
+        out = Fraction(1)
+        for v in z:
+            out *= v
+        return out
+    Fint = lambda yy: sum((interaction([yy[i] for i in S]) for S in combinations(range(N), k)), Fraction(0))
+    V.neg_check(mixed(Fint, y0, [0, 1, 2]) != 0,
+                "NC15: reject a genuine 3-body interaction as a solution with affine total sum")
+    V.neg_check(gp != gm,
+                "NC16: reject equality of the positive and negative limiting gradients at the projected origin")
+    # The uncorrected choice of setting the complementary coordinates to zero is not a minimal lift.
+    wrong = [Fraction(0)] * N
+    V.neg_check(rate(wrong, 1, N, rho) != c(k, rho) and rate(wrong, 1, N, rho) > rate(y0, 1, N, rho),
+                "NC17: reject the zero vector as the minimal lift of the projected origin")
+
+
 def main():
-    t0 = time.perf_counter_ns()
     V = Verifier()
     verify_thm1_identities(V)
     verify_thm2_exact_fm_witnesses(V)
     verify_thm3_umarg_counterexamples(V)
     verify_thm4_signed_vs_nonneg_ridge(V)
     verify_negative_controls(V)
-    elapsed_ms = (time.perf_counter_ns() - t0) // 1_000_000
+    verify_revision2_projected_rigidity(V)
 
     print("PC-91251 Exact Rational Certificate Verification")
     print("================================================")
     print(f"Positive exact rational checks passed: {V.passed}/{V.passed + V.failed}")
     print(f"Adversarial negative controls rejected: {V.neg_passed}/{V.neg_passed + V.neg_failed}")
-    print(f"Elapsed time: {elapsed_ms} ms (pure int/Fraction, zero floats)")
 
     if V.failed > 0 or V.neg_failed > 0:
         print("VERDICT: FAILED")
