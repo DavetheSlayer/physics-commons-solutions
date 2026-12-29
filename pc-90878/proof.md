@@ -1,4 +1,6 @@
-# Unconditional Rigorous Bounds, Derived RKKY Structure, Rare-Ball Free-Spin Windows, and Obstruction Theorems for PC-90878
+# Rigorous Bounds, Derived RKKY Structure, Rare-Ball Free-Spin Windows, and a Limitation of the Single-Ball Falk–Bruch Estimate for PC-90878
+
+> **Revision 2 (2026-12-28).** Following the maintainer review on issue #8009: (1) the RKKY kernel is now defined once, as $\chi_{xy} = \beta (s_x^z, s_y^z)_{\beta, H_0(v)} = X/2$ with $X = -\frac{1}{\beta}\sum_n G(x, y; i\omega_n)^2$, and used consistently in Theorems 3 and 5 (the previous text equated $2(s_x^z, s_y^z) = X/\beta$ with $X/2$, which is false); (2) Theorem 2(c) is restated as a limitation of our particular single-ball estimate only; it no longer claims that bare Falk–Bruch with the true $c_0$ cannot establish Milestone 1 or the Task. See `REVISIONS.md`.
 
 ## 1. Model, Observables, and Scope of Results
 
@@ -18,11 +20,11 @@ $$
 M(J, W, c, \mu) := \liminf_{\beta \to \infty} \liminf_{L \to \infty} m_L(\beta), \qquad \chi_{\mathrm{loc}, L}(\beta) := \frac{\beta}{3} m_L(\beta).
 $$
 
-**Honest scope statement.** The full resolution of **PC-90878** (deciding whether $M(J, W, c, \mu) > 0$ throughout a box $0 < W < W_0, 0 < J < J_0, 0 < c < c_0$ for every $\mu \in (-6, 6)$) and both Milestones 1 and 2 remain **OPEN**. In this document we prove **five unconditional, completely rigorous theorems** directly for the exact Hamiltonian $H$ and observable $m_L(\beta)$—respecting the exact order of limits ($L \to \infty$ before $\beta \to \infty$), deriving the RKKY interaction directly from $H$, and keeping all rare configurations of $(v, \eta)$:
+**Honest scope statement.** The full resolution of **PC-90878** (deciding whether $M(J, W, c, \mu) > 0$ throughout a box $0 < W < W_0, 0 < J < J_0, 0 < c < c_0$ for every $\mu \in (-6, 6)$) and both Milestones 1 and 2 remain **OPEN**. In this document we prove **five theorems** directly for the exact Hamiltonian $H$ and observable $m_L(\beta)$—respecting the exact order of limits ($L \to \infty$ before $\beta \to \infty$), identifying the RKKY kernel by a formal second-order expansion of $H$ in $J$, and keeping all rare configurations of $(v, \eta)$:
 
 1. **Theorem 1** establishes the exact $SU(2)$-Duhamel spectral representation of $m_L(\beta; v, \eta)$, the exact Kondo double-commutator identity $c_0(\beta; v, \eta) = -\frac{2}{3} J \langle \mathbf{S}_0 \cdot \mathbf{s}_0 \rangle_{\beta, H} \ge 0$, strict antiferromagnetic sign $\langle \mathbf{S}_0 \cdot \mathbf{s}_0 \rangle_{\beta, H} \le 0$, and the sharp rational Falk–Bruch lower bound $m_L(\beta; v, \eta) \ge \frac{3/4}{1 + \beta c_0}$, attaining exact asymptotic equality on the $2$-spin Kondo singlet.
-2. **Theorem 2** proves an unconditional, **uniform-in-$L$ and uniform-in-$\eta$** many-body discrete subharmonic tunneling bound on $\langle n_0 \rangle_{\beta, H}$ inside any high-potential $\ell^1$-ball $B_R = \{x \in \Lambda_L : \|x\|_1 \le R\}$ with $W v_x - \mu \ge V > 6 + \frac{3}{4} J$, yielding an **exponentially long free-spin thermal window** $0 < \beta \le \frac{1}{2J} \bigl(\frac{V - \frac{3}{4}J}{6}\bigr)^{2R+2}$ in which $\liminf_{L \to \infty} m_L(\beta; v, \eta)$ stays strictly macroscopic. As a corollary (**Theorem 2(c)**), we prove a **quantitative no-go theorem**: optimizing $(R, V)$ in the bare Falk–Bruch rare-ball bound yields a uniformly finite ceiling as $\beta \to \infty$, rigorously confirming the heuristic obstruction noted in the problem statement.
-3. **Theorem 3** derives the exact second-order RKKY spin-susceptibility kernel $\chi_{xy}(\beta; v) = 2 (s_x^z, s_y^z)_{\beta, H_0(v)} = -\frac{1}{\beta} \sum_{\omega_n} G(x, y; i\omega_n)^2$ directly from $H$, proves it is real symmetric positive semidefinite for every $(v, \beta)$, proves the exact bipartite unfrustrated sign law $(-1)^{|x|-|y|} \chi_{xy}(\beta; 0) \ge 0$ at $W = 0, \mu = 0$ ($L$ even), and proves a Combes–Thomas discrete maximum-principle exponential suppression bound $(6/V)^{2R+2}$ on the derived RKKY coupling out of any high-potential ball $B_R$.
+2. **Theorem 2** proves an unconditional, **uniform-in-$L$ and uniform-in-$\eta$** many-body discrete subharmonic tunneling bound on $\langle n_0 \rangle_{\beta, H}$ inside any high-potential $\ell^1$-ball $B_R = \{x \in \Lambda_L : \|x\|_1 \le R\}$ with $W v_x - \mu \ge V > 6 + \frac{3}{4} J$, yielding an **exponentially long free-spin thermal window** $0 < \beta \le \frac{1}{2J} \bigl(\frac{V - \frac{3}{4}J}{6}\bigr)^{2R+2}$ in which $\liminf_{L \to \infty} m_L(\beta; v, \eta)$ stays strictly macroscopic. As a corollary (**Theorem 2(c)**), we show a **limitation of this particular estimate**: the single-ball lower bound obtained by inserting the upper bound of part (a) on $\langle n_0 \rangle$ into Falk–Bruch, restricted to one event $\{W v_x - \mu \ge V \ \forall x \in B_R\}$ at a time, gives a contribution to $\beta m_L(\beta)$ with a finite ceiling uniformly in $\beta$, $R$ and $V$. This does **not** bound the Falk–Bruch estimate with the true $c_0$ (for which no lower bound on $c_0$ is proved here), nor the average over all disorder configurations, so it does not show that Falk–Bruch cannot establish Milestone 1 or the Task.
+3. **Theorem 3** identifies, by a formal second-order expansion of the free energy of $H$ in $J$, the RKKY spin-susceptibility kernel $\chi_{xy}(\beta; v) = \beta (s_x^z, s_y^z)_{\beta, H_0(v)} = -\frac{1}{2\beta} \sum_{\omega_n} G(x, y; i\omega_n)^2$ (Revision 2 normalization), proves it is real symmetric positive semidefinite for every $(v, \beta)$, proves the exact bipartite unfrustrated sign law $(-1)^{|x|-|y|} \chi_{xy}(\beta; 0) \ge 0$ at $W = 0, \mu = 0$ ($L$ even), and proves a Combes–Thomas discrete maximum-principle exponential suppression bound $(6/V)^{2R+2}$ on the derived RKKY coupling out of any high-potential ball $B_R$.
 4. **Theorem 4** proves the exact $SU(2)$ Wigner–Eckart static moment formula $m_L(\infty; v, \eta) = \alpha_0^2 S(S+1)$ for irreducible spin-$S$ ground-state multiplets (giving $m_N(\infty) = \frac{1}{4} + \frac{1}{2N} \to \frac{1}{4}$ for a symmetric $N$-spin ferromagnet and $m(\infty) = 0$ for any $S=0$ singlet), and computes the exact bipartite sublattice-imbalance variance $\mathbb{E}[(N_A - N_B)^2 \mid \eta_0 = 1] = (1 - c)(1 + (L^3 - 2)c)$, showing that finite-volume sublattice imbalance contributes $O(L^{-3/2})$ per impurity and vanishes as $L \to \infty$.
 5. **Theorem 5** constructs exact finite-cluster realizations of the PC-90878 Hamiltonian ($2$-spin Kondo singlet, $6$-site bipartite ring $C_6$ at $\mu = 0$ and $\mu = 3/2$, $3$-site triangle $C_3$, and $4$-site rare-ball chain), providing closed-form rational certificates for sharpness, sign-flip frustration away from $\mu = 0$, and the AF-singlet ($m = 0$) vs. FM-triplet ($m = 1/2$) RKKY dichotomy.
 
@@ -104,7 +106,7 @@ Substituting part (b) yields the remaining inequalities. On $H_{\mathrm{2s}} = J
 
 ---
 
-## 3. Theorem 2: Many-Body Discrete Subharmonic Tunneling Bound, Exponential Free-Spin Window, and Bare Falk–Bruch No-Go
+## 3. Theorem 2: Many-Body Discrete Subharmonic Tunneling Bound, Exponential Free-Spin Window, and a Limitation of the Single-Ball Estimate
 
 ### Lemma 2.1 (Rational Thermal-Activation Bound)
 For every $u \ge 0$, $u e^{-u} \le \frac{1}{2}$. Consequently, for every site $x \in \Lambda_L$, every $\beta > 0$, and every realization $(v, \eta)$,
@@ -134,7 +136,7 @@ $$
 $$
 In a ground state $|0\rangle$, $\langle 0 | c^\dagger_{x,s} [H, c_{x,s}] | 0 \rangle = \langle 0 | c^\dagger_{x,s} (H - E_0) c_{x,s} | 0 \rangle \ge 0$ since $H - E_0 \ge 0$ on $\mathcal{H}_L(\eta)$. $\square$
 
-### Theorem 2 (Uniform-in-$L$ Many-Body Tunneling Bound, Free-Spin Window, and No-Go Ceiling)
+### Theorem 2 (Uniform-in-$L$ Many-Body Tunneling Bound, Free-Spin Window, and Ceiling of the Single-Ball Estimate)
 Let $L \ge 3$, $R \in \{0, 1, \dots, \lfloor (L-1)/2 \rfloor\}$, $J > 0$, $V > 6 + \frac{3}{4} J$, and set $\gamma := \frac{6}{V - \frac{3}{4} J} \in (0, 1)$. Let $B_R := \{x \in \Lambda_L : \|x\|_1 \le R\}$ (where $\|x\|_1$ is the graph distance on $\Lambda_L$), and suppose $(v, \eta)$ satisfies
 $$
 W v_x - \mu \ge V \qquad \text{for all } x \in B_R,
@@ -157,11 +159,13 @@ $$
 $$
 and $\liminf_{\beta \to \infty} \liminf_{L \to \infty} \chi_{\mathrm{loc}, L}(\beta; v, \eta) \ge \frac{1}{8 J} \gamma^{-(2R+2)}$.
 
-**(c) Quantitative no-go for bare Falk–Bruch in empty balls.** Let $\mathcal{E}_{R, V} := \{\forall x \in B_R,\; W v_x - \mu \ge V\}$. For every $W > 0$, $J > 0$, and $\mu \in (-6, 6)$, the exact $3$D $\ell^1$-ball cardinality is $|B_R| = \frac{4}{3} R^3 + 2 R^2 + \frac{8}{3} R + 1$, and
+**(c) Ceiling of the single-ball estimate (a limitation of this estimate only).** Let $\mathcal{E}_{R, V} := \{\forall x \in B_R,\; W v_x - \mu \ge V\}$. For every $W > 0$, $J > 0$, and $\mu \in (-6, 6)$, the exact $3$D $\ell^1$-ball cardinality is $|B_R| = \frac{4}{3} R^3 + 2 R^2 + \frac{8}{3} R + 1$, and
 $$
 \sup_{\beta > 0} \sup_{R \ge 0} \sup_{V > 6 + \frac{3}{4} J} \mathbb{P}(\mathcal{E}_{R, V}) \cdot \frac{\frac{3}{4} \beta}{1 + 2 \beta J \gamma^{2R+2}} \le \sup_{R \ge 0,\; V > 6 + \frac{3}{4} J} \frac{3}{8 J} \left(\frac{V - \frac{3}{4} J}{6}\right)^{2R+2} \exp\!\left(-\frac{(V + \mu)^2}{2 W^2} |B_R|\right) < \infty.
 $$
-Thus bare Falk–Bruch on $S_0^z$ in high-potential balls cannot diverge as $\beta \to \infty$, and therefore cannot establish Milestone 1 or the Task.
+Here the middle factor is $\beta$ times the lower bound of part (b) (with the harmless term $\frac{J}{(V - 3J/4)(1-\gamma)^2}$ dropped), i.e. the Falk–Bruch bound with the **upper bound** of part (a) on $\langle n_0 \rangle$ inserted for $c_0$, used on one event $\mathcal{E}_{R,V}$ at a time. Thus *this* single-ball estimate yields a contribution to $\beta m_L(\beta)$ that stays bounded as $\beta \to \infty$, so it cannot by itself establish Milestone 1.
+
+*Scope (Revision 2).* Part (c) is a statement about our estimate only. It does **not** show that the Falk–Bruch bound $\frac{3/4}{1 + \beta c_0}$ with the true $c_0(\beta; v, \eta)$ stays bounded after averaging: the true $c_0$ can be strictly smaller than the inserted bound (see negative control `N15`), we prove no lower bound on $c_0$, and we do not control the average over all disorder configurations (rather than one pair $(R, V)$ at a time). Whether bare Falk–Bruch with the true $c_0$ can establish Milestone 1 is left open.
 
 **Proof.**
 **(a)** Using $[c^\dagger_{x,s} c_{y,s}, c_{x,s}] = -c_{y,s}$, the exact commutator of $H$ with $c_{x,s}$ is
@@ -215,15 +219,15 @@ Let $h(v)$ be the $L^3 \times L^3$ real symmetric single-particle matrix $(h(v)\
 ### Theorem 3 (Exact Derived RKKY Susceptibility Kernel and Its Structural Bounds)
 Let $L \ge 3$, $\beta > 0$, and let $(v, \eta)$ be any realization.
 
-**(a) Exact derivation and positive semidefiniteness.** Expanding the grand-canonical free energy of $H$ to second order in $J$ at fixed impurity spin configuration (or integrating out the conduction fermions in the exact Grassmann path integral) yields the derived RKKY effective exchange
+**(a) Second-order RKKY kernel and positive semidefiniteness.** Formally expanding the grand-canonical free energy of $H$ to second order in $J$ at a fixed (static, classical) impurity spin configuration gives $F^{(2)} = -\frac{\beta}{2} J^2 \sum_{x, y} \eta_x \eta_y \sum_{a, b} S_x^a S_y^b (s_x^a, s_y^b)_{\beta, H_0(v)}$ and, by $SU(2)$ invariance of $H_0(v)$, $(s_x^a, s_y^b) = \delta_{ab} (s_x^z, s_y^z)$; this yields the RKKY effective exchange (a formal perturbative identification; the statements about $\chi$ below are rigorous)
 $$
 H_{\mathrm{RKKY}}^{\mathrm{eff}} = -\frac{J^2}{2} \sum_{x \ne y} \eta_x \eta_y \, \chi_{xy}(\beta; v) \, \mathbf{S}_x \cdot \mathbf{S}_y,
 $$
 where the static conduction-electron spin susceptibility kernel is
 $$
-\chi_{xy}(\beta; v) := 2 (s_x^z, s_y^z)_{\beta, H_0(v)} = \frac{1}{2} \sum_{\alpha, \gamma} \frac{f_\beta(\varepsilon_\alpha) - f_\beta(\varepsilon_\gamma)}{\varepsilon_\gamma - \varepsilon_\alpha} \psi_\alpha(x) \psi_\gamma(x) \psi_\alpha(y) \psi_\gamma(y) = -\frac{1}{\beta} \sum_{n \in \mathbb{Z}} G(x, y; i\omega_n)^2,
+\chi_{xy}(\beta; v) := \beta\, (s_x^z, s_y^z)_{\beta, H_0(v)} = \frac{1}{2} \sum_{\alpha, \gamma} \frac{f_\beta(\varepsilon_\alpha) - f_\beta(\varepsilon_\gamma)}{\varepsilon_\gamma - \varepsilon_\alpha} \psi_\alpha(x) \psi_\gamma(x) \psi_\alpha(y) \psi_\gamma(y) = \frac{X_{xy}}{2}, \qquad X_{xy} := -\frac{1}{\beta} \sum_{n \in \mathbb{Z}} G(x, y; i\omega_n)^2,
 $$
-with the $\varepsilon_\alpha = \varepsilon_\gamma$ quotient interpreted as $-f_\beta'(\varepsilon_\alpha) = \frac{\beta}{4 \cosh^2(\beta \varepsilon_\alpha / 2)}$. For every $v \in \mathbb{R}^{\Lambda_L}$ and every $\beta > 0$, the matrix $(\chi_{xy}(\beta; v))_{x,y \in \Lambda_L}$ is real symmetric and positive semidefinite, and satisfies $|\chi_{xy}(\beta; v)|^2 \le \chi_{xx}(\beta; v) \chi_{yy}(\beta; v)$.
+with the $\varepsilon_\alpha = \varepsilon_\gamma$ quotient interpreted as $-f_\beta'(\varepsilon_\alpha) = \frac{\beta}{4 \cosh^2(\beta \varepsilon_\alpha / 2)}$. Equivalently $(s_x^z, s_y^z)_{\beta, H_0(v)} = -\frac{1}{2\beta^2} \sum_{n} G(x, y; i\omega_n)^2$ and $2 (s_x^z, s_y^z)_{\beta, H_0(v)} = X_{xy}/\beta$ (Revision 2: the previous text set $2(s_x^z, s_y^z)$, $X_{xy}$ and $X_{xy}/2$ equal; only $\chi_{xy} = \beta (s_x^z, s_y^z) = X_{xy}/2$ is used now, which matches the prefactor $-\frac{J^2}{2}$ and the $C_6$, $C_3$ values of Theorem 5). We write $\chi_{xy}(\infty; v) := \lim_{\beta \to \infty} \chi_{xy}(\beta; v)$ when $0 \notin \mathrm{spec}(h(v))$; it equals $\sum_{\varepsilon_\alpha < 0 < \varepsilon_\gamma} \frac{\psi_\alpha(x) \psi_\gamma(x) \psi_\alpha(y) \psi_\gamma(y)}{\varepsilon_\gamma - \varepsilon_\alpha}$. For every $v \in \mathbb{R}^{\Lambda_L}$ and every $\beta > 0$, the matrix $(\chi_{xy}(\beta; v))_{x,y \in \Lambda_L}$ is real symmetric and positive semidefinite, and satisfies $|\chi_{xy}(\beta; v)|^2 \le \chi_{xx}(\beta; v) \chi_{yy}(\beta; v)$.
 
 **(b) Exact bipartite unfrustrated sign law at $W = 0, \mu = 0$ ($L$ even).** When $L$ is even, $W = 0$, and $\mu = 0$, the lattice $\Lambda_L$ is bipartite with sublattice parity $(-1)^{|x|}$ ($|x| = x_1 + x_2 + x_3 \pmod 2$). For every $\omega \in \mathbb{R} \setminus \{0\}$ and all $x, y \in \Lambda_L$,
 $$
@@ -241,11 +245,11 @@ $$
 $$
 and the total derived RKKY weight between site $0$ and all sites outside $B_R$ satisfies
 $$
-\sum_{y \notin B_R} |\chi_{0y}(\beta; v)| \le \left(\frac{6}{V}\right)^{2R+2} \sum_{x \in \partial^+ B_R} \left\langle x \left| \frac{\tanh(\beta |h(v)| / 2)}{2 |h(v)|} \right| x \right\rangle \le \frac{\beta}{4} \bigl(4(R+1)^2 + 2\bigr) \left(\frac{6}{V}\right)^{2R+2}.
+\sum_{y \notin B_R} |\chi_{0y}(\beta; v)| \le \frac{1}{2} \left(\frac{6}{V}\right)^{2R+2} \sum_{x \in \partial^+ B_R} \left\langle x \left| \frac{\tanh(\beta |h(v)| / 2)}{2 |h(v)|} \right| x \right\rangle \le \frac{\beta}{8} \bigl(4(R+1)^2 + 2\bigr) \left(\frac{6}{V}\right)^{2R+2}.
 $$
 
 **Proof.**
-**(a)** By Wick's theorem for the quadratic Hamiltonian $H_0(v)$, $(s_x^z, s_y^z)_{\beta, H_0(v)} = \frac{1}{\beta} \int_0^\beta \langle s_x^z(\tau) s_y^z \rangle_{\beta, H_0(v)} \, d\tau = -\frac{1}{2\beta} \sum_{n \in \mathbb{Z}} G(x, y; i\omega_n)^2$, and evaluating the Matsubara sum via partial fractions gives the spectral formula. Since $(\cdot, \cdot)_{\beta, H_0(v)}$ is a real symmetric positive semidefinite inner product on Hermitian operators, $\chi_{xy}(\beta; v) = 2(s_x^z, s_y^z)_{\beta, H_0(v)}$ is a real symmetric Gram matrix, hence positive semidefinite and obeying Cauchy–Schwarz.
+**(a)** By Wick's theorem for the quadratic, spin-diagonal Hamiltonian $H_0(v)$ (and $\langle s_x^z \rangle_{\beta, H_0(v)} = 0$), each spin species contributes $\int_0^\beta \langle n_{x\sigma}(\tau); n_{y\sigma} \rangle \, d\tau = X_{xy}$, so $\int_0^\beta \langle s_x^z(\tau) s_y^z \rangle_{\beta, H_0(v)} \, d\tau = \frac{1}{4} \cdot 2 X_{xy} = \frac{X_{xy}}{2}$ and hence $(s_x^z, s_y^z)_{\beta, H_0(v)} = \frac{1}{\beta} \int_0^\beta \langle s_x^z(\tau) s_y^z \rangle \, d\tau = \frac{X_{xy}}{2\beta} = -\frac{1}{2\beta^2} \sum_{n \in \mathbb{Z}} G(x, y; i\omega_n)^2$. The partial-fraction identity $-\frac{1}{\beta} \sum_n \frac{1}{(i\omega_n - \varepsilon_\alpha)(i\omega_n - \varepsilon_\gamma)} = \frac{f_\beta(\varepsilon_\alpha) - f_\beta(\varepsilon_\gamma)}{\varepsilon_\gamma - \varepsilon_\alpha}$ gives $X_{xy} = \sum_{\alpha, \gamma} \frac{f_\beta(\varepsilon_\alpha) - f_\beta(\varepsilon_\gamma)}{\varepsilon_\gamma - \varepsilon_\alpha} \psi_\alpha(x) \psi_\gamma(x) \psi_\alpha(y) \psi_\gamma(y)$, and therefore $\chi_{xy} = \beta (s_x^z, s_y^z) = X_{xy}/2$ equals the spectral sum with prefactor $\frac{1}{2}$. This bookkeeping is checked exactly in many-body Fock space (`P15`, `P16`; the superseded identities are rejected by `N13`, `N14`). Since $(\cdot, \cdot)_{\beta, H_0(v)}$ is a real symmetric positive semidefinite inner product on Hermitian operators, $\chi_{xy}(\beta; v) = \beta (s_x^z, s_y^z)_{\beta, H_0(v)}$ is a real symmetric Gram matrix, hence positive semidefinite and obeying Cauchy–Schwarz.
 
 **(b)** Let $D$ be the diagonal unitary $(D\psi)(x) = (-1)^{|x|} \psi(x)$. Since $h(0)$ has only nearest-neighbor hoppings and $\mu = 0$, $D h(0) D = -h(0)$. Therefore
 $$
@@ -259,9 +263,9 @@ $$
 $$
 Taking moduli and using $W v_x - \mu \ge V > 6$ yields $\sqrt{V^2 + \omega^2} |u_x| \le \sum_{x' \sim x} |u_{x'}|$. Letting $U_r := \max_{\|x\|_1 \le r} |u_x|$ for $0 \le r \le R + 1$, we have $U_r \le \frac{6}{\sqrt{V^2 + \omega^2}} U_{r+1}$, and iterating $R + 1$ times gives the claimed bound on $|G(0, y; i\omega)|$. Squaring and summing over $y \notin B_R$ and $\omega_n$ yields
 $$
-\sum_{y \notin B_R} |\chi_{0y}(\beta; v)| \le \frac{1}{\beta} \sum_{n \in \mathbb{Z}} \sum_{y \notin B_R} |G(0, y; i\omega_n)|^2 \le \left(\frac{6}{V}\right)^{2R+2} \sum_{x \in \partial^+ B_R} \frac{1}{\beta} \sum_{n \in \mathbb{Z}} \sum_{y \in \Lambda_L} |G(x, y; i\omega_n)|^2.
+\sum_{y \notin B_R} |\chi_{0y}(\beta; v)| \le \frac{1}{2\beta} \sum_{n \in \mathbb{Z}} \sum_{y \notin B_R} |G(0, y; i\omega_n)|^2 \le \frac{1}{2} \left(\frac{6}{V}\right)^{2R+2} \sum_{x \in \partial^+ B_R} \frac{1}{\beta} \sum_{n \in \mathbb{Z}} \sum_{y \in \Lambda_L} |G(x, y; i\omega_n)|^2.
 $$
-Since $\sum_{y \in \Lambda_L} |G(x, y; i\omega_n)|^2 = \bigl((h(v)^2 + \omega_n^2 I)^{-1}\bigr)_{xx}$ and $\frac{1}{\beta} \sum_{n \in \mathbb{Z}} \frac{1}{\varepsilon^2 + \omega_n^2} = \frac{\tanh(\beta |\varepsilon|/2)}{2|\varepsilon|} \le \frac{\beta}{4}$, the claimed total-RKKY bound follows. $\square$
+Since $\sum_{y \in \Lambda_L} |G(x, y; i\omega_n)|^2 = \bigl((h(v)^2 + \omega_n^2 I)^{-1}\bigr)_{xx}$ and $\frac{1}{\beta} \sum_{n \in \mathbb{Z}} \frac{1}{\varepsilon^2 + \omega_n^2} = \frac{\tanh(\beta |\varepsilon|/2)}{2|\varepsilon|} \le \frac{\beta}{4}$, the claimed total-RKKY bound follows. (Revision 2: with the corrected normalization $\chi = X/2$ the constant is $\frac{\beta}{8}$; the previously stated $\frac{\beta}{4}$ remains true a fortiori.) $\square$
 
 ---
 
@@ -317,7 +321,7 @@ All quantities below are exact rational numbers verified independently by `verif
 
 **(a) $2$-spin Kondo singlet sharpness.** For $H_{\mathrm{2s}} = J \mathbf{S}_0 \cdot \mathbf{s}_0$ ($J > 0$), $c_0(\infty) = \frac{1}{2} J$, $m(\infty) = 0$, and $\lim_{\beta \to \infty} \beta m(\beta) = \frac{3}{2J} = \frac{3}{4 c_0(\infty)}$, attaining exact asymptotic equality in Theorem 1(c).
 
-**(b) Exact derived RKKY kernel on the $6$-site bipartite ring $C_6$ at $\mu = 0, W = 0$.** The adjacency Hamiltonian $h = -A$ on $C_6$ has integer spectrum $\{-2, -1, -1, +1, +1, +2\}$ (so $0 \notin \mathrm{spec}(h)$) and rational spectral projections $P_e = \prod_{e' \ne e} \frac{h - e' I}{e - e'}$. The exact $T = 0$ derived RKKY kernel $\chi_{0,x}(\infty; 0)$ is
+**(b) Exact derived RKKY kernel on the $6$-site bipartite ring $C_6$ at $\mu = 0, W = 0$.** The adjacency Hamiltonian $h = -A$ on $C_6$ has integer spectrum $\{-2, -1, -1, +1, +1, +2\}$ (so $0 \notin \mathrm{spec}(h)$) and rational spectral projections $P_e = \prod_{e' \ne e} \frac{h - e' I}{e - e'}$. The exact $T = 0$ RKKY kernel $\chi_{0,x}(\infty; 0) = \lim_{\beta \to \infty} \beta (s_0^z, s_x^z)_{\beta, H_0(0)}$ (normalization $\chi = X/2$ of Theorem 3(a)) is
 $$
 \bigl(\chi_{0,0}, \chi_{0,1}, \chi_{0,2}, \chi_{0,3}, \chi_{0,4}, \chi_{0,5}\bigr) = \frac{1}{432}\bigl(43,\; -17,\; +1,\; -11,\; +1,\; -17\bigr),
 $$
@@ -335,6 +339,6 @@ satisfying $(-1)^x \chi_{0,x}(\infty; 0) > 0$ for all $x$, $\sum_{x=0}^5 \chi_{0
 
 ## 7. What Remains Open for PC-90878
 
-Our five theorems isolate the exact mathematical barrier separating current unconditional bounds from Milestone 1, Milestone 2, and the full Task:
-- **Gap to Milestone 1 ($\lim_{\beta\to\infty}\liminf_{L\to\infty} \beta m_L(\beta) = \infty$):** Theorem 2(c) proves that bare Falk–Bruch on $S_0^z$ in high-potential balls $B_R$ yields only single-exponential-in-$R$ susceptibility $\sim \gamma^{-(2R+2)}$, which is beaten by the Gaussian probability $\exp(-c |B_R|) \sim \exp(-c' R^3)$. Proving Milestone 1 requires either (i) a rigorous **double-exponential** free-spin window $\beta_{\mathrm{free}}(R) \ge \exp(c_0 \gamma^{-(2R+2)} / J)$ in the presence of arbitrarily many external impurities $\eta_y$ (controlling external RKKY couplings of order $J^2 \gamma^{2R+2}$ from Theorem 3(c)), or (ii) a single-site non-perturbative bound $\chi_{\mathrm{loc}}(v_0) \gtrsim \exp(c_1 W^2 v_0^2 / J)$ for $J < 2 c_1 W^2$.
+Our five theorems indicate where the present estimates stop short of Milestone 1, Milestone 2, and the full Task:
+- **Gap to Milestone 1 ($\lim_{\beta\to\infty}\liminf_{L\to\infty} \beta m_L(\beta) = \infty$):** Theorem 2(c) shows that *our* single-ball estimate (Falk–Bruch with the upper bound of Theorem 2(a) on $\langle n_0 \rangle$ inserted, one high-potential ball $B_R$ at a time) yields only single-exponential-in-$R$ susceptibility $\sim \gamma^{-(2R+2)}$, which is beaten by the Gaussian probability $\exp(-c |B_R|) \sim \exp(-c' R^3)$. This is a limitation of the estimate, not of Falk–Bruch itself: whether Falk–Bruch with the true $c_0$, averaged over the disorder, can establish Milestone 1 remains open (it would need, e.g., a lower bound on $c_0$ in the opposite direction to show failure, or a sharper upper bound on $c_0$ to show success). Proving Milestone 1 along our route requires either (i) a rigorous **double-exponential** free-spin window $\beta_{\mathrm{free}}(R) \ge \exp(c_0 \gamma^{-(2R+2)} / J)$ in the presence of arbitrarily many external impurities $\eta_y$ (controlling external RKKY couplings of order $J^2 \gamma^{2R+2}$ from Theorem 3(c)), or (ii) a single-site non-perturbative bound $\chi_{\mathrm{loc}}(v_0) \gtrsim \exp(c_1 W^2 v_0^2 / J)$ for $J < 2 c_1 W^2$.
 - **Gap to the full Task ($M > 0$ vs. $M = 0$) and Milestone 2:** Proving $M > 0$ requires controlling collective freezing (spin-glass or magnetic order) of dilute random-sign RKKY-coupled quantum spin-$1/2$'s mediated by a $3$D gapless disordered metal at $T = 0$; proving $M = 0$ requires ruling out freezing at all energy scales and controlling complete Kondo or random-singlet screening in $3$D. Both remain major open problems in quantum many-body mathematical physics.

@@ -177,7 +177,7 @@ def build_c6_spectral_projections():
 
 
 def compute_c6_chi(P, filled_evals, empty_evals):
-    """Exact T=0 static spin susceptibility chi_{xy} = sum_{e- in filled, e+ in empty} P_{e-}[x][y] P_{e+}[x][y] / (e+ - e-)."""
+    """Exact T=0 RKKY kernel chi_{xy} = lim beta (s_x^z, s_y^z) = X/2 = sum_{e- in filled, e+ in empty} P_{e-}[x][y] P_{e+}[x][y] / (e+ - e-)."""
     n = 6
     chi = [[Fraction(0) for _ in range(n)] for _ in range(n)]
     for em in filled_evals:
@@ -190,7 +190,7 @@ def compute_c6_chi(P, filled_evals, empty_evals):
 
 
 # ===========================================================================
-# POSITIVE CHECKS (14 exact rational certificates)
+# POSITIVE CHECKS (16 exact rational certificates)
 # ===========================================================================
 
 def check_p01_kondo_double_commutator_and_operator_sandwich():
@@ -371,7 +371,7 @@ def check_p07_nogo_bare_falk_bruch_exponent_dominance():
         gain_upper = Fraction(2 * R + 2) * (V - Fraction(6)) / Fraction(6)
         cost = ((V + mu) ** 2 / (Fraction(2) * W_big * W_big)) * bR
         _assert(gain_upper < cost, f"Near-edge no-go dominance failed at V={V}")
-    return "P07 PASS: bare Falk-Bruch rare-ball gain strictly dominated by Gaussian |B_R| cost (no-go certified)"
+    return "P07 PASS: single-ball estimate of Thm 2(b) has finite Gaussian |B_R| ceiling (limitation of this estimate only)"
 
 
 def check_p08_c6_exact_spectral_projections_and_rkky_kernel():
@@ -584,8 +584,233 @@ def check_p14_exact_matsubara_identity_at_zero_energy():
     return "P14 PASS: exact Duhamel Gram-matrix Cauchy-Schwarz |chi_{xy}|^2 <= chi_{xx} chi_{yy} verified on C_6"
 
 
+# ---------------------------------------------------------------------------
+# Revision 2 (2026-12-28): exact many-body bookkeeping of the RKKY kernel
+# normalization chi_xy = beta (s_x^z, s_y^z) = X/2, X = -(1/beta) sum_n G^2.
+# Quantities depending on beta are stored as Laurent polynomials in a formal
+# symbol beta: dict {power: Fraction}. Weights e^{-beta E} are made rational by
+# fixing e^{-beta} = q (q rational, integer energies); beta itself stays formal.
+# ---------------------------------------------------------------------------
+
+def lp_add(a, b, c=Fraction(1)):
+    out = dict(a)
+    for k, v in b.items():
+        out[k] = out.get(k, Fraction(0)) + c * v
+    return {k: v for k, v in out.items() if v != 0}
+
+
+def lp_scale(a, c, shift=0):
+    return {k + shift: v * c for k, v in a.items() if v * c != 0}
+
+
+def free_model(name):
+    """Real orthonormal single-particle eigenbases with rational entries (so all
+    products psi_a(x) psi_g(x) are rational). Returns (h, evals, psis)."""
+    half = Fraction(1, 2)
+    if name == "dimer":
+        h = [[Fraction(0), Fraction(-1)], [Fraction(-1), Fraction(0)]]
+        evals = [Fraction(-1), Fraction(1)]
+        # normalized eigenvectors (1,1)/sqrt2, (1,-1)/sqrt2: the products psi_a(x) psi_g(x) are +-1/2
+        c = {0: [[half, half], [half, half]], 1: [[half, -half], [-half, half]]}
+        # direct check of eigen-equations for the unnormalized vectors
+        for e, u in [(Fraction(-1), [1, 1]), (Fraction(1), [1, -1])]:
+            _assert(matvec(h, [Fraction(t) for t in u]) == [e * t for t in u], "dimer eigvec")
+        return h, evals, c
+    if name == "c4":
+        n = 4
+        h = [[Fraction(0) for _ in range(n)] for _ in range(n)]
+        for i in range(n):
+            h[i][(i + 1) % n] = Fraction(-1)
+            h[i][(i - 1) % n] = Fraction(-1)
+        vecs = [
+            (Fraction(-2), [half, half, half, half]),
+            (Fraction(0), [half, half, -half, -half]),
+            (Fraction(0), [half, -half, -half, half]),
+            (Fraction(2), [half, -half, half, -half]),
+        ]
+        for e, u in vecs:
+            _assert(matvec(h, u) == [e * t for t in u], "C4 eigvec")
+        for a in range(4):
+            for b in range(4):
+                ip = sum(vecs[a][1][x] * vecs[b][1][x] for x in range(n))
+                _assert(ip == (Fraction(1) if a == b else Fraction(0)), "C4 orthonormality")
+        evals = [e for e, _ in vecs]
+        c = {x: [[vecs[a][1][x] * vecs[b][1][x] for b in range(4)] for a in range(4)] for x in range(n)}
+        return h, evals, c
+    raise ValueError(name)
+
+
+def fock_hop(state, i, j):
+    """a_i^dagger a_j |state> for fermionic modes (bitmask); returns (sign, new) or None."""
+    if not (state >> j) & 1:
+        return None
+    sign = -1 if bin(state & ((1 << j) - 1)).count("1") % 2 else 1
+    s1 = state & ~(1 << j)
+    if (s1 >> i) & 1:
+        return None
+    if bin(s1 & ((1 << i) - 1)).count("1") % 2:
+        sign = -sign
+    return sign, s1 | (1 << i)
+
+
+def spin_op(cx, K, comp):
+    """Sparse many-body matrix {(m, n): val} of s_x^comp, comp in {'z','x'}, with
+    s_x = (1/2) sum_{a,g} c_x[a][g] a^dag_{a s} sigma_{s s'} a_{g s'}; mode index 2a+s (s=0 up, 1 down)."""
+    half = Fraction(1, 2)
+    if comp == "z":
+        terms = [(0, 0, half), (1, 1, -half)]
+    else:
+        terms = [(0, 1, half), (1, 0, half)]
+    M = {}
+    for n in range(1 << (2 * K)):
+        for a in range(K):
+            for g in range(K):
+                cag = cx[a][g]
+                if cag == 0:
+                    continue
+                for s, sp, w in terms:
+                    r = fock_hop(n, 2 * a + s, 2 * g + sp)
+                    if r is None:
+                        continue
+                    sg, m = r
+                    M[(m, n)] = M.get((m, n), Fraction(0)) + sg * w * cag
+    return {k: v for k, v in M.items() if v != 0}
+
+
+def many_body_energies(evals, mu, K):
+    E = []
+    for n in range(1 << (2 * K)):
+        E.append(sum(evals[a] - mu for a in range(K) for s in range(2) if (n >> (2 * a + s)) & 1))
+    return E
+
+
+def beta_duhamel(A, B, E, q):
+    """beta (A, B)_Duhamel = (1/Z) int_0^beta Tr(e^{-(beta-tau)H} A e^{-tau H} B) dtau as a Laurent
+    polynomial in formal beta, with e^{-beta E} = q^E (E integer)."""
+    w = [q ** int(e) for e in E]
+    Z = sum(w)
+    Bt = {}
+    for (n, m), v in B.items():
+        Bt.setdefault(m, []).append((n, v))
+    out = {}
+    for (m, n), a in A.items():
+        for (n2, b) in Bt.get(m, []):
+            if n2 != n:
+                continue
+            if E[m] == E[n]:
+                out = lp_add(out, {1: a * b * w[m] / Z})
+            else:
+                out = lp_add(out, {0: a * b * (w[n] - w[m]) / ((E[m] - E[n]) * Z)})
+    return out
+
+
+def spectral_L(c, evals, mu, q, x, y):
+    """Single-spin Lindhard kernel L_xy = sum_{a,g} psi_a(x)psi_g(x)psi_a(y)psi_g(y) (f_a - f_g)/(e_g - e_a)
+    (= -(1/beta) sum_n G(x,y;i w_n)^2 = X), equal-energy terms beta f(1-f), f(e) = 1/(1 + q^{-e})."""
+    K = len(evals)
+    f = [Fraction(1) / (1 + q ** (-int(e - mu))) for e in evals]
+    out = {}
+    for a in range(K):
+        for g in range(K):
+            pp = c[x][a][g] * c[y][a][g]
+            if pp == 0:
+                continue
+            if evals[a] == evals[g]:
+                out = lp_add(out, {1: pp * f[a] * (1 - f[a])})
+            else:
+                out = lp_add(out, {0: pp * (f[a] - f[g]) / (evals[g] - evals[a])})
+    return out
+
+
+def check_p15_rkky_kernel_normalization_many_body():
+    """
+    P15 (Theorem 3a, Revision 2): exact many-body Fock-space computation of the Duhamel
+    product on the dimer (16 states) and the ring C_4 (256 states), for e^{-beta} = q in
+    {1/2, 1/3} and mu in {0, 1}, with beta kept formal. Verifies
+      beta (s_x^z, s_y^z) = (1/2) L_xy = X/2   for all x, y,
+    i.e. chi_xy := beta (s_x^z, s_y^z) equals the spectral sum with prefactor 1/2, so
+    (s_x^z, s_y^z) = -(1/(2 beta^2)) sum_n G^2. Also verifies SU(2) isotropy
+    (s_0^x, s_1^x) = (s_0^z, s_1^z) and (s_0^x, s_1^z) = 0 used for the -J^2/2 prefactor.
+    """
+    n_cases = 0
+    for name in ["dimer", "c4"]:
+        h, evals, c = free_model(name)
+        K = len(evals)
+        sz = {x: spin_op(c[x], K, "z") for x in range(K)}
+        for mu in [Fraction(0), Fraction(1)]:
+            E = many_body_energies(evals, mu, K)
+            for q in [Fraction(1, 2), Fraction(1, 3)]:
+                for y in range(K):
+                    lhs = beta_duhamel(sz[0], sz[y], E, q)
+                    L = spectral_L(c, evals, mu, q, 0, y)
+                    _assert(lhs == lp_scale(L, Fraction(1, 2)), f"beta(s,s) != X/2 on {name}, mu={mu}, q={q}, y={y}")
+                    _assert(lhs != {}, "trivial kernel")
+                    n_cases += 1
+                if name == "dimer":
+                    sx0 = spin_op(c[0], K, "x")
+                    sx1 = spin_op(c[1], K, "x")
+                    _assert(beta_duhamel(sx0, sx1, E, q) == beta_duhamel(sz[0], sz[1], E, q), "SU(2) isotropy failed")
+                    _assert(beta_duhamel(sx0, sz[1], E, q) == {}, "mixed x-z component nonzero")
+    return f"P15 PASS: many-body beta (s_x^z, s_y^z) = X/2 = (1/2) spectral sum exactly ({n_cases} cases, dimer + C_4, formal beta); SU(2) isotropy on dimer"
+
+
+def chi_T0_formula(P, filled, empty, n):
+    chi = [[Fraction(0) for _ in range(n)] for _ in range(n)]
+    for em in filled:
+        for ep in empty:
+            for x in range(n):
+                for y in range(n):
+                    chi[x][y] += P[em][x][y] * P[ep][x][y] / (ep - em)
+    return chi
+
+
+def spectral_projections(h, levels):
+    n = len(h)
+    P = {}
+    for e in levels:
+        M = eye(n)
+        for ep in levels:
+            if ep != e:
+                M = matscale(matmul(M, matadd(h, eye(n), -ep)), Fraction(1) / (e - ep))
+        P[e] = M
+    return P
+
+
+def check_p16_zero_temperature_kernel_matches_c6_formula():
+    """
+    P16 (Theorem 3a, Theorem 5b, Revision 2): at T = 0 with a unique closed-shell ground state,
+    lim_{beta->inf} beta (A, B) = sum_{n != 0} 2 <0|A|n><n|B|0> / (E_n - E_0). Exact many-body
+    evaluation on C_4 at mu = 1 (levels -3, -1, -1 filled, +1 empty) and the dimer at mu = 0
+    equals sum_{e- filled, e+ empty} P_{e-}(x,y) P_{e+}(x,y) / (e+ - e-), the formula used for the
+    C_6 / C_3 values of Theorem 5; hence those values are chi = beta (s^z, s^z) = X/2 at T = 0.
+    """
+    for name, mu in [("dimer", Fraction(0)), ("c4", Fraction(1))]:
+        h, evals, c = free_model(name)
+        K = len(evals)
+        E = many_body_energies(evals, mu, K)
+        g = min(range(len(E)), key=lambda i: E[i])
+        _assert(sum(1 for e in E if e == E[g]) == 1, "ground state not unique")
+        sz = {x: spin_op(c[x], K, "z") for x in range(K)}
+        levels = sorted(set(evals))
+        P = spectral_projections(h, levels)
+        S = [[sum(P[e][i][j] for e in levels) for j in range(K)] for i in range(K)]
+        _assert(S == eye(K), "resolution of identity")
+        filled = [e for e in levels if e - mu < 0]
+        empty = [e for e in levels if e - mu > 0]
+        _assert(len(filled) + len(empty) == len(levels), "zero mode at Fermi level")
+        formula = chi_T0_formula(P, filled, empty, K)
+        for y in range(K):
+            col = {m: v for (m, n), v in sz[y].items() if n == g}
+            tot = Fraction(0)
+            for (m, n), v in sz[0].items():
+                if m == g and n != g and n in col:
+                    tot += 2 * v * col[n] / (E[n] - E[g])
+            _assert(tot == formula[0][y], f"T=0 kernel mismatch on {name}, y={y}: {tot} vs {formula[0][y]}")
+    return "P16 PASS: T=0 many-body beta (s_0^z, s_y^z) = sum_{filled,empty} P P/(e+ - e-) on dimer and C_4 (the C_6/C_3 formula is X/2)"
+
+
 # ===========================================================================
-# NEGATIVE CONTROLS (12 falsification / boundary / sharpness checks)
+# NEGATIVE CONTROLS (15 falsification / boundary / sharpness checks)
 # ===========================================================================
 
 def check_n01_falk_bruch_fails_if_factor_of_two_strengthened():
@@ -757,6 +982,61 @@ def check_n12_bare_falk_bruch_single_site_moment_is_finite():
     return "N12 PASS (negative control): single-site Gaussian E[V^2/(8J)] = W^2/(8J) = 5/16 < inf (polynomial bounds cannot diverge)"
 
 
+def check_n13_old_chain_two_duhamel_equals_half_spectral_fails():
+    """
+    N13 (superseded Theorem 3a chain): 2 (s_x^z, s_y^z) = (1/2) * spectral sum is FALSE.
+    With beta formal, 2 (s,s) = (2/beta) * [beta (s,s)] has a beta^{-1} term, while (1/2) L does not.
+    """
+    h, evals, c = free_model("dimer")
+    K = len(evals)
+    E = many_body_energies(evals, Fraction(0), K)
+    q = Fraction(1, 2)
+    A = beta_duhamel(spin_op(c[0], K, "z"), spin_op(c[1], K, "z"), E, q)
+    L = spectral_L(c, evals, Fraction(0), q, 0, 1)
+    two_ss = lp_scale(A, Fraction(2), shift=-1)
+    _assert(two_ss != lp_scale(L, Fraction(1, 2)), "old chain unexpectedly consistent")
+    _assert(two_ss == lp_scale(L, Fraction(1), shift=-1), "2(s,s) = X/beta failed")
+    return "N13 PASS (negative control): old chain 2(s_x^z,s_y^z) = (1/2) spectral sum rejected; exact relation is 2(s,s) = X/beta"
+
+
+def check_n14_old_wick_line_without_extra_beta_fails():
+    """
+    N14 (superseded proof line of Theorem 3a): (s_x^z, s_y^z) = -(1/(2 beta)) sum_n G^2 = X/2 is FALSE;
+    the correct identity is (s_x^z, s_y^z) = -(1/(2 beta^2)) sum_n G^2 = X/(2 beta). Checked on C_4, mu = 1.
+    """
+    h, evals, c = free_model("c4")
+    K = len(evals)
+    E = many_body_energies(evals, Fraction(1), K)
+    q = Fraction(1, 3)
+    A = beta_duhamel(spin_op(c[0], K, "z"), spin_op(c[1], K, "z"), E, q)
+    ss = lp_scale(A, Fraction(1), shift=-1)
+    X = spectral_L(c, evals, Fraction(1), q, 0, 1)
+    _assert(ss != lp_scale(X, Fraction(1, 2)), "old Wick line unexpectedly consistent")
+    _assert(ss == lp_scale(X, Fraction(1, 2), shift=-1), "corrected Wick line failed")
+    return "N14 PASS (negative control): old line (s,s) = -(1/(2 beta)) sum G^2 rejected; (s,s) = -(1/(2 beta^2)) sum G^2 confirmed"
+
+
+def check_n15_inserted_c0_upper_bound_is_not_tight():
+    """
+    N15 (superseded reading of Theorem 2c): the estimate of Theorem 2(b,c) inserts an UPPER bound on c_0,
+    so a finite ceiling for it says nothing about the Falk-Bruch bound with the true c_0. Exact example:
+    one electron and one impurity on site 0 with H = J S_0 . s_0, e^{-beta J/4} = t: true
+    c_0 = -(2/3) J <S_0 . s_0> = (J/2)(1 - t^4)/(1 + 3 t^4) < J/2 = (1/2) J <n_0 (2 - n_0)>.
+    """
+    Sz1, _, _, SdotS = build_two_spin_operators()
+    J = Fraction(1)
+    for t in [Fraction(1), Fraction(1, 2), Fraction(9, 10)]:
+        # eigenvalues of S.s: -3/4 (singlet, weight t^{-3}), +1/4 (triplet x3, weight t)
+        w_s, w_t = t ** -3, t
+        Z = w_s + 3 * w_t
+        exp_Ss = (Fraction(-3, 4) * w_s + Fraction(1, 4) * 3 * w_t) / Z
+        c0 = Fraction(-2, 3) * J * exp_Ss
+        _assert(c0 == (J / 2) * (1 - t ** 4) / (1 + 3 * t ** 4), "c_0 closed form")
+        _assert(c0 < J / 2, "c_0 should be strictly below the inserted bound")
+    _assert(trace(SdotS) == Fraction(0), "Tr S.s should vanish (beta = 0 gives c_0 = 0)")
+    return "N15 PASS (negative control): true c_0 = (J/2)(1-t^4)/(1+3t^4) < J/2 = inserted bound; 2(c) is a limitation of the estimate only"
+
+
 def main():
     positives = [
         check_p01_kondo_double_commutator_and_operator_sandwich,
@@ -773,6 +1053,8 @@ def main():
         check_p12_bipartite_sublattice_imbalance_exact_variance,
         check_p13_two_impurity_rkky_dichotomy_on_c6,
         check_p14_exact_matsubara_identity_at_zero_energy,
+        check_p15_rkky_kernel_normalization_many_body,
+        check_p16_zero_temperature_kernel_matches_c6_formula,
     ]
     negatives = [
         check_n01_falk_bruch_fails_if_factor_of_two_strengthened,
@@ -787,6 +1069,9 @@ def main():
         check_n10_dense_limit_c_equals_1_kills_sublattice_imbalance,
         check_n11_combes_thomas_fails_without_potential_gap_V_gt_d,
         check_n12_bare_falk_bruch_single_site_moment_is_finite,
+        check_n13_old_chain_two_duhamel_equals_half_spectral_fails,
+        check_n14_old_wick_line_without_extra_beta_fails,
+        check_n15_inserted_c0_upper_bound_is_not_tight,
     ]
 
     print(f"Running {len(positives)} positive checks and {len(negatives)} negative controls (pure rational Fraction arithmetic)...")

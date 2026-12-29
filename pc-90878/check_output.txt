@@ -1,11 +1,11 @@
-Running 14 positive checks and 12 negative controls (pure rational Fraction arithmetic)...
+Running 16 positive checks and 15 negative controls (pure rational Fraction arithmetic)...
   P01 PASS: exact [S_0^z,[H,S_0^z]] = -J(S_0^x s_0^x + S_0^y s_0^y), spectrum {-3/4, +1/4}, c_0 = J/2
   P02 PASS: rational Falk-Bruch kernel sinh(2x) >= 2x & exact equality beta*m(inf) = 3/(2J) = 3/(4 c_0)
   P03 PASS: exact SOS identity (1 + u + u^2/2) - 2u = (1/2)(u-1)^2 + 1/2 >= 1/2 => u*e^{-u} <= 1/2
   P04 PASS: quadratic subharmonic lemma and (R+1)-step recurrence telescoping verified for R=0..4
   P05 PASS: 3D uniform-in-L free-spin window beta_free = (3/8)*4^{R+1}, m_L(beta) >= 27/88 > 0.306
   P06 PASS: exact 3D l^1-ball |B_R| = (4/3)R^3 + 2R^2 + (8/3)R + 1 and shell 4(R+1)^2 + 2 for R=0..6
-  P07 PASS: bare Falk-Bruch rare-ball gain strictly dominated by Gaussian |B_R| cost (no-go certified)
+  P07 PASS: single-ball estimate of Thm 2(b) has finite Gaussian |B_R| ceiling (limitation of this estimate only)
   P08 PASS: C_6 derived RKKY chi_{0,x} = [43,-17,1,-11,1,-17]/432, bipartite sign & PSD spec {0,1/12,1/9,5/24}
   P09 PASS: bipartite Green's function parity verified in exact Q(i) on C_6 for omega in {1/3, 1, 7/2}
   P10 PASS: exact Q(i) Combes-Thomas rare-ball resolvent decay verified for V in {5,10,25}, omega in {1/2,2,7}
@@ -13,6 +13,8 @@ Running 14 positive checks and 12 negative controls (pure rational Fraction arit
   P12 PASS: exact sublattice imbalance E[(N_A-N_B)^2 | eta_0=1] = (1-c)(1 + (M-2)c) verified by full enumeration (M=4,6,8)
   P13 PASS: C_6 derived RKKY dichotomy: y=1 AF singlet (gap 17/1728, m=0) vs y=2 FM triplet (gap 1/1728, m=1/2)
   P14 PASS: exact Duhamel Gram-matrix Cauchy-Schwarz |chi_{xy}|^2 <= chi_{xx} chi_{yy} verified on C_6
+  P15 PASS: many-body beta (s_x^z, s_y^z) = X/2 = (1/2) spectral sum exactly (24 cases, dimer + C_4, formal beta); SU(2) isotropy on dimer
+  P16 PASS: T=0 many-body beta (s_0^z, s_y^z) = sum_{filled,empty} P P/(e+ - e-) on dimer and C_4 (the C_6/C_3 formula is X/2)
   N01 PASS (negative control): over-claimed Falk-Bruch constant c=1/2 falsified (1/5 < 40/139)
   N02 PASS (negative control): J < 0 reverses <S_0.s_0> to +1/4 > 0 (confirming J > 0 is essential)
   N03 PASS (negative control): u*e^{-u} <= 1/3 falsified at u=1 (1/e > 720/1958 > 1/3)
@@ -25,5 +27,8 @@ Running 14 positive checks and 12 negative controls (pure rational Fraction arit
   N10 PASS (negative control): at c=1, sublattice imbalance variance vanishes identically (N_A = N_B)
   N11 PASS (negative control): Combes-Thomas contraction fails for V < d (factor 4 > 1 at V=1, d=2, omega=0)
   N12 PASS (negative control): single-site Gaussian E[V^2/(8J)] = W^2/(8J) = 5/16 < inf (polynomial bounds cannot diverge)
-SUMMARY: 14/14 positive checks passed, 12/12 negative controls passed.
+  N13 PASS (negative control): old chain 2(s_x^z,s_y^z) = (1/2) spectral sum rejected; exact relation is 2(s,s) = X/beta
+  N14 PASS (negative control): old line (s,s) = -(1/(2 beta)) sum G^2 rejected; (s,s) = -(1/(2 beta^2)) sum G^2 confirmed
+  N15 PASS (negative control): true c_0 = (J/2)(1-t^4)/(1+3t^4) < J/2 = inserted bound; 2(c) is a limitation of the estimate only
+SUMMARY: 16/16 positive checks passed, 15/15 negative controls passed.
 ALL_CHECKS_PASSED
