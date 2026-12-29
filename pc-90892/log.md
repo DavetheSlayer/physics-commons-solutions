@@ -26,3 +26,25 @@ All primary sources cited in `issue_draft.md` were directly opened and verified 
 - **Audit catch 2 (Anti-linearity vs. $\mathbb{C}$-linearity of spin-$1/2$ partner at $d=4$):** For the strictly complex $d = 4$ code $f_0 = \sqrt{7} u_0 + 13 i u_1$, applying anti-unitary $\Theta$ conjugated $13 i \mapsto -13 i$, producing the partner of $\theta_M(f_0)$ instead of $f_0$. `P12` caught this immediately; replacing $\Theta$ by the $\mathbb{C}$-linear spin-flip map $L$ passed both $2O$-equivariance (`P12`) and all 30 exact photon-loss KL pairs (`P13`).
 - **Audit catch 3 (No overclaiming on $2I$ at $d \ge 9$ or on Conjecture 4):** Exploratory numerical tests for $2I$ at $d = 9, 11$ were not algebraically certified and showed numerical rank issues in the exploratory script; accordingly, Theorem 5 is stated strictly as an **exact character-theoretic classification** (formal balance vs. overdetermination), with zero uncertified existence claims for $d \ge 5$.
 - **Final verifier audit:** `python3 -I -B verify_certificate.py` passed `18/18` positive certificates and `12/12` negative controls in `18470.581 ms` with zero floating-point arithmetic; `python3 -I -B -O verify_certificate.py` exited with code `2` as required.
+
+
+## 4. Revision 2 (2026-12-28): response to the maintainer review on OpenRSI-Foundation/physics-commons#8536
+
+- **Runtime:** `rmpr4-alpha` `4.0.0-alpha.5` (manifest SHA-256 `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`), used as a hostile verification pass on the existing package. Working folder: `/workspace/yang-mills/rmpr4/revisions/pc-90892/`.
+- **Sources re-opened:** the full arXiv:2610.00561v1 HTML. Checked in it: Propositions 2 and 3 (Supplementary Sec. VI.3-VI.4), Table S1 and Sec. VII.1-VII.2, Sec. VII.3 (the $n = 13$ and $n = 28$ exact constructions, Eqs. (S273)-(S279)), and the novelty paragraph naming the CLY code ($n=4$) and the Gross codes ($n = 7, 13$). In the supplement's bibliography, [5] is Chuang-Leung-Yamamoto (PRA 56, 1114, 1997) and [14] is Gross (PRL 127, 010504, 2021).
+- **Point 1 (linear independence):** The general proof is not available, so Theorem 2 is restated as a formal equation count, and the dependent wording in Theorems 2, 5, 6 and 7 is adjusted ("complete intersection", "overdetermined", "basis"). New exact rank certificate (P19): for $2 \le d \le 8$, the reduced constraint span has dimension exactly $2m_r - 2$. It is computed from all photon-loss pairs on exact equivariant bases of $M_{C_d} \otimes C_d$. An exploratory run of the same routine, and `--extended`, also give equality at $d = 9, 10$ (ranks 20 and 12). New negative controls:
+  - N13: the count is only an upper bound in general (count 6, rank 4 at $n = 7$ with $k \le 4$).
+  - N14: dropping the top loss order lowers the rank.
+- **Point 2 (credit):**
+  - Theorem 1 is credited to Propositions 2 and 3 of [1].
+  - The $d = 2$ code is credited as the CLY code.
+  - The $d = 3, 4$ codes are credited as Gross's codes, as identified in [1].
+  - The $d = 4$ codeword equals [1]'s Sec. VII.3 solution exactly (P20).
+  - Theorem 4 is re-derived from [1]'s Eq. (S279). The verifier reproduces the matrix elements $330/7$, $104/7$ and $20\sqrt{4290}/7$ (P21).
+  - New check: the $d = 3$ code is $2I$-invariant with irrep $2'$ (P22).
+- **Point 3 ($d \ge 5$ statement):** The statement is corrected in proof.md, RESULTS.md and the issue body. [1] Sec. VII.3 gives a symbolically verified exact $d = 6$ ($n = 28$) code. $d = 5$ and $7 \le d \le 10$ are numerical constructions in [1].
+- **Self-found corrections:**
+  - Theorem 7(1) previously claimed equivalence with Conjecture 4 itself. Conjecture 4 does not fix the irrep, so the statement now gives equivalence in the $C_d$ sector, which is sufficient for Conjecture 4.
+  - "Strictly sufficient" in Theorem 7(2) is softened to "sufficient".
+  - The verifier imported `math` and `time` and printed a floating-point timing. Both imports are removed, `comb`/`factorial` are now local integer functions, and no timing is printed.
+- **Verifier:** `GOMAXPROCS=1 python3 verify_certificate.py` exits 0 with 22/22 positive and 15/15 negative. A rerun is byte-identical to `check_output.txt`, and `python3 -O` exits 2.

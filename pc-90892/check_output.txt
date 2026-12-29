@@ -1,25 +1,29 @@
 === PC-90892 EXACT CERTIFICATE VERIFIER (ZERO FLOATS) ===
-Positive Certificates (P1-P18):
+Positive Certificates (P1-P22):
   [PASS] P1  | Exact character orthogonality & tensor squares for 2T, 2O, 2I :: |2T|=24, |2O|=48, |2I|=120
   [PASS] P2  | Theorem 1: odd-d multiplicity m_r = r(r+1)/2 + 1 for 2T/rho4 :: checked r=1..60 (d=3..121)
   [PASS] P3  | Theorem 1: even-d multiplicity m_r = floor(r^2/4) + 1 for 2O/C_d :: checked r=1..60 (d=2..120)
-  [PASS] P4  | Theorem 1: exact formal balance K_d = 2*m_r - 2 for all 2 <= d <= 120 :: 119 distances verified
+  [PASS] P4  | Theorem 1 (= GMSJ Props. 2-3): formal count K_d = 2*m_r - 2 for all 2 <= d <= 120 :: 119 distances verified
   [PASS] P5  | Theorem 2: Frobenius-Schur real-structure identity Theta_H^2 * nu_2(C_d) = +1 :: nu_2(rho3)=+1, nu_2(rho4)=nu_2(rho5)=-1
-  [PASS] P6  | Theorem 2: odd-d exact real-slice balance K^+ = K^- = m_r - 1 = r(r+1)/2 :: checked r=1..60 (d=3..121)
-  [PASS] P7  | Theorem 2: even d=4q exact splitting K^+ = q(q+1) = (m_r-1)+q, K^- = q(q-1) :: checked q=1..30 (d=4..120)
-  [PASS] P8  | Theorem 2: even d=4q+2 exact splitting K^+ = q^2+q+floor((2q+2)/3) > m_r-1 (q>=1) :: checked q=0..30 (d=2..122)
+  [PASS] P6  | Theorem 2: odd-d formal parity counts K^+ = K^- = m_r - 1 = r(r+1)/2 :: checked r=1..60 (d=3..121)
+  [PASS] P7  | Theorem 2: even d=4q formal parity counts K^+ = q(q+1) = (m_r-1)+q, K^- = q(q-1) :: checked q=1..30 (d=4..120)
+  [PASS] P8  | Theorem 2: even d=4q+2 formal parity counts K^+ = q^2+q+floor((2q+2)/3) > m_r-1 (q>=1) :: checked q=0..30 (d=2..122)
   [PASS] P9  | Theorem 3: d=2 (n=4, 2O, rho3) exact integer code & full KL check :: 5 loss pairs verified, 2O-invariant
   [PASS] P10 | Theorem 3: d=3 (n=7, 2T, rho4) exact Q(sqrt(5)) code, 2T-equivariant & equal-norm :: norm=107520
   [PASS] P11 | Theorem 3: d=3 (n=7) full exact photon-loss KL check over Q(sqrt(5)) :: 14 loss pairs verified for k=0,1,2
   [PASS] P12 | Theorem 3: d=4 (n=13, 2O, rho5) exact Q(i,sqrt(7)) code, 2O-equivariant & equal-norm :: norm=318823464960
   [PASS] P13 | Theorem 3: d=4 (n=13) full exact photon-loss KL check over Q(i,sqrt(7)) :: 30 loss pairs verified for k=0,1,2,3
   [PASS] P14 | Theorem 4: d=4 exact resultant Res(q1,q3)=-9676466800 != 0 (no Theta-real code) :: alpha=0, beta^2=169/7, Res=-9676466800
-  [PASS] P15 | Theorem 5: exact 2I balance K_2I = 2*m_2I - 2 for d = 1,3,7,9 (mod 10) :: 40 odd distances verified up to d=101
-  [PASS] P16 | Theorem 5: exact 2I +1 overdetermination for both 2 and 2' at d = 5 (mod 10) :: 11 distances d=5,15,...,105 verified
-  [PASS] P17 | Theorem 6: n_d is exact minimal matching-parity photon number with 2m-2 >= K_d :: checked all 2 <= d <= 60
-  [PASS] P18 | Theorem 7: rank-1 PSD moment-map witnesses X_d = |s_d><s_d| at d=3 and d=4 :: tr(X)=1, det(X)=0, tr(B X)=0 exact
+  [PASS] P15 | Theorem 5: 2I formal balance K_2I = 2*m_2I - 2 for d = 1,3,7,9 (mod 10) :: 40 odd distances verified up to d=101
+  [PASS] P16 | Theorem 5: 2I formal count exceeds dof by +1 for both 2 and 2' at d = 5 (mod 10) :: 11 distances d=5,15,...,105 verified
+  [PASS] P17 | Theorem 6: n_d is the minimal matching-parity photon number with 2m-2 >= K_d (formal count) :: checked all 2 <= d <= 60
+  [PASS] P18 | Theorem 7 (reformulation): rank-1 PSD moment-map witnesses X_d = |s_d><s_d| at d=3 and d=4 :: tr(X)=1, det(X)=0, tr(B X)=0 exact
+  [PASS] P19 | Point 1: reduced KL matrices linearly independent, dim B_d = K_d = 2*m_r - 2, for 2 <= d <= 8 :: ranks 0,2,2,6,4,12,8 for d=2..8; equivariance exact
+  [PASS] P20 | Point 2: d=4 codeword equals GMSJ Sec. VII.3 |0_phi> with cos(phi) = -3/(4 sqrt(22)) :: GMSJ basis = real multiples of u0-u1, u0+13u1; f0 proportional to |0_phi> exactly
+  [PASS] P21 | Point 2: GMSJ Eq. (S279) re-derived exactly; Theta-real phases e^{i phi} = +1, -1 violate it (Theorem 4) :: matrix elements 330/7, 104/7, 20 sqrt(4290)/7; (975/98)(3 + 4 sqrt(22) cos phi)
+  [PASS] P22 | Point 2: d=2 code = Chuang-Leung-Yamamoto code; d=3 code is 2I-invariant carrying 2' :: (|4,0>+|0,4>)/sqrt2, |2,2>; tr Q5 = phi on C^2 but -1/phi on the d=3 code
 
-Adversarial Negative Controls (N1-N12):
+Adversarial Negative Controls (N1-N15):
   [PASS] N1  | d=2 (n=4) code fails KL at order k=2 (distance strictly < 3) :: first fail at (2, 0, 2, 0, 2)
   [PASS] N2  | d=3 (n=7) code fails KL at order k=3 (distance strictly < 4) :: first fail at (3, 0, 3, 0, 3)
   [PASS] N3  | d=4 (n=13) code fails KL at order k=4 (distance strictly < 5) :: first fail at (4, 0, 4, 3, 1)
@@ -28,9 +32,12 @@ Adversarial Negative Controls (N1-N12):
   [PASS] N6  | Purely Theta-real d=4 trial (13i -> 13) fails KL at k=1 :: first fail at (1, 0, 1, 0, 1)
   [PASS] N7  | Wrong 2O irrep at d=4 (n=13, rho4 instead of rho5): 2m-2 < K_4 :: m(13,rho4)=1, 2m-2=0 < 2
   [PASS] N8  | Wrong 2O irrep at d=8 (n=49, rho5 instead of rho4): 2m-2 < K_8 :: m(49,rho5)=4, 2m-2=6 < 8
-  [PASS] N9  | Sub-threshold n = n_d - 2 strictly overdetermined for all d=3..10 :: 2m(n_d-2, C_d) - 2 < K_d for every d=3..10
-  [PASS] N10 | 2I-enhancement strictly overdetermined at d=5 (n=19) and d=15 (n=169) :: both 2 and 2' exceed dof by +1
-  [PASS] N11 | Even-d Theta-real slice strictly overdetermined (K^+ > m_r - 1) for d=4,6,8,10,12 :: excess = 1, 1, 2, 2, 3
+  [PASS] N9  | Sub-threshold n = n_d - 2 formally overdetermined (count) for all d=3..10 :: 2m(n_d-2, C_d) - 2 < K_d for every d=3..10
+  [PASS] N10 | 2I formal count exceeds dof at d=5 (n=19) and d=15 (n=169) :: both 2 and 2' exceed dof by +1
+  [PASS] N11 | Even-d Theta-real slice formal count K^+ > m_r - 1 for d=4,6,8,10,12 :: excess = 1, 1, 2, 2, 3
   [PASS] N12 | Non-orthogonal basis (f0, f0+f1) rejected by KL checker at n=4 :: orthogonality gate active
+  [PASS] N13 | Formal count is only an upper bound: n=7, loss orders <= 4 has count 6 but exact rank 4 :: count=6, rank=4
+  [PASS] N14 | Dropping loss order k=d-1 gives rank < 2*m_r - 2 for 3 <= d <= 8 :: ranks 1,1,4,3,9,6
+  [PASS] N15 | d=4 codeword is not GMSJ |0_phi'> for the other sign choices of phi' :: only e^{i phi} = (-3 + 7 sqrt(7) i)/(4 sqrt(22)) matches f0; its conjugate is the other solution in Theorem 4
 
-SUMMARY: 18/18 positive certificates PASSED, 12/12 negative controls PASSED in 18470.581 ms.
+SUMMARY: 22/22 positive certificates PASSED, 15/15 negative controls PASSED.

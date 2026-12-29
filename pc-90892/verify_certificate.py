@@ -4,18 +4,41 @@ Exact rational / algebraic certificate verifier for PC-90892:
   Does the binary-polyhedral family of two-mode bosonic loss codes exist at
   photon number n_d = ceil((3 d^2 + 1) / 4) for every distance d >= 2?
 
-Pure Python 3 standard library. Zero external packages. Zero floating-point
-arithmetic in any pass/fail check.
+Pure Python 3 standard library (sys, fractions, functools only). Zero external
+packages. Zero floating-point arithmetic, no timing output.
+
+Revision 2 (2026-12-28) adds P19-P22 and N13-N15 answering the maintainer review on
+OpenRSI-Foundation/physics-commons#8536: an exact rank certificate for the reduced
+constraint matrices (point 1) and exact identifications with the constructions of
+Giannisis Manes, Subramanian and Jiang, arXiv:2610.00561 [GMSJ] (point 2).
+Run "python3 verify_certificate.py --extended" to extend the P19 rank certificate
+from 2 <= d <= 8 to 2 <= d <= 10 (slower; not used for check_output.txt).
 """
 import sys
-import time
 from fractions import Fraction
 from functools import lru_cache
-from math import comb, factorial, gcd
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions disabled).\n")
     sys.exit(2)
+
+EXTENDED = "--extended" in sys.argv[1:]
+
+
+def factorial(N):
+    r = 1
+    for j in range(2, N + 1):
+        r *= j
+    return r
+
+
+def comb(N, K):
+    if K < 0 or K > N:
+        return 0
+    r = 1
+    for j in range(K):
+        r = r * (N - j) // (j + 1)
+    return r
 
 
 # =============================================================================
@@ -458,11 +481,566 @@ def code_d4():
 
 
 # =============================================================================
-# Positive Certificates (P1 - P18) and Adversarial Negative Controls (N1 - N12)
+# Revision 2 additions: exact constraint-rank certificate and literature identifications
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Exact rank of the symmetry-reduced KL constraint span (Revision 2, point 1)
+# Gaussian integers/rationals are pairs (re, im); no floats anywhere.
+# ---------------------------------------------------------------------------
+def _gmul(a, b):
+    return (a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+
+def _gadd(a, b):
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def _gconj(a):
+    return (a[0], -a[1])
+
+
+def _gpow(a, k):
+    r = (1, 0)
+    for _ in range(k):
+        r = _gmul(r, a)
+    return r
+
+
+def _ipow(k):
+    return [(1, 0), (0, 1), (-1, 0), (0, -1)][k % 4]
+
+
+def _binom_row(N):
+    row = [1]
+    for j in range(N):
+        row.append(row[-1] * (N - j) // (j + 1))
+    return row
+
+
+def _fact(N):
+    r = 1
+    for j in range(2, N + 1):
+        r *= j
+    return r
+
+
+def _lin_pow(p, q, N):
+    """Coefficient list of (p x + q y)^N in the basis x^{N-j} y^j."""
+    row = _binom_row(N)
+    return [_gmul(_gmul(_gpow(p, N - j), _gpow(q, j)), (row[j], 0)) for j in range(N + 1)]
+
+
+def _act2(n, g2, f):
+    """R_n(2g) f for a Gaussian-integer matrix g2 = 2g; equals 2^n R_n(g) f.
+    (R_n(g) f)(x, y) = f(a x + c y, b x + d y)."""
+    (a, b), (c, d) = g2
+    out = [(0, 0)] * (n + 1)
+    for w in range(n + 1):
+        if f[w] == (0, 0):
+            continue
+        P = _lin_pow(a, c, n - w)
+        Q = _lin_pow(b, d, w)
+        for j in range(n - w + 1):
+            if P[j] == (0, 0):
+                continue
+            pj = _gmul(f[w], P[j])
+            for k in range(w + 1):
+                if Q[k] != (0, 0):
+                    out[j + k] = _gadd(out[j + k], _gmul(pj, Q[k]))
+    return out
+
+
+def _m2mul2(A, B):
+    """(A B)/2 for Gaussian-integer 2x2 matrices that are 2x elements of 2O."""
+    C = [[(0, 0), (0, 0)], [(0, 0), (0, 0)]]
+    for i in range(2):
+        for j in range(2):
+            s = _gadd(_gmul(A[i][0], B[0][j]), _gmul(A[i][1], B[1][j]))
+            assert s[0] % 2 == 0 and s[1] % 2 == 0
+            C[i][j] = (s[0] // 2, s[1] // 2)
+    return tuple(tuple(r) for r in C)
+
+
+GEN2_X = (((0, 0), (0, -2)), ((0, -2), (0, 0)))
+GEN2_Y = (((0, 0), (-2, 0)), ((2, 0), (0, 0)))
+GEN2_T = (((1, -1), (-1, -1)), ((1, -1), (1, 1)))
+
+
+def _group_2T():
+    elems = {GEN2_X, GEN2_Y, GEN2_T}
+    frontier = list(elems)
+    while frontier:
+        new = []
+        for g in frontier:
+            for h in (GEN2_X, GEN2_Y, GEN2_T):
+                p = _m2mul2(g, h)
+                if p not in elems:
+                    elems.add(p)
+                    new.append(p)
+        frontier = new
+    return sorted(elems)
+
+
+def _gq_reduce(vec, basis):
+    """Reduce vec (list of (Fraction, Fraction)) against echelon basis [(pivot, row)]."""
+    v = list(vec)
+    for piv, row in basis:
+        c = v[piv]
+        if c != (0, 0):
+            v = [(v[t][0] - (c[0] * row[t][0] - c[1] * row[t][1]),
+                  v[t][1] - (c[0] * row[t][1] + c[1] * row[t][0])) for t in range(len(v))]
+    return v
+
+
+def _gq_insert(vec, basis):
+    v = _gq_reduce([(Fraction(a), Fraction(b)) for a, b in vec], basis)
+    piv = next((t for t in range(len(v)) if v[t] != (0, 0)), None)
+    if piv is None:
+        return False
+    a, b = v[piv]
+    nn = a * a + b * b
+    inv = (a / nn, -b / nn)
+    row = [(x[0] * inv[0] - x[1] * inv[1], x[0] * inv[1] + x[1] * inv[0]) for x in v]
+    newb = []
+    for p2, r2 in basis:
+        c = r2[piv]
+        if c != (0, 0):
+            r2 = [(r2[t][0] - (c[0] * row[t][0] - c[1] * row[t][1]),
+                   r2[t][1] - (c[0] * row[t][1] + c[1] * row[t][0])) for t in range(len(row))]
+        newb.append((p2, r2))
+    newb.append((piv, row))
+    basis[:] = newb
+    return True
+
+
+def _primitive(f):
+    """Divide a Gaussian-integer vector by the gcd of its integer parts (keeps it integral)."""
+    gg = 0
+    for a, b in f:
+        gg = _gcd(_gcd(gg, abs(a)), abs(b))
+    if gg > 1:
+        f = [(a // gg, b // gg) for a, b in f]
+    return f
+
+
+def _gcd(a, b):
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def _span_add(vecs, f):
+    """Add Gaussian-integer vector f to the list vecs if independent (exact)."""
+    basis = []
+    for v in vecs:
+        assert _gq_insert(v, basis)
+    return _gq_insert(f, basis)
+
+
+
+def _pair_primitive(v, w):
+    gg = 0
+    for a, b in v + w:
+        gg = _gcd(_gcd(gg, abs(a)), abs(b))
+    if gg > 1:
+        v = [(a // gg, b // gg) for a, b in v]
+        w = [(a // gg, b // gg) for a, b in w]
+    return v, w
+
+
+def _vscale(c, v):
+    return [_gmul(c, x) for x in v]
+
+
+def _vadd(u, v):
+    return [_gadd(a, b) for a, b in zip(u, v)]
+
+
+def isotypic_pair(d):
+    """Return (n, m, pairs, G): pairs = [(v_i, w_i)] with v_i spanning M (x) c_1 and
+    w_i the equivariant partners spanning M (x) c_2, and G the C_d-invariant Gram matrix
+    of the chosen model of C_d (Gaussian-integer entries)."""
+    n = n_of_d(d)
+    grp = _group_2T()
+    assert len(grp) == 24
+    if d % 2 == 1 or (d // 2) % 2 == 0:
+        # C restricted to 2T is the defining representation rho(g) = g.
+        # 24 * 2^n * E_ab = sum_g conj(2 g_ab) R_n(2g)   (integral form of the matrix units)
+        def E(a, b, f):
+            acc = [(0, 0)] * (n + 1)
+            for g2 in grp:
+                cf = _gconj(g2[a][b])
+                if cf == (0, 0):
+                    continue
+                acc = _vadd(acc, _vscale(cf, _act2(n, g2, f)))
+            return acc
+        r = d // 2
+        m = r * (r + 1) // 2 + 1 if d % 2 == 1 else (r * r) // 4 + 1
+        V = []
+        for w0 in range(n + 1):
+            # e_1 is the -i eigenvector of XY = diag(-i, i); R(XY) x^{n-w}y^w = i^{3n-2w} x^{n-w}y^w
+            if (3 * n - 2 * w0 - 3) % 4 != 0:
+                continue
+            mono = [(0, 0)] * (n + 1)
+            mono[w0] = (1, 0)
+            v = _primitive(E(0, 0, mono))
+            if any(c != (0, 0) for c in v) and _span_add(V, v):
+                V.append(v)
+        if d % 2 == 0:
+            # 2O: S = diag(zeta^-1, zeta), zeta = e^{i pi/4}; S' = zeta R(S) is Gaussian on odd n:
+            # S' x^{n-w} y^w = i^{(1 + 2w - n)/2} x^{n-w} y^w.  C_d (x) e_1 is the sigma-eigenspace
+            # of S' of dimension m_r (the other sign carries the other 2O irrep, multiplicity m_r - 1).
+            Sp = [_ipow((1 + 2 * w - n) // 2) for w in range(n + 1)]
+            found = []
+            for sigma in (1, -1):
+                Vs = []
+                for v in V:
+                    u = _primitive(_vadd(v, [_gmul((sigma, 0), _gmul(Sp[t], v[t])) for t in range(n + 1)]))
+                    if any(c != (0, 0) for c in u) and _span_add(Vs, u):
+                        Vs.append(u)
+                found.append((sigma, Vs))
+            dims = sorted(len(x[1]) for x in found)
+            assert dims == [m - 1, m]
+            V = next(x[1] for x in found if len(x[1]) == m)
+        assert len(V) == m
+        scale = (24 * 2 ** n, 0)
+        pairs = [_pair_primitive(_vscale(scale, v), E(1, 0, v)) for v in V]
+        G = (((1, 0), (0, 0)), ((0, 0), (1, 0)))
+        return n, m, pairs, G
+    # d = 4q + 2: C_d = rho3 factors through 2O / Q8 = S3.  Work on the Q8-fixed subspace.
+    assert n % 2 == 0
+    q = (d - 2) // 4
+    m = q * q + q + 1
+    def RX(f):
+        return [_gmul(_ipow(-n), f[n - w]) for w in range(n + 1)]
+    def RY(f):
+        return [_gmul(((-1) ** (n - w), 0), f[n - w]) for w in range(n + 1)]
+    def RXY(f):
+        return [_gmul(_ipow(3 * n - 2 * w), f[w]) for w in range(n + 1)]
+    def RS(f):
+        return [_gmul(_ipow(w - n // 2), f[w]) for w in range(n + 1)]
+    def RT(f):
+        return _act2(n, GEN2_T, f)          # = 2^n R(T) f
+    def Q8avg(f):
+        acc = list(f)
+        for op in (RX, RY, RXY):
+            acc = _vadd(acc, op(f))
+        # +/- versions coincide on even n since R(-I) = +1
+        return acc
+    # rational model of the 2-dim irrep of S3 = 2O/Q8: T -> t (3-cycle), S -> s (transposition)
+    t = ((0, -1), (1, -1))
+    s = ((0, 1), (1, 0))
+    def mm(A, B):
+        return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2)) for i in range(2))
+    I2 = ((1, 0), (0, 1))
+    assert mm(t, mm(t, t)) == I2 and mm(s, s) == I2 and mm(mm(s, t), mm(s, t)) == I2
+    tt = mm(t, t)
+    # group elements of S3 as (rho(h), operator scaled to 2^{2n} * R(h))
+    def word(ops, f):
+        for op in reversed(ops):
+            f = op(f)
+        return f
+    pw = 2 ** n
+    def sc(f, k):
+        return [(a * k, b * k) for a, b in f]
+    S3 = [
+        (I2, lambda f: sc(f, pw * pw)),
+        (t, lambda f: sc(RT(f), pw)),
+        (tt, lambda f: RT(RT(f))),
+        (s, lambda f: sc(RS(f), pw * pw)),
+        (mm(s, t), lambda f: sc(RS(RT(f)), pw)),
+        (mm(s, tt), lambda f: RS(RT(RT(f)))),
+    ]
+    def inv2(A):
+        det = A[0][0] * A[1][1] - A[0][1] * A[1][0]
+        assert det in (1, -1)
+        return ((A[1][1] * det, -A[0][1] * det), (-A[1][0] * det, A[0][0] * det))
+    def E(a, b, f):
+        # 3 * 2^{2n} * E_ab = sum_h rho(h^-1)_{ba} R(h)
+        acc = [(0, 0)] * (n + 1)
+        for rh, op in S3:
+            cf = inv2(rh)[b][a]
+            if cf != 0:
+                acc = _vadd(acc, _vscale((cf, 0), op(f)))
+        return acc
+    V = []
+    for w0 in range(n + 1):
+        if (3 * n - 2 * w0) % 4 != 0:
+            continue
+        mono = [(0, 0)] * (n + 1)
+        mono[w0] = (1, 0)
+        f = Q8avg(mono)
+        if all(c == (0, 0) for c in f):
+            continue
+        v = _primitive(E(0, 0, f))
+        if any(c != (0, 0) for c in v) and _span_add(V, v):
+            V.append(v)
+    assert len(V) == m
+    scale = (3 * 4 ** n, 0)
+    pairs = [_pair_primitive(_vscale(scale, v), E(1, 0, v)) for v in V]
+    return n, m, pairs, (((2, 0), (-1, 0)), ((-1, 0), (2, 0)))
+
+
+def check_equivariance(d, n, pairs):
+    """Exact check R(g)(v_i, w_i) = (v_i, w_i) rho_C(g) on generators of G_d."""
+    if d % 2 == 1 or (d // 2) % 2 == 0:
+        for g2 in (GEN2_X, GEN2_Y, GEN2_T):
+            for v, w in pairs:
+                gv = _act2(n, g2, v)
+                gw = _act2(n, g2, w)
+                # 2^n R(g) v = 2^{n-1} (g2_11 v + g2_21 w)
+                h = 2 ** (n - 1)
+                ev = _vadd(_vscale((h, 0), _vscale(g2[0][0], v)), _vscale((h, 0), _vscale(g2[1][0], w)))
+                ew = _vadd(_vscale((h, 0), _vscale(g2[0][1], v)), _vscale((h, 0), _vscale(g2[1][1], w)))
+                if gv != ev or gw != ew:
+                    return False
+        if d % 2 == 0:
+            # S' = zeta R(S): S' v = sigma v, S' w = sigma i w with a common sigma
+            Sp = [_ipow((1 + 2 * w - n) // 2) for w in range(n + 1)]
+            sig = None
+            for v, w in pairs:
+                sv = [_gmul(Sp[t], v[t]) for t in range(n + 1)]
+                sw = [_gmul(Sp[t], w[t]) for t in range(n + 1)]
+                for sigma in (1, -1):
+                    if sv == _vscale((sigma, 0), v) and sw == _vscale((0, sigma), w):
+                        if sig is None:
+                            sig = sigma
+                        if sig != sigma:
+                            return False
+                        break
+                else:
+                    return False
+        return True
+    # rho3 branch: Q8 trivial, T -> t, S -> s
+    t = ((0, -1), (1, -1))
+    s = ((0, 1), (1, 0))
+    for v, w in pairs:
+        if [_gmul(_ipow(-n), v[n - k]) for k in range(n + 1)] != v:
+            return False
+        if [_gmul(((-1) ** (n - k), 0), v[n - k]) for k in range(n + 1)] != v:
+            return False
+        Tv, Tw = _act2(n, GEN2_T, v), _act2(n, GEN2_T, w)
+        pw = 2 ** n
+        if Tv != _vadd(_vscale((pw * t[0][0], 0), v), _vscale((pw * t[1][0], 0), w)):
+            return False
+        if Tw != _vadd(_vscale((pw * t[0][1], 0), v), _vscale((pw * t[1][1], 0), w)):
+            return False
+        Sv = [_gmul(_ipow(k - n // 2), v[k]) for k in range(n + 1)]
+        Sw = [_gmul(_ipow(k - n // 2), w[k]) for k in range(n + 1)]
+        if Sv != _vadd(_vscale((s[0][0], 0), v), _vscale((s[1][0], 0), w)):
+            return False
+        if Sw != _vadd(_vscale((s[0][1], 0), v), _vscale((s[1][1], 0), w)):
+            return False
+    return True
+
+
+def _gderiv(n, f, l1, l2):
+    out = [(0, 0)] * (n - l1 - l2 + 1)
+    for w in range(n + 1):
+        a, b = n - w, w
+        if a >= l1 and b >= l2 and f[w] != (0, 0):
+            c = 1
+            for j in range(l1):
+                c *= (a - j)
+            for j in range(l2):
+                c *= (b - j)
+            out[b - l2] = _gadd(out[b - l2], (f[w][0] * c, f[w][1] * c))
+    return out
+
+
+def _ginner(n, f, g, facts):
+    re = 0
+    im = 0
+    for w in range(n + 1):
+        a, b = f[w]
+        c, e = g[w]
+        if (a or b) and (c or e):
+            wt = facts[n - w] * facts[w]
+            re += (a * c + b * e) * wt
+            im += (a * e - b * c) * wt
+    return (re, im)
+
+
+def constraint_rank(d, n, m, pairs, G, kmax=None, bound=None):
+    """Exact complex dimension of the span of the reduced KL constraint matrices.
+    For each loss pair (L, L') of order k <= kmax, form X_ab[i][j] = <L v_i^(a), L' v_j^(b)>
+    and remove the trivial-isotypic part: Y = 2 det(G) X - tr(adj(G) X) G.  The span of all
+    entries Y_ab (as m x m matrices) equals the complexified span of B_d; its dimension is
+    returned (stopping early once the formal upper bound 2 m - 2 is reached)."""
+    if kmax is None:
+        kmax = d - 1
+    facts = [_fact(j) for j in range(n + 1)]
+    detG = G[0][0][0] * G[1][1][0] - G[0][1][0] * G[1][0][0]
+    adj = ((G[1][1][0], -G[0][1][0]), (-G[1][0][0], G[0][0][0]))
+    basis = []
+    if bound is None:
+        bound = 2 * m - 2
+    vecs = [[p[0] for p in pairs], [p[1] for p in pairs]]
+    for k in range(1, kmax + 1):
+        ders = {}
+        for l1 in range(k + 1):
+            ders[l1] = [[_gderiv(n, f, l1, k - l1) for f in vecs[a]] for a in range(2)]
+        for l1 in range(k + 1):
+            for l1p in range(k + 1):
+                X = [[[[_ginner(n - k, ders[l1][a][i], ders[l1p][b][j], facts) for j in range(m)]
+                       for i in range(m)] for b in range(2)] for a in range(2)]
+                for i in range(m):
+                    for j in range(m):
+                        tr = 0
+                        tri = 0
+                        for a in range(2):
+                            for b in range(2):
+                                tr += adj[a][b] * X[b][a][i][j][0]
+                                tri += adj[a][b] * X[b][a][i][j][1]
+                        for a in range(2):
+                            for b in range(2):
+                                x = X[a][b][i][j]
+                                X[a][b][i][j] = (2 * detG * x[0] - tr * G[a][b][0], 2 * detG * x[1] - tri * G[a][b][0])
+                for a in range(2):
+                    for b in range(2):
+                        flat = [X[a][b][i][j] for i in range(m) for j in range(m)]
+                        if any(c != (0, 0) for c in flat):
+                            _gq_insert(flat, basis)
+                        if len(basis) == bound:
+                            return len(basis)
+    return len(basis)
+
+# ---------------------------------------------------------------------------
+# Exact multi-quadratic arithmetic: sum_k (re_k + i im_k) sqrt(k), k squarefree
+# (used to compare with the closed-form codewords of arXiv:2610.00561 Sec. VII.3)
+# ---------------------------------------------------------------------------
+def _sqfree_split(N):
+    """N = s^2 * k with k squarefree; returns (s, k)."""
+    assert N > 0
+    s, k, p = 1, 1, 2
+    while p * p <= N:
+        while N % (p * p) == 0:
+            N //= p * p
+            s *= p
+        if N % p == 0:
+            N //= p
+            k *= p
+        p += 1
+    return s, k * N
+
+
+class Rad:
+    __slots__ = ("t",)
+
+    def __init__(self, t=None):
+        self.t = {k: v for k, v in (t or {}).items() if v != (0, 0)}
+
+    @staticmethod
+    def sqrt(N, c=(1, 0)):
+        s, k = _sqfree_split(N)
+        return Rad({k: (Fraction(c[0]) * s, Fraction(c[1]) * s)})
+
+    @staticmethod
+    def const(a, b=0):
+        return Rad({1: (Fraction(a), Fraction(b))})
+
+    def __add__(self, o):
+        t = dict(self.t)
+        for k, (a, b) in o.t.items():
+            x = t.get(k, (0, 0))
+            t[k] = (x[0] + a, x[1] + b)
+        return Rad(t)
+
+    def __neg__(self):
+        return Rad({k: (-a, -b) for k, (a, b) in self.t.items()})
+
+    def __sub__(self, o):
+        return self + (-o)
+
+    def __mul__(self, o):
+        t = {}
+        for k1, (a1, b1) in self.t.items():
+            for k2, (a2, b2) in o.t.items():
+                g = _gcd(k1, k2)
+                k = (k1 // g) * (k2 // g)
+                re = (a1 * a2 - b1 * b2) * g
+                im = (a1 * b2 + b1 * a2) * g
+                x = t.get(k, (0, 0))
+                t[k] = (x[0] + re, x[1] + im)
+        return Rad(t)
+
+    def is_zero(self):
+        return not self.t
+
+    def rational(self):
+        """Return the value if it lies in Q, else None."""
+        if not self.t:
+            return Fraction(0)
+        if set(self.t) == {1} and self.t[1][1] == 0:
+            return self.t[1][0]
+        return None
+
+
+def _rq(p, q):
+    return Rad.const(Fraction(p, q))
+
+
+def gms_sec73_codeword(sign=1, cos_sign=-1):
+    """|0_phi> of arXiv:2610.00561 Eq. (S274) in Fock amplitudes indexed by w (state |13-w, w>),
+    with e^{i phi} = (cos_sign * 3 + sign * 7 sqrt(7) i) / (4 sqrt(22)), i.e. cos(phi) = cos_sign * 3/(4 sqrt(22))."""
+    a = {0: Rad.sqrt(910) * _rq(1, 56), 4: Rad.sqrt(154) * _rq(-3, 56),
+         8: Rad.sqrt(770) * _rq(-1, 56), 12: Rad.sqrt(70) * _rq(1, 56)}
+    b = {0: Rad.sqrt(231) * _rq(1, 84), 4: Rad.sqrt(1365) * _rq(1, 84),
+         8: Rad.sqrt(273) * _rq(-1, 28), 12: Rad.sqrt(3003) * _rq(-1, 84)}
+    eiphi = (Rad.const(3 * cos_sign) + Rad.sqrt(7, (0, 7 * sign))) * Rad.sqrt(22) * _rq(1, 88)
+    ca = Rad.sqrt(91) * _rq(1, 14)
+    cb = Rad.sqrt(105) * _rq(1, 14) * eiphi
+    return a, b, {w: ca * a[w] + cb * b[w] for w in a}, eiphi
+
+
+def our_d4_fock():
+    """Fock amplitudes of f0 = sqrt(7) u0 + 13 i u1 (coefficient c_w -> c_w sqrt((13-w)! w!))."""
+    coeff = {0: Rad.sqrt(7), 4: Rad.sqrt(7, (-26, 0)) + Rad.const(0, 91),
+             8: Rad.sqrt(7, (-39, 0)) + Rad.const(0, -78), 12: Rad.const(0, -13)}
+    return {w: coeff[w] * Rad.sqrt(_fact(13 - w) * _fact(w)) for w in coeff}
+
+
+def proportional(u, v):
+    keys = sorted(set(u) | set(v))
+    for i in keys:
+        for j in keys:
+            if not (u.get(i, Rad()) * v.get(j, Rad()) - u.get(j, Rad()) * v.get(i, Rad())).is_zero():
+                return False
+    return True
+
+
+def fock_of_poly(n, coeffs):
+    """Fock amplitudes {w: c_w sqrt((n-w)! w!)} of a polynomial with rational coefficients."""
+    return {w: Rad.const(c) * Rad.sqrt(_fact(n - w) * _fact(w)) for w, c in enumerate(coeffs) if c != 0}
+
+
+def jplus3_element(one, zero, n=13):
+    """<one| J_+^3 |zero> for Fock-amplitude dicts indexed by w (state |n-w, w>), with
+    J_+ = a_1^dagger a_2: J_+^3 |n-w, w> = sqrt((n-w+3)! w! / ((n-w)! (w-3)!)) |n-w+3, w-3>."""
+    acc = Rad()
+    for w, c in zero.items():
+        if w < 3 or (w - 3) not in one:
+            continue
+        fac = Rad.sqrt(_fact(n - w + 3) * _fact(w) // (_fact(n - w) * _fact(w - 3)))
+        o = one[w - 3]
+        acc = acc + Rad({k: (x, -y) for k, (x, y) in o.t.items()}) * fac * c
+    return acc
+
+
+def swap_modes(v, n=13):
+    return {n - w: c for w, c in v.items()}
+
+
+def rconj(x):
+    return Rad({k: (a, -b) for k, (a, b) in x.t.items()})
+
+
+# =============================================================================
+# Positive Certificates (P1 - P22) and Adversarial Negative Controls (N1 - N12)
 # =============================================================================
 
 def run_all():
-    t0 = time.perf_counter()
     pos_passed = 0
     neg_passed = 0
 
@@ -476,7 +1054,7 @@ def run_all():
         print(f"  [PASS] {cid:3s} | {desc}" + (f" :: {detail}" if detail else ""))
 
     print("=== PC-90892 EXACT CERTIFICATE VERIFIER (ZERO FLOATS) ===")
-    print("Positive Certificates (P1-P18):")
+    print("Positive Certificates (P1-P22):")
 
     # P1: Character orthogonality for 2T, 2O, 2I
     ok_2T = (
@@ -536,7 +1114,7 @@ def run_all():
                 Kd = sum(mult_2O(2 * ell, CHI_2O_T1) for ell in range(1, d))
         if Kd != 2 * m_r - 2:
             p4_ok = False
-    record("P", "P4", "Theorem 1: exact formal balance K_d = 2*m_r - 2 for all 2 <= d <= 120",
+    record("P", "P4", "Theorem 1 (= GMSJ Props. 2-3): formal count K_d = 2*m_r - 2 for all 2 <= d <= 120",
            p4_ok, "119 distances verified")
 
     # P5: Theorem 2 (Frobenius-Schur real-structure identity)
@@ -568,7 +1146,7 @@ def run_all():
         km = sum(mult_2T(2 * ell, CHI_2T_RHO7) for ell in range(2, d, 2))
         if not (kp == m_r - 1 and km == m_r - 1):
             p6_ok = False
-    record("P", "P6", "Theorem 2: odd-d exact real-slice balance K^+ = K^- = m_r - 1 = r(r+1)/2",
+    record("P", "P6", "Theorem 2: odd-d formal parity counts K^+ = K^- = m_r - 1 = r(r+1)/2",
            p6_ok, "checked r=1..60 (d=3..121)")
 
     # P7: Theorem 2 (even d = 4q Theta-parity splitting)
@@ -580,7 +1158,7 @@ def run_all():
         km = sum(mult_2O(2 * ell, CHI_2O_T1) for ell in range(2, d, 2))
         if not (kp == q * (q + 1) and km == q * (q - 1) and kp - (m_r - 1) == q):
             p7_ok = False
-    record("P", "P7", "Theorem 2: even d=4q exact splitting K^+ = q(q+1) = (m_r-1)+q, K^- = q(q-1)",
+    record("P", "P7", "Theorem 2: even d=4q formal parity counts K^+ = q(q+1) = (m_r-1)+q, K^- = q(q-1)",
            p7_ok, "checked q=1..30 (d=4..120)")
 
     # P8: Theorem 2 (even d = 4q+2 Theta-parity splitting)
@@ -595,7 +1173,7 @@ def run_all():
         exc = (2 * q + 2) // 3
         if not (kp == q * q + q + exc and km == q * q + q - exc and (q == 0 or kp > m_r - 1)):
             p8_ok = False
-    record("P", "P8", "Theorem 2: even d=4q+2 exact splitting K^+ = q^2+q+floor((2q+2)/3) > m_r-1 (q>=1)",
+    record("P", "P8", "Theorem 2: even d=4q+2 formal parity counts K^+ = q^2+q+floor((2q+2)/3) > m_r-1 (q>=1)",
            p8_ok, "checked q=0..30 (d=2..122)")
 
     # P9: Theorem 3 (d=2, n=4 exact integer code + 2O invariance + KL check)
@@ -737,7 +1315,7 @@ def run_all():
         if K != 2 * m - 2:
             p15_ok = False
         checked_bal += 1
-    record("P", "P15", "Theorem 5: exact 2I balance K_2I = 2*m_2I - 2 for d = 1,3,7,9 (mod 10)",
+    record("P", "P15", "Theorem 5: 2I formal balance K_2I = 2*m_2I - 2 for d = 1,3,7,9 (mod 10)",
            p15_ok, f"{checked_bal} odd distances verified up to d=101")
 
     # P16: Theorem 5 (2I-enhancement mod 10, obstructed class d = 5 mod 10)
@@ -752,7 +1330,7 @@ def run_all():
         if not (K3 == (2 * m2 - 2) + 1 and K3p == (2 * m2p - 2) + 1):
             p16_ok = False
         checked_obs += 1
-    record("P", "P16", "Theorem 5: exact 2I +1 overdetermination for both 2 and 2' at d = 5 (mod 10)",
+    record("P", "P16", "Theorem 5: 2I formal count exceeds dof by +1 for both 2 and 2' at d = 5 (mod 10)",
            p16_ok, f"{checked_obs} distances d=5,15,...,105 verified")
 
     # P17: Theorem 6 (exact sub-threshold minimality of n_d for all 2 <= d <= 60)
@@ -771,7 +1349,7 @@ def run_all():
             n_min = next(n for n in range(start, nd + 2, 2) if 2 * mult_2O(n, chi) - 2 >= Kd)
         if n_min != nd:
             p17_ok = False
-    record("P", "P17", "Theorem 6: n_d is exact minimal matching-parity photon number with 2m-2 >= K_d",
+    record("P", "P17", "Theorem 6: n_d is the minimal matching-parity photon number with 2m-2 >= K_d (formal count)",
            p17_ok, "checked all 2 <= d <= 60")
 
     # P18: Theorem 7 (Exact Conditional Reduction — rank-1 SDP / moment-map witness at d=3 and d=4)
@@ -785,10 +1363,91 @@ def run_all():
     tr_ZX4 = Fraction(507) + Fraction(-21) * Fraction(169, 7)
     tr_T3X4 = Fraction(1183) + Fraction(-49) * Fraction(169, 7)
     p18_ok = (tr_X3 == 1 and det_X3 == 0 and tr_BX3 == 0 and tr_ZX4 == 0 and tr_T3X4 == 0)
-    record("P", "P18", "Theorem 7: rank-1 PSD moment-map witnesses X_d = |s_d><s_d| at d=3 and d=4",
+    record("P", "P18", "Theorem 7 (reformulation): rank-1 PSD moment-map witnesses X_d = |s_d><s_d| at d=3 and d=4",
            p18_ok, "tr(X)=1, det(X)=0, tr(B X)=0 exact")
 
-    print("\nAdversarial Negative Controls (N1-N12):")
+
+    # P19: Revision 2, point 1 -- exact rank of the reduced KL constraint span.
+    # For each d, build exact G_d-equivariant bases (v_i, w_i) of M_{C_d} (x) C_d, check equivariance
+    # on generators, and compute dim span B_d from all photon-loss pairs of order 1..d-1.
+    d_max = 10 if EXTENDED else 8
+    rank_data = {}
+    p19_ok = True
+    rank_list = []
+    for d in range(2, d_max + 1):
+        n, m, pairs, G = isotypic_pair(d)
+        r_half = d // 2
+        m_formula = r_half * (r_half + 1) // 2 + 1 if d % 2 == 1 else (r_half * r_half) // 4 + 1
+        if n != n_of_d(d) or m != m_formula or len(pairs) != m or not check_equivariance(d, n, pairs):
+            p19_ok = False
+        rk = constraint_rank(d, n, m, pairs, G)
+        rank_list.append(rk)
+        rank_data[d] = (n, m, pairs, G)
+        if rk != 2 * m - 2:
+            p19_ok = False
+    record("P", "P19", "Point 1: reduced KL matrices linearly independent, dim B_d = K_d = 2*m_r - 2, for 2 <= d <= " + str(d_max),
+           p19_ok, "ranks " + ",".join(str(x) for x in rank_list) + " for d=2.." + str(d_max) + "; equivariance exact")
+
+    # P20: Revision 2, point 2 -- our d=4 codeword is GMSJ Sec. VII.3 |0_phi>, cos(phi) = -3/(4 sqrt(22))
+    ours4 = our_d4_fock()
+    a73, b73, p73, eiphi = gms_sec73_codeword(1, -1)
+    cosphi = (eiphi + rconj(eiphi)) * _rq(1, 2)
+    u0m1 = fock_of_poly(13, [1, 0, 0, 0, -33, 0, 0, 0, -33, 0, 0, 0, 1, 0])     # u0 - u1
+    u0p13 = fock_of_poly(13, [1, 0, 0, 0, 65, 0, 0, 0, -117, 0, 0, 0, -13, 0])  # u0 + 13 u1
+    p20_ok = (
+        (eiphi * rconj(eiphi)).rational() == 1
+        and (cosphi - Rad.sqrt(22) * _rq(-3, 88)).is_zero()
+        and all(v.t.get(k, (0, 0))[1] == 0 for v in list(a73.values()) + list(b73.values()) for k in v.t)
+        and proportional(a73, u0m1) and proportional(b73, u0p13)
+        and proportional(ours4, p73)
+    )
+    record("P", "P20", "Point 2: d=4 codeword equals GMSJ Sec. VII.3 |0_phi> with cos(phi) = -3/(4 sqrt(22))",
+           p20_ok, "GMSJ basis = real multiples of u0-u1, u0+13u1; f0 proportional to |0_phi> exactly")
+
+    # P21: Revision 2, point 2 -- re-derive GMSJ Eq. (S279) and read off Theorem 4 from it
+    one_a, one_b = swap_modes(a73), swap_modes(b73)
+    M_aa = jplus3_element(one_a, a73)
+    M_ab = jplus3_element(one_a, b73)
+    M_ba = jplus3_element(one_b, a73)
+    M_bb = jplus3_element(one_b, b73)
+    def s279(e):
+        return (Rad.const(91) * M_aa + Rad.const(105) * M_bb
+                + Rad.sqrt(91 * 105) * (e * M_ab + rconj(e) * M_ba)) * _rq(1, 196)
+    def s279_closed(e):
+        return Rad.const(Fraction(975, 98)) * (Rad.const(3) + Rad.sqrt(22, (4, 0)) * (e + rconj(e)) * _rq(1, 2))
+    test_phases = [eiphi, Rad.const(1), Rad.const(-1), Rad.const(0, 1), gms_sec73_codeword(-1, 1)[3]]
+    p21_ok = (
+        M_aa.rational() == Fraction(330, 7) and M_bb.rational() == Fraction(104, 7)
+        and (M_ab - Rad.sqrt(4290, (Fraction(20, 7), 0))).is_zero()
+        and (M_ba - Rad.sqrt(4290, (Fraction(20, 7), 0))).is_zero()
+        and all((s279(e) - s279_closed(e)).is_zero() for e in test_phases)
+        and s279(eiphi).is_zero()
+        and not s279(Rad.const(1)).is_zero() and not s279(Rad.const(-1)).is_zero()
+        and (cosphi * cosphi).rational() == Fraction(9, 352)
+    )
+    record("P", "P21", "Point 2: GMSJ Eq. (S279) re-derived exactly; Theta-real phases e^{i phi} = +1, -1 violate it (Theorem 4)",
+           p21_ok, "matrix elements 330/7, 104/7, 20 sqrt(4290)/7; (975/98)(3 + 4 sqrt(22) cos phi)")
+
+    # P22: Revision 2, point 2 -- d=2 code is the CLY code; d=3 code is 2I-invariant (irrep 2')
+    cly0 = fock_of_poly(4, f0_2)
+    cly1 = fock_of_poly(4, f1_2)
+    cly_ok = (proportional(cly0, {0: Rad.const(1), 4: Rad.const(1)}) and proportional(cly1, {2: Rad.const(1)}))
+    phi5 = QSqrt(Fraction(1, 2), Fraction(1, 2), 5)
+    q00 = QiSqrt(phi5 * Fraction(1, 2), 0, 5)
+    q01 = QiSqrt(QSqrt(Fraction(-1, 2), 0, 5), QSqrt(Fraction(1, 4), Fraction(-1, 4), 5), 5)
+    q10 = QiSqrt(QSqrt(Fraction(1, 2), 0, 5), QSqrt(Fraction(1, 4), Fraction(-1, 4), 5), 5)
+    Q5m = [[q00, q01], [q10, q00]]
+    det_q5 = Q5m[0][0] * Q5m[1][1] - Q5m[0][1] * Q5m[1][0]
+    inv_2I = all(vec_in_span_orth(7, poly_su2_action(7, Q5m, f, z5, o5), f0_3q, f1_3q, z5) for f in (f0_3q, f1_3q))
+    N3q = inner_poly(7, f0_3q, f0_3q, z5)
+    tr_q5 = (inner_poly(7, f0_3q, poly_su2_action(7, Q5m, f0_3q, z5, o5), z5)
+             + inner_poly(7, f1_3q, poly_su2_action(7, Q5m, f1_3q, z5, o5), z5))
+    two_prime_ok = tr_q5 == N3q * QiSqrt(-INV_PHI, 0, 5) and (q00 + q00) == QiSqrt(phi5, 0, 5)
+    record("P", "P22", "Point 2: d=2 code = Chuang-Leung-Yamamoto code; d=3 code is 2I-invariant carrying 2'",
+           cly_ok and det_q5 == QiSqrt(1, 0, 5) and inv_2I and two_prime_ok,
+           "(|4,0>+|0,4>)/sqrt2, |2,2>; tr Q5 = phi on C^2 but -1/phi on the d=3 code")
+
+    print("\nAdversarial Negative Controls (N1-N15):")
 
     # N1: d=2 code fails at k=2 (distance is exactly 2)
     ok_n1, _, fail_n1 = check_kl_exact(n2, f0_2, f1_2, 3, Fraction(0))
@@ -864,7 +1523,7 @@ def run_all():
             m_sub = mult_2O(nd - 2, chi)
         if not (2 * m_sub - 2 < Kd):
             n9_ok = False
-    record("N", "N9", "Sub-threshold n = n_d - 2 strictly overdetermined for all d=3..10",
+    record("N", "N9", "Sub-threshold n = n_d - 2 formally overdetermined (count) for all d=3..10",
            n9_ok, "2m(n_d-2, C_d) - 2 < K_d for every d=3..10")
 
     # N10: 2I-enhancement fails balance at d=5 (n=19) and d=15 (n=169)
@@ -877,7 +1536,7 @@ def run_all():
         K3p = sum(mult_2I(2 * ell, CHI_2I_3P) for ell in range(1, d))
         if not (K3 > 2 * m2 - 2 and K3p > 2 * m2p - 2):
             n10_ok = False
-    record("N", "N10", "2I-enhancement strictly overdetermined at d=5 (n=19) and d=15 (n=169)",
+    record("N", "N10", "2I formal count exceeds dof at d=5 (n=19) and d=15 (n=169)",
            n10_ok, "both 2 and 2' exceed dof by +1")
 
     # N11: Even-d Theta-real slice strictly overdetermined at d=4, 6, 8, 10, 12
@@ -892,7 +1551,7 @@ def run_all():
                   + sum(mult_2O(2 * ell, CHI_2O_RHO3) for ell in range(2, d, 2)))
         if not (kp > m_r - 1):
             n11_ok = False
-    record("N", "N11", "Even-d Theta-real slice strictly overdetermined (K^+ > m_r - 1) for d=4,6,8,10,12",
+    record("N", "N11", "Even-d Theta-real slice formal count K^+ > m_r - 1 for d=4,6,8,10,12",
            n11_ok, "excess = 1, 1, 2, 2, 3")
 
     # N12: Non-orthogonal basis rejection check at n=4
@@ -901,9 +1560,34 @@ def run_all():
     record("N", "N12", "Non-orthogonal basis (f0, f0+f1) rejected by KL checker at n=4",
            not ok_n12 and fail_n12[0] == "orthogonality/norm", "orthogonality gate active")
 
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-    print(f"\nSUMMARY: {pos_passed}/18 positive certificates PASSED, {neg_passed}/12 negative controls PASSED in {elapsed_ms:.3f} ms.")
-    assert pos_passed == 18 and neg_passed == 12
+
+    # N13: superseded inference "multiplicity count = dimension" fails in general:
+    # at n = 7 (2T, rho4, m = 2) with loss orders <= 4 the formal count is 6 but B lives in Herm(2).
+    n7, m7, pairs7, G7 = rank_data[3]
+    formal7 = sum(mult_2T(2 * ell, CHI_2T_RHO7) for ell in range(1, 5))
+    rk7 = constraint_rank(3, n7, m7, pairs7, G7, kmax=4, bound=m7 * m7)
+    record("N", "N13", "Formal count is only an upper bound: n=7, loss orders <= 4 has count 6 but exact rank 4",
+           formal7 == 6 and rk7 == 4 and rk7 < formal7, "count=" + str(formal7) + ", rank=" + str(rk7))
+
+    # N14: the rank certificate is not vacuous: dropping the top loss order k = d-1 loses rank
+    n14_ok = True
+    drops = []
+    for d in range(3, d_max + 1):
+        n, m, pairs, G = rank_data[d]
+        rk = constraint_rank(d, n, m, pairs, G, kmax=d - 2)
+        drops.append(rk)
+        if not rk < 2 * m - 2:
+            n14_ok = False
+    record("N", "N14", "Dropping loss order k=d-1 gives rank < 2*m_r - 2 for 3 <= d <= " + str(d_max),
+           n14_ok, "ranks " + ",".join(str(x) for x in drops))
+
+    # N15: the d=4 identification is sharp: f0 is not the other GMSJ branches
+    n15_ok = all(not proportional(ours4, gms_sec73_codeword(sg, cs)[2]) for sg, cs in ((1, 1), (-1, -1), (-1, 1)))
+    record("N", "N15", "d=4 codeword is not GMSJ |0_phi'> for the other sign choices of phi'",
+           n15_ok, "only e^{i phi} = (-3 + 7 sqrt(7) i)/(4 sqrt(22)) matches f0; its conjugate is the other solution in Theorem 4")
+
+    print(f"\nSUMMARY: {pos_passed}/22 positive certificates PASSED, {neg_passed}/15 negative controls PASSED.")
+    assert pos_passed == 22 and neg_passed == 15
 
 
 if __name__ == "__main__":
