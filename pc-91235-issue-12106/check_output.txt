@@ -1,0 +1,14 @@
+PC-91235 Exact Rational Certificate Verification (issue #12106, Revision 2)
+========================================================
+Theorem 1 (C_PI / P^(T) lower bound; C_mLSI >= C_PI/2): PASS (250 exact checks)
+Theorem 2 (Gaussian-base packing limitation):          PASS (15 exact checks)
+Theorem 3 (Proposition 1 of #10980 in k coordinates):  PASS (34 exact checks)
+Theorem 4 (Fixed-dimension deterministic grid bound):  PASS (4 exact checks)
+Theorem 5 (Geometric-schedule stagewise variance bound): PASS (23 exact checks)
+Revision 2 (ID, eq. (3) normalisation, Prop. 1 map):   PASS (60 exact checks)
+Adversarial negative controls:                         PASS (13/13 rejected as required)
+--------------------------------------------------------
+Total exact rational checks passed: 386 (+ 13 negative controls)
+Arithmetic mode: pure Python stdlib int/Fraction (no floats)
+Scope: exact rational inputs of proof.md; analytic steps are in proof.md
+OVERALL VERDICT: PASS
