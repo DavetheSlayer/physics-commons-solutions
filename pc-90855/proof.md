@@ -1,4 +1,4 @@
-# Proofs for PC-90855 (revision 2): Structural Dissipation Ceilings, Invariant Subspaces, Uniform Short-Time Regularity, and Four-Field Strain Barriers in 2D Resistive MHD
+# Proofs for PC-90855 (revision 3): Structural Dissipation Ceilings, Invariant Subspaces, Uniform Short-Time Regularity, and Four-Field Strain Barriers in 2D Resistive MHD
 
 ## 0. Setup and Exact PDE System
 
@@ -63,18 +63,24 @@ $$
 $$
 
 
-## 0.1 Relation to the Remarks of the problem statement #7071 (revision 2)
+## 0.1 Relation to the Remarks of the problem statement #7071 and to earlier work (revisions 2 and 3)
 
 Several headline statements below restate or follow from the Remarks of the problem statement (issue #7071):
 - the Orszag--Tang ceiling $7/12$ of Theorem 1(4) is exactly the magnetic floor $\frac{1}{2}\|a_0\|^2$ of **Remark 3** ($E_{\mathrm{OT}}(0) = 3\pi^2$, $\frac{1}{2}\|a_0\|^2 = \frac{5}{4}\pi^2$); for this datum the Ladyzhenskaya term of Theorem 1(3) does not improve it (negative control Neg 03);
 - the cases $b_0 = 0$ and $u_0 = \pm b_0$ of Theorem 2(1)--(2) are **Remark 2**;
 - short-time no-loss already follows from **Remark 1** together with local existence of smooth solutions of ideal 2D MHD. Theorem 3(3) adds an explicit $\eta$-independent time $T_3 = 2/(15 Z(0)^{1/2})$ and quantitative bounds on $[0, T_3)$; it does not prove Milestone 3, which requires every finite $T$.
 
-What goes beyond the Remarks: the explicit finite-$\eta$ form of the ceilings and the Ladyzhenskaya floor of Theorem 1(3) (strictly better than Remark 3's floor on the $N = 5$ witness of Theorem 1(4)); the invariant subspaces (3) and (4) of Theorem 2 with their exact solutions; the $H^1$ identity and inequalities of Theorem 3(1)--(2) and the explicit horizon $T_3$; the strain-rate barrier of Theorem 4; and the algebraic certificates of Theorem 5. Theorem 6 of the first version is withdrawn (Section "Theorem 6").
+Revision 3 completes this credit:
+- the lower bound $D_\eta(T) \ge E(0)(1 - e^{-2\eta T})$ of Theorem 1(1) is the **Best known result** of #7071 ($E(t) \le E(0)e^{-2\eta t}$ by the Poincaré inequality);
+- the $L^p$ estimate of Theorem 1(2) is **Remark 3** of #7071 with $f(s) = |s|^p$, with the same constant $2p(p-1)\|a_0\|_{L^\infty}^{p-2}E(0)\eta T$ (since $f''(s) = p(p-1)|s|^{p-2}$); writing the loss as an exact integral is the same computation;
+- the $\|a_0\|^2$ term of the ceiling in Theorem 1(3), including its explicit finite-$\eta$ form $\|a_0\|^2 - 4\eta T E(0)$, follows from Remark 3 (with $f(s) = s^2$) and the Poincaré inequality; the finite-$\eta$ form of the Ladyzhenskaya term uses Remark 3 with $f(s) = s^4$;
+- the vorticity and current-density equations behind the $H^1$ identity of Theorem 3(1) are classical; see for example C. Cao and J. Wu, arXiv:0901.2908, Eqs. (16)--(17) (stated there with anisotropic dissipation on $\mathbb{R}^2$; the nonlinear terms are the same), where the same $L^2$ computation follows. Our only addition in Theorem 3(1) is writing the source term as the strain determinant $Q(z^-, z^+)$ in Elsässer form, which Theorem 4 uses.
+
+What goes beyond the Remarks and the cited work: the Ladyzhenskaya term of Theorem 1(3) (Lemma 1 with the explicit constant $C_L = 7/9$, combined with Remark 3 for $f(s) = s^4$), which is strictly better than Remark 3's floor on the $N = 5$ witness of Theorem 1(4); the invariant subspaces (3) and (4) of Theorem 2 with their exact solutions; the strain-determinant form of Theorem 3(1), the inequalities of Theorem 3(2) and the explicit horizon $T_3$; the strain-rate barrier of Theorem 4; and the algebraic certificates of Theorem 5. Theorem 6 of the first version is withdrawn (Section "Theorem 6").
 
 ---
 
-## Theorem 1 (Exact Elsässer--Casimir Dissipation Architecture and Dual Unconditional Dissipation Ceilings)
+## Theorem 1 (Exact Elsässer--Casimir Dissipation Architecture and Dual Dissipation Ceilings)
 
 **Statement.** For every $(u_0, b_0) \in \mathcal{D}$, every $\eta > 0$, and every $T \ge 0$:
 
@@ -82,15 +88,15 @@ What goes beyond the Remarks: the explicit finite-$\eta$ form of the ceilings an
    $$
    D_\eta^\pm(T) := E^\pm(0) - E^\pm(T) = \eta \int_0^T \|\omega^\pm(t)\|^2 \, dt \ge 0, \qquad D_\eta(T) = \frac{1}{2}\left(D_\eta^+(T) + D_\eta^-(T)\right),
    $$
-   the cross-helicity change obeys $|H_c(T) - H_c(0)| \le D_\eta(T)$, and the total heat loss satisfies the universal Poincaré lower bound
+   the cross-helicity change obeys $|H_c(T) - H_c(0)| \le D_\eta(T)$, and the total heat loss satisfies the universal Poincaré lower bound (this bound is the Best known result of #7071)
    $$
    D_\eta(T) \ge E(0)\left(1 - e^{-2\eta T}\right).
    $$
-2. *(Exact $L^p$ magnetic-potential dissipation)* For every $p \in [2, \infty)$, $\|a(t)\|_{L^\infty} \le \|a_0\|_{L^\infty}$ and
+2. *($L^p$ magnetic-potential dissipation; Remark 3 of #7071 with $f(s) = |s|^p$, same constant)* For every $p \in [2, \infty)$, $\|a(t)\|_{L^\infty} \le \|a_0\|_{L^\infty}$ and
    $$
    0 \le \|a_0\|_{L^p}^p - \|a(T)\|_{L^p}^p = p(p-1)\eta \int_0^T \int_{\mathbb{T}^2} |a|^{p-2} |b|^2 \, dx \, dt \le 2p(p-1)\|a_0\|_{L^\infty}^{p-2} E(0) \eta T.
    $$
-3. *(Dual unconditional dissipation ceiling)* If $a_0 \not\equiv 0$, then for every $T \ge 0$ and $\eta > 0$,
+3. *(Dual dissipation ceiling; the first entry follows from Remark 3 of #7071 and Poincaré, the second adds Lemma 1)* If $a_0 \not\equiv 0$, then for every $T \ge 0$ and $\eta > 0$,
    $$
    D_\eta(T) \le E(0) - \frac{1}{2}\max\!\left(\|a_0\|^2 - 4\eta T E(0), \; \frac{9}{7}\frac{\|a_0\|_{L^4}^4 - 24\|a_0\|_{L^\infty}^2 E(0)\eta T}{\|a_0\|^2}, \; 0\right).
    $$
@@ -210,7 +216,7 @@ Since $S_4 < 8$ and $\pi > 3$, $\frac{S_4}{4\pi^2} < \frac{8}{36} = \frac{2}{9} 
 
 **Statement.** For every $(u_0, b_0) \in \mathcal{D}$ and every $\eta > 0$:
 
-1. *(Exact $H^1$ identity)* Define the strain-determinant bilinear form
+1. *($H^1$ identity from the classical vorticity--current equations, Cao--Wu arXiv:0901.2908 Eqs. (16)--(17); new here is only the strain-determinant form of the source)* Define the strain-determinant bilinear form
    $$
    Q(z^-, z^+) := 2\left(S_{11}^- S_{12}^+ - S_{12}^- S_{11}^+\right) = 4\left(S_{11}^u S_{12}^b - S_{12}^u S_{11}^b\right).
    $$
@@ -239,7 +245,7 @@ Since $S_4 < 8$ and $\pi > 3$, $\frac{S_4}{4\pi^2} < \frac{8}{36} = \frac{2}{9} 
    $$
 
 **Proof.**
-*(1)* Taking $\nabla^\perp \cdot = \partial_1(\cdot)_2 - \partial_2(\cdot)_1$ of the $u$- and $b$-equations and using $\partial_2 u_2 = -\partial_1 u_1$, $\partial_2 b_2 = -\partial_1 b_1$:
+*(1)* The two equations below are the classical vorticity and current-density equations (Cao--Wu, arXiv:0901.2908, Eqs. (16)--(17), with $\nu\omega_{yy}$, $\eta j_{xx}$ there replaced by $\eta\Delta\omega$, $\eta\Delta j$; verifier P20 checks that the source terms agree). For completeness: taking $\nabla^\perp \cdot = \partial_1(\cdot)_2 - \partial_2(\cdot)_1$ of the $u$- and $b$-equations and using $\partial_2 u_2 = -\partial_1 u_1$, $\partial_2 b_2 = -\partial_1 b_1$:
 - In the vorticity equation, $\nabla^\perp \cdot ((u \cdot \nabla)u) = (u \cdot \nabla)\omega$ and $\nabla^\perp \cdot ((b \cdot \nabla)b) = (b \cdot \nabla)j$, so
   $$
   \partial_t \omega + (u \cdot \nabla)\omega - (b \cdot \nabla)j = \eta \Delta \omega.

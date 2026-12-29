@@ -11,3 +11,16 @@ Averaging $\frac{d}{dt}Z^\pm + \eta\|\Delta^2 z^\pm\|^2 \le \dots$ gives the coe
 
 ## Other
 Verifier timing line removed (deterministic output); 18 positive checks, 14/14 negative controls; `python3 -O` exits 2.
+
+# Revision 3 of PC-90855 (answer to the second review on issue #8138)
+
+## Point 1: remaining credit for Theorems 1 and 3 (fixed)
+- **Theorem 1(2).** Remark 3 of #7071 states $|\int f(a(T)) - \int f(a_0)| \le 2\eta T E(0)\max_{|s| \le \max|a_0|}|f''(s)|$. With $f(s) = |s|^p$, $f''(s) = p(p-1)|s|^{p-2}$, this is exactly our bound $2p(p-1)\|a_0\|_{L^\infty}^{p-2}E(0)\eta T$. Theorem 1(2) is now credited to Remark 3; the exact-integral form of the loss is the same computation.
+- **Theorem 1(3).** The $\|a_0\|^2$ entry, at every finite $\eta$, is Remark 3 with $f(s) = s^2$ plus the Poincaré inequality. The Section 0.1 sentence that listed "the explicit finite-$\eta$ form of the ceilings" as going beyond the Remarks is removed. What remains new is the Ladyzhenskaya entry (Lemma 1 with $C_L = 7/9$, combined with Remark 3 for $f(s) = s^4$).
+- **Theorem 1(1).** The lower bound $D_\eta(T) \ge E(0)(1 - e^{-2\eta T})$ is the "Best known result" of #7071 ($E(t) \le E(0)e^{-2\eta t}$) and is credited there.
+- **Theorem 3(1).** The vorticity and current-density equations are classical; we cite C. Cao and J. Wu, arXiv:0901.2908, Eqs. (16)--(17) (opened; stated there with anisotropic dissipation, the nonlinear terms coincide with ours), after which the same $L^2$ computation is carried out. Our addition is only the strain-determinant form $Q(z^-, z^+)$ of the source term, used in Theorem 4.
+- Updated: `proof.md` (Section 0.1, statements of Theorems 1 and 3, proof of Theorem 3(1)), `README.md`, `RESULTS.md`, the issue text. The "unconditional" label in the title of Theorem 1 is removed.
+- Verifier: P19 (Remark 3 with $f = |s|^p$ gives the Theorem 1(2) constant for $p = 2, \dots, 8$; its $p = 2$, $p = 4$ cases give the Theorem 1(3) terms; the Theorem 1(1) bound is the Best-known statement), P20 (our current-equation source equals Cao--Wu Eq. (17), checked on all 16 pairs of basis gradient matrices, which suffices by bilinearity), Neg 15 (the finite-$\eta$ $p = 2$ floor is not better than Remark 3 + Poincaré), Neg 16 (the Theorem 1(2) constant is not smaller than Remark 3's), Neg 17 (the opposite-sign source does not match Eq. (17)).
+
+## Other
+20 positive checks, 17/17 negative controls; `python3 -O` exits 2; `check_output.txt` regenerated and byte-identical on rerun.

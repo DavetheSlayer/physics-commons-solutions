@@ -496,6 +496,57 @@ def main():
         dZ + eta_t * diss == 0,
     )
 
+
+    # P19 (revision 3, maintainer point 1): credit consistency for Theorem 1(1)-(3).
+    # Remark 3 of #7071: |int f(a(T)) - int f(a0)| <= 2 eta T E(0) max_{|s|<=max|a0|} |f''(s)|.
+    # (i) f(s) = |s|^p gives exactly the constant of Theorem 1(2): 2 p (p-1) M^{p-2} E(0) eta T.
+    #     For even p we differentiate the monomial s^p exactly and check that max |f''| on a grid of [-M, M] is attained at |s| = M.
+    def remark3_const(p, M, E0, eT):
+        if p % 2 == 0:
+            grid = [M * Fraction(i, 8) for i in range(-8, 9)]
+            fpp = max(abs(p * (p - 1) * s ** (p - 2)) for s in grid)
+        else:
+            fpp = p * (p - 1) * M ** (p - 2)   # f''(s) = p(p-1)|s|^{p-2}, increasing in |s|
+        return 2 * eT * E0 * fpp
+    def thm12_const(p, M, E0, eT):
+        return 2 * p * (p - 1) * M ** (p - 2) * E0 * eT
+    samples = [(p, M, E0, eT) for p in range(2, 9) for M in (Fraction(1), Fraction(3, 2), Fraction(7))
+               for E0 in (Fraction(3, 4), Fraction(5)) for eT in (Fraction(1, 1000), Fraction(2, 7))]
+    same_const = all(remark3_const(*s) == thm12_const(*s) for s in samples)
+    # (ii) p = 2 floor of Theorem 1(3): Remark 3 with f(s) = s^2 (f'' = 2) plus Poincare gives ||a(T)||^2 >= ||a0||^2 - 4 eta T E(0);
+    #      p = 4 term: Remark 3 with f(s) = s^4 gives the constant 24 M^2 E(0) eta T used with Lemma 1.
+    # Orszag-Tang (units 4 pi^2): ||a0||^2 = 5/8, E(0) = 3/4.
+    floor_r3 = [Fraction(5, 8) - remark3_const(2, Fraction(1), Fraction(3, 4), eT) for eT in (Fraction(1, 1000), Fraction(1, 10))]
+    floor_t1 = [Fraction(5, 8) - 4 * eT * Fraction(3, 4) for eT in (Fraction(1, 1000), Fraction(1, 10))]
+    p4_ok = all(remark3_const(4, M, E0, eT) == 24 * M ** 2 * E0 * eT for (_, M, E0, eT) in samples)
+    # (iii) Theorem 1(1) lower bound is the 'Best known result' of #7071: E(T) <= E(0) x with x = e^{-2 eta T}
+    #       is the same statement as D_eta(T) = E(0) - E(T) >= E(0)(1 - x), for every sample x in (0, 1).
+    best_known = all(Fraction(3) - Fraction(3) * x == Fraction(3) * (1 - x) for x in (Fraction(1, 3), Fraction(99, 100)))
+    check_pos(
+        "Rev3 Thm 1(1)-(3) credit: Remark 3 of #7071 with f = |s|^p gives the Thm 1(2) constant 2p(p-1)M^{p-2}E(0)eta T (p = 2..8); its p = 2 and p = 4 cases give the Thm 1(3) terms; Thm 1(1) bound = Best known result",
+        same_const and floor_r3 == floor_t1 and p4_ok and best_known,
+    )
+
+    # P20 (revision 3, maintainer point 1): the current equation of Theorem 3(1) is Cao-Wu (arXiv:0901.2908) Eq. (17).
+    # Gradient matrix G[i][j] = d_i v_j. Ours: d_t j + u.grad j - b.grad omega + 4(S11^u S12^b - S12^u S11^b) = eta Lap j.
+    # Cao-Wu (17): j_t + u.grad j = (dissipation) + b.grad omega + 2 d_x b1 (d_x u2 + d_y u1) - 2 d_x u1 (d_x b2 + d_y b1).
+    # Both source terms are bilinear in (Gu, Gb); equality on all 16 pairs of unit matrices proves the identity.
+    def ours_src(Gu, Gb):
+        S11u, S12u = Gu[0][0], Fraction(1, 2) * (Gu[0][1] + Gu[1][0])
+        S11b, S12b = Gb[0][0], Fraction(1, 2) * (Gb[0][1] + Gb[1][0])
+        return 4 * (S11u * S12b - S12u * S11b)
+    def cw_src(Gu, Gb):
+        return 2 * Gb[0][0] * (Gu[0][1] + Gu[1][0]) - 2 * Gu[0][0] * (Gb[0][1] + Gb[1][0])
+    def unit(i, j):
+        return [[Fraction(1) if (a, c) == (i, j) else Fraction(0) for c in range(2)] for a in range(2)]
+    units = [unit(i, j) for i in range(2) for j in range(2)]
+    cw_match = all(ours_src(A, B) == -cw_src(A, B) for A in units for B in units)
+    cw_nontrivial = any(cw_src(A, B) != 0 for A in units for B in units)
+    check_pos(
+        "Rev3 Thm 3(1) credit: our current-density equation equals Cao-Wu Eq. (17) (source 4(S11^u S12^b - S12^u S11^b) = -[2 d1b1(d1u2+d2u1) - 2 d1u1(d1b2+d2b1)] on all 16 basis pairs)",
+        cw_match and cw_nontrivial,
+    )
+
     # =======================================================================
     # NEGATIVE CONTROLS (12 controls falsifying naive / invalid claims)
     # =======================================================================
@@ -633,9 +684,29 @@ def main():
         all(r >= 1 - eps_h for r in ratios) and vanishes and not all(r <= 1 - eps_h for r in ratios),
     )
 
-    assert pos_passed == 18 and neg_passed == 14
+
+    # N15 (revision 3): the superseded claim that the explicit finite-eta p = 2 ceiling goes beyond Remark 3 is rejected:
+    # Remark 3 + Poincare gives the same finite-eta floor, so the difference is exactly 0 (never strictly better).
+    check_neg(
+        "Neg 15: old 'finite-eta p = 2 ceiling beyond the Remarks' rejected: Remark 3 + Poincare floor equals the Thm 1(3) floor exactly",
+        all(f1 - f3 == 0 for f1, f3 in zip(floor_t1, floor_r3)) and not any(f1 > f3 for f1, f3 in zip(floor_t1, floor_r3)),
+    )
+
+    # N16 (revision 3): the Thm 1(2) constant is not sharper than Remark 3 with f = |s|^p (ratio exactly 1 on every sample).
+    check_neg(
+        "Neg 16: Thm 1(2) constant is NOT smaller than Remark 3's constant for f = |s|^p (ratio = 1 for p = 2..8)",
+        all(thm12_const(*s) / remark3_const(*s) == 1 for s in samples) and not any(thm12_const(*s) < remark3_const(*s) for s in samples),
+    )
+
+    # N17 (revision 3): the comparison with Cao-Wu (17) is sign-sensitive: the opposite-sign source term does not match.
+    check_neg(
+        "Neg 17: opposite-sign stretching term (+4(S11^u S12^b - S12^u S11^b) on the right) does NOT match Cao-Wu Eq. (17)",
+        not all(ours_src(A, B) == cw_src(A, B) for A in units for B in units),
+    )
+
+    assert pos_passed == 20 and neg_passed == 17
     print("")
-    print(f"SUMMARY: {pos_passed}/{pos_passed} positive checks passed, {neg_passed}/{neg_passed} negative controls passed (revision 2)")
+    print(f"SUMMARY: {pos_passed}/{pos_passed} positive checks passed, {neg_passed}/{neg_passed} negative controls passed (revision 3)")
     print("ALL_CHECKS_PASSED")
 
 
