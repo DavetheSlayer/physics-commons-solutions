@@ -27,3 +27,24 @@ The current title contains "Layzer-Irvine/warm-matter ceilings"; the warm-matter
 
 ### Verifier
 17/17 positive checks, 17/17 negative controls; exit 0; byte-identical rerun of `check_output.txt`; `python3 -O` exits 2. Timing output removed.
+
+## Revision 3 (2026-12-28) — response to the second review by @Schuture (2026-12-29T04:52Z)
+
+Point-by-point record. The Revision 2 answers above stand; only the two new points are addressed here. Verdicts: Point 1 **weakened** (false claim withdrawn, replaced by a correct criterion), Point 2 **fixed** (credit). No point is disputed.
+
+### Point 1 — oscillatory infall in Theorem 4(3): **weakened**
+- *The claim was false.* Revision 2 said that any oscillatory $h(u)$ with logarithmic average $1$ gives an exponent strictly below $\gamma_{\mathrm{sc}}(n)$. For the maintainer's $h(u) = 1 + \frac{\sin(\ln(1/u))}{2(1+\ln(1/u))}$, with $L = \ln(1/u)$, we have $|h-1| \le \frac{1}{2(1+L)}$ and, by integration by parts, $|\int_0^T \frac{\sin L}{1+L}dL| \le 2$, so the logarithmic average of $h$ is $1 + O(1/T)$; since $h \to 1$, the sandwich (5.6) on $(0, e^{-L_0})$ with $h_\pm = 1 \pm \frac{1}{2(1+L_0)}$ shows the exponent is exactly $\frac{3(3+n)}{5+n}$. Jensen alone gives only $\le$, not $<$. The sentence is withdrawn (proof.md Theorem 4(3), Remark 4.1; issue Claim item 4; RESULTS.md).
+- *Replacement.* Exact identity (5.7): with $m = 3+n$, $\gamma(n,h) = \gamma_{\mathrm{sc}}(n) + \frac{6m}{(5+n)^2}(h-1) - \frac{6m^2(h-1)^2}{(5+n)^2(2+mh)}$ for $h > -\frac{2}{3+n}$. Averaging it with (5.5) gives criterion (5.8): if $-\alpha < h_- \le h \le h_+$ (as in (5.6)), the logarithmic average of $h$ tends to $1$, and $\delta = \liminf$ of the logarithmic average of $(h-1)^2$ is positive, then the upper exponent is at most $\gamma_{\mathrm{sc}}(n) - \frac{6m^2\delta}{(5+n)^2(2+mh_+)}$. These are the hypotheses the maintainer suggested; the explicit constant is ours. In the maintainer's example the logarithmic average of $(h-1)^2$ is at most $\frac{1}{4\ln(1/r)} \to 0$, consistent with no deficit.
+- *Checks.* P12 (unchanged) still checks the sandwich and the equal-weight two-value case. New P18 checks (5.7) exactly on 12 spectral indices and 8 values of $h$, and (5.8) for $h = 1 \pm \varepsilon$ blocks. New P19 checks the rational bounds used for the maintainer's example. New N18 rejects the Revision 2 statement with an exactly computed oscillating $h$ ($1 \pm \frac{1}{k+1}$ on unit logarithmic blocks: average exactly $1$, infinitely many sign changes, mean deficit $\le B/(2K) \to 0$).
+
+### Point 2 — credit for the power-law cusp exponent and the constant-$h$ relation: **fixed**
+- Opened arXiv:astro-ph/9906375 (T. Yano, N. Gouda, 1999) and checked: eq. (2) is the stable-clustering slope $\frac{3(3+n)}{5+n}$; eq. (3) is $\gamma = \frac{3h(3+n)}{2+h(3+n)}$ for constant $h$ without the stability assumption (repeated as eq. (12), attributed to Padmanabhan 1996 and Yano & Gouda 1997); eq. (6) gives $\gamma' = 2\epsilon - 3$, crediting McClelland & Silk 1977, Sheth & Jain 1997 and Padmanabhan & Engineer 1998; eqs. (13)–(16) give the range $\frac{3}{2} < \epsilon < 3$, the correlation integral and $\gamma = 2\epsilon - 3$; the text after eq. (6) and Section 3 note that no single power law arises for $\epsilon < \frac{3}{2}$.
+- The exponent $2\alpha - 3$ for $\alpha \in (\frac{3}{2}, 3)$ and the critical slope $\alpha_{\mathrm{sc}}(n) = \frac{3(4+n)}{5+n}$ (which follows from their eqs. (2) and (16)) are removed from the "Added here" lists in proof.md (Section 0.1 and the Theorem 5 credit), RESULTS.md and the issue, and credited. What stays listed as added for Theorem 5(2) is only the explicit prompt-cusp coefficient $\frac{3}{4}$ and the explicit $L^2$ constant $\frac{(3-\alpha)^2}{3(3-2\alpha)}$ for $\alpha < \frac{3}{2}$ in our unit-ball normalization.
+- Their eq. (3) is now credited wherever the constant-$h$ relation is attributed to arXiv:1707.01835 (proof.md Section 0.1 and the Theorem 4 credit, RESULTS.md, issue), noting that it is earlier.
+- *Checks.* New P20 checks that their eq. (3) equals our (5.4) and Munshi's eq. (3.5) at $d = 3$, and that their eqs. (2) and (16) give $\alpha_{\mathrm{sc}}(n)$. New N19 rejects extending $\gamma = 2\alpha - 3$ below $\alpha = \frac{3}{2}$ (it would give a negative exponent, while $C_\alpha$ tends to $\|\varrho_\alpha\|^2_{L^2(\mu)} \ge 1$).
+
+### Verifier (Revision 3)
+`verify_certificate.py`: 20/20 positive checks, 19/19 negative controls, exit 0; `check_output.txt` regenerated and byte-identical on rerun; `python3 -O` exits 2.
+
+### Title
+No change proposed. The current title names neither the withdrawn claim nor the cusp exponent, and already ends with "(known results credited)".

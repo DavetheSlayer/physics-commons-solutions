@@ -16,6 +16,9 @@
 [PASS P15] Exact Milestone 2 memory criterion and Conditional Reduction equivalences verified
 [PASS P16] Fixed-sigma realizations: C[rho](r) <= ||rho||_inf (exponent 0); (4.5) is only an O(r^(-3/5)) upper bound
 [PASS P17] Power dictionary beta = 3h/2 (h=1 <-> power 3/2, h=2/3 <-> power 1) and corrected (2.4) exponent verified
+[PASS P18] Exact identity (5.7) and strict-deficit bound (5.8) verified (12 spectral indices)
+[PASS P19] Oscillating example: log-average 1, <(h-1)^2> -> 0, sandwich closes onto gamma_sc (exponent not lowered)
+[PASS P20] Credited formulas: Yano-Gouda eq. (3) = (5.4) = Munshi eq. (3.5) at d=3; eq. (16) gives alpha_sc(n)
 [PASS N1] Negative control: wrong spatial scaling exponent falsified
 [PASS N2] Negative control: wrong momentum scaling falsified
 [PASS N3] Negative control: functional bound C[rho](r) >= 1 falsified by the slab density (211/216 < 1)
@@ -33,5 +36,7 @@
 [PASS N15] Negative control: C proportional to r^(-3/5) at fixed sigma rejected (bounded density)
 [PASS N16] Negative control: h=2/3 labelled as Delta_NL^2 ~ (Delta_L^2)^(3/2) rejected
 [PASS N17] Negative control: doubled prefactor (5+n)/(3+n) in the proof of (2.4) rejected
-Summary: 17/17 positive checks passed, 17/17 negative controls passed
+[PASS N18] Negative control: 'any oscillatory h with log-average 1 lowers the exponent' rejected (deficit -> 0)
+[PASS N19] Negative control: power law gamma = 2 alpha - 3 for alpha < 3/2 rejected (C_alpha is bounded, not decaying)
+Summary: 20/20 positive checks passed, 19/19 negative controls passed
 ALL_CHECKS_PASSED

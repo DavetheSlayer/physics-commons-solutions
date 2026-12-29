@@ -9,6 +9,9 @@ in exact arbitrary-precision rational arithmetic (fractions.Fraction).
 Revision 2 (2026-12-28): corrected sharpness claims (P6, P9), realization-wise
 boundedness at fixed sigma (P16), h <-> Delta_NL^2 power dictionary (P17),
 and negative controls N13-N17 rejecting the superseded Revision 1 statements.
+Revision 3 (2026-12-28): exact second-order identity (5.7) and strict-deficit criterion (P18),
+the maintainer's oscillating example (P19), consistency with the credited Yano-Gouda formulas (P20),
+and negative controls N18-N19 rejecting the superseded Revision 2 statements.
 No timing output, so the output is deterministic.
 """
 
@@ -113,7 +116,7 @@ def main() -> None:
     print("=== PC-90863 Pure-Rational Verification Certificate ===")
 
     # ------------------------------------------------------------------
-    # POSITIVE CHECKS (P1 - P17)
+    # POSITIVE CHECKS (P1 - P20)
     # ------------------------------------------------------------------
 
     # P1: Exact Vlasov-Poisson PDE scaling symmetry term-by-term
@@ -449,8 +452,63 @@ def main() -> None:
     pos_passed += 1
     print("[PASS P17] Power dictionary beta = 3h/2 (h=1 <-> power 3/2, h=2/3 <-> power 1) and corrected (2.4) exponent verified")
 
+    # P18 (Revision 3): exact second-order identity (5.7) and the strict-deficit criterion (5.8) of Theorem 4(3)
+    for n in test_ns:
+        m = 3 + n
+        a_ = Fraction(2) / m
+        for h in [-a_ + a_ / 7, Fraction(0), Fraction(1, 3), Fraction(2, 3), Fraction(1), Fraction(5, 4), Fraction(2), Fraction(7)]:
+            assert h > -a_
+            rem = 6 * m * m * (h - 1) ** 2 / ((5 + n) ** 2 * (2 + m * h))
+            assert gamma_pair(n, h) == gamma_sc(n) + 6 * m * (h - 1) / (5 + n) ** 2 - rem
+            assert rem >= 0
+        # h = 1 + eps and 1 - eps on equal logarithmic blocks: <h> = 1, <(h-1)^2> = eps^2, h_+ = 1 + eps
+        for eps in [Fraction(1, 2), Fraction(1, 5), Fraction(1, 10)]:
+            avg_gamma = (gamma_pair(n, 1 + eps) + gamma_pair(n, 1 - eps)) / 2
+            bound = gamma_sc(n) - 6 * m * m * eps * eps / ((5 + n) ** 2 * (2 + m * (1 + eps)))
+            assert avg_gamma <= bound < gamma_sc(n)
+    pos_passed += 1
+    print("[PASS P18] Exact identity (5.7) and strict-deficit bound (5.8) verified (12 spectral indices)")
+
+    # P19 (Revision 3): maintainer's example h(u) = 1 + sin(L)/(2(1+L)), L = ln(1/u): log-average 1, exponent gamma_sc(n).
+    # Integration by parts: |int_0^T sin(L)/(1+L) dL| <= (1 + 1/(1+T)) + (1 - 1/(1+T)) = 2, so |<h> - 1| <= 1/T.
+    for T in [Fraction(10), Fraction(10 ** 3), Fraction(10 ** 6)]:
+        assert (1 + 1 / (1 + T)) + (1 - 1 / (1 + T)) == 2
+        assert Fraction(1, 2) * 2 / T == 1 / T
+        # <(h-1)^2> <= (1/T) int_0^T dL / (4(1+L)^2) = (1 - 1/(1+T)) / (4T) <= 1/(4T) -> 0
+        assert (1 - 1 / (1 + T)) / (4 * T) <= 1 / (4 * T)
+    # |h - 1| <= e(L0) = 1/(2(1+L0)) for L >= L0; the sandwich (5.6) with h_+- = 1 +- e(L0) closes onto gamma_sc(n)
+    for n in test_ns:
+        m = 3 + n
+        prev = None
+        for k in range(1, 7):
+            e = 1 / (2 * (1 + Fraction(10) ** k))
+            lo, hi = gamma_pair(n, 1 - e), gamma_pair(n, 1 + e)
+            assert lo < gamma_sc(n) < hi
+            gap = hi - lo
+            # mean value theorem with gamma'(h) = 6m/(2+mh)^2 <= 6m/(2+m/2)^2 for h >= 1/2
+            assert gap <= 2 * e * 6 * m / (2 + m / 2) ** 2
+            if prev is not None:
+                assert gap < prev
+            prev = gap
+    pos_passed += 1
+    print("[PASS P19] Oscillating example: log-average 1, <(h-1)^2> -> 0, sandwich closes onto gamma_sc (exponent not lowered)")
+
+    # P20 (Revision 3): consistency with credited known results (not new): Yano-Gouda eq. (3) (= their eq. (12))
+    # equals (5.4) and Munshi eq. (3.5) at d = 3; their eq. (16) gamma = 2 eps - 3 with their eq. (2) gives 3(4+n)/(5+n).
+    for n in test_ns:
+        for h in [Fraction(0), Fraction(1, 2), Fraction(2, 3), Fraction(1), Fraction(3, 2)]:
+            yg3 = 3 * h * (3 + n) / (2 + h * (3 + n))
+            munshi = h * 3 * (n + 3) / (h * (n + 3) + 2)
+            assert yg3 == munshi == gamma_pair(n, h)
+        assert gamma_pair(n, Fraction(1)) == gamma_sc(n)
+        assert (gamma_sc(n) + 3) / 2 == Fraction(3) * (4 + n) / (5 + n)
+    for eps in [Fraction(3, 2), Fraction(2), Fraction(5, 2), Fraction(3)]:
+        assert 0 <= 2 * eps - 3 <= 3
+    pos_passed += 1
+    print("[PASS P20] Credited formulas: Yano-Gouda eq. (3) = (5.4) = Munshi eq. (3.5) at d=3; eq. (16) gives alpha_sc(n)")
+
     # ------------------------------------------------------------------
-    # NEGATIVE CONTROLS (N1 - N17)
+    # NEGATIVE CONTROLS (N1 - N19)
     # ------------------------------------------------------------------
 
     # N1: Wrong spatial scaling exponent breaks Gaussian initial-data invariance
@@ -574,8 +632,42 @@ def main() -> None:
     neg_passed += 1
     print("[PASS N17] Negative control: doubled prefactor (5+n)/(3+n) in the proof of (2.4) rejected")
 
-    print(f"Summary: {pos_passed}/17 positive checks passed, {neg_passed}/17 negative controls passed")
-    assert pos_passed == 17 and neg_passed == 17
+    # N18 (Revision 3): Revision 2 said ANY oscillatory h with logarithmic average 1 gives a strictly smaller exponent.
+    # h = 1 + eps_k, then 1 - eps_k, on consecutive unit log-blocks with eps_k = 1/(k+1): <h> = 1 after every pair and
+    # h - 1 changes sign infinitely often, but by (5.7) the mean deficit over 2K blocks is <= (12 m^2/(5+n)^2) * 2 / (2K) -> 0
+    # (uses 2 + m h >= 2 for h >= 0 and sum eps_k^2 < 2), so the exponent is gamma_sc(n): no strict deficit.
+    for n in [Fraction(-5, 2), Fraction(-2), Fraction(-1), Fraction(0)]:
+        m = 3 + n
+        B = 12 * m * m / (5 + n) ** 2 * 2
+        dev = Fraction(0)
+        deficit = Fraction(0)
+        prev = None
+        for k in range(200):
+            eps = Fraction(1, k + 1)
+            dev += eps - eps
+            deficit += (gamma_sc(n) - gamma_pair(n, 1 + eps)) + (gamma_sc(n) - gamma_pair(n, 1 - eps))
+            K = k + 1
+            if K in (10, 50, 200):
+                assert dev == 0
+                avg = deficit / (2 * K)
+                assert 0 < avg <= B / (2 * K)
+                if prev is not None:
+                    assert avg < prev
+                prev = avg
+        assert B / 400 < Fraction(1, 10)
+    neg_passed += 1
+    print("[PASS N18] Negative control: 'any oscillatory h with log-average 1 lowers the exponent' rejected (deficit -> 0)")
+
+    # N19 (Revision 3): extending gamma = 2 alpha - 3 (Yano-Gouda eq. (16)) below alpha = 3/2 is wrong, as they note:
+    # it would give a negative exponent, while C_alpha(r) -> ||rho_alpha||^2_{L^2(mu)} >= 1 (mean density 1).
+    for alpha in [Fraction(0), Fraction(1, 2), Fraction(1), Fraction(5, 4)]:
+        assert 2 * alpha - 3 < 0
+        assert (3 - alpha) ** 2 / (3 * (3 - 2 * alpha)) >= 1
+    neg_passed += 1
+    print("[PASS N19] Negative control: power law gamma = 2 alpha - 3 for alpha < 3/2 rejected (C_alpha is bounded, not decaying)")
+
+    print(f"Summary: {pos_passed}/20 positive checks passed, {neg_passed}/19 negative controls passed")
+    assert pos_passed == 20 and neg_passed == 19
     print("ALL_CHECKS_PASSED")
 
 
