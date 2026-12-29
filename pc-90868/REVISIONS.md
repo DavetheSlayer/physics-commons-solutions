@@ -1,5 +1,22 @@
 # Revisions - `PC-90868` (issue #8018)
 
+## Revision 3 (2026-12-28)
+Reply to the second review by @Schuture (comment of 2026-12-29 UTC, 2026-12-28 10:11 PM CST). Only that review is answered; Revision 2 is kept.
+
+### Point 1: Corollary 5(3) as a reduction - **weakened** (withdrawn as a reduction)
+- Check: under peeling, settling to Kerr and (H2), Theorem 3(2) gives $\Psi_0^1(u) = \Psi_0^1(u_1) + (\sum_{\ell \ge 3}\sum_m \Lambda_\ell^{\mathrm{NP}} (-1)^m \bar c_{3;\ell,m}\,{}_2Y_{\ell,-m})\ln u + O(1)$ with $\Lambda_\ell^{\mathrm{NP}} < 0$ for every $\ell \ge 3$ and $\Lambda_2^{\mathrm{NP}} = 0$; the remainder is $O(u^{-1-\delta'})$ after differentiation and hence integrable. So bounded $\Psi_0^1$ holds if and only if $c_{3;\ell,m} = 0$ for all $\ell \ge 3$. (H3), with $G_m = 0$ from Theorem 2(3), gives $c_0 = 0$ and $(\sigma^0)_{2,m} = O(u^{-4})$ by Theorem 4(3)(b), i.e. $c_{3;2,m} = 0$. The maintainer is right: the hypotheses contain the conclusion.
+- We found no hypotheses shown to be weaker than the conclusion that still imply it, so the corollary is withdrawn as a reduction in the title proposal, the issue, proof.md and RESULTS.md. It is kept as Remark 5.3, explicitly labelled a reformulation, with the explanation above. Theorem 3(2) now states the equivalence (the converse direction is added to its statement and proof). proof.md Section 7 says that (H1)--(H3) are open questions, not a reduction; Section 8 no longer lists the corollary as a contribution.
+- Title proposal: "a conditional quadrupole tail reduction" is dropped (see title_new.txt in the revision package and the comment on #8018).
+- Verifier: P17 (equivalence on an exact grid of mode amplitudes), N16 (the $c_3$-content of the hypotheses equals the conclusion; the superseded "reduction" reading is rejected).
+
+### Point 2: Theorem 5(2) - **fixed** (rate corrected) and **weakened** (channel claim withdrawn)
+- Check: by Theorem 4(1), $F_1^{(4)}|_{\mathscr{I}^+} = u^{-6}$ is the linear $\ell = 4$ tail (news $-6u^{-7}$), and the one-power-slower $F_0^{(4)}|_{\mathscr{I}^+} = u^{-5}$ gives news $-5u^{-6}$. The old value $u^{-9}$ was wrong.
+- The statement that $\ell = 2 \times \ell = 2 \to \ell = 2$ is the only quadratic channel able to threaten $u^{-4}$ is withdrawn: only the angular integrals are established, the $\ell = 4$ decay would be an assumption, and only axisymmetric even-parity quadrupole first-order data are considered. Theorem 5(2) now says this.
+- Verifier: P18 ($\ell = 4$ profiles, limits and news, with the closed form $F_1^{(4)} = F_0^{(4)}(1/u + 1/v)$ checked against $\partial_u F_0^{(4)}$ coefficient by coefficient), N15 (rejects $u^{-9}$).
+
+### Other changes
+- Verifier counts: 18/18 positive and 16/16 negative.
+
 ## Revision 2 (2026-12-28)
 Reply to the review by @Schuture (comment of 2026-12-26). Each point was checked independently.
 

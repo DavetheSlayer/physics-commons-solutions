@@ -13,6 +13,12 @@ Revision 2 (2026-12-28): timing output removed (output is deterministic);
 added P16 (corrected Theorem 4(3) with an explicit remainder bound at null
 infinity) and negative controls N13, N14 (the example W satisfies the
 superseded r^{-3} hypothesis with c_0 = 0 but has null-infinity limit u^{-3}).
+
+Revision 3 (2026-12-28): added P17 (Theorem 3(2) as an equivalence: the ln u
+coefficient vanishes iff all l >= 3 modes of c_3 vanish), P18 (l = 4 rates from
+Theorem 4(1)), N15 (rejects the old l = 4 rate u^{-9}) and N16 (the c_3-content
+of (H1)-(H3) equals the conclusion c_3 = 0, so Corollary 5(3), now Remark 5.3,
+is not a reduction).
 """
 
 import sys
@@ -598,6 +604,43 @@ def run_positive_checks():
     assert poly_int_minus1_to_1(poly_mul(one_minus_x2_sq, P[4])) == F(16, 315)
     passed.append("P15: Exact rational Gaunt integrals for l=2 x l=2 -> l=0 (16/15), l=2 (-32/105), l=3 (0), l=4 (16/315)")
 
+    # P17 (Revision 3): Theorem 3(2) as an equivalence. The ln u coefficient of the (l, m) mode is
+    # Lambda_l * conj(c_{3;l,m}) (up to the unimodular factor (-1)^m); Lambda_2 = 0 and Lambda_l < 0 for l >= 3.
+    # On an exact grid of amplitudes for l = 2..5: zero ln u coefficient for every l  <=>  c_{3;l} = 0 for l >= 3.
+    lam = {l: log_obstruction_eigenvalue(l) for l in range(2, 13)}
+    assert lam[2] == F(0)
+    for l in range(3, 13):
+        assert lam[l] < F(0)
+    grid = [F(0), F(1), F(-2, 3)]
+    n_grid = 0
+    for a2 in grid:
+        for a3 in grid:
+            for a4 in grid:
+                for a5 in grid:
+                    c = {2: a2, 3: a3, 4: a4, 5: a5}
+                    bounded = all(lam[l] * c[l] == F(0) for l in (2, 3, 4, 5))
+                    high_zero = all(c[l] == F(0) for l in (3, 4, 5))
+                    assert bounded == high_zero
+                    n_grid += 1
+    assert n_grid == 81
+    passed.append("P17: Theorem 3(2) as an equivalence: zero ln(u) coefficient iff all l >= 3 modes of c_3 vanish (Lambda_2 = 0, Lambda_l < 0 for 3 <= l <= 12; 81-point exact grid)")
+
+    # P18 (Revision 3): l = 4 rates from Theorem 4(1). Closed form F_1^{(4)} = F_0^{(4)} (1/u + 1/v)
+    # checked against -(1/5) d_u F_0^{(4)} coefficient by coefficient in 1/r:
+    #   d_u [r^{-j}] F_0^{(4)} = (j - 5) [r^{-j}] F_0^{(4)} / u  must equal  -5 [r^{-j}] F_1^{(4)}.
+    for u in [F(1), F(7, 2), F(100), F(10**6)]:
+        for j in range(0, 10):
+            assert (j - 5) * coeff_r_inv_k_of_F0(4, j, u) / u == F(-5) * coeff_r_inv_k_of_F1(4, j, u)
+        f0 = coeff_r_inv_k_of_F0(4, 0, u)
+        f1 = coeff_r_inv_k_of_F1(4, 0, u)
+        assert f0 == u ** (-5) and f1 == u ** (-6)
+        news_slow = F(-5) * f1          # news of the one-power-slower tail F_0^{(4)}|_scri = u^{-5}
+        assert news_slow == F(-5) * u ** (-6) and u ** 6 * news_slow == F(-5)
+        news_lin = F(-6) * coeff_r_inv_k_of_Fk(4, 2, 0, u)   # news of the linear tail F_1^{(4)}|_scri = u^{-6}
+        assert news_lin == F(-6) * u ** (-7)
+        assert abs(u ** 4 * news_slow) == F(5) / (u ** 2)   # faster than u^{-4}
+    passed.append("P18: l=4 tails from Theorem 4(1): linear F_1^{(4)}|_scri = u^{-6} (news -6u^{-7}); one power slower F_0^{(4)}|_scri = u^{-5} gives news -5u^{-6}")
+
     return passed
 
 
@@ -716,6 +759,43 @@ def run_negative_controls():
         d_r_inf = F(-3) * u ** (-4)
         assert u ** 4 * r_inf > K and abs(u ** 5 * d_r_inf) > K
     passed.append("N14: Example W violates the new bounds R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) in Theorem 4(3) and (H3)")
+
+    # N15 (Revision 3): the superseded l = 4 rate u^{-9} is rejected: the news of the one-power-slower
+    # tail is -5 u^{-6}, so u^9 |news| = 5 u^3 exceeds every constant K.
+    for K in [F(10), F(1000), F(10**6)]:
+        u = K + 1
+        news_slow = F(-5) * coeff_r_inv_k_of_F1(4, 0, u)
+        assert abs(u ** 9 * news_slow) == 5 * u ** 3 and abs(u ** 9 * news_slow) > K
+    passed.append("N15: One-power-slower l=4 tail has news -5u^{-6}; u^9 |news| = 5u^3 is unbounded (superseded u^{-9} rejected)")
+
+    # N16 (Revision 3): Corollary 5(3) is not a reduction. On the exact grid of c_3 amplitudes (l = 2..5):
+    # c_3-content of the hypotheses = bounded Psi_0^1 (zero ln u coefficient, Theorem 3(2)) and, from (H3)
+    # with G_m = 0, c_0 = -(4/5) lim [r^{-3}] Phi = 0, so (sigma^0)_2 = Phi_inf = c_1 u^{-4} + R_inf (R_inf = u^{-4})
+    # has zero u^{-3} coefficient, which must equal c_{3;2}. The hypothesis set equals the conclusion set
+    # {c_3 = 0}; it is not strictly larger, so the hypotheses are not weaker than the conclusion.
+    lam = {l: log_obstruction_eigenvalue(l) for l in range(2, 6)}
+    grid = [F(0), F(1), F(-2, 3)]
+    hyp, concl = set(), set()
+    lim_r3_phi = F(0)                 # fixed by G_m = 0 under (H3)
+    c0 = F(-4, 5) * lim_r3_phi
+    for c1 in [F(0), F(2), F(-7, 3)]:
+        for u in [F(10), F(10**4), F(10**8)]:
+            phi_inf = c0 * coeff_r_inv_k_of_F0(2, 0, u) + c1 * coeff_r_inv_k_of_F1(2, 0, u) + u ** (-4)
+            assert u ** 3 * phi_inf == (c1 + 1) / u      # -> 0: zero u^{-3} coefficient
+    for a2 in grid:
+        for a3 in grid:
+            for a4 in grid:
+                for a5 in grid:
+                    c = {2: a2, 3: a3, 4: a4, 5: a5}
+                    key = (a2, a3, a4, a5)
+                    bounded = all(lam[l] * c[l] == F(0) for l in (3, 4, 5))
+                    l2_ok = (a2 == c0)
+                    if bounded and l2_ok:
+                        hyp.add(key)
+                    if all(c[l] == F(0) for l in (2, 3, 4, 5)):
+                        concl.add(key)
+    assert len(concl) == 1 and hyp == concl and not (hyp > concl)
+    passed.append("N16: c_3-content of (H1)-(H3) equals the conclusion c_3 = 0 on an 81-point exact grid (superseded reading of Corollary 5(3) as a reduction rejected)")
 
     return passed
 

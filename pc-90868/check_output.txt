@@ -1,6 +1,6 @@
 PC-90868 Pure-Rational Verification Certificate
 ============================================================
-Positive checks passed: 16/16
+Positive checks passed: 18/18
   [PASS] P01: BMS boost conformal identity and sharp p=4,5 bilateral distortion bounds
   [PASS] P02: NP spin-weight commutator [eth'_NP, eth_NP] = s and l=2 annihilation
   [PASS] P03: Exact 1/r Bondi-Sachs Bianchi reduction d_u Psi_0^1 = -eth'_NP(eth_NP Psi_0^0 + 4 sigma^0 Psi_1^0)
@@ -17,7 +17,9 @@ Positive checks passed: 16/16
   [PASS] P14: Exact Teukolsky-Starobinsky positivity |C_{2,m}(0)|^2=576, |C_{3,m}(0)|^2=14400, |C_{4,m}(0)|^2=129600
   [PASS] P15: Exact rational Gaunt integrals for l=2 x l=2 -> l=0 (16/15), l=2 (-32/105), l=3 (0), l=4 (16/315)
   [PASS] P16: Corrected Theorem 4(3): with R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) and c_0 = 0, Phi|_scri = O(u^{-4}), news O(u^{-5})
-Negative controls passed: 14/14
+  [PASS] P17: Theorem 3(2) as an equivalence: zero ln(u) coefficient iff all l >= 3 modes of c_3 vanish (Lambda_2 = 0, Lambda_l < 0 for 3 <= l <= 12; 81-point exact grid)
+  [PASS] P18: l=4 tails from Theorem 4(1): linear F_1^{(4)}|_scri = u^{-6} (news -6u^{-7}); one power slower F_0^{(4)}|_scri = u^{-5} gives news -5u^{-6}
+Negative controls passed: 16/16
   [PASS] N01: Luminal/superluminal boost v >= 1 rejected by BMS distortion bound
   [PASS] N02: Wrong radial-angular sign (-2 instead of +2) breaks l=2 annihilation (-4 != 0)
   [PASS] N03: Perturbed nonlinear coefficient c != 4 breaks exact total eth'_NP-divergence
@@ -32,6 +34,8 @@ Negative controls passed: 14/14
   [PASS] N12: Axisymmetric even-parity l=2 x l=2 -> l=3 quadratic coupling vanishes identically
   [PASS] N13: Example W satisfies the superseded [r^{-3}] R_K hypothesis with c_0 = 0 yet Phi|_scri = u^{-3} (old 4(3) rejected)
   [PASS] N14: Example W violates the new bounds R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) in Theorem 4(3) and (H3)
+  [PASS] N15: One-power-slower l=4 tail has news -5u^{-6}; u^9 |news| = 5u^3 is unbounded (superseded u^{-9} rejected)
+  [PASS] N16: c_3-content of (H1)-(H3) equals the conclusion c_3 = 0 on an 81-point exact grid (superseded reading of Corollary 5(3) as a reduction rejected)
 ============================================================
-Total checks: 16 positive, 14 negative
+Total checks: 18 positive, 16 negative
 ALL_CHECKS_PASSED
