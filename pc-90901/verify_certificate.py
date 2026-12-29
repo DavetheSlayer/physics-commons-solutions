@@ -568,8 +568,73 @@ def fr_str(f, dec=6):
 
 
 # ---------------------------------------------------------------------------
-# Verification Suite: 23 Positive Certificates + 15 Negative Controls
+# Verification Suite: 26 Positive Certificates + 18 Negative Controls
 # ---------------------------------------------------------------------------
+
+def _rev3_docs():
+    """Read the two published documents that state Theorem 2 and Proposition 6(2)."""
+    here = __file__
+    cut = max(here.rfind("/"), here.rfind("\\"))
+    prefix = here[:cut + 1]
+    docs = {}
+    for name in ("proof.md", "RESULTS.md"):
+        with open(prefix + name, "r", encoding="utf-8") as fh:
+            docs[name] = fh.read()
+    return docs
+
+
+def _rev3_attribution_errors(docs):
+    """Return the list of attribution requirements that the given documents fail."""
+    errors = []
+    lines = docs["proof.md"].split("\n")
+
+    def find(prefix, src):
+        found = [l for l in src if l.startswith(prefix)]
+        if len(found) != 1:
+            return ""
+        return found[0]
+
+    start = next((i for i, l in enumerate(lines) if l.startswith("## 3. Theorem 2")), None)
+    end = next((i for i, l in enumerate(lines) if l.startswith("## 4. Theorem 3")), None)
+    sec = lines[start:end] if start is not None and end is not None else []
+    res = docs["RESULTS.md"].split("\n")
+
+    credited = {
+        "proof Theorem 2 attribution": find("**Attribution (Revision 3).**", sec),
+        "proof Theorem 2(1)": find("1. **(", sec),
+        "proof Proposition 6(2)": find("2. **(Necessary condition for ALL joint unitaries", lines),
+        "RESULTS attribution": find("**Attribution.**", res),
+        "RESULTS Theorem 2": find("| **Thm 2** |", res),
+        "RESULTS Proposition 6": find("| **Prop 6** |", res),
+    }
+    for where, text in credited.items():
+        if not ("Reeb" in text and "1306.4352" in text and "Eqs. " in text and "(45)" in text.replace("(45)-(46)", "(45)") and "(46)" in text.replace("(45)-(46)", "(46)")):
+            errors.append(where + ": missing Reeb-Wolf citation")
+        if not ("Perarnau-Llobet" in text and "2411.00944" in text and "Section IV, Eq. (17)" in text):
+            errors.append(where + ": missing Lipka-Bartosik-Perarnau-Llobet citation")
+
+    known = (
+        ("proof Theorem 2(1)", credited["proof Theorem 2(1)"], "Known heat-capacity lower bound"),
+        ("proof criticality", credited["proof Theorem 2 attribution"], "Both the bound and that criticality conclusion are known results."),
+        ("RESULTS criticality", credited["RESULTS attribution"], "Both results are known."),
+    )
+    for where, text, phrase in known:
+        if phrase not in text:
+            errors.append(where + ": not presented as known")
+    consequences = (
+        ("proof Theorem 2(2)", find("2. **(", sec), "consequence of Part 1"),
+        ("proof Theorem 2(3)", find("3. **(", sec), "consequence of Part 1"),
+        ("proof Proposition 6(2)", credited["proof Proposition 6(2)"], "a consequence of the known Theorem 2(1)"),
+        ("RESULTS Theorem 2", credited["RESULTS Theorem 2"], "As consequences"),
+        ("RESULTS Proposition 6", credited["RESULTS Proposition 6"], "as a consequence of the known bound"),
+    )
+    for where, text, phrase in consequences:
+        if phrase not in text:
+            errors.append(where + ": not presented as a consequence")
+    if "Universal heat-capacity lower bound" in docs["proof.md"]:
+        errors.append("proof: superseded Theorem 2(1) label")
+    return errors
+
 
 def run_all():
     pos_passed = 0
@@ -1047,8 +1112,143 @@ def run_all():
     pos_passed += 1
     print(f"[PASS P23] Cor 3a (proved form) on product bath n=400, x=1/3, window 100+-35 (mass outside <= 1/1000): band [{a0},{b0}], boundary shell {s_sh}, bound {fr_str(cor_bd, 8)} <= Hellinger LB in {iv_str(hell_c3)}")
 
+
+    # --- P24: Reeb-Wolf Eqs. (39), (45)-(46) for positive heat ---
+    # Bath energies 0, 1, 2 on groups of states; beta = ln 4, gamma = ln 2.
+    for n in (2, 3, 4):
+        d24 = 1 << n
+        # Group the bath into level energies: use n independent bits, energies = number of excited bits.
+        m24 = n
+        def _bits(x, m=m24):
+            z = (1 + x) ** m
+            out = []
+            for mask in range(1 << m):
+                k = bin(mask).count("1")
+                out.append((x ** k) / z)
+            return out
+        en24 = [bin(mask).count("1") for mask in range(d24)]
+        tau24 = _bits(Fraction(1, 4))
+        om24 = _bits(Fraction(1, 2))
+        # Non-thermal final state with the same energy: move mass among energies 0, 1, 2.
+        sig24 = list(om24)
+        eps24 = Fraction(1, 1000)
+        sig24[0] += eps24
+        sig24[3] += eps24
+        sig24[1] -= eps24
+        sig24[2] -= eps24
+        assert all(v > 0 for v in sig24) and sum(sig24) == 1
+        mean0 = sum(Fraction(e) * v for e, v in zip(en24, tau24))
+        mean1 = sum(Fraction(e) * v for e, v in zip(en24, om24))
+        mean2 = sum(Fraction(e) * v for e, v in zip(en24, sig24))
+        assert mean1 == mean2 and mean1 > mean0
+        q24 = mean1 - mean0
+        d1 = kl_rat_iv(sig24, tau24)
+        d2 = iv_add(kl_rat_iv(sig24, om24), kl_rat_iv(om24, tau24))
+        assert d1[0] <= d2[1] and d2[0] <= d1[1]
+        # Variance over the whole interval: each bit has beta-independent upper variance 1/4.
+        vmax24 = Fraction(n, 4)
+        rw45 = q24 * q24 / (2 * vmax24)
+        beta24 = ln_rat_iv(Fraction(4))
+        rw46 = iv_div_pos(iv_mul(iv_scale(q24, beta24), iv_scale(q24, beta24)),
+                          iv_scale(2 * vmax24, iv_mul(beta24, beta24)))
+        assert rw46[0] <= rw45 <= rw46[1]
+        assert kl_rat_iv(om24, tau24)[0] >= rw45
+        assert d1[0] >= rw45 > 0
+    pos_passed += 1
+    print("[PASS P24] Thm 2(1) known bound: Reeb-Wolf Eqs. (39), (45)-(46) for positive heat, n=2,3,4")
+
+    # --- P25: Second law turns the known bound into Theorem 2(1), for max-cooling and another unitary ---
+    cases25 = []
+    for n in (4, 6, 8):
+        p25, _, _ = sorted_gibbs_from_levels([(m, _comb(n, m)) for m in range(n + 1)], Fraction(1, 3))
+        mc25 = max_cooling_exact(p25, terms=12)
+        # Energies are not in sorted-probability order only through ties; rebuild sorted energies.
+        e25 = sorted(m for m in range(n + 1) for _ in range(_comb(n, m)))
+        bq25 = sum(Fraction(e25[m]) * (mc25["r"][m] - p25[m]) for m in range(1 << n))
+        cases25.append((iv_scale(bq25, ln_rat_iv(Fraction(3))), mc25["q_min"], mc25["sigma_rw"],
+                        Fraction(n, 4), ln_rat_iv(Fraction(3))))
+    # The N13 bath and non-max-cooling permutation.
+    p25b = [Fraction(300, 341), Fraction(30, 341), Fraction(10, 341), Fraction(1, 341)]
+    perm25 = (0, 2, 3, 6, 1, 4, 5, 7)
+    init25 = [v / 2 for v in p25b] + [v / 2 for v in p25b]
+    fin25 = [Fraction(0)] * 8
+    for k in range(8):
+        fin25[perm25[k]] = init25[k]
+    rb25 = [fin25[m] + fin25[4 + m] for m in range(4)]
+    bq25b = iv_const(0)
+    sig25b = iv_const(0)
+    q25b = sum(fin25[4:])
+    for m in range(4):
+        bq25b = iv_add(bq25b, iv_scale(p25b[m] - rb25[m], ln_rat_iv(p25b[m])))
+    for s in range(2):
+        ss = (1 - q25b) if s == 0 else q25b
+        for m in range(4):
+            v = fin25[s * 4 + m]
+            if v > 0:
+                sig25b = iv_add(sig25b, iv_scale(v, ln_rat_iv(v / (ss * p25b[m]))))
+    for bq, q, sg, vm, bt in cases25:
+        loss = iv_sub(LN2_IV, h2_rat_iv(q, terms=12))
+        assert bq[0] >= loss[1] > 0
+        den = iv_scale(2 * vm, iv_mul(bt, bt))
+        b_heat = iv_div_pos(iv_mul(bq, bq), den)
+        b_err = iv_div_pos(iv_mul(loss, loss), den)
+        assert b_heat[0] >= b_err[1] > 0
+        assert sg[0] >= b_heat[1]
+    loss25 = iv_sub(LN2_IV, h2_rat_iv(q25b, terms=12))
+    assert bq25b[0] >= loss25[1] > 0
+    # With beta = 1, beta*E_m = ln(p_0/p_m); energy range is ln(300) < 6, so variance <= 36/4 = 9.
+    assert ln_rat_iv(Fraction(300))[1] < 6
+    b25 = iv_scale(Fraction(1, 18), iv_mul(bq25b, bq25b))
+    e25b = iv_scale(Fraction(1, 18), iv_mul(loss25, loss25))
+    assert sig25b[0] >= b25[1] and b25[0] >= e25b[1] > 0
+    pos_passed += 1
+    print("[PASS P25] Thm 2(1) from Reeb-Wolf Eqs. (22)-(23) and second law: product n=4,6,8 and non-max-cooling n=2")
+
+    # --- P26: Consequences (Theorem 2(2)-(3), Proposition 6(2)) and written attribution ---
+    bt26 = ln_rat_iv(Fraction(3))
+    bt26sq = iv_mul(bt26, bt26)
+    for n in (4, 6, 8):
+        # 1D periodic Ising ring, J = 1, beta = ln 3.
+        lv = ising_1d_levels(n)
+        _, var26, _ = exact_energy_variance_from_levels(lv, Fraction(1, 9), step_denom=4)
+        assert var26 <= Fraction(3, 2) * n
+    for n in (4, 8, 16, 32, 64):
+        q = Fraction(1, 2 * n ** 3)
+        loss = iv_sub(LN2_IV, h2_rat_iv(q, terms=12))
+        loss2 = iv_mul(loss, loss)
+        # Theorem 2(2): product bath with local terms (1/2) sigma^z, J = 1, k = 1, chi = 1/4.
+        chi = Fraction(1, 4)
+        direct = iv_div_pos(loss2, iv_scale(2 * Fraction(n, 4), bt26sq))
+        cluster = iv_div_pos(loss2, iv_scale(2 * chi * n, bt26sq))
+        assert direct == cluster
+        assert direct[0] * n > Fraction(1, 10)
+        # Theorem 2(3): insert V <= (3/2) n, valid for the 1D Ising ring at n = 4, 6, 8.
+        ising = iv_div_pos(loss2, iv_scale(Fraction(3 * n), bt26sq))
+        assert ising[0] * n > Fraction(1, 100)
+        # Known bound <=> necessary heat capacity: compare chi and C = 20.
+        cval = Fraction(20)
+        for cap in (Fraction(n, 4), Fraction(n * n, 4)):
+            bound = iv_div_pos(loss2, iv_scale(2 * cap, bt26sq))
+            need = iv_scale(Fraction(n * n, 2) / cval, loss2)
+            have = iv_scale(cap, bt26sq)
+            if have[1] < need[0]:
+                assert bound[0] > cval / (n * n)
+            elif have[0] > need[1]:
+                assert bound[1] < cval / (n * n)
+            else:
+                raise AssertionError("undecided comparison")
+        # Linear heat capacity is incompatible with Sigma <= 20/n^2 at n = 64.
+        if n == 64:
+            assert direct[0] > cval / (n * n)
+            assert iv_scale(Fraction(n, 4), bt26sq)[1] < iv_scale(Fraction(n * n, 2) / cval, loss2)[0]
+    docs26 = _rev3_docs()
+    err26 = _rev3_attribution_errors(docs26)
+    assert not err26, err26
+    pos_passed += 1
+    print("[PASS P26] Thm 2(2)-(3) and Prop 6(2) as consequences; attribution present in proof.md and RESULTS.md")
+
     print("------------------------------------------------------------------------")
-    print("Adversarial Negative Controls (15)")
+    print("Adversarial Negative Controls (18)")
     print("------------------------------------------------------------------------")
 
     # --- N01: Unshifted quartic (i+1)^2 (n-i)^2 violates monotonicity at i=1 -> 2 ---
@@ -1179,11 +1379,71 @@ def run_all():
     neg_passed += 1
     print(f"[PASS N15] Rejected uniform ratio claim at n=64: P_1/P_2 = {r_lo} and P_63/P_64 > 50 (edge terms give the (ln n)/n^3 corrections)")
 
+    # --- N16-N18: Superseded attribution from Revision 2 ---
+    docs_n = _rev3_docs()
+
+    def _rev3_rejects(old, new):
+        mutated = {}
+        changed = False
+        for name, text in docs_n.items():
+            mutated[name] = text.replace(old, new)
+            changed = changed or mutated[name] != text
+        return changed and len(_rev3_attribution_errors(mutated)) > 0
+
+    # N16: Theorem 2(1) presented without credit to Reeb and Wolf.
+    assert _rev3_rejects("Reeb", "This package")
+    n16 = dict(docs_n)
+    n16["proof.md"] = docs_n["proof.md"].replace("1. **(Known heat-capacity lower bound for ALL joint unitaries",
+                                                 "1. **(Universal heat-capacity lower bound for ALL joint unitaries")
+    assert n16["proof.md"] != docs_n["proof.md"]
+    assert "proof: superseded Theorem 2(1) label" in _rev3_attribution_errors(n16)
+    # Removing the citation from any single statement must also be rejected.
+    for fname, prefix in (("proof.md", "1. **(Known heat-capacity"), ("proof.md", "2. **(Necessary condition for ALL joint unitaries"),
+                          ("RESULTS.md", "| **Thm 2** |"), ("RESULTS.md", "| **Prop 6** |")):
+        mut = dict(docs_n)
+        ls = mut[fname].split("\n")
+        hits = [i for i, l in enumerate(ls) if l.startswith(prefix)]
+        assert len(hits) == 1
+        ls[hits[0]] = ls[hits[0]].replace("1306.4352", "uncited")
+        mut[fname] = "\n".join(ls)
+        assert any("missing Reeb-Wolf" in e for e in _rev3_attribution_errors(mut))
+    neg_passed += 1
+    print("[PASS N16] Rejected superseded presentation of the all-unitary bound without credit to Reeb and Wolf")
+
+    # N17: criticality conclusion presented without credit to Lipka-Bartosik and Perarnau-Llobet.
+    assert _rev3_rejects("Section IV, Eq. (17)", "Section IV")
+    assert _rev3_rejects("Both the bound and that criticality conclusion are known results.", "")
+    assert _rev3_rejects("Both results are known.", "")
+    neg_passed += 1
+    print("[PASS N17] Rejected criticality conclusion without credit to Lipka-Bartosik and Perarnau-Llobet")
+
+    # N18: consequences presented as independent results; also, Eq. (49) does not extend to positive heat.
+    assert _rev3_rejects("consequence of Part 1", "independent result")
+    assert _rev3_rejects("a consequence of the known Theorem 2(1)", "independent result")
+    assert _rev3_rejects("As consequences", "Independently")
+    assert _rev3_rejects("as a consequence of the known bound", "independently of the known bound")
+    # d = 4, energies 0 and E (degeneracy 3): beta*E = ln 27.
+    tau18 = [Fraction(9, 10), Fraction(1, 30), Fraction(1, 30), Fraction(1, 30)]
+    om18 = [Fraction(1, 100), Fraction(33, 100), Fraction(33, 100), Fraction(33, 100)]
+    bq18 = iv_scale((1 - om18[0]) - (1 - tau18[0]), ln_rat_iv(Fraction(27)))
+    assert bq18[0] > 0
+    l3 = ln_rat_iv(Fraction(3))
+    n_upper18 = iv_add(iv_scale(Fraction(1, 4), iv_mul(l3, l3)), iv_const(1))  # N(4) < (1/4) ln^2(3) + 1
+    d18 = kl_rat_iv(om18, tau18)
+    wrong18 = iv_div_pos(iv_mul(bq18, bq18), iv_scale(Fraction(2), n_upper18))
+    assert d18[1] < wrong18[0]
+    # The general bound of Eqs. (45)-(46) still holds: variance is at most (beta E)^2 / 4, divided by beta^2.
+    l27 = ln_rat_iv(Fraction(27))
+    right18 = iv_div_pos(iv_mul(bq18, bq18), iv_scale(Fraction(1, 2), iv_mul(l27, l27)))
+    assert d18[0] >= right18[1]
+    neg_passed += 1
+    print("[PASS N18] Rejected consequences presented as independent results, and unrestricted use of Reeb-Wolf Eq. (49) for positive heat")
+
     print("========================================================================")
-    print(f"SUMMARY: {pos_passed}/23 positive certificates PASSED, {neg_passed}/15 negative controls PASSED")
+    print(f"SUMMARY: {pos_passed}/26 positive certificates PASSED, {neg_passed}/18 negative controls PASSED")
     print("VERDICT: ALL CHECKS PASSED (zero floats, pure int/Fraction)")
     print("========================================================================")
-    assert pos_passed == 23 and neg_passed == 15
+    assert pos_passed == 26 and neg_passed == 18
 
 
 if __name__ == "__main__":
