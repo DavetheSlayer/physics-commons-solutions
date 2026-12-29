@@ -431,6 +431,183 @@ def part_f():
 
 
 # ---------------------------------------------------------------------------
+# Part H. Whole-tail functional (Revision 2).
+# I(x) = int_1^inf v^(-5/2) (cos(x v) - sin(x v)) dv, x >= 0.
+# ---------------------------------------------------------------------------
+
+def cos_enc_h(x):
+    pm = (PI_LO + PI_HI) / 2
+    lo, hi = sin_enc(pm / 2 - x)
+    e = (PI_HI - PI_LO) / 2
+    return lo - e, hi + e
+
+
+def binom_h(n, k):
+    out = 1
+    for j in range(k):
+        out = out * (n - j) // (j + 1)
+    return out
+
+
+def tail_grid():
+    # p = sqrt(v); at the endpoints p is rational, so all moments are rational.
+    ps = [Q(1)]
+    while ps[-1] < 8:
+        p = ps[-1]
+        ps.append(p + (Q(1, 8) if p < 4 else Q(1, 4)))
+    cells = []
+    for pa, pb in zip(ps, ps[1:]):
+        ms = [(pb ** (2 * k - 3) - pa ** (2 * k - 3)) / Q(2 * k - 3, 2)
+              for k in range(5)]
+        c = (pa * pa + pb * pb) / 2
+        mom = []
+        for m in range(5):
+            mom.append(sum((Q(binom_h(m, k)) * ms[k] * (-c) ** (m - k)
+                            for k in range(m + 1)), Q(0)))
+        cells.append((c, mom))
+    return cells
+
+
+def tail_integral_enc(x, cells):
+    # Cubic Taylor expansion in each cell; |fourth derivative| <= sqrt(2) < 3/2.
+    val = Q(0)
+    err = Q(0)
+    for c, m in cells:
+        th = x * c
+        td = down(th)
+        sl, sh = sin_enc(td)
+        cl, ch = cos_enc_h(td)
+        de = abs(th - td)
+        sm, cm = (sl + sh) / 2, (cl + ch) / 2
+        de_all = (sh - sl) / 2 + (ch - cl) / 2 + 2 * de
+        ds = [cm - sm, -sm - cm, -cm + sm, sm + cm]
+        fact = 1
+        for k in range(4):
+            if k:
+                fact *= k
+            coef = m[k] * x ** k / fact
+            val += coef * ds[k]
+            err += abs(coef) * de_all
+        err += Q(3, 2) * x ** 4 * m[4] / 24
+        val = down(val)
+        err += ULP  # account for rounding val downward
+    # remaining integral v >= 64: absolute value <= sqrt(2) * (2/3) * 64^(-3/2)
+    tail = Q(3, 2) * Q(2, 3) / 512
+    return down(val - err - tail), up(val + err + tail)
+
+
+H_STATE = {}
+
+
+def part_h():
+    say("[H] whole weighted tail: single supremum and constant C0/3")
+    R2 = Q(17, 12)
+    check(R2 * R2 > 2, "sqrt(2) < 17/12")
+    check(Q(3, 2) > R2, "sqrt(2) < 3/2")
+    cells = tail_grid()
+    total_mass = sum((m[0] for _, m in cells), Q(0))
+    check(total_mass + Q(2, 3) / 512 == Q(2, 3), "mass of v^(-5/2) on [1, inf)")
+    check(all(m[0] > 0 and m[4] > 0 for _, m in cells), "positive quadrature weights and fourth moments")
+    say("  [H1] int_1^inf v^(-5/2) dv = 2/3; %d integration cells on [1, 64]  OK" % len(cells))
+
+    # Small x, 0 < x <= 1/16, cut at v = 1/x.
+    # F+(x) >= x - (1/9 + 1/3) x^(3/2) >= x - x/9 > 0.
+    check(Q(1, 6) * Q(2, 3) == Q(1, 9), "cubic integral coefficient")
+    check(Q(2, 3) / 2 == Q(1, 3), "small-x tail coefficient")
+    check((Q(1, 9) + Q(1, 3)) / 4 == Q(1, 9) and Q(1, 9) < 1, "small-x positive difference")
+    # -I(x) <= -7/12 + x + x^2 + 1/8 for 0 <= x <= 1/16.
+    neg_small = -Q(7, 12) + Q(1, 16) + Q(1, 256) + Q(1, 8)
+    check(Q(2, 3) - Q(1, 12) == Q(7, 12) and neg_small < 0, "small-x lower bound")
+    check(Q(3, 2) / 12 == Q(1, 8), "small-x negative tail coefficient")
+    say("  [H2] small-frequency inequalities, 0 <= x <= 1/16  OK")
+
+    # Large x >= 17/4: |I(x)| <= 2 sqrt(2)/x <= 2/3.
+    X = Q(17, 4)
+    check((2 / X) ** 2 * 2 <= Q(2, 3) ** 2, "large-x integration by parts")
+    say("  [H3] large-frequency bound |I(x)| <= 2 sqrt(2)/x <= 2/3, x >= 17/4  OK")
+
+    stack = [(Q(1, 16), X)]
+    accepted = []
+    while stack:
+        l, h = stack.pop()
+        x = (l + h) / 2
+        lo, hi = tail_integral_enc(x, cells)
+        slack = min(2 * R2, 2 * R2 / l) * (h - l) / 2
+        upper = max(hi + slack, -lo + slack)
+        if upper < Q(2, 3):
+            check(upper < Q(2, 3), "middle frequency interval")
+            accepted.append((l, h, upper))
+        else:
+            check(h - l >= Q(1, 128), "middle frequency interval could not be certified")
+            stack.append((l, x))
+            stack.append((x, h))
+    accepted.sort(key=lambda z: z[0])
+    check(accepted[0][0] == Q(1, 16) and accepted[-1][1] == X, "frequency interval endpoints")
+    check(all(accepted[j][1] == accepted[j + 1][0] for j in range(len(accepted) - 1)),
+          "frequency intervals cover without gaps")
+    mx = max(z[2] for z in accepted)
+    mx_up = Q(-((-mx * 10 ** 6).__floor__()), 10 ** 6)
+    check(mx <= mx_up < Q(2, 3), "middle frequency maximum")
+    say("  [H4] |I(x)| <= %s < 2/3 on [1/16, 17/4], %d frequency intervals  OK"
+        % (dec(mx_up, 6), len(accepted)))
+
+    # c = pi^2 tau = 4.
+    c = Q(4)
+    weight = 1 / c
+    kernel = Q(2, 3) / 8
+    check(c ** 3 == 8 ** 2, "4^(3/2) = 8")
+    check(kernel == Q(1, 12), "normalized tail kernel")
+    gap = weight - 2 * kernel
+    check(gap == Q(1, 12), "whole-tail deficit")
+    # conversion: (a/pi) * 2 a = 2 a^2/pi = 4 C0
+    frac = 4 * gap
+    check(frac == Q(1, 3), "whole-tail constant = C0/3")
+    new_lo = A_LO ** 2 / (6 * PI_HI)
+    new_hi = A_HI ** 2 / (6 * PI_LO)
+    check(Q(1648461965, 10 ** 10) < new_lo and new_hi < Q(1648461966, 10 ** 10),
+          "a^2/(6 pi) digits")
+    say("  [H5] tau = 4/pi^2: 1/4 - 2/12 = 1/12; constant a^2/(6 pi) = C0/3 in [%s, %s]  OK"
+        % (dec(new_lo, 10), dec(new_hi, 10)))
+    rat_lo = 3 * PI_LO ** 2 / 4
+    rat_hi = 3 * PI_HI ** 2 / 4
+    check(Q(74022, 10000) < rat_lo and rat_hi < Q(74023, 10000), "whole-tail ratio to proposers")
+    check(frac / Q(1, 6) == 2, "whole-tail constant / block constant = 2")
+    say("  [H6] (C0/3)/(C0/6) = 2; (C0/3)/(2a^2/(9 pi^3)) = 3 pi^2/4 in [%s, %s]  OK"
+        % (dec(rat_lo, 5), dec(rat_hi, 5)))
+
+    # Optimality of c=4 within this endpoint estimate:
+    # z^2 - (4/3) z^3 = 1/12 - (z-1/2)^2 (4z/3 + 1/3), at several rational z.
+    for j in range(0, 21):
+        z = Q(j, 10)
+        check(z ** 2 - Q(4, 3) * z ** 3 == Q(1, 12) - (z - Q(1, 2)) ** 2 * (Q(4, 3) * z + Q(1, 3)),
+              "cutoff polynomial identity z=%s" % z)
+    say("  [H7] identity z^2 - (4/3) z^3 = 1/12 - (z - 1/2)^2 (4z/3 + 1/3), z = 0, 1/10, ..., 2  OK")
+
+    # Weighted alternating sums and summation by parts on finite samples.
+    for K in range(2, 9):
+        for length in range(2, 13, 2):
+            ws = [1 / (4 + k * k * Q(9)) for k in range(K, K + length)]
+            alt = sum(((-1) ** k * w for k, w in zip(range(K, K + length), ws)), Q(0))
+            check(abs(alt) <= ws[0], "alternating decreasing weights")
+            # s = pi/2: -exp(i s) = -i; use Gaussian rational pairs.
+            seq = [(1, 0), (0, -1), (-1, 0), (0, 1)]
+            sr = si = pr = pi_ = Q(0)
+            partial_ok = True
+            for j in range(length):
+                br, bi = seq[(K + j) % 4]
+                sr += ws[j] * br
+                si += ws[j] * bi
+                pr += br
+                pi_ += bi
+                # |1 - (-i)|^2 = 2, and partial sum <= 2/|1-q|
+                partial_ok = partial_ok and (pr * pr + pi_ * pi_) <= 2
+            check(partial_ok and sr * sr + si * si <= 2 * ws[0] ** 2,
+                  "summation by parts sample")
+    say("  [H8] weighted alternating sums and summation by parts on finite samples  OK")
+    H_STATE["frac"] = frac
+
+
+# ---------------------------------------------------------------------------
 # Part G. Adversarial negative controls.
 # ---------------------------------------------------------------------------
 
@@ -475,6 +652,35 @@ def part_g(ks_lo, ks_hi, old_hi):
     weak = rh * (Q(1, 16) / x + Q(9, 128) / x ** 2 + Q(75, 1024) / x ** 3)
     negative(err_lo > weak, "claim Hankel remainder <= sqrt(2/(pi x))(1/(16x)+...) at x = 6")
 
+    # Revision 2 controls.
+    frac = H_STATE["frac"]
+    new_lo = A_LO ** 2 / (6 * PI_HI)
+    negative(frac > Q(1, 6) and new_lo > ks_hi,
+             "superseded claim that no linear functional of the third-component samples at k pi can exceed C0/6")
+
+    # At s=pi the amplitude of (-1)^k J0(k pi) is 1/sqrt(2) times the
+    # oscillating amplitude. The previous block argument aligns the phase
+    # within each short block; that alignment cannot be assumed for the tail.
+    aligned2 = 2 * Q(1, 12) ** 2  # (sqrt(2)/12)^2
+    endpoint = Q(1, 12)
+    negative(endpoint ** 2 < aligned2,
+             "claim that the whole tail at rho=1 has the fully phase-aligned amplitude of a short block")
+
+    # Summing absolute amplitudes over the whole tail at c=4 gives
+    # value/C0 = 4*(1/4 - sqrt(2)/6) = 1 - 2 sqrt(2)/3.
+    # This is < 1/6 iff sqrt(2) > 5/4.
+    negative(Q(5, 4) ** 2 < 2,
+             "claim that summing absolute amplitudes over the whole tail already gives C0/3")
+
+    # Cutoff c=2, at rho=1: value/C0 = 2 - 4 sqrt(2)/3 < 1/6,
+    # equivalent to 11/8 < sqrt(2).
+    negative(Q(11, 8) ** 2 < 2,
+             "claim that every cutoff tau gives C0/3 (counterexample tau=2/pi^2)")
+
+    # At x=0, I(0)=2/3, so the kernel bound 2/3 cannot be decreased.
+    negative(Q(2, 3) > Q(665, 1000),
+             "claim that |I(x)| <= 0.665 for all x >= 0 (fails at x=0)")
+
 
 def main():
     say("PC-91266 exact certificate (total-hopping budget near an ideal Chern band)")
@@ -484,6 +690,7 @@ def main():
     part_d(ks_lo, old_hi)
     part_e()
     part_f()
+    part_h()
     part_g(ks_lo, ks_hi, old_hi)
     say("-" * 74)
     say("TOTAL exact checks: %d (including %d adversarial negative controls)" % (CHECKS[0], NEG[0]))

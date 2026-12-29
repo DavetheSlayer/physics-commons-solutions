@@ -29,6 +29,15 @@ PC-91266 exact certificate (total-hopping budget near an ideal Chern band)
   [F] x=10: |error| <= 0.000825 <= bound 0.003349  OK
   [F] x=15: |error| <= 0.001712 <= bound 0.001785  OK
   [F] x=20: |error| <= 0.000368 <= bound 0.001148  OK
+[H] whole weighted tail: single supremum and constant C0/3
+  [H1] int_1^inf v^(-5/2) dv = 2/3; 40 integration cells on [1, 64]  OK
+  [H2] small-frequency inequalities, 0 <= x <= 1/16  OK
+  [H3] large-frequency bound |I(x)| <= 2 sqrt(2)/x <= 2/3, x >= 17/4  OK
+  [H4] |I(x)| <= 0.665230 < 2/3 on [1/16, 17/4], 20 frequency intervals  OK
+  [H5] tau = 4/pi^2: 1/4 - 2/12 = 1/12; constant a^2/(6 pi) = C0/3 in [0.1648461965, 0.1648461965]  OK
+  [H6] (C0/3)/(C0/6) = 2; (C0/3)/(2a^2/(9 pi^3)) = 3 pi^2/4 in [7.40220, 7.40220]  OK
+  [H7] identity z^2 - (4/3) z^3 = 1/12 - (z - 1/2)^2 (4z/3 + 1/3), z = 0, 1/10, ..., 2  OK
+  [H8] weighted alternating sums and summation by parts on finite samples  OK
 Adversarial negative controls (each must be rejected):
   [N1] claim S_2^2 <= 1.4490 (true sup = 1.44922...) : rejected  OK
   [N2] claim Psi_64 >= pi + 0.001 (block barrier Psi <= pi) : rejected  OK
@@ -40,6 +49,11 @@ Adversarial negative controls (each must be rejected):
   [N8] claim regime-II bound is dominated at N = 16 : rejected  OK
   [N9] claim S_8^2 <= 20.46 (true sup = 20.4712...) : rejected  OK
   [N10] claim Hankel remainder <= sqrt(2/(pi x))(1/(16x)+...) at x = 6 : rejected  OK
+  [N11] superseded claim that no linear functional of the third-component samples at k pi can exceed C0/6 : rejected  OK
+  [N12] claim that the whole tail at rho=1 has the fully phase-aligned amplitude of a short block : rejected  OK
+  [N13] claim that summing absolute amplitudes over the whole tail already gives C0/3 : rejected  OK
+  [N14] claim that every cutoff tau gives C0/3 (counterexample tau=2/pi^2) : rejected  OK
+  [N15] claim that |I(x)| <= 0.665 for all x >= 0 (fails at x=0) : rejected  OK
 --------------------------------------------------------------------------
-TOTAL exact checks: 126 (including 10 adversarial negative controls)
+TOTAL exact checks: 295 (including 15 adversarial negative controls)
 ALL CHECKS PASSED

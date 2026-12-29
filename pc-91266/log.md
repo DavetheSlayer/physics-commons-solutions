@@ -22,3 +22,9 @@ Runtime: rmpr4-alpha `4.0.0-alpha.5`, manifest `daafd06fbc9c2e38e8cfe054d60d7281
    - The barrier is stated only for the disjoint-block linear sampling class, and the sharpness remark justifies calling it a property of the method.
 9. **Verification.** 126 exact checks (10 negative controls) pass, using about 11 s of CPU. On a heavily loaded box (load average about 66 on 8 cores) the wall time was 1 to 7 minutes. Two runs gave byte-identical output; the checker exits 2 under `-O`; there are no float tokens; the only imports are `fractions` and `sys`.
 10. **Freeze.** Partial progress (Theorems 1 to 5). Whether the limit exists, and its value, remain open.
+
+## 2026-12-29 Revision 2
+
+11. **Review response.** Addressed the single point in the maintainer's review of Issue #12395. Withdrew the closing claim of the Section 5 remark: the third-component samples at $k\pi$ do allow a constant above $C_0/6$. Restricted Theorem 5 to disjoint blocks of length fixed as $M$ grows, each bounded separately.
+12. **Whole-tail bound.** Followed the maintainer's suggestion and proved Theorem 6: under Input R, the lower constant is $C_0/3=a^2/(6\pi)$, with $\tau=4/\pi^2$. Added Lemmas 6 and 7 in Section 5.1. The gain comes from retaining the fixed phase of the Hankel approximation across the tail. The earlier conclusions about the barrier's scope in entries 4, 8 and 10 are historical and are superseded by this entry.
+13. **Verification.** Added Part H and five negative controls to the exact checker, using the existing DLMF inputs. Result: 295 exact checks, including 15 negative controls. No new external source was introduced.
