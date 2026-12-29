@@ -1,5 +1,5 @@
 === PC-90869 PURE-RATIONAL VERIFICATION CERTIFICATE ===
-Positive checks: 16/16 PASSED
+Positive checks: 18/18 PASSED
   [PASS] P1: Exact GMP Lie algebra and lattice periodicity folding (256/256 pairs on M=2, H_2)
   [PASS] P2: Exact commutativity [rho(Q1), rho(Q2)] = 0 and Bloch diagonalization
   [PASS] P3: Exact LLL torus static structure factor sum rule sum_{q!=0} rho(q)rho(q)^dag = (N+1)n(N-n) on H_1, H_2, H_3
@@ -13,10 +13,12 @@ Positive checks: 16/16 PASSED
   [PASS] P11: Exact nested-square zero-energy Fermi shell cardinality Z_M = 2M - 2 for even M = 4..30
   [PASS] P12: Theorem 3 exact flux-shift conjugation T_{0,1} H(v; theta) T_{0,1}^{-1} = H(v; theta - 2*pi/M) for M=2, 4
   [PASS] P13: Theorem 3 exact spectral-measure decomposition, monotonicity in eps, and concavity/susceptibility bound
-  [PASS] P14: Theorem 3 harmonic-periodicity vanishing orders (M-1 and M/2-1) and rational 4/pi^2 bracket
+  [PASS] P14: Theorem 3 harmonic-periodicity lemma (restricts harmonics only; the orders come from the degree bound, P17-P18) and rational 4/pi^2 bracket
   [PASS] P15: Zero-mode prefactor c_M = [1/(2 sqrt(2 pi) M^3)] * sum_{(k,l)!=0} e^{-pi M^2 (k^2+l^2)}/sqrt(k^2+l^2), 2 N c_M = [1/(sqrt(2 pi) M)] * sum (M = 2..10)
   [PASS] P16: M = 2 interval certificate: E(3) - E(1) = 2 N c_2 in (2.78e-6, 2.79e-6), c_0 = c_2 in (3.47e-7, 3.49e-7); revised bound 9/(sqrt(2 pi) M) < 4/M
-Negative controls: 13/13 PASSED
+  [PASS] P17: Theorem 3(3) doublets (revision 3): (E_+ - E_-)^2 = 2 Tr(P H^2) - (Tr P H)^2, exponent bookkeeping M - j/2 >= M/2 + 1, odd leading order excluded
+  [PASS] P18: Exact Kato series on Z_M ring models (M = 4, 6, orders <= M + 1): Sigma, Tr(P H^2) and the squared splitting have harmonics in M*Z of degree <= k, constant below v^M; split case: j even, s_j > 0; flat case: s_M(0) > 0, s_M''(0) != 0 (single-level curvature at order v^{M/2})
+Negative controls: 15/15 PASSED
   [PASS] N1: Flipped GMP phase sign fails Weyl product identity
   [PASS] N2: Omitting lattice folding sign at (2,1) flips sign of rho(q)rho(-q) (breaks positivity)
   [PASS] N3: Wrong coefficient N instead of N+1 fails LLL static structure factor sum rule
@@ -27,8 +29,10 @@ Negative controls: 13/13 PASSED
   [PASS] N8: Free-fermion Drude weight stays strictly bounded below by (3/8)*v (fails condition (b))
   [PASS] N9: Naive Z_M = 2M overcounts nested-square Fermi shell by 2 for even M >= 4
   [PASS] N10: Order M-1 in Theorem 3 is sharp (degree-M harmonic is 2*pi/M-periodic)
-  [PASS] N11: Order M/2-1 for CM doublets in Theorem 3 is sharp (degree-M/2 harmonic is 4*pi/M-periodic)
+  [PASS] N11: A degree-M/2 harmonic is 4*pi/M-periodic (harmonic restriction only; the order for single doublet levels is P17-P18)
   [PASS] N12: Non-decreasing weights flip Delta_2(v) > 0, proving radial decay is essential for Delta_2 < 0
   [PASS] N13: Old prefactor 1/(sqrt(2 pi) M^3) doubles c_M; at M = 2 it gives E(3) - E(1) > 5.56e-6, outside the certified (2.78e-6, 2.79e-6)
-SUMMARY: 16 exact positive checks passed, 13/13 negative controls passed (revision 2).
+  [PASS] N14: 4*pi/M exchange periodicity alone allows theta-dependence at order v^1 (v cos(M theta/2), M >= 4): the earlier argument for single doublet levels is rejected
+  [PASS] N15: S = v^M (2 - 2 cos M theta) + v^{M+2} has every property used, but d^2 sqrt(S)/dtheta^2 at 0 = M^2 v^{M/2-1}: an O(v^{M/2}) curvature claim without s_M(0) > 0 is rejected
+SUMMARY: 18 exact positive checks passed, 15/15 negative controls passed (revision 3).
 ALL_CHECKS_PASSED

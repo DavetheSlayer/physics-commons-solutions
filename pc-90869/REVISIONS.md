@@ -15,3 +15,17 @@ Verifier: P15 (prefactor and exponent bookkeeping, formal in $2\pi$, $M = 2,\dot
 ## Other changes
 - Wording: "five unconditional theorems", "lock down" and "complete self-contained rigorous proof" replaced by plainer statements.
 - Verifier: wall-clock timing removed (deterministic output); 16 positive checks, 13/13 negative controls; `python3 -O` still exits 2.
+
+# Revision 3 of PC-90869 (answer to the round-2 review on issue #8012, 2026-12-29)
+
+## Point 1: single levels of a centre-of-mass doublet in Theorem 3(3) (fixed; curvature part narrowed)
+The maintainer is right: the degree bound ($v^k$ coefficient of degree $\le k$) was shown only for the multiplet trace $\Sigma_*$, and $4\pi/M$-periodicity of a single level restricts which harmonics occur, not the order in $v$ at which they first appear ($v\cos(M\theta/2)$ is $4\pi/M$-periodic). That argument is withdrawn. We followed the suggested route (`proof.md`, Theorem 3(3)(a)–(c) and its proof):
+- (a) $T_* = \mathrm{Tr}(P_* H^2) = E_+^2 + E_-^2$ has $v^k$ coefficients of degree $\le k$ and is $2\pi/M$-periodic, so the squared splitting $\mathcal{S}_* = (E_+ - E_-)^2 = 2T_* - \Sigma_*^2$ has $\theta$-independent coefficients $s_k$ for $k \le M - 1$, with uniform (Cauchy and Bernstein) bounds on the remainder and its $\theta$-derivatives.
+- (b) Square root, two cases. If some $s_k \ne 0$ with $k < M$, the first such $j$ is even with $s_j > 0$ (since $\mathcal{S}_* \ge 0$ for $v$ of both signs), the levels are split, and every $\theta$-derivative of a level is $O(|v|^{M - j/2})$ with $M - j/2 \ge M/2 + 1$. Otherwise $0 \le \mathcal{S}_* \le C|v|^M$ and each level varies with $\theta$ by $O(|v|^{M/2})$. So each level depends on $\theta$ only from order $v^{M/2}$, uniformly in $\theta$.
+- (c) Single-level Kohn curvature at $\theta = 0$: $O(|v|^{M/2})$ in the first case, and in the second case when $s_M(0) > 0$. When $s_k = 0$ for $k < M$ and $s_M(0) = 0$ (for example a doublet that stays degenerate at $\theta = 0$, as in Theorem 5), we no longer claim a curvature order: $\mathcal{S} = v^M(2 - 2\cos M\theta) + v^{M+2}$ has every property used, but $\partial_\theta^2\sqrt{\mathcal{S}}|_{\theta=0} = M^2|v|^{M/2-1}$.
+
+The orders remain credited to Remark 5 of #7224, and the squared-splitting route to the maintainer. Theorem 5's remark now says that its $O(v)$ curvature is computed directly, since it is the degenerate case.
+
+Verifier: P17 (the identity $(E_+ - E_-)^2 = 2\,\mathrm{Tr}A^2 - (\mathrm{Tr}A)^2$ for Hermitian $2\times2$ matrices, exponent bookkeeping, odd leading order excluded); P18 (exact Kato series on four $\mathbb{Z}_M$ ring models with the same flux periodicity, $M = 4, 6$, orders up to $M + 1$: the coefficients of $\Sigma_*$, $T_*$ and $\mathcal{S}_*$ have harmonics in $M\mathbb{Z}$ of degree $\le k$ and are constant below $v^M$; one split case with $j = 2$, and one case with $\mathcal{S}_* = O(v^M)$, $s_M(0) > 0$ and $s_M''(0) \ne 0$, where a single level depends on $\theta$ exactly from order $v^{M/2}$); N14 (periodicity alone allows $\theta$-dependence at order $v$); N15 (the degenerate-case example above). Totals: 18 positive checks, 15/15 negative controls; `python3 -O` exits 2.
+
+Unchanged: the multiplet statement ($\Sigma_*$ constant in $\theta$ below $v^M$) and Theorems 1, 2, 3(1)–(2), 4, 5. The issue title is unchanged, since it does not mention single-level curvature.

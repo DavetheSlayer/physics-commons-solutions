@@ -12,6 +12,8 @@ Q[sqrt(3)] represented as 2-tuples (a, b) = a + b*sqrt(3).
 Run:
     python3 -I -B verify_certificate.py          -> exit 0, prints ALL_CHECKS_PASSED
     python3 -O -I -B verify_certificate.py       -> exit 2 (assertions required)
+
+Revision 3: checks P17-P18 and N14-N15 for the doublet part of Theorem 3(3).
 """
 
 import sys
@@ -390,6 +392,139 @@ def zero_mode_terms(M, t):
     return coeff_times_s, (q2_over_r2 / 2) / (t / 2 * M * M)
 
 
+# ----------------------------------------------------------------------------
+# Revision 3: exact Kato-series helpers for Z_M ring models (Laurent polynomials in z = e^{i theta})
+# ----------------------------------------------------------------------------
+def lp_add(a, b):
+    r = dict(a)
+    for n, c in b.items():
+        r[n] = r.get(n, 0) + c
+        if r[n] == 0:
+            del r[n]
+    return r
+
+def lp_scale(s, a):
+    return {} if s == 0 else {n: s * c for n, c in a.items()}
+
+def lp_mul(a, b):
+    r = {}
+    for n1, c1 in a.items():
+        for n2, c2 in b.items():
+            n = n1 + n2
+            r[n] = r.get(n, 0) + c1 * c2
+            if r[n] == 0:
+                del r[n]
+    return r
+
+def lm_zero(d):
+    return [[{} for _ in range(d)] for _ in range(d)]
+
+def lm_add(A, B):
+    return [[lp_add(A[i][j], B[i][j]) for j in range(len(A))] for i in range(len(A))]
+
+def lm_sub(A, B):
+    return [[lp_add(A[i][j], lp_scale(-1, B[i][j])) for j in range(len(A))] for i in range(len(A))]
+
+def lm_mul(A, B):
+    d = len(A)
+    R = lm_zero(d)
+    for i in range(d):
+        for k in range(d):
+            if not A[i][k]:
+                continue
+            for j in range(d):
+                if B[k][j]:
+                    R[i][j] = lp_add(R[i][j], lp_mul(A[i][k], B[k][j]))
+    return R
+
+def lm_tr(A):
+    r = {}
+    for i in range(len(A)):
+        r = lp_add(r, A[i][i])
+    return r
+
+def lm_is_zero(A):
+    return all(not A[i][j] for i in range(len(A)) for j in range(len(A)))
+
+def toy_model(M, h0, b, dbl):
+    # H(v, theta) = H0 + v V(theta), V = z X + z^{-1} X^T + B on C^M (Z_M ring), z = e^{i theta};
+    # clock conjugation maps theta -> theta + 2 pi / M, so the model has the flux periodicity of Theorem 3(3).
+    d = M
+    H0 = lm_zero(d)
+    V = lm_zero(d)
+    for j in range(d):
+        if h0[j] != 0:
+            H0[j][j] = {0: Fraction(h0[j])}
+        if b[j] != 0:
+            V[j][j] = {0: Fraction(b[j])}
+        V[(j + 1) % d][j] = lp_add(V[(j + 1) % d][j], {1: Fraction(1)})
+        V[j][(j + 1) % d] = lp_add(V[j][(j + 1) % d], {-1: Fraction(1)})
+    P0 = lm_zero(d)
+    S = lm_zero(d)
+    for j in range(d):
+        if j in dbl:
+            assert h0[j] == 0
+            P0[j][j] = {0: Fraction(1)}
+        else:
+            assert h0[j] != 0
+            S[j][j] = {0: Fraction(1, h0[j])}   # reduced resolvent (H0 - 0)^{-1} on Ran(1 - P0)
+    return H0, V, P0, S
+
+def projector_series(H0, V, P0, S, K):
+    # order-by-order solution of P^2 = P, [H, P] = 0, P(0) = P0 (equals the Taylor series of the Kato projection)
+    d = len(H0)
+    Q0 = lm_sub([[({0: Fraction(1)} if i == j else {}) for j in range(d)] for i in range(d)], P0)
+    P = [P0]
+    for k in range(1, K + 1):
+        C = lm_sub(lm_mul(P[k - 1], V), lm_mul(V, P[k - 1]))
+        Sig = lm_zero(d)
+        for a in range(1, k):
+            Sig = lm_add(Sig, lm_mul(P[a], P[k - a]))
+        Pk = lm_zero(d)
+        Pk = lm_sub(Pk, lm_mul(P0, lm_mul(C, S)))
+        Pk = lm_add(Pk, lm_mul(S, lm_mul(C, P0)))
+        Pk = lm_sub(Pk, lm_mul(P0, lm_mul(Sig, P0)))
+        Pk = lm_add(Pk, lm_mul(Q0, lm_mul(Sig, Q0)))
+        P.append(Pk)
+    for k in range(K + 1):
+        idem = lm_zero(d)
+        for a in range(k + 1):
+            idem = lm_add(idem, lm_mul(P[a], P[k - a]))
+        assert lm_is_zero(lm_sub(idem, P[k]))
+        comm = lm_sub(lm_mul(H0, P[k]), lm_mul(P[k], H0))
+        if k >= 1:
+            comm = lm_add(comm, lm_sub(lm_mul(V, P[k - 1]), lm_mul(P[k - 1], V)))
+        assert lm_is_zero(comm)
+        assert lm_tr(P[k]) == ({0: Fraction(2)} if k == 0 else {})
+    return P
+
+def doublet_series(M, h0, b, dbl, K):
+    H0, V, P0, S = toy_model(M, h0, b, dbl)
+    P = projector_series(H0, V, P0, S, K)
+    H0V = lm_add(lm_mul(H0, V), lm_mul(V, H0))
+    H00 = lm_mul(H0, H0)
+    VV = lm_mul(V, V)
+    sig, t2 = [], []
+    for k in range(K + 1):
+        s = lm_tr(lm_mul(P[k], H0))
+        if k >= 1:
+            s = lp_add(s, lm_tr(lm_mul(P[k - 1], V)))
+        sig.append(s)
+        t = lm_tr(lm_mul(P[k], H00))
+        if k >= 1:
+            t = lp_add(t, lm_tr(lm_mul(P[k - 1], H0V)))
+        if k >= 2:
+            t = lp_add(t, lm_tr(lm_mul(P[k - 2], VV)))
+        t2.append(t)
+    sq = []
+    for k in range(K + 1):
+        s = lp_scale(2, t2[k])
+        for a in range(k + 1):
+            s = lp_add(s, lp_scale(-1, lp_mul(sig[a], sig[k - a])))
+        sq.append(s)
+    return sig, t2, sq
+
+
 def run_positive_checks():
     passed = []
 
@@ -704,7 +839,7 @@ def run_positive_checks():
     # Also verify exact rational sandwich for 4/pi^2 using 314159/100000 < pi < 314160/100000:
     pi_lo, pi_hi = Fraction(314159, 100000), Fraction(314160, 100000)
     assert Fraction(405, 1000) < Fraction(4) / (pi_hi * pi_hi) < Fraction(4) / (pi_lo * pi_lo) < Fraction(406, 1000)
-    passed.append("P14: Theorem 3 harmonic-periodicity vanishing orders (M-1 and M/2-1) and rational 4/pi^2 bracket")
+    passed.append("P14: Theorem 3 harmonic-periodicity lemma (restricts harmonics only; the orders come from the degree bound, P17-P18) and rational 4/pi^2 bracket")
 
     # P15 (revision 2): zero-mode prefactor c_M = (1/(2 sqrt(2 pi) M^3)) sum e^{-pi M^2 r^2}/r,
     # so 2 N c_M = (1/(sqrt(2 pi) M)) sum (maintainer point 1). Formal in t = 2*pi; checked for many t.
@@ -731,6 +866,58 @@ def run_positive_checks():
     # revised explicit bound 2 N c_M <= 9/(sqrt(2 pi) M) e^{-pi M^2} < (4/M) e^{-pi M^2}
     assert 9 < 4 * s_lo
     passed.append("P16: M = 2 interval certificate: E(3) - E(1) = 2 N c_2 in (2.78e-6, 2.79e-6), c_0 = c_2 in (3.47e-7, 3.49e-7); revised bound 9/(sqrt(2 pi) M) < 4/M")
+
+    # P17 (revision 3): squared-splitting route for the doublet part of Theorem 3(3)
+    # (a) (E_+ - E_-)^2 = 2 Tr(A^2) - (Tr A)^2 for Hermitian 2x2 A = [[a, b], [conj(b), d]], b = br + i bi
+    for (a, d, br, bi) in [(3, -3, 4, 0), (Fraction(1, 2), Fraction(-7, 3), 2, -5), (0, 0, 1, 1), (5, 5, 0, 0),
+                           (Fraction(2, 9), 1, Fraction(-3, 4), Fraction(1, 6))]:
+        a, d, br, bi = Fraction(a), Fraction(d), Fraction(br), Fraction(bi)
+        tr1 = a + d
+        tr2 = a * a + d * d + 2 * (br * br + bi * bi)
+        disc = (a - d) ** 2 + 4 * (br * br + bi * bi)
+        assert 2 * tr2 - tr1 * tr1 == disc
+    assert 2 * (9 + 9 + 2 * 16) - 0 == (5 - (-5)) ** 2      # [[3, 4], [4, -3]] has eigenvalues +5, -5
+    # (b) exponent bookkeeping: j even, 2 <= j <= M - 2 => M - j/2 >= M/2 + 1, and every Faa di Bruno term
+    #     (A + B)^{1/2 - m} prod_{i <= m} d^{r_i} B is O(v^{j/2 - j m + M m}) with j/2 - j m + M m >= M - j/2 (doubled below)
+    for M in range(2, 41, 2):
+        for j in range(2, M - 1, 2):
+            assert 2 * M - j >= M + 2
+            for m in range(1, 8):
+                assert j + 2 * m * (M - j) >= 2 * M - j
+    # (c) an odd leading order j of S >= 0 is impossible: s v^j has opposite signs at v = 1/2 and v = -1/2
+    for j in [1, 3, 5, 7]:
+        for s in [Fraction(1), Fraction(-2, 3)]:
+            assert (s * Fraction(1, 2) ** j >= 0) != (s * Fraction(-1, 2) ** j >= 0)
+    passed.append("P17: Theorem 3(3) doublets (revision 3): (E_+ - E_-)^2 = 2 Tr(P H^2) - (Tr P H)^2, exponent bookkeeping M - j/2 >= M/2 + 1, odd leading order excluded")
+
+    # P18 (revision 3): exact Kato series (P^2 = P, [H, P] = 0, Tr P = 2 order by order) on Z_M ring models
+    # H = H0 + v (z X + z^{-1} X^T + B) with clock symmetry theta -> theta + 2 pi / M
+    toy_split = [(4, [0, 0, 3, 5], [1, -1, 2, 0], (0, 1)), (6, [0, 0, 2, 3, 5, 7], [1, -1, 2, 0, 1, -2], (0, 1))]
+    toy_flat = [(4, [0, 3, 0, 5], [1, 2, 1, -1], (0, 2)), (6, [0, 2, 2, 0, 5, 5], [1, -1, -1, 1, 2, 2], (0, 3))]
+    for (M, h0, b, dbl) in toy_split + toy_flat:
+        sig, t2, sq = doublet_series(M, h0, b, dbl, M + 1)
+        for k in range(M + 2):
+            for ser in (sig[k], t2[k], sq[k]):
+                for n, c in ser.items():
+                    assert abs(n) <= k and n % M == 0 and ser.get(-n) == c
+                if k <= M - 1:
+                    assert set(ser) <= {0}
+        assert sq[0] == {}
+        nz = [k for k in range(M) if sq[k]]
+        if (M, h0, b, dbl) in toy_split:
+            j = nz[0]
+            assert j % 2 == 0 and 2 <= j <= M - 2 and sq[j][0] > 0
+            assert set(sq[M]) == {0, M, -M}                                  # theta-dependence of S starts at v^M
+        else:
+            assert nz == []
+            sM = sq[M]
+            assert sM.get(M, 0) != 0
+            assert sum(sM.values()) > 0                                       # s_M(0) > 0
+            assert sum(n * c for n, c in sM.items()) == 0                     # s_M'(0) = 0
+            assert sum(n * n * c for n, c in sM.items()) != 0                 # s_M''(0) != 0
+    sig4, t24, sq4 = doublet_series(4, [0, 3, 0, 5], [1, 2, 1, -1], (0, 2), 4)
+    assert sq4[4] == {0: Fraction(136, 225), 4: Fraction(4, 15), -4: Fraction(4, 15)}   # = 4 |z^2/3 + z^{-2}/5|^2
+    passed.append("P18: Exact Kato series on Z_M ring models (M = 4, 6, orders <= M + 1): Sigma, Tr(P H^2) and the squared splitting have harmonics in M*Z of degree <= k, constant below v^M; split case: j even, s_j > 0; flat case: s_M(0) > 0, s_M''(0) != 0 (single-level curvature at order v^{M/2})")
 
     return passed
 
@@ -824,7 +1011,7 @@ def run_negative_controls():
     # N11: Sharpness of order M/2-1 for CM doublets in Theorem 3: degree-(M/2) harmonic is 4*pi/M-periodic and non-constant
     for M in [2, 4, 6, 8]:
         assert (2 * (M // 2)) % M == 0 and (M // 2) > 0
-    passed.append("N11: Order M/2-1 for CM doublets in Theorem 3 is sharp (degree-M/2 harmonic is 4*pi/M-periodic)")
+    passed.append("N11: A degree-M/2 harmonic is 4*pi/M-periodic (harmonic restriction only; the order for single doublet levels is P17-P18)")
 
     # N12: Non-decreasing weights (v11 = v20 = 0, v22 > 0) flip sign of Delta_2(v) to > 0 (radial Coulomb decay is essential)
     w_bad = dict(WEIGHTS_M2)
@@ -845,6 +1032,32 @@ def run_negative_controls():
     assert old_gap_lo > Fraction(556, 10 ** 8) > Fraction(279, 10 ** 8)
     passed.append("N13: Old prefactor 1/(sqrt(2 pi) M^3) doubles c_M; at M = 2 it gives E(3) - E(1) > 5.56e-6, outside the certified (2.78e-6, 2.79e-6)")
 
+    # N14 (revision 3): 4 pi / M exchange periodicity alone does not give the order v^{M/2}
+    for M in [4, 6, 8, 10]:
+        f1 = {M // 2: Fraction(1, 2), -(M // 2): Fraction(1, 2)}    # v^1 coefficient of v cos(M theta / 2)
+        assert all((2 * n) % M == 0 for n in f1)                    # 4 pi / M periodic
+        assert 1 < M // 2                                           # theta-dependent at order v^1, below v^{M/2}
+        assert max(abs(n) for n in f1) > 1                          # excluded only by the degree bound (degree <= k)
+    passed.append("N14: 4*pi/M exchange periodicity alone allows theta-dependence at order v^1 (v cos(M theta/2), M >= 4): the earlier argument for single doublet levels is rejected")
+
+    # N15 (revision 3): without s_M(0) > 0 the single-level curvature is not O(v^{M/2})
+    for M in [4, 6, 8]:
+        sM = {0: Fraction(2), M: Fraction(-1), -M: Fraction(-1)}    # 2 - 2 cos(M theta) >= 0, zero at theta = 0
+        assert sM[0] - abs(sM[M]) - abs(sM[-M]) >= 0 and sum(sM.values()) == 0
+        assert all(abs(n) <= M and n % M == 0 for n in sM)
+        ratios = []
+        for v in [Fraction(1, 10), Fraction(1, 100), Fraction(1, 1000)]:
+            S0 = v ** (M + 2)                                       # S(v, 0) with S = v^M s_M + v^{M+2}
+            dS0 = sum(n * c for n, c in sM.items()) * v ** M
+            d2S0 = -sum(n * n * c for n, c in sM.items()) * v ** M
+            root = v ** ((M + 2) // 2)
+            assert root * root == S0 and dS0 == 0
+            curv = d2S0 / (2 * root)                                # second theta-derivative of sqrt(S) at 0
+            assert curv == M * M * v ** (M // 2 - 1)
+            ratios.append(curv / v ** (M // 2))
+        assert ratios[1] == 10 * ratios[0] and ratios[2] == 10 * ratios[1]
+    passed.append("N15: S = v^M (2 - 2 cos M theta) + v^{M+2} has every property used, but d^2 sqrt(S)/dtheta^2 at 0 = M^2 v^{M/2-1}: an O(v^{M/2}) curvature claim without s_M(0) > 0 is rejected")
+
     return passed
 
 
@@ -859,8 +1072,8 @@ def main():
     print(f"Negative controls: {len(neg)}/{len(neg)} PASSED")
     for line in neg:
         print(f"  [PASS] {line}")
-    assert len(pos) == 16 and len(neg) == 13
-    print("SUMMARY: 16 exact positive checks passed, 13/13 negative controls passed (revision 2).")
+    assert len(pos) == 18 and len(neg) == 15
+    print("SUMMARY: 18 exact positive checks passed, 15/15 negative controls passed (revision 3).")
     print("ALL_CHECKS_PASSED")
 
 
