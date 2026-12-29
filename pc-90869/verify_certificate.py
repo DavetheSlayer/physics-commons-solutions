@@ -15,7 +15,6 @@ Run:
 """
 
 import sys
-import time
 from fractions import Fraction
 from itertools import combinations
 
@@ -331,6 +330,65 @@ def build_Hpot_M2(rhos, v_rat):
 # ============================================================================
 # POSITIVE CHECKS (P1 - P14)
 # ============================================================================
+
+# ============================================================================
+# Revision 2: zero-mode prefactor c_M (exact bookkeeping + rational interval bounds)
+# ============================================================================
+
+PI_LO = Fraction(314159265358979, 10 ** 14)
+PI_HI = Fraction(314159265358980, 10 ** 14)
+
+
+def exp_bounds(x_lo, x_hi, K=80):
+    """Rational bounds lo <= e^x <= hi for x in [x_lo, x_hi], 0 <= x_lo, x_hi < K + 2."""
+    assert 0 <= x_lo <= x_hi < K + 2
+    def partial(x):
+        t, acc = Fraction(1), Fraction(1)
+        for k in range(1, K + 1):
+            t = t * x / k
+            acc += t
+        return acc, t * x / (K + 1)
+    lo, _ = partial(x_lo)
+    hi, last = partial(x_hi)
+    hi += last / (1 - x_hi / (K + 2))
+    return lo, hi
+
+
+def sqrt_bounds(y_lo, y_hi, digits=20):
+    """Rational lo <= sqrt(y) <= hi for y in [y_lo, y_hi], y > 0."""
+    sc = 10 ** digits
+    def isqrt(n):
+        x = int(n)
+        if x < 2:
+            return x
+        r = 1 << ((x.bit_length() + 1) // 2)
+        while True:
+            y = (r + x // r) // 2
+            if y >= r:
+                return r
+            r = y
+    a = isqrt(y_lo * sc * sc)
+    lo = Fraction(a, sc)
+    assert lo * lo <= y_lo
+    b = isqrt(y_hi * sc * sc) + 1
+    hi = Fraction(b, sc)
+    assert hi * hi >= y_hi
+    return lo, hi
+
+
+def zero_mode_terms(M, t):
+    """For a formal value t of 2*pi (s = sqrt(t)), return (coefficient of e^{-|q|^2/2}/r times s,
+    |q|^2/2 divided by (t/2) M^2 r^2) for the lattice vector q_{kN, lN}, |(k,l)| = r, from
+    H_int = (1/(2L^2)) sum 2*pi/|q| e^{-|q|^2/2} rho(q) rho(-q) with L^2 = t M^2."""
+    N = M * M
+    L2 = t * M * M
+    # |q|^2 = (2*pi/L)^2 N^2 r^2 = t^2 / L2 * N^2 r^2 ;  |q| = s * M * r  (check |q|^2 = t M^2 r^2)
+    q2_over_r2 = t * t / L2 * N * N
+    assert q2_over_r2 == t * M * M
+    # 2*pi/|q| = t / (s M r) ; prefactor of e^{-...}/r :  (1/(2 L2)) * t / (s M)  -> times s:
+    coeff_times_s = Fraction(1) / (2 * L2) * t / M
+    return coeff_times_s, (q2_over_r2 / 2) / (t / 2 * M * M)
+
 
 def run_positive_checks():
     passed = []
@@ -648,6 +706,32 @@ def run_positive_checks():
     assert Fraction(405, 1000) < Fraction(4) / (pi_hi * pi_hi) < Fraction(4) / (pi_lo * pi_lo) < Fraction(406, 1000)
     passed.append("P14: Theorem 3 harmonic-periodicity vanishing orders (M-1 and M/2-1) and rational 4/pi^2 bracket")
 
+    # P15 (revision 2): zero-mode prefactor c_M = (1/(2 sqrt(2 pi) M^3)) sum e^{-pi M^2 r^2}/r,
+    # so 2 N c_M = (1/(sqrt(2 pi) M)) sum (maintainer point 1). Formal in t = 2*pi; checked for many t.
+    for M in [2, 4, 6, 8, 10]:
+        for t in [Fraction(1), Fraction(2), Fraction(7, 3), Fraction(628, 100), PI_LO * 2]:
+            cs, expo = zero_mode_terms(M, t)
+            assert cs == Fraction(1, 2 * M ** 3)          # c_M * sqrt(2 pi) = (1/(2 M^3)) * lattice sum
+            assert expo == 1                                # exponent is exactly pi M^2 r^2
+            assert 2 * (M * M) * cs == Fraction(1, M)      # 2 N c_M * sqrt(2 pi) = (1/M) * lattice sum
+    passed.append("P15: Zero-mode prefactor c_M = [1/(2 sqrt(2 pi) M^3)] * sum_{(k,l)!=0} e^{-pi M^2 (k^2+l^2)}/sqrt(k^2+l^2), 2 N c_M = [1/(sqrt(2 pi) M)] * sum (M = 2..10)")
+
+    # P16 (revision 2): rational interval certificate at M = 2:
+    # lattice sum S in [4E, 4E + 9E^2], E = e^{-4 pi}; 2 N c_2 = S/sqrt(2 pi) in (2.78e-6, 2.79e-6); c_2 = c_0 in (3.47e-7, 3.49e-7)
+    e_lo, e_hi = exp_bounds(4 * PI_LO, 4 * PI_HI)
+    E_lo, E_hi = 1 / e_hi, 1 / e_lo
+    S_lo, S_hi = 4 * E_lo, 4 * E_hi + 9 * E_hi * E_hi
+    s_lo, s_hi = sqrt_bounds(2 * PI_LO, 2 * PI_HI)
+    gap_lo, gap_hi = S_lo / (2 * s_hi), S_hi / (2 * s_lo)
+    assert Fraction(278, 10 ** 8) < gap_lo and gap_hi < Fraction(279, 10 ** 8)
+    c2_lo, c2_hi = gap_lo / 8, gap_hi / 8
+    assert Fraction(347, 10 ** 9) < c2_lo and c2_hi < Fraction(349, 10 ** 9)
+    # tail bound used: sum over k^2+l^2 >= 2 of e^{-4 pi (k^2+l^2)}/r <= sum_{m>=2} 4 m E^m <= 9 E^2
+    assert 8 * E_hi ** 2 / (1 - E_hi) ** 2 <= 9 * E_hi ** 2
+    # revised explicit bound 2 N c_M <= 9/(sqrt(2 pi) M) e^{-pi M^2} < (4/M) e^{-pi M^2}
+    assert 9 < 4 * s_lo
+    passed.append("P16: M = 2 interval certificate: E(3) - E(1) = 2 N c_2 in (2.78e-6, 2.79e-6), c_0 = c_2 in (3.47e-7, 3.49e-7); revised bound 9/(sqrt(2 pi) M) < 4/M")
+
     return passed
 
 
@@ -750,14 +834,23 @@ def run_negative_controls():
     assert Delta2_bad > 0
     passed.append("N12: Non-decreasing weights flip Delta_2(v) > 0, proving radial decay is essential for Delta_2 < 0")
 
+    # N13 (revision 2): the old prefactor 1/(sqrt(2 pi) M^3) is twice the true zero-mode weight;
+    # at M = 2 it would give E(3) - E(1) > 5.56e-6, outside the certified interval (2.78e-6, 2.79e-6)
+    for M in [2, 4, 6]:
+        cs, _ = zero_mode_terms(M, Fraction(2))
+        assert Fraction(1, M ** 3) != cs and Fraction(1, M ** 3) == 2 * cs
+    e_lo, e_hi = exp_bounds(4 * PI_LO, 4 * PI_HI)
+    s_lo, s_hi = sqrt_bounds(2 * PI_LO, 2 * PI_HI)
+    old_gap_lo = 2 * (4 / e_hi) / (2 * s_hi)
+    assert old_gap_lo > Fraction(556, 10 ** 8) > Fraction(279, 10 ** 8)
+    passed.append("N13: Old prefactor 1/(sqrt(2 pi) M^3) doubles c_M; at M = 2 it gives E(3) - E(1) > 5.56e-6, outside the certified (2.78e-6, 2.79e-6)")
+
     return passed
 
 
 def main():
-    t0 = time.perf_counter()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    dt = time.perf_counter() - t0
 
     print("=== PC-90869 PURE-RATIONAL VERIFICATION CERTIFICATE ===")
     print(f"Positive checks: {len(pos)}/{len(pos)} PASSED")
@@ -766,7 +859,8 @@ def main():
     print(f"Negative controls: {len(neg)}/{len(neg)} PASSED")
     for line in neg:
         print(f"  [PASS] {line}")
-    print(f"Elapsed: {dt:.4f}s")
+    assert len(pos) == 16 and len(neg) == 13
+    print("SUMMARY: 16 exact positive checks passed, 13/13 negative controls passed (revision 2).")
     print("ALL_CHECKS_PASSED")
 
 

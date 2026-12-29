@@ -1,5 +1,5 @@
 === PC-90869 PURE-RATIONAL VERIFICATION CERTIFICATE ===
-Positive checks: 14/14 PASSED
+Positive checks: 16/16 PASSED
   [PASS] P1: Exact GMP Lie algebra and lattice periodicity folding (256/256 pairs on M=2, H_2)
   [PASS] P2: Exact commutativity [rho(Q1), rho(Q2)] = 0 and Bloch diagonalization
   [PASS] P3: Exact LLL torus static structure factor sum rule sum_{q!=0} rho(q)rho(q)^dag = (N+1)n(N-n) on H_1, H_2, H_3
@@ -14,7 +14,9 @@ Positive checks: 14/14 PASSED
   [PASS] P12: Theorem 3 exact flux-shift conjugation T_{0,1} H(v; theta) T_{0,1}^{-1} = H(v; theta - 2*pi/M) for M=2, 4
   [PASS] P13: Theorem 3 exact spectral-measure decomposition, monotonicity in eps, and concavity/susceptibility bound
   [PASS] P14: Theorem 3 harmonic-periodicity vanishing orders (M-1 and M/2-1) and rational 4/pi^2 bracket
-Negative controls: 12/12 PASSED
+  [PASS] P15: Zero-mode prefactor c_M = [1/(2 sqrt(2 pi) M^3)] * sum_{(k,l)!=0} e^{-pi M^2 (k^2+l^2)}/sqrt(k^2+l^2), 2 N c_M = [1/(sqrt(2 pi) M)] * sum (M = 2..10)
+  [PASS] P16: M = 2 interval certificate: E(3) - E(1) = 2 N c_2 in (2.78e-6, 2.79e-6), c_0 = c_2 in (3.47e-7, 3.49e-7); revised bound 9/(sqrt(2 pi) M) < 4/M
+Negative controls: 13/13 PASSED
   [PASS] N1: Flipped GMP phase sign fails Weyl product identity
   [PASS] N2: Omitting lattice folding sign at (2,1) flips sign of rho(q)rho(-q) (breaks positivity)
   [PASS] N3: Wrong coefficient N instead of N+1 fails LLL static structure factor sum rule
@@ -27,5 +29,6 @@ Negative controls: 12/12 PASSED
   [PASS] N10: Order M-1 in Theorem 3 is sharp (degree-M harmonic is 2*pi/M-periodic)
   [PASS] N11: Order M/2-1 for CM doublets in Theorem 3 is sharp (degree-M/2 harmonic is 4*pi/M-periodic)
   [PASS] N12: Non-decreasing weights flip Delta_2(v) > 0, proving radial decay is essential for Delta_2 < 0
-Elapsed: 0.6805s
+  [PASS] N13: Old prefactor 1/(sqrt(2 pi) M^3) doubles c_M; at M = 2 it gives E(3) - E(1) > 5.56e-6, outside the certified (2.78e-6, 2.79e-6)
+SUMMARY: 16 exact positive checks passed, 13/13 negative controls passed (revision 2).
 ALL_CHECKS_PASSED

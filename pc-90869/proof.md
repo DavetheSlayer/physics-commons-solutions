@@ -25,7 +25,12 @@ A_M(\varepsilon, \psi) = \frac{1}{N}\Bigl[\langle\psi, K_1\psi\rangle - 2\,\bigl
 D(v) = \lim_{\varepsilon \to 0^+}\limsup_{M \to \infty}\sup_{\psi \in \mathcal{G}_M(v)} \bigl|A_M(\varepsilon, \psi)\bigr|.
 $$
 
-**Honest status.** The **Main Task** of PC-90869 — proving or disproving the existence of $v_0 > 0$ such that (a) $\lim_{M\to\infty}\Delta_M(v) = 0$ and (b) $D(v) = 0$ for all $v \in (0, v_0)$ — remains **OPEN**. Even at $v = 0$, proving $\lim_{M\to\infty}\Delta_M(0) = 0$ for the 2D LLL Coulomb interaction is a major open problem in mathematical physics. In this work we establish **five unconditional theorems** directly on the exact Hamiltonian $H_M(v)$ (without any field-theoretic, composite-fermion, or perturbative assumptions) that lock down its exact algebraic, spectral, symmetry, sum-rule, and finite-size structure, and verify all algebraic and rational-arithmetic identities by a zero-dependency pure-rational Python certificate (`verify_certificate.py`, 14 positive checks and 12 negative controls).
+**Honest status.** The **Main Task** of PC-90869 — proving or disproving the existence of $v_0 > 0$ such that (a) $\lim_{M\to\infty}\Delta_M(v) = 0$ and (b) $D(v) = 0$ for all $v \in (0, v_0)$ — remains **OPEN**. Even at $v = 0$, proving $\lim_{M\to\infty}\Delta_M(0) = 0$ for the 2D LLL Coulomb interaction is a major open problem in mathematical physics. In this work we prove **five theorems** directly on the exact Hamiltonian $H_M(v)$ (without any field-theoretic, composite-fermion, or perturbative assumptions) on its algebraic, spectral, symmetry, sum-rule, and finite-size structure; several items were already stated in the remarks of the problem statement #7224 (see Section 1.1), and verify all algebraic and rational-arithmetic identities by a zero-dependency pure-rational Python certificate (`verify_certificate.py`, 16 positive checks and 13 negative controls, revision 2).
+
+
+### 1.1 Relation to the remarks of the problem statement (revision 2)
+
+Several statements below were already given, with derivations, in the **Remarks of the problem statement #7224**: Remark 5 states that the multiplet energy sum does not depend on the displacement below order $v^M$ and that a single level of a centre-of-mass doublet can depend on it from order $v^{M/2}$ (the orders in Theorem 3(3)), and that every level at $v = 0$ and half filling is at least twofold degenerate (Theorem 1(3)); Remark 6 states the $v \to -v$ symmetry from the displacement by $(a/2, a/2)$ and the particle–hole relation $E_M(N/2+1) = E_M(N/2-1)$ up to a correction that vanishes faster than any power of $1/M$ (Theorem 1(3)–(4)); Remark 3 states the free-band value $D(v) = 4v/\pi^2$ (Theorem 4). Our proofs of these items are alternative write-ups of known statements. What we add to them: the exact operator identities behind them (the folded Coulomb representation with the explicit zero-mode constant $c_M$, so that the particle–hole correction is identified exactly as $2Nc_M$ with an explicit bound, and the static structure factor sum rule, Theorem 1(2),(4)); the Kato-projection formulation of the orders in Theorem 3(3); the finite-$M$ closed form and zero-shell count of the free band (Theorem 4(1)–(3)) and the $O(v/M)$ uniformity estimate behind $D = 4v/\pi^2$ (Theorem 4(4)); and the results not contained in the remarks, namely the double-commutator charge-gap bound (Theorem 2), the spectral-measure bracket and $C_4$ sum-rule bound (Theorem 3(1)–(2)), and the closed-form $M = 2$ solution (Theorem 5).
 
 ---
 
@@ -52,7 +57,7 @@ $$
    $$
    \widetilde{V}_M(m, n) = \frac{1}{2L^2}\sum_{(k,\ell) \in \mathbb{Z}^2} \frac{2\pi}{|q_{m+kN, n+\ell N}|}\,e^{-|q_{m+kN, n+\ell N}|^2/2} > 0,
    \qquad
-   c_M = \frac{1}{\sqrt{2\pi}\,M^3}\sum_{(k,\ell)\in\mathbb{Z}^2\setminus\{(0,0)\}}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}} > 0.
+   c_M = \frac{1}{2\sqrt{2\pi}\,M^3}\sum_{(k,\ell)\in\mathbb{Z}^2\setminus\{(0,0)\}}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}} > 0.
    $$
    Furthermore, on the entire fermionic Fock space,
    $$
@@ -72,9 +77,9 @@ $$
    $$
    In particular, $[\mathcal{U}_{\mathrm{PH}}, H_M(v)] = 0$ identically on $\mathcal{H}_{N/2}$, and for every even $M \ge 2$ and every $v \in \mathbb{R}$,
    $$
-   E_M(N/2 + 1; v) - E_M(N/2 - 1; v) = 2 N c_M = \frac{2}{\sqrt{2\pi}\,M}\sum_{(k,\ell)\ne (0,0)}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}},
+   E_M(N/2 + 1; v) - E_M(N/2 - 1; v) = 2 N c_M = \frac{1}{\sqrt{2\pi}\,M}\sum_{(k,\ell)\ne (0,0)}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}},
    $$
-   with the explicit super-exponential bound $0 < 2 N c_M \le \frac{18}{\sqrt{2\pi}\,M} e^{-\pi M^2} < \frac{8}{M} e^{-\pi M^2}$.
+   with the explicit super-exponential bound $0 < 2 N c_M \le \frac{9}{\sqrt{2\pi}\,M} e^{-\pi M^2} < \frac{4}{M} e^{-\pi M^2}$. (At $M = 2$: $2Nc_2 = 8c_0 \in (2.78, 2.79)\times 10^{-6}$, certified by P16.)
 
 ### Proof of Theorem 1
 
@@ -88,7 +93,7 @@ W(m + kN, n + \ell N) = e^{i\pi(mn + knN + \ell m N + k\ell N^2)/N} S^n C^m = (-
 $$
 For $Q_1 = (M,0)$ and $Q_2 = (0,M)$, $Q_1 \times Q_2 = \frac{2\pi}{N} M^2 = 2\pi$, so $\sin(\frac{Q_1\times Q_2}{2}) = 0$ and $[\rho(\pm Q_1), \rho(\pm Q_2)] = 0$.
 
-*(2)* Since $\rho(m + kN, n + \ell N) = \pm \rho(m, n)$, the positive operator $\rho(q)\rho(-q) = \rho(q)\rho(q)^\dagger$ depends only on $(m \bmod N, n \bmod N)$. For $(m,n) \equiv (0,0) \pmod N$ with $(m,n) \ne (0,0)$, $\rho(kN, \ell N) = \hat{N}_e$ and $|q_{kN, \ell N}| = \sqrt{2\pi}\,M\sqrt{k^2+\ell^2}$, yielding $c_M \hat{N}_e^2$. Summing the absolutely convergent Gaussian-damped series over $(k, \ell) \in \mathbb{Z}^2$ gives the folded representation.
+*(2)* Since $\rho(m + kN, n + \ell N) = \pm \rho(m, n)$, the positive operator $\rho(q)\rho(-q) = \rho(q)\rho(q)^\dagger$ depends only on $(m \bmod N, n \bmod N)$. For $(m,n) \equiv (0,0) \pmod N$ with $(m,n) \ne (0,0)$, $\rho(kN, \ell N) = \hat{N}_e$ and $|q_{kN, \ell N}| = \sqrt{2\pi}\,M\sqrt{k^2+\ell^2}$, so $|q|^2/2 = \pi M^2(k^2+\ell^2)$ and, with $L^2 = 2\pi M^2$, each such term contributes $\frac{1}{2L^2}\cdot\frac{2\pi}{\sqrt{2\pi}\,M\sqrt{k^2+\ell^2}}\,e^{-\pi M^2(k^2+\ell^2)}\hat{N}_e^2 = \frac{1}{2\sqrt{2\pi}\,M^3}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}}\hat{N}_e^2$, yielding $c_M \hat{N}_e^2$ (revision 2: the factor $\frac{1}{2}$ of $H_{\mathrm{int}}$ was dropped in the first version). Summing the absolutely convergent Gaussian-damped series over $(k, \ell) \in \mathbb{Z}^2$ gives the folded representation.
 
 For the static structure factor sum rule, the $N^2$ matrices $\{N^{-1/2} W(m, n)\}_{0 \le m,n < N}$ form an orthonormal basis of $M_N(\mathbb{C})$ under the Hilbert–Schmidt inner product, so $\sum_{m,n=0}^{N-1} W(m,n)_{ab}\overline{W(m,n)_{cd}} = N\delta_{ac}\delta_{bd}$. Therefore,
 $$
@@ -117,7 +122,7 @@ hence $E_M(N/2 + 1; v) - E_M(N/2 - 1; v) = 2 N c_M$. Finally, grouping $(k,\ell)
 $$
 \sum_{(k,\ell)\ne (0,0)}\frac{e^{-\pi M^2(k^2+\ell^2)}}{\sqrt{k^2+\ell^2}} \le \sum_{r=1}^\infty \frac{8r}{r}\,e^{-\pi M^2 r} = \frac{8 e^{-\pi M^2}}{1 - e^{-\pi M^2}} \le 9 e^{-\pi M^2} \quad (M \ge 2),
 $$
-so $2 N c_M \le \frac{18}{\sqrt{2\pi}\,M} e^{-\pi M^2} < \frac{8}{M} e^{-\pi M^2}$. $\square$
+so $2 N c_M \le \frac{9}{\sqrt{2\pi}\,M} e^{-\pi M^2} < \frac{4}{M} e^{-\pi M^2}$. $\square$
 
 ---
 
@@ -221,7 +226,7 @@ so that $\partial_\theta H_M(v; 0) = F$ and $\partial_\theta^2 H_M(v; 0) = K_1$.
    $$
    \mathcal{T}_{0,1}\, H_M(v; \theta)\,\mathcal{T}_{0,1}^{-1} = H_M\!\left(v;\,\theta - \frac{2\pi}{M}\right).
    $$
-   Consequently, for any isolated $v = 0$ eigenvalue $E_*$ of $H_{\mathrm{int}}$ on $\mathcal{H}_{N/2}$ (or within a fixed lattice-momentum sector) with eigenspace dimension $d_*$ and Kato spectral projection $P_*(v; \theta)$ for $|v| < r_M$, the multiplet trace $\Sigma_*(v; \theta) := \mathrm{Tr}\bigl(P_*(v; \theta) H_M(v; \theta)\bigr)$ is real-analytic in $(v, \theta)$ and $2\pi/M$-periodic in $\theta$, and its Taylor coefficients in $\Sigma_*(v; \theta) = \sum_{k=0}^\infty v^k \sigma_k(\theta)$ are constant in $\theta$ for all $0 \le k \le M - 1$. Hence
+   Consequently, for any isolated $v = 0$ eigenvalue $E_*$ of $H_{\mathrm{int}}$ on $\mathcal{H}_{N/2}$ (or within a fixed lattice-momentum sector) with eigenspace dimension $d_*$ and Kato spectral projection $P_*(v; \theta)$ for $|v| < r_M$, the multiplet trace $\Sigma_*(v; \theta) := \mathrm{Tr}\bigl(P_*(v; \theta) H_M(v; \theta)\bigr)$ is real-analytic in $(v, \theta)$ and $2\pi/M$-periodic in $\theta$, and its Taylor coefficients in $\Sigma_*(v; \theta) = \sum_{k=0}^\infty v^k \sigma_k(\theta)$ are constant in $\theta$ for all $0 \le k \le M - 1$ (these orders are stated in Remark 5 of #7224; we give a proof). Hence
    $$
    \frac{1}{N d_*}\,\partial_\theta^2 \Sigma_*(v; \theta)\Big|_{\theta=0} = O(v^M) \qquad (v \to 0).
    $$
@@ -268,7 +273,7 @@ converges uniformly for $|v| < r_M$ and all $\theta \in \mathbb{R}$. The $v^k$ c
    A_M^{\mathrm{free}, C_4}(v) = \frac{2v}{M^2}\left(\frac{2}{\sin^2(\pi/M)} - 1\right).
    $$
 
-4. *Every ground state $\psi \in \mathcal{G}_M^{\mathrm{free}}(v)$ satisfies $\bigl|A_M^{\mathrm{free}}(\varepsilon, \psi) - A_M^{\mathrm{free}, C_4}(v)\bigr| \le \frac{2v}{M}$ for all $\varepsilon > 0$, and unconditionally*
+4. *Every ground state $\psi \in \mathcal{G}_M^{\mathrm{free}}(v)$ satisfies $\bigl|A_M^{\mathrm{free}}(\varepsilon, \psi) - A_M^{\mathrm{free}, C_4}(v)\bigr| \le \frac{2v}{M}$ for all $\varepsilon > 0$, and hence (value stated in Remark 3 of #7224)*
    $$
    D^{\mathrm{free}}(v) = \frac{4}{\pi^2}\,v > 0.
    $$

@@ -21,3 +21,9 @@
    - Caught and fixed the $C_4$ Fourier rotation direction $F_1 W(m,n) F_1^\dagger = W(n, -m)$ (rotation by $-90^\circ$) on the first run.
    - Verified `python3 -I -B verify_certificate.py > check_output.txt` passes with exit code `0`, `14/14` positive checks, `12/12` negative controls, `0.6805s`, `ALL_CHECKS_PASSED`, and `python3 -O -I -B verify_certificate.py` exits with code `2`.
    - Authored `proof.md`, `RESULTS.md`, `log.md`, and `issue_draft.md`, and cleaned all temporary `_scratch/` files.
+
+## 2026-12-28 Revision 2 (maintainer review on issue #8012)
+- Point 1: confirmed by re-deriving the zero mode: with $H_{\mathrm{int}} = \frac{1}{2L^2}\sum\cdots$ and $L^2 = 2\pi M^2$, the prefactor of $c_M$ is $\frac{1}{2\sqrt{2\pi}M^3}$, not $\frac{1}{\sqrt{2\pi}M^3}$. Corrected Theorem 1(2),(4) and the bound ($\frac{9}{\sqrt{2\pi}M}e^{-\pi M^2} < \frac{4}{M}e^{-\pi M^2}$). Theorem 5 already used the correct $c_0 = \widetilde V_2(0,0) \approx 3.48\times10^{-7}$. New checks P15 (prefactor bookkeeping), P16 (rational interval certificate $2Nc_2 \in (2.78, 2.79)\times10^{-6}$), N13 (old prefactor rejected).
+- Point 2: added `proof.md` Section 1.1 crediting Remarks 3, 5 and 6 of #7224 and stating what is added; softened "unconditional", "lock down" and "complete self-contained rigorous" wording.
+- Verifier: removed the wall-clock timing line (and `import time`) so the output is deterministic; 16 positive checks, 13/13 negative controls. Earlier entries above are kept as history.
+
