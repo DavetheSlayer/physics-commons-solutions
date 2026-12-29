@@ -1,4 +1,4 @@
-# Unconditional Partial Progress on PC-90867: Exact $\mathbb{F}_2$-Symplectic Dichotomies, Disorder-Free Walsh–Hadamard Polymer Identities, Coherent Cylinder Resummation, and Rational Certificates for the Rotated Surface Code under Uniform Coherent $Z$-Rotations
+# Partial Progress on PC-90867: Exact $\mathbb{F}_2$-Symplectic Dichotomies, Disorder-Free Walsh–Hadamard Polymer Identities, Coherent Cylinder Resummation, and Rational Certificates for the Rotated Surface Code under Uniform Coherent $Z$-Rotations
 
 ## 1. Model, Notation, and Scope
 
@@ -26,11 +26,36 @@ $$
 P(d, \theta) = \sum_s \max\bigl(|A_{s,0}(d,\theta)|^2, |A_{s,1}(d,\theta)|^2\bigr) = \frac{1}{2} + \frac{1}{2} \sum_s |\Delta(s)| \in \left[\frac{1}{2}, 1\right].
 $$
 
-**Honest scope statement.** The full Task ($\lim_{d\to\infty} P(d, \theta) = 1$ for every fixed $\theta \in (0, \pi/4)$, or a disproof) and the Milestone ($\theta \in [0.15\pi, \pi/4)$) remain open. This package proves five unconditional theorems directly on the exact PC-90867 model—covering all $d \ge 2$ (both even and odd) and all $\theta \in (0, \pi/4]$—together with a zero-dependency pure-rational verification certificate (`verify_certificate.py`).
+**Honest scope statement.** The full Task ($\lim_{d\to\infty} P(d, \theta) = 1$ for every fixed $\theta \in (0, \pi/4)$, or a disproof) and the Milestone ($\theta \in [0.15\pi, \pi/4)$) remain open. This package collects five theorems on the exact PC-90867 model—covering all $d \ge 2$ (both even and odd) and all $\theta \in (0, \pi/4]$—together with a zero-dependency pure-rational verification certificate (`verify_certificate.py`). Several of these statements were already known; the next subsection records which, and what this package adds.
+
+### Relation to earlier work (added in Revision 2)
+
+We checked two earlier sources and found the following overlaps. Equation and theorem numbers below were read from the sources themselves: arXiv:2611.13098v1 (abstract page and PDF), and the paper of L. Eriksson as distributed in the author's repository `lluiseriksson/coherent-css-dichotomy` (`paper/main.pdf`), whose title, abstract and DOI match the Zenodo record 10.5281/zenodo.24644559.
+
+- **L. Eriksson**, "Universal Even-Odd Coherent-Error Parity Dichotomy, Swap-Point Criticality, and Exact-Q Decoding Certificates for CSS Quantum Codes", Zenodo (2026), https://zenodo.org/records/24644559 (DOI 10.5281/zenodo.24644559).
+  - Theorem 2.1 (for every $[[n,1,d]]$ CSS code with even-weight $Z$-stabilizers) contains our Theorem 1(2) (phase-parity law) and both halves of our Theorem 5(1) (unit CPTP fidelity for odd $|L_Z|$; optimality of maximum-likelihood Pauli recovery for even $|L_Z|$).
+  - Corollary 2.3 (via his Theorem 2.2) contains the even-$d$ part of our Theorem 1(4) in both orientations: $P(d,\pi/4) = \frac{1}{2}$ in the PC-90867 orientation and $P^{\mathrm{swap}}(d,\pi/4) = 1$ in the swapped orientation, with the same boundary-column witness.
+  - Proposition 2.5(b), Eq. (11), contains our Theorem 4(1): for the same $d = 2$ code ($H_Z = [1111]$, $H_X = [1010, 0101]$) it gives $F = 1 - 2p + 2p^2$ with $p = \sin^2\theta$, which equals $\frac{1 + \cos^2 2\theta}{2}$ (checked exactly in `P18`).
+- **X.-D. Dai, Z.-Q. Wan, X. Dai, G.-Y. Zhu**, "Surface codes with coherent errors: optimal decoding and finite-size crossovers", arXiv:2611.13098 (2026), https://arxiv.org/abs/2611.13098.
+  - Eqs. (21)–(24) contain the phase-parity law (our Theorem 1(2)).
+  - Eqs. (39)–(41) (proved in their Appendix A.6, Eqs. (A37)–(A46)) contain $P(d, \pi/4) = \frac{1}{2}$ for every $d$ (our Theorem 1(4), original orientation).
+  - Eqs. (37)–(38) contain the optimality of Pauli (maximum-likelihood) recovery over syndrome-conditioned CPTP recoveries for even $d$, and Eqs. (25)–(26) and (30) contain exact unitary recoverability for odd $d$ (our Theorem 5(1)).
+  - Eqs. (32)–(34), with $I_c(s) = h_2(\frac{1+m_s}{2})$ from their Eq. (20), are coherent-information bounds closely related to our Theorem 5(2). Their parameter satisfies $m_s^2 = 1 - r(s)^2$ for even $d$ (checked exactly in `P18`), and the equivalence "$P \to 1$ iff $I_c \to \ln 2$" in our Theorem 5(2) is their Eq. (34).
+  - Eqs. (42)–(45) contain the complex-coupling Ising form ($e^{-2\beta_p} = i\tan\theta$) of our Theorem 2(4).
+  - Eqs. (87)–(90) (the "complement relation") contain the amplitude identity of our Theorem 1(3).
+
+**What we regard as new here** (we did not find these statements in either source; this is not a claim that they appear nowhere else):
+- the explicit $\mathbb{F}_2$ proof that $B$ is non-degenerate on $\mathcal{S}_Z$ for odd $d$ (Eriksson's Section 2.4 asserts the corresponding fact without proof), and the resulting exact uniformity $p(s) = 2^{-(d^2-1)/2}$ at $\theta = \pi/4$ for odd $d$ (Theorem 1(4));
+- the Walsh–Hadamard polymer identities, the closed form $\widehat{\Delta}(0) = (\cos 2\theta)^{d-2m}(\cos 4\theta)^m$, and the Parseval sandwich (Theorem 2(1)–(3));
+- the cylinder-resummation bound, the phase-blind bound $1 - P \le \frac{1}{2} Z^{(1)}_{\mathrm{Ising}}(\sin 2\theta)$ with the direct lower bound on $Z^{(1)}_{\mathrm{Ising}}$ showing where it becomes trivial, and the near-$\pi/4$ ceiling (Theorem 3);
+- the rational non-monotonicity and coherent-vs-incoherent certificates (Theorem 4(2)–(3));
+- the particular form $(2P-1)^2 \le I_c/\ln 2 \le 2P-1$ of the coherent-information sandwich (Theorem 5(2)); its content is close to Dai et al. Eqs. (32)–(34).
+
+The remaining statements (Theorem 1(2), 1(3), the endpoint values in Theorem 1(4), Theorem 2(4), Theorem 4(1), Theorem 5(1)) are re-derivations of the results credited above, included so that the package is self-contained.
 
 ---
 
-## 2. Theorem 1: Exact $\mathbb{F}_2$-Symplectic Structure, Even–Odd Parity Dichotomy, $\pi/4$ Symmetry, and Complete $\theta = \pi/4$ Endpoint Dichotomy
+## 2. Theorem 1: Exact $\mathbb{F}_2$-Symplectic Structure, Even–Odd Parity Dichotomy, $\pi/4$ Symmetry, and $\theta = \pi/4$ Endpoint Dichotomy
 
 ### Theorem 1
 For every integer $d \ge 2$:
@@ -51,7 +76,7 @@ For every integer $d \ge 2$:
    A_{s, \mu}\!\left(d, \frac{\pi}{2} - \theta\right) = i^{d^2} A_{s, \mu \oplus (d \bmod 2)}(d, \theta)^*, \qquad P\!\left(d, \frac{\pi}{2} - \theta\right) = P(d, \theta).
    $$
 
-4. **Complete $\theta = \pi/4$ endpoint dichotomy (original vs. swapped orientation):**
+4. **$\theta = \pi/4$ endpoint dichotomy (original vs. swapped orientation; endpoint values due to Dai et al. and Eriksson, see Section 1):**
    - In the PC-90867 orientation, for **every** $d \ge 2$ and every $s \in \{0, 1\}^{F_X}$, $|A_{s,0}(d, \pi/4)| = |A_{s,1}(d, \pi/4)|$, and therefore $P(d, \pi/4) = \frac{1}{2}$. Moreover, for every odd $d \ge 3$, the syndrome distribution at $\theta = \pi/4$ is exactly uniform:
      $$
      |A_{s,0}(d, \pi/4)|^2 = |A_{s,1}(d, \pi/4)|^2 = 2^{-(d^2 + 1)/2}, \qquad p(s) = 2^{-(d^2 - 1)/2} \qquad \forall s \in \{0, 1\}^{F_X}.
@@ -166,7 +191,14 @@ $$
 $$
 Since $(-1)^{\alpha \cdot \partial E} = (-1)^{|E \cap S(\alpha)|}$ and $(-1)^{\alpha \cdot \partial E + \mu(E)} = (-1)^{|E \cap (S(\alpha) \triangle \ell_X)|}$, taking $(W, \mathcal{K})$ equal to $(S(\alpha), \mathcal{S}_Z)$, $(S(\alpha) \triangle \ell_X, \mathcal{S}_Z)$, $(S(\alpha), \ell_Z \triangle \mathcal{S}_Z)$, and $(S(\alpha) \triangle \ell_X, \ell_Z \triangle \mathcal{S}_Z)$ yields the four identities (using $A_{s,0}^* A_{s,1} + A_{s,1}^* A_{s,0} = 2\operatorname{Re}(A_{s,0}^* A_{s,1})$ and $A_{s,0}^* A_{s,1} - A_{s,1}^* A_{s,0} = 2i\operatorname{Im}(A_{s,0}^* A_{s,1})$ when splitting the $E$-sum by $\mu(E) \in \{0, 1\}$). Note also that for $D \in \ell_Z \triangle \mathcal{S}_Z$, commutation with $X(\alpha)$ forces $|D \cap S(\alpha)|$ even and $|D \cap (S(\alpha) \triangle \ell_X)|$ odd, giving a second independent proof of Theorem 1(2).
 
-**Part 2.** At $\alpha = 0$, $S(0) \triangle \ell_X = \ell_X = \{(0, b) : 0 \le b \le d-1\}$. A $Z$-stabilizer $D \in \mathcal{S}_Z$ contained in row $a = 0$ can use only generators $f \in F_Z$ supported inside row $a = 0$: any linear combination involving a $Z$-face $f_{ij}$ with $i \ge 1$ has maximal $i$-coordinate $i_{\max} \ge 1$, whose bottom sites $(i_{\max}, j-1), (i_{\max}, j)$ (or $(d-1, j-1), (d-1, j)$ if $i_{\max} = d$) cannot be cancelled by any face with $i < i_{\max}$ and are disjoint for distinct $j$ of the same parity. The $Z$-faces contained in row $a = 0$ are precisely the $m = \lfloor (d-1)/2 \rfloor$ pairwise disjoint weight-$2$ boundary faces $f_{0, 2k} = \{(0, 2k-1), (0, 2k)\}$ ($1 \le k \le m$). Summing over all $2^m$ subsets of these $m$ disjoint pairs gives $(\cos^2 2\theta - \sin^2 2\theta)^m = (\cos 4\theta)^m$, while the remaining $d - 2m \in \{1, 2\}$ sites of $\ell_X$ contribute $(\cos 2\theta)^{d - 2m}$.
+**Part 2 (proof repaired in Revision 2).** At $\alpha = 0$, $S(0) \triangle \ell_X = \ell_X = \{(0, b) : 0 \le b \le d-1\}$ (row $0$). We show that $\{D \in \mathcal{S}_Z : D \subset \ell_X\}$ is spanned by the boundary faces $f_{0,2k}$, $1 \le k \le m$. (The first version argued that the bottom sites of the faces with maximal $i$ cannot be cancelled by faces with smaller $i$. That step is false when $i_{\max} = d$: for example, at $d = 3$ the faces $f_{3,1} = \{(2,0),(2,1)\}$ and $f_{2,2} = \{(1,1),(1,2),(2,1),(2,2)\}$ share the site $(2,1)$; see `N13`. The formula itself was correct.)
+
+Since the $Z$-face generators are linearly independent, every $D \in \mathcal{S}_Z$ is $D = \bigoplus_{f \in G} f$ for a unique $G \subset F_Z$. Suppose $D \subset \ell_X$, so $D$ has no site in rows $1, \dots, d-1$. For $1 \le j \le d-1$ and a row $a$, write $e^{(a)}_j := \{(a, j-1), (a, j)\}$; the sets $e^{(a)}_1, \dots, e^{(a)}_{d-1}$ are the edges of a path on the $d$ sites of row $a$, and in any nonempty set of distinct path edges the left endpoint of the leftmost edge lies in exactly one of them, so their sum is nonzero; thus distinct path edges are linearly independent over $\mathbb{F}_2$.
+
+- *Row $d-1$.* The $Z$-faces meeting row $d-1$ are the boundary faces $f_{d,j}$ ($d+j$ even) and the bulk faces $f_{d-1,j}$ ($d-1+j$ even), and each restricts to row $d-1$ as $e^{(d-1)}_j$. Each $j \in \{1, \dots, d-1\}$ occurs exactly once, so these restrictions are distinct path edges and hence independent. Because $D \cap \text{row } (d-1) = \emptyset$ (here $d - 1 \ge 1$), no face with $i \in \{d-1, d\}$ lies in $G$.
+- *Rows $a = d-2, \dots, 1$ (induction).* Once all faces with $i > a$ are excluded from $G$, the only faces of $G$ that can meet row $a$ are the bulk faces $f_{a,j}$ (boundary $Z$-faces have $i \in \{0, d\}$). They restrict to the distinct path edges $e^{(a)}_j$ ($a + j$ even), which are independent, and $D \cap \text{row } a = \emptyset$ excludes them as well.
+
+Hence $G$ consists of faces with $i = 0$, namely the $m = \lfloor (d-1)/2 \rfloor$ pairwise disjoint weight-$2$ boundary faces $f_{0,2k} = \{(0, 2k-1), (0, 2k)\}$, and conversely every sum of these lies in row $0$. (`P16` checks each step exactly over $\mathbb{F}_2$ for $2 \le d \le 9$, including $\dim(\mathcal{S}_Z \cap \mathbb{F}_2^{\text{row } 0}) = m$.) Summing over all $2^m$ subsets of these $m$ disjoint pairs gives $(\cos^2 2\theta - \sin^2 2\theta)^m = (\cos 4\theta)^m$, while the remaining $d - 2m \in \{1, 2\}$ sites of $\ell_X$ contribute $(\cos 2\theta)^{d - 2m}$.
 
 **Part 3.** Because $p(s)^2 - \Delta(s)^2 = 4|A_{s,0}|^2 |A_{s,1}|^2$, Parseval's identity on $\mathbb{F}_2^{F_X}$ immediately gives $\sum_s 4|A_{s,0}|^2 |A_{s,1}|^2 = 2^{-|F_X|} \sum_\alpha (\widehat{p}(\alpha)^2 - \widehat{\Delta}(\alpha)^2)$. Since $r(s) \in [0, 1]$, we have $r(s)^2 \le r(s)$ pointwise and $(\mathbb{E}_p[r(s)])^2 \le \mathbb{E}_p[r(s)^2]$ by Cauchy–Schwarz; substituting $\mathbb{E}_p[r(s)] = 2P(d,\theta) - 1$ gives the sandwich.
 
@@ -174,7 +206,7 @@ Since $(-1)^{\alpha \cdot \partial E} = (-1)^{|E \cap S(\alpha)|}$ and $(-1)^{\a
 
 ---
 
-## 4. Theorem 3: Coherent Cylinder-Resummation Lemma, Universal Near-$\pi/4$ Ceiling, and Phase-Blind Ising No-Go
+## 4. Theorem 3: Coherent Cylinder-Resummation Lemma, Universal Near-$\pi/4$ Ceiling, and Phase-Blind Ising Bound
 
 ### Theorem 3
 For every $d \ge 2$ and every $\theta \in (0, \pi/4)$:
@@ -189,7 +221,7 @@ For every $d \ge 2$ and every $\theta \in (0, \pi/4)$:
    $$
    Consequently, $\lim_{d\to\infty} P(d, \theta_d) = 1$ for every sequence with $2 e d \sin\theta_d \le \rho < 1$.
 
-2. **Exact Phase-Blind Ising Bound and Quantitative Triangle-Inequality No-Go:** Define the phase-blind sums $B_{s,\mu}(d,\theta) := \sum_{E \in \mathcal{C}_{s,\mu}} (\cos\theta)^{N-|E|} (\sin\theta)^{|E|} \ge |A_{s,\mu}(d,\theta)|$, and let $Z_{\mathrm{Ising}}^{(0)}(x) := \sum_{D \in \mathcal{S}_Z} x^{|D|}$ and $Z_{\mathrm{Ising}}^{(1)}(x) := \sum_{D \in \ell_Z \triangle \mathcal{S}_Z} x^{|D|}$. Then
+2. **Exact Phase-Blind Ising Bound and Where It Becomes Trivial (conclusion corrected in Revision 2):** Define the phase-blind sums $B_{s,\mu}(d,\theta) := \sum_{E \in \mathcal{C}_{s,\mu}} (\cos\theta)^{N-|E|} (\sin\theta)^{|E|} \ge |A_{s,\mu}(d,\theta)|$, and let $Z_{\mathrm{Ising}}^{(0)}(x) := \sum_{D \in \mathcal{S}_Z} x^{|D|}$ and $Z_{\mathrm{Ising}}^{(1)}(x) := \sum_{D \in \ell_Z \triangle \mathcal{S}_Z} x^{|D|}$. Then
    $$
    1 - P(d, \theta) \le \sum_s |A_{s,0}| \, |A_{s,1}| \le \sum_s B_{s,0} B_{s,1} = \frac{1}{2} Z_{\mathrm{Ising}}^{(1)}(\sin 2\theta),
    $$
@@ -197,7 +229,11 @@ For every $d \ge 2$ and every $\theta \in (0, \pi/4)$:
    $$
    \sum_{s, \mu} B_{s, \mu}(d, \theta)^2 = Z_{\mathrm{Ising}}^{(0)}(\sin 2\theta) \ge \bigl(1 + \sin^4(2\theta)\bigr)^{\lfloor d/2 \rfloor^2}.
    $$
-   In particular, for every fixed $\theta \in (0, \pi/4)$, the phase-blind $L^2$ norm $\sum_{s,\mu} B_{s,\mu}^2$ diverges as $\exp(\Omega(d^2 \sin^4(2\theta)))$, proving quantitatively that discarding stabilizer interference inside $A_{s,\mu}$ before resumming cannot establish a constant-angle threshold.
+   Moreover, for every $x \in [0, 1]$, with $M'_d := \lfloor d/2 \rfloor (\lfloor d/2 \rfloor - 1)$,
+   $$
+   Z_{\mathrm{Ising}}^{(1)}(x) \ge x^d (1 + x^4)^{M'_d}.
+   $$
+   Consequently, for every fixed $\theta \in (0, \pi/4)$ there is $d_0(\theta)$ such that $\frac{1}{2} Z_{\mathrm{Ising}}^{(1)}(\sin 2\theta) \ge \frac{1}{2}$ for all $d \ge d_0(\theta)$; for these $d$ the phase-blind bound is no better than the trivial bound $1 - P \le \frac{1}{2}$. For example, at $\theta = \arctan(5/12)$ the displayed lower bound gives $d_0 \le 10$, and at $\theta = \arctan(3/4)$ exact evaluation gives $\frac{1}{2} Z^{(1)}_{\mathrm{Ising}} \ge \frac{1}{2}$ already at $d = 4$. This conclusion is limited to this particular bound. It does not show that every argument which discards stabilizer phases must fail, and the divergence of $\sum_{s,\mu} B_{s,\mu}^2$ is kept only as an identity, not as evidence for a no-go. (The first version drew a general no-go from that divergence; Revision 2 withdraws it.)
 
 3. **Exact Universal Near-$\pi/4$ Fidelity Ceiling:**
    $$
@@ -221,6 +257,8 @@ For minimum-weight decoding, by Theorem 1(1) every non-trivial logical $Z$-opera
 **Part 2.** Since $\min(a, b) \le \sqrt{ab}$ for $a, b \ge 0$, $1 - P \le \sum_s |A_{s,0}| |A_{s,1}| \le \sum_s B_{s,0} B_{s,1}$. Expanding $\sum_s B_{s,0} B_{s,1}$ and substituting $D = E \triangle E' \in \ell_Z \triangle \mathcal{S}_Z$, the sum over $E$ with $\mu(E) = 0$ is half the unrestricted sum over all $E \subset V$ (as $E \mapsto E \triangle D$ swaps $\mu = 0$ and $\mu = 1$); on each qubit $q \notin D$ the factor is $c^2 + s^2 = 1$, and on each $q \in D$ the factor is $2cs = \sin 2\theta$. Hence $\sum_s B_{s,0} B_{s,1} = \frac{1}{2} Z_{\mathrm{Ising}}^{(1)}(\sin 2\theta)$. Similarly, $\sum_{s,\mu} B_{s,\mu}^2$ sums over all $(E, E')$ with $D = E \triangle E' \in \mathcal{S}_Z$, giving $Z_{\mathrm{Ising}}^{(0)}(\sin 2\theta)$.
 
 To lower-bound $Z_{\mathrm{Ising}}^{(0)}(x)$, select the bulk $Z$-faces $f_{ij}$ with both $i$ and $j$ odd ($1 \le i, j \le d-1$). There are $\lfloor d/2 \rfloor$ odd integers in $\{1, \dots, d-1\}$, giving $M_d := \lfloor d/2 \rfloor^2$ weight-$4$ faces. Any two distinct such faces differ by at least $2$ in $i$ or $j$, so their $2 \times 2$ supports are pairwise disjoint. Summing $x^{|D|}$ over the $2^{M_d}$ subsets of these $M_d$ disjoint faces gives $Z_{\mathrm{Ising}}^{(0)}(x) \ge (1 + x^4)^{M_d}$.
+
+*Direct lower bound on $Z^{(1)}_{\mathrm{Ising}}$ (added in Revision 2).* Among the odd–odd bulk faces, keep those with $j \ge 3$: there are $\lfloor d/2 \rfloor$ choices of $i$ and $\lfloor d/2 \rfloor - 1$ choices of $j$, giving $M'_d$ pairwise disjoint weight-$4$ faces, each contained in columns $j-1, j \ge 2$ and hence disjoint from $\ell_Z$ (column $0$). For each subset $T$ of them, $D_T := \ell_Z \oplus \bigoplus_{f \in T} f \in \ell_Z \triangle \mathcal{S}_Z$ has $|D_T| = d + 4|T|$, and distinct $T$ give distinct $D_T$. Dropping all other (nonnegative) terms gives $Z^{(1)}_{\mathrm{Ising}}(x) \ge \sum_T x^{d + 4|T|} = x^d (1 + x^4)^{M'_d}$. For fixed $x = \sin 2\theta \in (0, 1)$, $\log[x^d (1+x^4)^{M'_d}] = d \log x + M'_d \log(1 + x^4)$ grows quadratically in $d$, which gives $d_0(\theta)$. More precisely, with $k = \lfloor d/2 \rfloor$ and the parity of $d$ fixed, raising $k$ by one changes the logarithm by $2 \log x + 2k \log(1 + x^4)$, which is $\ge 0$ once $x (1 + x^4)^k \ge 1$. At $x = \sin(2\arctan\frac{5}{12}) = \frac{120}{169}$ this holds for $k \ge 5$, and the bound is $\ge 1$ at $d = 10$ and $d = 11$, so $d_0 \le 10$ (`P17`). The bound is not informative at every $d$: at $\theta = \arctan(40/399)$ exact evaluation gives $\frac{1}{2} Z^{(1)}_{\mathrm{Ising}} < \frac{1}{2}$ for $d = 2, \dots, 5$, even though $\sum_{s,\mu} B^2_{s,\mu} > 1$ (`N14`, `N15`).
 
 **Part 3.** For any Pauli decoder $\hat{\mu}$, define the Hermitian observable $O_{\hat{\mu}} := \sum_s (-1)^{\hat{\mu}(s)} Z_{E_0(s)} \Pi_s X_L \Pi_s Z_{E_0(s)}$, which satisfies $\|O_{\hat{\mu}}\|_{\mathrm{op}} = 1$ and $\operatorname{Tr}(O_{\hat{\mu}} \mathcal{E}_\theta(|\bar{+}\rangle\langle\bar{+}|)) = \sum_s (-1)^{\hat{\mu}(s)} \Delta_\theta(s)$, where $\mathcal{E}_\theta(\rho) := U_\theta \rho U_\theta^\dagger = \bigotimes_{q \in V} \mathcal{E}_{\theta, q}(\rho)$. By Theorem 1(4), $\Delta_{\pi/4}(s) = 0$ for every $s$, so $\operatorname{Tr}(O_{\hat{\mu}} \mathcal{E}_{\pi/4}(|\bar{+}\rangle\langle\bar{+}|)) = 0$. Therefore
 $$
@@ -272,7 +310,7 @@ using subadditivity of the diamond norm under tensor products and $\|e^{i\delta 
 ### Theorem 5
 Let $P_{\mathrm{opt\ CPTP}}(d, \theta)$ denote the maximum entanglement fidelity over all syndrome-conditioned CPTP quantum recovery channels $\{\mathcal{R}_s\}_{s \in \{0,1\}^{F_X}}$. For every $\theta \in (0, \pi/4)$:
 
-1. **Exact even–odd recovery dichotomy:**
+1. **Exact even–odd recovery dichotomy (due to Eriksson, Theorem 2.1, and Dai et al., Eqs. (25)–(26), (30), (37)–(38); re-derived here):**
    - For every **even** $d \ge 2$, optimal Pauli recovery is globally optimal over all quantum recoveries:
      $$
      P_{\mathrm{opt\ CPTP}}(d, \theta) = P(d, \theta).
@@ -281,9 +319,9 @@ Let $P_{\mathrm{opt\ CPTP}}(d, \theta)$ denote the maximum entanglement fidelity
      $$
      P_{\mathrm{opt\ CPTP}}(d, \theta) = 1,
      $$
-     whereas optimal Pauli recovery satisfies $P(d, \theta) \le 1$, with strict gap $P(d, \theta) < 1$ whenever $A_{s,0} A_{s,1} \ne 0$ for some $s$ (certified unconditionally whenever $d^2 \sin(\frac{\pi}{4} - \theta) < \frac{1}{2}$ by Theorem 3(3), and explicitly at $d = 3$ in Theorem 4).
+     whereas optimal Pauli recovery satisfies $P(d, \theta) \le 1$, with strict gap $P(d, \theta) < 1$ whenever $A_{s,0} A_{s,1} \ne 0$ for some $s$ (certified whenever $d^2 \sin(\frac{\pi}{4} - \theta) < \frac{1}{2}$ by Theorem 3(3), and explicitly at $d = 3$ in Theorem 4).
 
-2. **Exact quantitative coherent-information sandwich for even $d$:** For every even $d \ge 2$, let $q_s := \frac{|A_{s,0} + A_{s,1}|^2}{2 p(s)} \in [0, 1]$ (for $p(s) > 0$) be the conditional logical eigenvalue probability, and let $I_c(d, \theta) := \sum_{s:\ p(s) > 0} p(s) h_2(q_s)$ be the syndrome-averaged coherent information (with $h_2(q) := -q \ln q - (1-q) \ln(1-q)$). Then $4 q_s (1 - q_s) = r(s)^2 = \Delta(s)^2 / p(s)^2$ for every $s$ with $p(s) > 0$, and
+2. **Quantitative coherent-information sandwich for even $d$ (closely related to Dai et al., Eqs. (32)–(34)):** For every even $d \ge 2$, let $q_s := \frac{|A_{s,0} + A_{s,1}|^2}{2 p(s)} \in [0, 1]$ (for $p(s) > 0$) be the conditional logical eigenvalue probability, and let $I_c(d, \theta) := \sum_{s:\ p(s) > 0} p(s) h_2(q_s)$ be the syndrome-averaged coherent information (with $h_2(q) := -q \ln q - (1-q) \ln(1-q)$). Then $4 q_s (1 - q_s) = r(s)^2 = \Delta(s)^2 / p(s)^2$ for every $s$ with $p(s) > 0$, and
    $$
    \bigl(2 P(d, \theta) - 1\bigr)^2 \le \frac{I_c(d, \theta)}{\ln 2} \le 2 P(d, \theta) - 1.
    $$
@@ -325,6 +363,6 @@ By Cauchy–Schwarz, $\mathbb{E}_p[r(s)^2] \ge (\mathbb{E}_p[r(s)])^2 = (2P(d, \
 
 ## 7. Verification Summary and Open Gap
 
-All algebraic, symplectic, Walsh–Hadamard, Ising, cylinder-resummation, near-$\pi/4$, exact $d = 2, 3, 4$, non-monotonicity, coherent-vs-incoherent, and optimal-recovery identities above are verified in pure rational arithmetic (`fractions.Fraction`, zero floats, zero `math` imports) by `verify_certificate.py`, which passes **15/15 positive checks** and **12/12 negative controls** (`ALL_CHECKS_PASSED`) in `0.2284s` under `python3 -I -B verify_certificate.py` and exits with code `2` under `python3 -O -I -B verify_certificate.py`.
+All algebraic, symplectic, Walsh–Hadamard, Ising, cylinder-resummation, near-$\pi/4$, exact $d = 2, 3, 4$, non-monotonicity, coherent-vs-incoherent, and optimal-recovery identities above are checked at the stated finite sizes and rational angles in exact rational arithmetic (`fractions.Fraction`, no floats, no `math` imports) by `verify_certificate.py`. After Revision 2 it passes **18/18 positive checks** and **15/15 negative controls** (`ALL_CHECKS_PASSED`) under `GOMAXPROCS=1 python3 verify_certificate.py`, and exits with code `2` under `python3 -O`. The new checks are `P16` (repaired Theorem 2(2) argument, exact $\mathbb{F}_2$ ranks for $2 \le d \le 9$), `P17` (direct lower bound on $Z^{(1)}_{\mathrm{Ising}}$), `P18` (exact translations used in the attributions), and the negative controls `N13`–`N15`, which reject the superseded no-cancellation step and the superseded no-go inference.
 
-**What remains open.** Establishing (or disproving) $\lim_{d\to\infty} P(d, \theta) = 1$ for every fixed $\theta \in (0, \pi/4)$—and in particular the Milestone $\theta \in [0.15\pi, \pi/4)$—requires controlling the non-perturbative infrared behavior of the outcome-weighted disordered class-D Majorana / complex-coupling Ising ensemble beyond weak coupling, where neither small-angle cluster expansions nor phase-blind Ising bounds suffice.
+**What remains open.** Establishing (or disproving) $\lim_{d\to\infty} P(d, \theta) = 1$ for every fixed $\theta \in (0, \pi/4)$—and in particular the Milestone $\theta \in [0.15\pi, \pi/4)$—requires controlling the non-perturbative infrared behavior of the outcome-weighted disordered class-D Majorana / complex-coupling Ising ensemble beyond weak coupling, where small-angle cluster expansions do not apply and the phase-blind bound of Theorem 3(2) becomes trivial for large $d$ (Theorem 3(2) says nothing about other phase-dropping arguments).

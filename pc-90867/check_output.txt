@@ -13,6 +13,9 @@
 [PASS 13] P13_d2_exact_closed_form_and_inc_equality :: all 5 Pythagorean angles exact
 [PASS 14] P14_non_monotonicity_and_coh_inc_crossover :: d=2,3,4 exact rational chains
 [PASS 15] P15_optimal_cptp_recovery_and_coherent_info :: d=2,3,4 singular values & 4q(1-q)=r^2 exact
+[PASS 16] P16_theorem2_2_repaired_row_by_row_independence :: d=2..9 exact F2 ranks; dim(S_Z cap row0) = floor((d-1)/2)
+[PASS 17] P17_direct_Z1_lower_bound_and_vacuity :: d=2..8 disjoint faces; d=2..5 exact Z1 at 4 angles; (3,1) d=4 Z1=5531330430729658368/59604644775390625>=1; (5,1) lower bound>=1 for all d>=10
+[PASS 18] P18_attribution_translations :: Eriksson Eq.(11) at d=2 (5 angles); Dai m_s^2 vs r(s)^2 at d=2,4
 [NEG  01] N1_even_d_leaks_ZL_info :: d=2 s=00: p(0|0bar)=2401/390625 != p(0|1bar)=1
 [NEG  02] N2_odd_d_pauli_strictly_suboptimal_vs_cptp :: d=3: P=3153868864857/3814697265625 < 1
 [NEG  03] N3_swapped_orientation_not_half :: d=2 swap: P(pi/4)=1 != 1/2
@@ -25,6 +28,9 @@
 [NEG  10] N10_phase_blind_norm_exceeds_one :: d=2 (3,1): sum B^2 = 722401/390625 > 1
 [NEG  11] N11_phase_dropped_fourier_polymer_fails :: d=3: true=-3689/15625 != wrong=7/25
 [NEG  12] N12_naive_cos2theta_d_fails :: d=3 (5,1): naive=1685159/4826809 != exact=-28441/4826809
+[NEG  13] N13_old_no_cancellation_step_false :: d=3: f_{3,1} cap f_{2,2} = {(2,1)}; shared bottom sites for d=3..8
+[NEG  14] N14_sumB2_excess_does_not_defeat_bound :: d=3 (20,1): sum B^2 = 18792606497911506552486902097601/17287511078984605626766090564801 > 1 but Z1/2 = 2305234193836895902065599446521306465073152000/71878450634013803909461991539447558708248487201 < 1/2
+[NEG  15] N15_no_vacuity_at_every_d :: (20,1): exact Z1 < 1 for d=2..5; (5,1): lower bound < 1 for d=2..9
 
-SUMMARY: 15/15 positive checks passed, 12/12 negative controls passed in 0.3169s
+SUMMARY: 18/18 positive checks passed, 15/15 negative controls passed
 ALL_CHECKS_PASSED

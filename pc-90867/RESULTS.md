@@ -1,35 +1,33 @@
 # Results Summary — PC-90867
 
 - **Problem:** PC-90867 (`#7220`): *Can the surface code survive every uniform coherent rotation short of the maximal one? Prove or disprove that optimal Pauli decoding succeeds at large distance for each angle $\theta < \pi/4$.*
-- **Status:** Unconditional partial progress (five theorems directly on the exact $d \times d$ rotated surface code and optimal Pauli fidelity $P(d, \theta)$). The full Task and Milestone ($\theta \in [0.15\pi, \pi/4)$) remain open.
+- **Status:** Partial progress (five theorems on the exact $d \times d$ rotated surface code and optimal Pauli fidelity $P(d, \theta)$; several parts are earlier results, credited below). The full Task and Milestone ($\theta \in [0.15\pi, \pi/4)$) remain open.
+- **Revision 2 (2026-12-28):** earlier work credited (L. Eriksson, Zenodo 24644559; Dai et al., arXiv:2611.13098); proof of Theorem 2(2) repaired; the no-go conclusion of Theorem 3(2) replaced by a direct lower bound on $Z^{(1)}_{\mathrm{Ising}}$ and limited to that bound. Point-by-point record: `REVISIONS.md`.
 
-## Proved Theorems
+## Earlier results this package re-derives (credited)
 
-1. **Theorem 1 (Exact $\mathbb{F}_2$-Symplectic Structure, Even–Odd Parity Dichotomy, $\pi/4$ Symmetry, and Complete $\theta = \pi/4$ Endpoint Dichotomy):**
-   - Exact stabilizer counts ($|F_X| = |F_Z| = \frac{d^2-1}{2}$ for odd $d$; $|F_X| = \frac{d^2}{2}$, $|F_Z| = \frac{d^2-2}{2}$ for even $d$) and exact row-spanning identity $\ell_X^{(a)} \triangle \ell_X^{(a+1)} \in \mathcal{S}_X$.
-   - Exact phase-parity law for all $d \ge 2$ and $\theta \in (0, \pi/2)$: $A_{s,0}^* A_{s,1} \in i\mathbb{R}$ (odd $d$, zero $Z_L$-leakage) vs. $A_{s,0}^* A_{s,1} \in \mathbb{R}$ (even $d$).
-   - Exact $\pi/4$ reflection symmetry $A_{s,\mu}(d, \frac{\pi}{2}-\theta) = i^{d^2} A_{s, \mu \oplus (d \bmod 2)}(d, \theta)^*$ and $P(d, \frac{\pi}{2}-\theta) = P(d, \theta)$.
-   - Complete self-contained proof of $P(d, \pi/4) = \frac{1}{2}$ for **all** $d \ge 2$ in the PC-90867 orientation (even $d$: $|\ell_Z \cap f| \equiv 0 \pmod 2$ for all $f \in F_Z$; odd $d$: explicit block-tridiagonal bidiagonal proof that the $\mathbb{F}_2$ alternating form $B(g,h) = |g \cap h| \bmod 2$ is non-degenerate, yielding exact uniform $p(s) = 2^{-(d^2-1)/2}$), and $P^{\mathrm{swap}}(d, \pi/4) = 1$ for **all even** $d \ge 2$ in the swapped orientation via the explicit radical column $r = \bigoplus_{k=1}^{d/2} f_{2k-1,0} \in \ker_{\mathbb{F}_2}(B^{\mathrm{swap}})$ with $|r \cap \ell_Z^{\mathrm{swap}}| = 1$.
+- **L. Eriksson**, Zenodo 24644559 (https://zenodo.org/records/24644559): Theorem 2.1 contains Theorem 1(2) and Theorem 5(1); Corollary 2.3 contains the even-$d$ part of Theorem 1(4) in both orientations; Proposition 2.5(b), Eq. (11), contains Theorem 4(1).
+- **X.-D. Dai, Z.-Q. Wan, X. Dai, G.-Y. Zhu**, arXiv:2611.13098: Eqs. (21)–(24) contain the parity law (Theorem 1(2)); Eqs. (39)–(41) and Appendix A.6 contain $P(d, \pi/4) = \frac{1}{2}$ for every $d$; Eqs. (25)–(26), (30) and (37)–(38) contain Theorem 5(1) (odd-$d$ unitary recoverability, even-$d$ optimality of Pauli recovery); Eqs. (32)–(34) are coherent-information bounds closely related to Theorem 5(2); Eqs. (42)–(45) contain the complex Ising form of Theorem 2(4); Eqs. (87)–(90) contain the amplitude identity of Theorem 1(3).
 
-2. **Theorem 2 (Exact Walsh–Hadamard Disorder-Free Polymer Representation, Trivial-Decoder Exact Law, Parseval / Rényi-2 Sandwich, and Complex Ising Identity):**
-   - Exact syndrome-group Fourier transforms $\widehat{p}(\alpha)$, $\widehat{\Delta}(\alpha)$, $\widehat{2\operatorname{Re}(A_{s,0}^* A_{s,1})}(\alpha)$, and $\widehat{2i\operatorname{Im}(A_{s,0}^* A_{s,1})}(\alpha)$ as disorder-free polymer sums with complex activity $i\tan(2\theta)$.
-   - Exact closed-form syndrome-averaged logical bias $\widehat{\Delta}(0) = (\cos 2\theta)^{d - 2m} (\cos 4\theta)^m$ ($m = \lfloor (d-1)/2 \rfloor$) for all $d \ge 2$, proving $P_{\mathrm{triv}}(d, \pi/8) = \frac{1}{2}$ for all $d \ge 3$ and exponential decay to $\frac{1}{2}$ for every $\theta \in (0, \pi/4)$.
-   - Exact Parseval identity $\sum_s 4|A_{s,0}|^2 |A_{s,1}|^2 = 2^{-|F_X|} \sum_\alpha (\widehat{p}(\alpha)^2 - \widehat{\Delta}(\alpha)^2)$, universal fidelity sandwich $(2P - 1)^2 \le \mathbb{E}_p[r(s)^2] \le 2P - 1$, and exact 2D complex-coupling Ising partition function identity.
+## What this package adds (not found in either source)
 
-3. **Theorem 3 (Coherent Cylinder-Resummation Lemma, Universal Near-$\pi/4$ Ceiling, and Phase-Blind Ising No-Go):**
-   - Exact Hilbert-space cylinder-resummation inequality $\sqrt{1 - P(d,\theta)} \le \sum_\alpha (\cos\theta)^{|S_\alpha|-|A_\alpha|} (\sin\theta)^{|A_\alpha|}$ for any disjoint cylinder cover of any Pauli decoder's failure set, yielding $\sqrt{1 - P(d,\theta)} \le \sum_{j=t}^{d^2} \binom{j-1}{t-1} c^{j-t} s^t \le (2 e d \sin\theta)^{d/2}$ ($t = \lceil d/2 \rceil$).
-   - Exact phase-blind Ising bound $1 - P(d,\theta) \le \frac{1}{2} Z_{\mathrm{Ising}}^{(1)}(\sin 2\theta)$ together with the quantitative triangle-inequality no-go $\sum_{s,\mu} B_{s,\mu}^2 = Z_{\mathrm{Ising}}^{(0)}(\sin 2\theta) \ge (1 + \sin^4 2\theta)^{\lfloor d/2 \rfloor^2}$ via $\lfloor d/2 \rfloor^2$ pairwise disjoint odd-odd bulk $Z$-faces.
-   - Universal near-$\pi/4$ ceiling $P(d, \theta) \le \frac{1}{2} + d^2 \sin(\frac{\pi}{4} - \theta)$ for all $d \ge 2$ and $\theta \in (0, \pi/4)$.
+- An explicit $\mathbb{F}_2$ proof that $B(g,h) = |g \cap h| \bmod 2$ is non-degenerate on $\mathcal{S}_Z$ for odd $d$, and the resulting exact uniform syndrome distribution $p(s) = 2^{-(d^2-1)/2}$ at $\theta = \pi/4$ for odd $d$ (Theorem 1(4)).
+- Walsh–Hadamard polymer identities for $\widehat{p}(\alpha)$, $\widehat{\Delta}(\alpha)$ and the interference terms; the closed form $\widehat{\Delta}(0) = (\cos 2\theta)^{d - 2m} (\cos 4\theta)^m$ ($m = \lfloor (d-1)/2 \rfloor$), with $P_{\mathrm{triv}}(d, \pi/8) = \frac{1}{2}$ for $d \ge 3$; the Parseval identity and sandwich $(2P - 1)^2 \le \mathbb{E}_p[r(s)^2] \le 2P - 1$ (Theorem 2(1)–(3)). The proof of Theorem 2(2) was repaired in Revision 2 (row-by-row $\mathbb{F}_2$ independence).
+- Cylinder-resummation bound $\sqrt{1 - P(d,\theta)} \le \sum_\alpha (\cos\theta)^{|S_\alpha|-|A_\alpha|} (\sin\theta)^{|A_\alpha|}$, giving $\sqrt{1 - P(d,\theta)} \le (2 e d \sin\theta)^{d/2}$; the near-$\pi/4$ ceiling $P(d, \theta) \le \frac{1}{2} + d^2 \sin(\frac{\pi}{4} - \theta)$ (Theorem 3(1), 3(3)).
+- Phase-blind bound $1 - P(d,\theta) \le \frac{1}{2} Z_{\mathrm{Ising}}^{(1)}(\sin 2\theta)$, the identity $\sum_{s,\mu} B_{s,\mu}^2 = Z_{\mathrm{Ising}}^{(0)}(\sin 2\theta)$, and (Revision 2) the direct lower bound $Z_{\mathrm{Ising}}^{(1)}(x) \ge x^d (1 + x^4)^{\lfloor d/2 \rfloor(\lfloor d/2 \rfloor - 1)}$, which shows that for each fixed $\theta \in (0, \pi/4)$ this particular bound becomes trivial for $d \ge d_0(\theta)$ (e.g. $d_0 \le 10$ at $\theta = \arctan(5/12)$). No conclusion is drawn about other phase-dropping arguments (Theorem 3(2)).
+- Pure-rational certificates at Pythagorean angles: non-monotonicity in $\theta$ at $d = 3$, non-monotonicity in $d$ at $\theta = \arctan(5/12)$, and both signs of the coherent-vs-incoherent comparison (Theorem 4(2)–(3)).
+- The specific form $(2P(d,\theta) - 1)^2 \le I_c(d,\theta) / \ln 2 \le 2P(d,\theta) - 1$ for even $d$ (Theorem 5(2)); its content is close to Dai et al., Eqs. (32)–(34).
 
-4. **Theorem 4 (Exact $d = 2$ Closed Form, Pure-Rational Non-Monotonicity, and Coherent-vs-Incoherent Crossover):**
-   - Exact closed form $P(2, \theta) = \frac{1 + \cos^2(2\theta)}{2} = P_{\mathrm{inc}}(2, \sin^2\theta)$ for all $\theta$.
-   - Pure-rational certificates at Pythagorean angles proving non-monotonicity in $\theta$ at $d = 3$, non-monotonicity in $d$ at $\theta = \arctan(5/12)$, and both signs of the coherent-vs-incoherent comparison ($P(3, \arctan\frac{5}{12}) < P_{\mathrm{inc}}(3, \frac{25}{169})$ vs. $P(3, \arctan\frac{3}{4}) > P_{\mathrm{inc}}(3, \frac{9}{25})$ and $P(4, \arctan\frac{3}{4}) > P_{\mathrm{inc}}(4, \frac{9}{25})$).
+## Theorems (as stated in `proof.md`)
 
-5. **Theorem 5 (Optimal CPTP Recovery Dichotomy and Quantitative Coherent-Information Sandwich):**
-   - Unconditional proof of $P_{\mathrm{opt\ CPTP}}(d, \theta) = P(d, \theta)$ for all even $d \ge 2$ vs. $P_{\mathrm{opt\ CPTP}}(d, \theta) = 1$ for all odd $d \ge 3$ via polar decomposition and trace-norm duality.
-   - Exact quantitative coherent-information equivalence $(2P(d,\theta) - 1)^2 \le I_c(d,\theta) / \ln 2 \le 2P(d,\theta) - 1$ for all even $d \ge 2$.
+1. **Theorem 1** ($\mathbb{F}_2$ structure, parity law, $\pi/4$ reflection symmetry, $\theta = \pi/4$ endpoint dichotomy): stabilizer counts and row-spanning identity; parity law [Eriksson Thm 2.1; Dai et al. Eqs. (21)–(24)]; reflection symmetry [Dai et al. Eq. (90)]; $P(d, \pi/4) = \frac{1}{2}$ for all $d$ [Dai et al. Eqs. (39)–(41)] and $P^{\mathrm{swap}}(d, \pi/4) = 1$ for even $d$ [Eriksson Cor. 2.3], plus the odd-$d$ non-degeneracy proof and exact uniformity (new here).
+2. **Theorem 2** (Walsh–Hadamard polymer identities, trivial-decoder law, Parseval sandwich, complex Ising identity [Dai et al. Eqs. (42)–(45)]).
+3. **Theorem 3** (cylinder resummation, phase-blind bound and where it becomes trivial, near-$\pi/4$ ceiling).
+4. **Theorem 4** ($d = 2$ closed form [Eriksson Prop. 2.5(b)]; rational non-monotonicity and crossover certificates).
+5. **Theorem 5** (recovery dichotomy [Eriksson Thm 2.1; Dai et al.]; coherent-information sandwich, closely related to Dai et al. Eqs. (32)–(34)).
 
 ## Verification
-- Command: `python3 -I -B verify_certificate.py > check_output.txt`
-- Result: **15/15 positive checks passed**, **12/12 negative controls passed** (`ALL_CHECKS_PASSED`) in **0.2284s**, pure `fractions.Fraction` (zero floats, zero `math` imports).
-- Optimized-mode guard: `python3 -O -I -B verify_certificate.py` exits with code **2**.
+- Command: `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
+- Result: **18/18 positive checks passed**, **15/15 negative controls passed** (`ALL_CHECKS_PASSED`), exact `fractions.Fraction`/integer arithmetic (no floats, no `math` imports, no timing output). Rerun output is byte-identical.
+- Optimized-mode guard: `python3 -O verify_certificate.py` exits with code **2**.
+- New in Revision 2: `P16` (repaired Theorem 2(2), exact $\mathbb{F}_2$ ranks, $2 \le d \le 9$), `P17` (direct $Z^{(1)}$ lower bound and where the bound becomes trivial), `P18` (exact translations used in the attributions), `N13` (old no-cancellation step false: $f_{3,1} \cap f_{2,2} = \{(2,1)\}$ at $d = 3$), `N14`–`N15` (the superseded no-go inference fails).

@@ -8,7 +8,6 @@ Exits 0 with ALL_CHECKS_PASSED under: python3 -I -B verify_certificate.py
 Exits 2 under:                        python3 -O -I -B verify_certificate.py
 """
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -207,6 +206,30 @@ def f2_rank(B):
     return r
 
 
+def f2_rank_masks(vecs):
+    """Rank over F2 of a list of integer bitmasks (exact)."""
+    basis = {}
+    r = 0
+    for v in vecs:
+        while v:
+            h = v.bit_length() - 1
+            if h in basis:
+                v ^= basis[h]
+            else:
+                basis[h] = v
+                r += 1
+                break
+    return r
+
+
+def stabilizer_span(masks):
+    """All elements of the F2-span of independent bitmasks (exact enumeration)."""
+    span = [0]
+    for m in masks:
+        span += [x ^ m for x in span]
+    return span
+
+
 def pyth(u, v):
     return Fraction(u * u - v * v, u * u + v * v), Fraction(2 * u * v, u * u + v * v)
 
@@ -225,7 +248,6 @@ def fidelity_from_amp(k, re, im):
 
 
 def run_all_checks():
-    t0 = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -240,7 +262,7 @@ def run_all_checks():
         print(f"[NEG  {neg_passed:02d}] {name}" + (f" :: {detail}" if detail else ""))
 
     # ------------------------------------------------------------------
-    # POSITIVE CHECKS (15)
+    # POSITIVE CHECKS (18)
     # ------------------------------------------------------------------
 
     # P1: Stabilizer counts, commutation, logical operators, and exact row-spanning identity
@@ -706,8 +728,103 @@ def run_all_checks():
                 assert (2 * P - 1) ** 2 <= E_4q1q <= 2 * P - 1
     record_pos("P15_optimal_cptp_recovery_and_coherent_info", "d=2,3,4 singular values & 4q(1-q)=r^2 exact")
 
+    # P16 (Revision 2): repaired proof of Theorem 2(2). Row-by-row F2 independence:
+    # in row d-1 the Z-faces with i = d and i = d-1 restrict to distinct edges of a path;
+    # in each row a = d-2, ..., 1 the not-yet-eliminated faces (i = a) restrict to distinct edges.
+    for d in range(2, 10):
+        N, Xf, Zf, lZ, lX, Xc, Zc = build_code(d)
+        fmask = [sum(1 << q for q in f) for f in Zf]
+
+        def row_mask(a, d=d):
+            return sum(1 << (a * d + b) for b in range(d))
+
+        eliminated = set()
+        for a in range(d - 1, 0, -1):
+            rm = row_mask(a)
+            active = [idx for idx in range(len(Zf)) if idx not in eliminated and (fmask[idx] & rm)]
+            restr = []
+            edges = set()
+            for idx in active:
+                i, j = Zc[idx]
+                assert i == a or (a == d - 1 and i == d)
+                rmk = fmask[idx] & rm
+                assert rmk == (1 << (a * d + j - 1)) | (1 << (a * d + j))
+                restr.append(rmk)
+                edges.add(j)
+            assert len(edges) == len(active)
+            assert f2_rank_masks(restr) == len(active)
+            if a == d - 1:
+                assert sorted(edges) == list(range(1, d))
+            eliminated.update(active)
+        m = (d - 1) // 2
+        remaining = [idx for idx in range(len(Zf)) if idx not in eliminated]
+        assert sorted(Zc[idx] for idx in remaining) == [(0, 2 * kk) for kk in range(1, m + 1)]
+        r0 = row_mask(0)
+        assert all((fmask[idx] & ~r0) == 0 for idx in remaining)
+        dimSZ = f2_rank_masks(fmask)
+        assert dimSZ == len(Zf)
+        dim_sum = f2_rank_masks(fmask + [1 << b for b in range(d)])
+        assert dimSZ + d - dim_sum == m
+    record_pos("P16_theorem2_2_repaired_row_by_row_independence", "d=2..9 exact F2 ranks; dim(S_Z cap row0) = floor((d-1)/2)")
+
+    # P17 (Revision 2): direct lower bound Z1(x) >= x^d (1 + x^4)^M', M' = floor(d/2)(floor(d/2)-1),
+    # from odd-odd bulk Z-faces with j >= 3 (disjoint from each other and from ell_Z).
+    for d in range(2, 9):
+        N, Xf, Zf, lZ, lX, Xc, Zc = build_code(d)
+        far = [set(f) for f, (i, j) in zip(Zf, Zc) if 1 <= i <= d - 1 and 3 <= j <= d - 1 and i % 2 == 1 and j % 2 == 1]
+        assert len(far) == (d // 2) * (d // 2 - 1)
+        seen = set(lZ)
+        for f in far:
+            assert len(f) == 4 and not (f & seen)
+            seen |= f
+    z1_exact = {}
+    for d in (2, 3, 4, 5):
+        N, Xf, Zf, lZ, lX, Xc, Zc = build_code(d)
+        SZ = stabilizer_span([sum(1 << q for q in f) for f in Zf])
+        lZ_mask = sum(1 << q for q in lZ)
+        weights = [(D ^ lZ_mask).bit_count() for D in SZ]
+        Mp = (d // 2) * (d // 2 - 1)
+        for tag in ("(20,1)", "(7,1)", "(5,1)", "(3,1)"):
+            c, s = pyth(20, 1) if tag == "(20,1)" else angles[tag]
+            x = 2 * c * s
+            Z1 = sum(x ** w for w in weights)
+            z1_exact[(d, tag)] = Z1
+            assert Z1 >= x ** d * (1 + x ** 4) ** Mp
+    c, s = angles["(3,1)"]
+    x31 = 2 * c * s
+    assert x31 ** 4 * (1 + x31 ** 4) ** 2 >= 1 and z1_exact[(4, "(3,1)")] >= 1
+    c, s = angles["(5,1)"]
+    x51 = 2 * c * s
+    assert x51 ** 10 * (1 + x51 ** 4) ** 20 >= 1 and x51 ** 11 * (1 + x51 ** 4) ** 20 >= 1
+    # increment of log(x^d (1+x^4)^M') from k = floor(d/2) to k+1 (same parity of d) is
+    # 2 log x + 2k log(1+x^4) >= 0 iff x (1+x^4)^k >= 1; true at k = 5, hence for all k >= 5, so d0 <= 10.
+    assert x51 * (1 + x51 ** 4) ** 5 >= 1
+    record_pos("P17_direct_Z1_lower_bound_and_vacuity", f"d=2..8 disjoint faces; d=2..5 exact Z1 at 4 angles; (3,1) d=4 Z1={z1_exact[(4, '(3,1)')]}>=1; (5,1) lower bound>=1 for all d>=10")
+
+    # P18 (Revision 2): exact translations used in the attributions.
+    # (a) Eriksson Prop. 2.5(b), Eq. (11): F = 1 - 2p + 2p^2 with p = sin^2(theta) equals P(2, theta).
+    for tag, (c, s) in angles.items():
+        p = s * s
+        assert fidelity_from_amp(*amp_cache[(2, tag)]) == 1 - 2 * p + 2 * p * p
+    # (b) Dai et al. m_s^2 = 4 q0 q1 (q_mu = |A_mu|^2 / p(s)): for even d, r(s)^2 = 1 - m_s^2 = (2 P_succ(s) - 1)^2.
+    for d in (2, 4):
+        for tag in ("(5,1)", "(3,1)"):
+            k, re, im = amp_cache[(d, tag)]
+            num_s = 1 << k
+            for syn in range(num_s):
+                a0 = re[syn] ** 2 + im[syn] ** 2
+                a1 = re[syn | num_s] ** 2 + im[syn | num_s] ** 2
+                ps = a0 + a1
+                if ps == 0:
+                    continue
+                q0, q1 = a0 / ps, a1 / ps
+                m2 = 4 * q0 * q1
+                r2 = (a0 - a1) ** 2 / ps ** 2
+                assert r2 == 1 - m2 == (2 * max(q0, q1) - 1) ** 2
+    record_pos("P18_attribution_translations", "Eriksson Eq.(11) at d=2 (5 angles); Dai m_s^2 vs r(s)^2 at d=2,4")
+
     # ------------------------------------------------------------------
-    # NEGATIVE CONTROLS (12)
+    # NEGATIVE CONTROLS (15)
     # ------------------------------------------------------------------
 
     # N1: Even d leaks Z_L info to syndrome: p(s|0bar) != p(s|1bar)
@@ -784,9 +901,39 @@ def run_all_checks():
     assert naive_d0 != delta0_d3
     record_neg("N12_naive_cos2theta_d_fails", f"d=3 (5,1): naive={naive_d0} != exact={delta0_d3}")
 
-    elapsed = time.monotonic() - t0
-    assert pos_passed == 15 and neg_passed == 12
-    print(f"\nSUMMARY: {pos_passed}/15 positive checks passed, {neg_passed}/12 negative controls passed in {elapsed:.4f}s")
+    # N13 (Revision 2): the superseded no-cancellation step of the old Theorem 2(2) proof is false:
+    # an i = d face shares its bottom site with an i = d-1 face (d = 3: f_{3,1}, f_{2,2} share (2,1)).
+    _, _, Zf3, _, _, _, Zc3 = build_code(3)
+    f31 = set(Zf3[Zc3.index((3, 1))])
+    f22 = set(Zf3[Zc3.index((2, 2))])
+    assert f31 & f22 == {2 * 3 + 1}
+    for d in range(3, 9):
+        _, _, Zf, _, _, _, Zc = build_code(d)
+        top = [set(f) for f, (i, j) in zip(Zf, Zc) if i == d]
+        nxt = [set(f) for f, (i, j) in zip(Zf, Zc) if i == d - 1]
+        assert any(a & b for a in top for b in nxt)
+    record_neg("N13_old_no_cancellation_step_false", "d=3: f_{3,1} cap f_{2,2} = {(2,1)}; shared bottom sites for d=3..8")
+
+    # N14 (Revision 2): superseded inference "sum B^2 > 1 (and diverging) => the bound (1/2) Z1 fails" is invalid:
+    # at d = 3, theta = arctan(40/399), sum B^2 > 1 while (1/2) Z1 < 1/2 (the bound is informative).
+    _, B3_201 = compute_phase_blind_rational(3, *pyth(20, 1))
+    norm_B3 = sum(vv * vv for vv in B3_201)
+    half_z1 = z1_exact[(3, "(20,1)")] / 2
+    assert norm_B3 > 1 and half_z1 < Fraction(1, 2)
+    record_neg("N14_sumB2_excess_does_not_defeat_bound", f"d=3 (20,1): sum B^2 = {norm_B3} > 1 but Z1/2 = {half_z1} < 1/2")
+
+    # N15 (Revision 2): the corrected conclusion is asymptotic (d >= d0(theta)), not a statement at every d:
+    # at theta = arctan(40/399) the bound (1/2) Z1 < 1/2 is non-trivial for d = 2..5, and at theta = arctan(5/12)
+    # the direct lower bound x^d (1 + x^4)^M' stays < 1 for d = 2..9.
+    for d in (2, 3, 4, 5):
+        assert z1_exact[(d, "(20,1)")] < 1
+    for d in range(2, 10):
+        Mp = (d // 2) * (d // 2 - 1)
+        assert x51 ** d * (1 + x51 ** 4) ** Mp < 1
+    record_neg("N15_no_vacuity_at_every_d", "(20,1): exact Z1 < 1 for d=2..5; (5,1): lower bound < 1 for d=2..9")
+
+    assert pos_passed == 18 and neg_passed == 15
+    print(f"\nSUMMARY: {pos_passed}/18 positive checks passed, {neg_passed}/15 negative controls passed")
     print("ALL_CHECKS_PASSED")
 
 
