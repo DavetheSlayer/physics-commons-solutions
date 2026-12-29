@@ -29,3 +29,27 @@ Response to the review by @Schuture (comment of 2026-12-26). Each point was chec
 ### Unresolved
 - The Zenodo page itself could not be fetched (HTTP 403); the theorem numbers were read from the author's repository copy, whose numbering matches the numbers quoted in the review.
 - The "what is new" list means "not found in these two sources", not a literature-wide novelty claim.
+
+## Revision 3 (2026-12-28)
+
+Response to the newest review by @Schuture (comment of 2026-12-29 UTC, round 2). Only that review is answered here; the Revision 2 answers above stand. Each point was checked independently. Source opened: S. Tamiya, M. Koashi, "Proof of a positive coherent-error threshold for topological quantum codes", arXiv:2609.20708v1 (abstract page and full text); every equation and theorem number below was read from it.
+
+### Point 1 — credit Tamiya–Koashi for the identities of Theorem 2(1): **fixed**
+- Verified: their phases $f_\alpha(y)$ (Eq. (89)), convolution $g_{\alpha,\beta}$ (Eq. (92)), the product formula Eq. (93), and Lemma 5 (Eqs. (103)–(106)) with weight $i\tan(2\theta_j)$. Their $A_{s,u}$ (Eqs. (49), (84)–(85)) is our $A_{s,u}$, with $H_X \leftrightarrow F_X$ and $O_X \leftrightarrow \ell_X$.
+- Their Eq. (93) is for $A_{s,u} A_{s,v}$. Conjugating one amplitude ($f_\alpha \to \overline{f_\alpha}$) moves the active qubits from the complement of $W = \operatorname{supp}(\mu\ell_X + xH_X)$ to $W$ and changes the weight to $-i\tan 2\theta$. Averaging over $\alpha$ then gives all four identities of Theorem 2(1); the sign of $i$ drops out for the cosets involved. We agree this is only a relabelling of the Fourier variable.
+- Changes: Theorem 2(1) is now marked "due to Tamiya–Koashi; re-derived here" in `proof.md`, `RESULTS.md` and the claim, and it is removed from the list of new results. A short translation paragraph is added to the proof of Theorem 2. The closed form $\widehat{\Delta}(0)$ and the Parseval sandwich (Theorem 2(2)–(3)) are still listed as new; we did not find them in the paper.
+- Checks: `P19` verifies their Lemma 5 exactly as published, and verifies that the conjugated form reproduces all four identities at every Fourier variable ($d = 2, 3$; $\theta = \arctan\frac{3}{4}, \arctan\frac{5}{12}$). `N16` shows that the unconjugated combination is not $\widehat{p}$.
+
+### Point 2 — Tamiya–Koashi Theorem 1 versus Theorem 3(1): **fixed**
+- Verified: Theorem 1 (Eqs. (60)–(65)) and its application to the rotated surface code (Eq. (66): $(r,c) = (4,2)$, $\Delta_0 = 6$, $k_0 = 1$, $\delta_{\mathrm{th}} = 1/(e(6e+7))$). Their $F_e^{\mathrm{ML}}$ (Eq. (59)) equals our $P(d,\theta)$. Their theorem gives $1 - P(d,\theta) \le d^2 e^{-bd}$ with $b > 0$ at every angle with $\tan 2\theta < \delta_{\mathrm{th}}$, a bound independent of $d$. This is stronger than the limit in our Theorem 3(1), which covers only angles of order $1/d$.
+- Changes: `proof.md` now says this after Theorem 3(1) and in "Relation to earlier work". The limit is no longer claimed as new. Only the cylinder lemma for an arbitrary Pauli decoder and the explicit inequality at each finite $d$ are claimed. At small $d$ that inequality is informative at some angles outside their hypothesis: at $d = 3$, $\theta = \arctan(40/399)$, we have $\tan 2\theta = 31920/157601 > \delta_{\mathrm{th}}$ (with $\delta_{\mathrm{th}} < 1/62$ certified exactly), while $1 - P \le \mathrm{cyl}^2 < 1/2$. "What remains open" now records that their theorem settles the Task below $\delta_{\mathrm{th}}$.
+- Also credited, although the review did not ask for it: the Remark in their Sec. VI.1, Eqs. (84)–(88), contains our phase-blind bound $1 - P \le \frac{1}{2} Z^{(1)}_{\mathrm{Ising}}(\sin 2\theta)$ (Theorem 3(2)). Their Eq. (88) also gives $Z^{(1)}_{\mathrm{Ising}}(t) \ge t^d (1+t^4)^{|F_Z|}$, which is stronger than our Revision 2 bound $x^d (1+x^4)^{M'_d}$. Theorem 3(2) is now credited to them, and only our worked examples of where the bound becomes trivial are listed as ours.
+- Checks: `P20` (Theorem 1 constants for this code, the $d = 3$ example, and their Eq. (88) bound against exact $Z^{(1)}_{\mathrm{Ising}}$ for $2 \le d \le 5$ at four angles).
+
+### Point 3 — proof of Theorem 3(3): **fixed**
+- Confirmed: $Z_{E_0(s)} \Pi_s Z_{E_0(s)} = \Pi_0$, so every term of the old observable acts on the zero-syndrome space. For the trivial decoder at $\theta = \arctan\frac{3}{4}$, the old observable has norm $2^{|F_X|}$ (4 at $d = 2$, 16 at $d = 3$) and the wrong expectation value (`N17`).
+- Repair, as the maintainer suggested: $O_{\hat{\mu}} = \sum_s (-1)^{\hat{\mu}(s)} \Pi_s X_L \Pi_s = X_L \sum_s (-1)^{\hat{\mu}(s)} \Pi_s$ is Hermitian with $O^2 = I$, so its norm is $1$. With $|s,\pm\rangle = Z_{E_0(s)}|\bar{\pm}\rangle$ and $\mu(E_0(s)) = 0$, we get $\operatorname{Tr}(O_{\hat{\mu}} \mathcal{E}_\theta(|\bar{+}\rangle\langle\bar{+}|)) = \sum_s (-1)^{\hat{\mu}(s)} \Delta_\theta(s)$. The rest of the proof and the bound $P \le \frac{1}{2} + d^2 \sin(\frac{\pi}{4} - \theta)$ are unchanged.
+- Checks: `P21` (in the $X$ basis the observable is diagonal with entries $\pm 1$; its expectation equals $\sum_s (-1)^{\hat{\mu}(s)} \Delta(s)$ for the ML, trivial and parity decoders at $d = 2, 3$, equals $2P - 1$ for ML, and vanishes at $\pi/4$).
+
+### Verifier
+- 21/21 positive checks and 17/17 negative controls (`ALL_CHECKS_PASSED`), exit 0. A rerun is byte-identical to `check_output.txt`, and `python3 -O` exits 2. The verifier uses exact `Fraction`/integer arithmetic only.

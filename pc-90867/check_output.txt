@@ -16,6 +16,9 @@
 [PASS 16] P16_theorem2_2_repaired_row_by_row_independence :: d=2..9 exact F2 ranks; dim(S_Z cap row0) = floor((d-1)/2)
 [PASS 17] P17_direct_Z1_lower_bound_and_vacuity :: d=2..8 disjoint faces; d=2..5 exact Z1 at 4 angles; (3,1) d=4 Z1=5531330430729658368/59604644775390625>=1; (5,1) lower bound>=1 for all d>=10
 [PASS 18] P18_attribution_translations :: Eriksson Eq.(11) at d=2 (5 angles); Dai m_s^2 vs r(s)^2 at d=2,4
+[PASS 19] P19_tamiya_koashi_lemma5_conjugated_gives_theorem2_1 :: d=2,3 at (3,1),(5,1): TK Lemma 5 exact as published; conjugated form = all 4 identities of Thm 2(1), every x
+[PASS 20] P20_tamiya_koashi_theorem1_and_eq88 :: (r,c)=(4,2), Delta_0=6, delta_th<1/62; d=3 (20,1): tan(2th)=31920/157601>delta_th yet 1-P<=cyl^2<1/2; Eq.(88) bound <= exact Z1 for d=2..5
+[PASS 21] P21_theorem3_3_repaired_observable :: d=2,3 at (3,1),(5,1): O diagonal +-1 in X basis (norm 1), <O> = sum_s (-1)^mu Delta(s) for ML/trivial/parity decoders, = 2P-1 for ML; <O>=0 at pi/4
 [NEG  01] N1_even_d_leaks_ZL_info :: d=2 s=00: p(0|0bar)=2401/390625 != p(0|1bar)=1
 [NEG  02] N2_odd_d_pauli_strictly_suboptimal_vs_cptp :: d=3: P=3153868864857/3814697265625 < 1
 [NEG  03] N3_swapped_orientation_not_half :: d=2 swap: P(pi/4)=1 != 1/2
@@ -31,6 +34,8 @@
 [NEG  13] N13_old_no_cancellation_step_false :: d=3: f_{3,1} cap f_{2,2} = {(2,1)}; shared bottom sites for d=3..8
 [NEG  14] N14_sumB2_excess_does_not_defeat_bound :: d=3 (20,1): sum B^2 = 18792606497911506552486902097601/17287511078984605626766090564801 > 1 but Z1/2 = 2305234193836895902065599446521306465073152000/71878450634013803909461991539447558708248487201 < 1/2
 [NEG  15] N15_no_vacuity_at_every_d :: (20,1): exact Z1 < 1 for d=2..5; (5,1): lower bound < 1 for d=2..9
+[NEG  16] N16_unconjugated_lemma5_is_not_p_hat :: d=2 (3,1): (g00+g11)(0)/2 = 334177/390625 + 0 i != p_hat(0) = 1
+[NEG  17] N17_old_theorem3_3_observable_fails :: (3,1) trivial decoder; zero off s=0; d=2: norm=4, <O_old>=196/625 != 49/625; d=3: norm=16, <O_old>=-6228743942288/3814697265625 != -3689/15625
 
-SUMMARY: 18/18 positive checks passed, 15/15 negative controls passed
+SUMMARY: 21/21 positive checks passed, 17/17 negative controls passed
 ALL_CHECKS_PASSED

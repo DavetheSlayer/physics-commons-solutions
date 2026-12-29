@@ -262,7 +262,7 @@ def run_all_checks():
         print(f"[NEG  {neg_passed:02d}] {name}" + (f" :: {detail}" if detail else ""))
 
     # ------------------------------------------------------------------
-    # POSITIVE CHECKS (18)
+    # POSITIVE CHECKS (21)
     # ------------------------------------------------------------------
 
     # P1: Stabilizer counts, commutation, logical operators, and exact row-spanning identity
@@ -824,7 +824,210 @@ def run_all_checks():
     record_pos("P18_attribution_translations", "Eriksson Eq.(11) at d=2 (5 angles); Dai m_s^2 vs r(s)^2 at d=2,4")
 
     # ------------------------------------------------------------------
-    # NEGATIVE CONTROLS (15)
+    # Revision 3 helpers (exact Gaussian-rational arithmetic as (re, im) pairs of Fractions)
+    # ------------------------------------------------------------------
+    def cmul(u, v):
+        return (u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0])
+
+    def cpow(u, n):
+        z = (Fraction(1), Fraction(0))
+        for _ in range(n):
+            z = cmul(z, u)
+        return z
+
+    def masks_of(d):
+        N, Xf, Zf, lZ, lX, Xc, Zc = build_code(d)
+        fm = [sum(1 << q for q in f) for f in Xf]
+        zm = [sum(1 << q for q in f) for f in Zf]
+        return N, fm, zm, sum(1 << q for q in lZ), sum(1 << q for q in lX)
+
+    def x_syndrome(v, fm):
+        syn = 0
+        for fi, m in enumerate(fm):
+            if (v & m).bit_count() % 2:
+                syn |= (1 << fi)
+        return syn
+
+    # P19 (Revision 3, point 1): Tamiya-Koashi, arXiv:2609.20708, Lemma 5 / Eqs. (89), (92), (103)-(106).
+    # (a) Their Lemma 5 as published: g_{a,b}(x) = 2^-k sum_y f_a(y) f_b(x+y) equals
+    #     sum_{c in ker H_X, c in I} cos(2th)^{|I|-|c|} (i sin(2th))^{|c|} (-1)^{|c cap a l_X|}, I = complement of supp(mu l_X + x H_X).
+    # (b) Conjugating one factor (f_a -> conj f_a) gives the same form on W = supp(mu l_X + x H_X) with weight -i tan(2th),
+    #     and averaging over a yields exactly the four identities of Theorem 2(1):
+    #     p_hat = (g~00 + g~11)/2, Delta_hat = (g~01 + g~10)/2, 2Re_hat = (g~00 - g~11)/2, 2iIm_hat = -(g~01 - g~10)/2.
+    tk_g_cache = {}
+    for d in (2, 3):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        k = len(fm)
+        ker = [cv for cv in range(1 << N) if all((cv & m).bit_count() % 2 == 0 for m in fm)]
+        SZ = set(stabilizer_span(zm))
+        assert len(ker) == 2 * len(SZ) and set(ker) == SZ | {g ^ lZm for g in SZ}
+        span = []
+        for y in range(1 << k):
+            v = 0
+            for fi in range(k):
+                if (y >> fi) & 1:
+                    v ^= fm[fi]
+            span.append(v)
+        full = (1 << N) - 1
+        for tag in ("(3,1)", "(5,1)"):
+            c, s = angles[tag]
+            c2, s2 = c * c - s * s, 2 * c * s
+            fval = {}
+            for al in (0, 1):
+                for y in range(1 << k):
+                    v = (lXm if al else 0) ^ span[y]
+                    z = (Fraction(1), Fraction(0))
+                    for q in range(N):
+                        z = cmul(z, (c, -s) if (v >> q) & 1 else (c, s))
+                    fval[(al, y)] = z
+            g, gt = {}, {}
+            for al in (0, 1):
+                for be in (0, 1):
+                    for x in range(1 << k):
+                        acc = (Fraction(0), Fraction(0))
+                        acct = (Fraction(0), Fraction(0))
+                        for y in range(1 << k):
+                            fa, fb = fval[(al, y)], fval[(be, x ^ y)]
+                            pr = cmul(fa, fb)
+                            prt = cmul((fa[0], -fa[1]), fb)
+                            acc = (acc[0] + pr[0], acc[1] + pr[1])
+                            acct = (acct[0] + prt[0], acct[1] + prt[1])
+                        g[(al, be, x)] = (acc[0] / (1 << k), acc[1] / (1 << k))
+                        gt[(al, be, x)] = (acct[0] / (1 << k), acct[1] / (1 << k))
+                        Wm = ((lXm if al ^ be else 0) ^ span[x])
+                        Im_ = full & ~Wm
+                        cf = (Fraction(0), Fraction(0))
+                        cft = (Fraction(0), Fraction(0))
+                        for cv in ker:
+                            sg = -1 if (al and (cv & lXm).bit_count() % 2) else 1
+                            w = cv.bit_count()
+                            if cv & ~Im_ == 0:
+                                t = cmul((c2 ** (Im_.bit_count() - w), Fraction(0)), cpow((Fraction(0), s2), w))
+                                cf = (cf[0] + sg * t[0], cf[1] + sg * t[1])
+                            if cv & ~Wm == 0:
+                                t = cmul((c2 ** (Wm.bit_count() - w), Fraction(0)), cpow((Fraction(0), -s2), w))
+                                cft = (cft[0] + sg * t[0], cft[1] + sg * t[1])
+                        assert g[(al, be, x)] == cf
+                        assert gt[(al, be, x)] == cft
+            tk_g_cache[(d, tag)] = (g, gt)
+            kk, re, im = amp_cache[(d, tag)]
+            assert kk == k
+            num_s = 1 << k
+            for x in range(num_s):
+                ph = pd = rr = ii = Fraction(0)
+                for syn in range(num_s):
+                    sg = -1 if (x & syn).bit_count() % 2 else 1
+                    r0, i0, r1, i1 = re[syn], im[syn], re[syn | num_s], im[syn | num_s]
+                    a0, a1 = r0 * r0 + i0 * i0, r1 * r1 + i1 * i1
+                    ph += sg * (a0 + a1)
+                    pd += sg * (a0 - a1)
+                    rr += sg * 2 * (r0 * r1 + i0 * i1)
+                    ii += sg * 2 * (r0 * i1 - i0 * r1)
+                G = lambda a, b: gt[(a, b, x)]
+                assert ((G(0, 0)[0] + G(1, 1)[0]) / 2, (G(0, 0)[1] + G(1, 1)[1]) / 2) == (ph, 0)
+                assert ((G(0, 1)[0] + G(1, 0)[0]) / 2, (G(0, 1)[1] + G(1, 0)[1]) / 2) == (pd, 0)
+                assert ((G(0, 0)[0] - G(1, 1)[0]) / 2, (G(0, 0)[1] - G(1, 1)[1]) / 2) == (rr, 0)
+                assert (-(G(0, 1)[0] - G(1, 0)[0]) / 2, -(G(0, 1)[1] - G(1, 0)[1]) / 2) == (0, ii)
+    record_pos("P19_tamiya_koashi_lemma5_conjugated_gives_theorem2_1", "d=2,3 at (3,1),(5,1): TK Lemma 5 exact as published; conjugated form = all 4 identities of Thm 2(1), every x")
+
+    # P20 (Revision 3, point 2): Tamiya-Koashi Theorem 1 (Eqs. (60)-(66)) and Remark Eqs. (86)-(88).
+    # (a) (r,c) = (4,2) for the rotated code (row / column weights of H_X and H_Z), Delta_0 = c(r-1) = 6,
+    #     delta_th = 1/(e(6e+7)) < 1/62 using e > sum_{j<=10} 1/j!.
+    for d in range(3, 8):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        r_w = max(m.bit_count() for m in fm + zm)
+        c_w = max(max(sum(1 for m in fm if (m >> q) & 1) for q in range(N)), max(sum(1 for m in zm if (m >> q) & 1) for q in range(N)))
+        assert (r_w, c_w) == (4, 2)
+    fact = 1
+    e_lo = Fraction(0)
+    for j in range(0, 11):
+        if j:
+            fact *= j
+        e_lo += Fraction(1, fact)
+    e_hi = e_lo + Fraction(1, fact * 10)
+    assert e_lo < e_hi and Fraction(27, 10) < e_lo and e_hi < Fraction(11, 4)
+    dth_hi = 1 / (e_lo * (6 * e_lo + 7))
+    dth_lo = 1 / (e_hi * (6 * e_hi + 7))
+    assert dth_lo < dth_hi < Fraction(1, 62) and dth_lo > Fraction(1, 64)
+    # (b) At theta = arctan(40/399) (d = 3), tan(2 theta) = 2cs/(c^2 - s^2) exceeds delta_th, so hypothesis (61)
+    #     with delta_* < delta_th cannot hold, while the explicit inequality of Theorem 3(1) gives 1 - P <= cyl^2 < 1/2.
+    c_v, s_v = pyth(20, 1)
+    tan2 = 2 * c_v * s_v / (c_v * c_v - s_v * s_v)
+    assert tan2 == Fraction(31920, 157601) and tan2 > dth_hi
+    assert 1 - P3_vs <= cyl3 * cyl3 < Fraction(1, 2)
+    # (c) Eq. (88) for our code: Z1(x) >= x^d prod_{f in F_Z} (1 + x^{|f|}) >= x^d (1 + x^4)^{|F_Z|} >= x^d (1 + x^4)^{M'_d}.
+    for d in (2, 3, 4, 5):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        Mp = (d // 2) * (d // 2 - 1)
+        for tag in ("(20,1)", "(7,1)", "(5,1)", "(3,1)"):
+            c, s = pyth(20, 1) if tag == "(20,1)" else angles[tag]
+            x = 2 * c * s
+            prod = Fraction(1)
+            for m in zm:
+                prod *= 1 + x ** m.bit_count()
+            tk_lb = x ** d * prod
+            assert z1_exact[(d, tag)] >= tk_lb >= x ** d * (1 + x ** 4) ** len(zm) >= x ** d * (1 + x ** 4) ** Mp
+    record_pos("P20_tamiya_koashi_theorem1_and_eq88", f"(r,c)=(4,2), Delta_0=6, delta_th<1/62; d=3 (20,1): tan(2th)={tan2}>delta_th yet 1-P<=cyl^2<1/2; Eq.(88) bound <= exact Z1 for d=2..5")
+
+    # P21 (Revision 3, point 3): repaired observable O = sum_s (-1)^{mu(s)} Pi_s X_L Pi_s. In the X basis
+    # (X_q -> sign (-1)^{x_q}, Z_q -> flip of bit q) it is diagonal with entries (-1)^{mu(s(x)) + x.l_X} in {+1,-1},
+    # so O is Hermitian with O^2 = I and norm 1, and <psi|O|psi> = sum_s (-1)^{mu(s)} Delta(s) for psi = U_theta |+bar>.
+    def x_basis_state(d, c, s):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        vec = {}
+        for gmask in stabilizer_span(zm):
+            vec[gmask] = (Fraction(1), Fraction(0))
+        for q in range(N):
+            nv = {}
+            for xv, a in vec.items():
+                b = nv.get(xv, (Fraction(0), Fraction(0)))
+                nv[xv] = (b[0] + c * a[0], b[1] + c * a[1])
+                y = xv ^ (1 << q)
+                b = nv.get(y, (Fraction(0), Fraction(0)))
+                nv[y] = (b[0] - s * a[1], b[1] + s * a[0])
+            vec = nv
+        return vec
+
+    obs_cache = {}
+    for d in (2, 3):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        nz = len(zm)
+        for tag in ("(3,1)", "(5,1)"):
+            c, s = angles[tag]
+            k, re, im = amp_cache[(d, tag)]
+            num_s = 1 << k
+            Delta = []
+            for syn in range(num_s):
+                Delta.append(re[syn] ** 2 + im[syn] ** 2 - re[syn | num_s] ** 2 - im[syn | num_s] ** 2)
+            P = fidelity_from_amp(k, re, im)
+            vec = x_basis_state(d, c, s)
+            weight = {xv: a[0] * a[0] + a[1] * a[1] for xv, a in vec.items()}
+            assert sum(weight.values()) == (1 << nz)
+            decoders = {
+                "ML": [1 if Delta[syn] < 0 else 0 for syn in range(num_s)],
+                "trivial": [0] * num_s,
+                "parity": [syn.bit_count() % 2 for syn in range(num_s)],
+            }
+            for name, mu in decoders.items():
+                diag = {}
+                for xv in range(1 << N):
+                    e = (-1) ** (mu[x_syndrome(xv, fm)] + (xv & lXm).bit_count())
+                    assert e * e == 1
+                    diag[xv] = e
+                expv = sum(diag[xv] * w for xv, w in weight.items()) / (1 << nz)
+                assert expv == sum((-1) ** mu[syn] * Delta[syn] for syn in range(num_s))
+                if name == "ML":
+                    assert expv == 2 * P - 1
+                obs_cache[(d, tag, name)] = (mu, expv, weight)
+        # theta = pi/4 (unnormalized integer amplitudes c = s = 1): every decoder gives expectation 0
+        vec4 = x_basis_state(d, 1, 1)
+        for mu in ([0] * (1 << len(fm)), [syn.bit_count() % 2 for syn in range(1 << len(fm))]):
+            tot = sum((-1) ** (mu[x_syndrome(xv, fm)] + (xv & lXm).bit_count()) * (a[0] * a[0] + a[1] * a[1]) for xv, a in vec4.items())
+            assert tot == 0
+    record_pos("P21_theorem3_3_repaired_observable", "d=2,3 at (3,1),(5,1): O diagonal +-1 in X basis (norm 1), <O> = sum_s (-1)^mu Delta(s) for ML/trivial/parity decoders, = 2P-1 for ML; <O>=0 at pi/4")
+
+    # ------------------------------------------------------------------
+    # NEGATIVE CONTROLS (17)
     # ------------------------------------------------------------------
 
     # N1: Even d leaks Z_L info to syndrome: p(s|0bar) != p(s|1bar)
@@ -932,8 +1135,45 @@ def run_all_checks():
         assert x51 ** d * (1 + x51 ** 4) ** Mp < 1
     record_neg("N15_no_vacuity_at_every_d", "(20,1): exact Z1 < 1 for d=2..5; (5,1): lower bound < 1 for d=2..9")
 
-    assert pos_passed == 18 and neg_passed == 15
-    print(f"\nSUMMARY: {pos_passed}/18 positive checks passed, {neg_passed}/15 negative controls passed")
+    # N16 (Revision 3, point 1): the conjugation step is needed. Without conjugating one amplitude, TK's
+    # Lemma 5 combination (g00 + g11)/2 at x = 0 is sum_s A_{s,0}^2 + A_{s,1}^2 (no complex conjugate), not p_hat(0) = 1.
+    g_un, _ = tk_g_cache[(2, "(3,1)")]
+    un0 = ((g_un[(0, 0, 0)][0] + g_un[(1, 1, 0)][0]) / 2, (g_un[(0, 0, 0)][1] + g_un[(1, 1, 0)][1]) / 2)
+    assert un0 != (1, 0)
+    record_neg("N16_unconjugated_lemma5_is_not_p_hat", f"d=2 (3,1): (g00+g11)(0)/2 = {un0[0]} + {un0[1]} i != p_hat(0) = 1")
+
+    # N17 (Revision 3, point 3): the superseded observable sum_s (-1)^{mu(s)} Z_{E0(s)} Pi_s X_L Pi_s Z_{E0(s)}
+    # is supported on the zero-syndrome space, has norm != 1 and the wrong expectation value.
+    old_detail = []
+    for d in (2, 3):
+        N, fm, zm, lZm, lXm = masks_of(d)
+        nz = len(zm)
+        k = len(fm)
+        E0 = {}
+        for Ev in range(1 << N):
+            syn = x_syndrome(Ev, fm)
+            if syn not in E0 and (Ev & lXm).bit_count() % 2 == 0:
+                E0[syn] = Ev
+        assert len(E0) == (1 << k)
+        mu, expv, weight = obs_cache[(d, "(3,1)", "trivial")]
+        diag_old = {}
+        for xv in range(1 << N):
+            tot = 0
+            for syn in range(1 << k):
+                y = xv ^ E0[syn]
+                if x_syndrome(y, fm) == syn:
+                    tot += (-1) ** (mu[syn] + (y & lXm).bit_count())
+            if x_syndrome(xv, fm) != 0:
+                assert tot == 0
+            diag_old[xv] = tot
+        norm_old = max(abs(t) for t in diag_old.values())
+        exp_old = sum(diag_old[xv] * w for xv, w in weight.items()) / (1 << nz)
+        assert norm_old == (1 << k) and norm_old != 1 and exp_old != expv
+        old_detail.append(f"d={d}: norm={norm_old}, <O_old>={exp_old} != {expv}")
+    record_neg("N17_old_theorem3_3_observable_fails", "(3,1) trivial decoder; zero off s=0; " + "; ".join(old_detail))
+
+    assert pos_passed == 21 and neg_passed == 17
+    print(f"\nSUMMARY: {pos_passed}/21 positive checks passed, {neg_passed}/17 negative controls passed")
     print("ALL_CHECKS_PASSED")
 
 
