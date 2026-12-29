@@ -1,7 +1,7 @@
 # PC-90864: Structural Theorems for the 2D Clean Quantum Rotor Superfluid–Insulator Transition
 
 **Problem:** Physics Commons `PC-90864` (issue `#7209`): *Does a clean superfluid–insulator transition have a finite resistance?*
-**Claim:** Partial result — five self-contained, rigorous theorems (Theorems 1–5) directly for the exact `PC-90864` lattice Hamiltonian, conductivity, order parameter, critical point $U_c$, and Milestone 1–2 objects.
+**Claim:** Partial result — five self-contained theorems with proofs (Theorems 1–5; Revision 3 withdrew the gapped-phase part of Theorem 5 and narrowed the novelty claim of Theorem 3) directly for the exact `PC-90864` lattice Hamiltonian, conductivity, order parameter, critical point $U_c$, and Milestone 1–2 objects.
 **Open caveats:** The main Task (proving or disproving that $U = U_c$ is *metallic*) and Milestones 1–2 remain open.
 
 ---
@@ -142,7 +142,7 @@ proving $U_c(N) \ge \frac{8}{N(N-1)I_2^2} > \frac{9}{N(N-1)}$ (the last inequali
 
 ---
 
-## Theorem 3 (Lieb–Rivasseau Correlation Inequality, Uniform Exponential Decay, $U$-Monotonicity, and Sharp Upper Bound $U_c \le 8$)
+## Theorem 3 (Lieb–Rivasseau Correlation Inequality, Uniform Exponential Decay, $U$-Monotonicity, and Explicit Upper Bound $U_c \le 8$)
 
 **Statement.** Let $Z_1(\beta) := \sum_{n \in \mathbb{Z}} e^{-\beta U n^2/2} > 1$ be the single-site rotor partition function, and let $d_L(x, y)$ denote the $\ell^1$ graph distance on $\Lambda_L$.
 
@@ -153,7 +153,7 @@ proving $U_c(N) \ge \frac{8}{N(N-1)I_2^2} > \frac{9}{N(N-1)}$ (the last inequali
    where $G_{\text{1-site}}(\tau) = \langle \cos(\theta(\tau) - \theta(0)) \rangle_{\text{1-site}, \beta}$ satisfies the exact temperature-uniform bound
    $$\int_0^\beta G_{\text{1-site}}(\tau)\, d\tau \;\le\; \min\!\left(\frac{1}{T},\; \frac{4}{U Z_1(1/T)}\right) \;\le\; \min\!\left(\frac{1}{T},\; \frac{4}{U}\right).$$
 
-3. **(Uniform exponential decay & sharp upper bound $U_c \le 8$)** Define the contraction factor
+3. **(Uniform exponential decay & explicit upper bound $U_c \le 8$)** Define the contraction factor
    $$r(U, T) := \min\!\left(\frac{2}{T},\; \frac{8}{U Z_1(1/T)}\right) \le \min\!\left(\frac{2}{T},\; \frac{8}{U}\right).$$
    Whenever $r(U, T) < 1$ (in particular, for every $U > 8$ at **all** $T \ge 0$, and for every $T > 2$ at **all** $U > 0$), for every $L \ge 3$ and $x, y \in \Lambda_L$:
    $$\sup_{\tau \in [0,\beta)} \langle \cos(\theta_x(\tau) - \theta_y(0)) \rangle_{L,T} \;\le\; r(U, T)^{d_L(x, y)}, \qquad \sum_{y \in \Lambda_L} \langle \cos(\theta_x - \theta_y) \rangle_{L,T} \;\le\; \frac{1}{1 - r(U, T)}.$$
@@ -161,6 +161,10 @@ proving $U_c(N) \ge \frac{8}{N(N-1)I_2^2} > \frac{9}{N(N-1)}$ (the last inequali
    $$\frac{9}{2} \;<\; \frac{4592}{1000} \;\le\; \frac{4}{I_2^2} \;\le\; U_c \;\le\; 8.$$
 
 *Attribution:* Uses Ginibre's (1970) inequality and the Lieb (1980, *Commun. Math. Phys.* **77**, 127–135) / Rivasseau (1980, *Commun. Math. Phys.* **77**, 145–147) correlation inequality for plane rotors, combined here with the exact Bessel-chain Villain representation, exact single-site imaginary-time susceptibility telescoping bound, and degree-1 leaf integration on the Trotterized quantum rotor model.
+
+*Prior work (added in Revision 3).* **Existence of the large-$U$ disordered ground-state phase is not new.** A. Klein and J. F. Perez, *Localization in the ground state of a disordered array of quantum rotators*, Commun. Math. Phys. **147**, 241–252 (1992), doi:10.1007/BF02096586 [KP], consider $H_Lambda = -sum_x rac{h(x)}{2}rac{d^2}{darphi_x^2} - Jsum_{langle x,yangle}cos(arphi_x - arphi_y)$ on $mathbb{Z}^d$ with i.i.d. $h(x) > 0$ whose distribution satisfies $int h^{-delta},dmu(h) < infty$ for some $delta > 0$, and, according to their abstract, prove that in every dimension $d$, for every $m > 0$ there is $J(m) > 0$ such that for $0 le J le J(m)$ the ground-state correlations decay like $C,e^{-m|x-y|}$. The constant-coefficient case $h(x) equiv h$ (a point mass, for which the moment condition holds) is included. Our Hamiltonian is $H_Lambda$ with $h = U$, $J = 1$; dividing by $U$ gives $h = 1$, $J = 1/U$, so their small-$J$ regime is our large-$U$ regime $U ge 1/J(m)$ (unit map checked in `verify_certificate.py`, Suite 3(e)). We have read only the abstract of [KP], not the full text, so we make no statement about whether an explicit value of $J(m)$ can be extracted from their proof.
+
+What Theorem 3 adds beyond [KP] for this constant-coefficient two-dimensional model: (i) the explicit threshold $U > 8$ (equivalently $J/h < 1/8$) for exponential decay at $T = 0$, hence the explicit bound $U_c le 8$ and the bracket with Theorem 2; (ii) the positive-temperature bounds, i.e. decay with rate $r(U,T) = min(2/T, 8/(UZ_1(1/T)))$ uniformly in $L$ and in imaginary time, including every $T > 2$ at every $U > 0$ ([KP] treat zero temperature); (iii) the method: Trotter–Villain–Bessel representation, the exact single-site susceptibility bound, and the Lieb–Rivasseau inequality with leaf integration. We make no novelty claim for the $U$-monotonicity of Part 1 beyond its use here.
 
 **Proof.**
 *Step 1 (Trotter–Villain–Bessel ferromagnetic cosine representation).* By the Lie–Trotter product formula, $Z_L(\beta) = \lim_{M\to\infty} Z_L^{(M)}(\beta)$ (and similarly for imaginary-time two-point functions), where at time step $\Delta\tau = \beta/M$,
@@ -223,21 +227,26 @@ In $J_E = \frac{i}{2}\sum_{x,y}(x_1 - y_1)[h_y, h_x]$, each horizontal bond $(x,
 
 ---
 
-## Theorem 5 (Non-Metallicity Criteria for Neighboring Phases, Free-Energy Convexity, Virial Identity, and Exact Ground-State Brackets)
+## Theorem 5 (Superfluid Non-Metallicity Criterion, Finite-Volume $T=0$ and Conditional Low-Temperature Bounds, Free-Energy Convexity, Virial Identity, and Exact Ground-State Brackets)
 
-**Statement.** For every $L \ge 3$, $U > 0$, and $T > 0$:
+**Statement.** For every $L \ge 3$ and $U > 0$ (with $T > 0$ unless $T = 0$ is stated):
 
-1. **(Superfluid & gapped-$T=0$ non-metallicity criteria)**
-   - If at some $(U, T)$ the thermodynamic stiffness satisfies $\Upsilon_\infty^-(U, T) := \liminf_{L\to\infty} \Upsilon_L(T) > 0$, then $\sigma^-_\eta(T) \ge \Upsilon_\infty^-(U, T)/\eta \to \infty$ as $\eta \downarrow 0$, so the point $(U, T)$ cannot satisfy any uniform upper bound $\sigma^+_\eta(T) \le C$ on $0 < \eta \le T$.
-   - Conversely, if at $T = 0$ the model has $\lim_{L\to\infty} \Upsilon_L(0) = 0$ and a uniform spectral gap $\Delta > 0$ above the unique ground state, then $\sigma^+_\eta(0) \le \eta / \Delta^2 \to 0$ as $\eta \downarrow 0$, violating any positive lower bound $c > 0$.
+1. **(Superfluid non-metallicity criterion; $T = 0$ finite-volume bound; conditional low-temperature criterion)**
+   - (a) If at some $(U, T)$ with $T > 0$ the thermodynamic stiffness satisfies $\Upsilon_\infty^-(U, T) := \liminf_{L\to\infty} \Upsilon_L(T) > 0$, then $\sigma^-_\eta(T) \ge \Upsilon_\infty^-(U, T)/\eta \to \infty$ as $\eta \downarrow 0$, so the point $(U, T)$ cannot satisfy any uniform upper bound $\sigma^+_\eta(T) \le C$ on $0 < \eta \le T$.
+   - (b) *Finite-volume $T = 0$ bound (Revision 3: no longer claimed to bear on the metallic definition).* If at $T = 0$ the finite-volume ground state is unique and $\operatorname{supp}(\mu_{L,0}) \subset [\Delta_L, \infty)$ with $\Delta_L > 0$, then $\sigma_{L,\eta}(0) \le \Upsilon_L(0)/\eta + \eta/\Delta_L^2$ for every $\eta > 0$. The metallic definition requires $c \le \sigma^-_\eta(T)$ for $0 < \eta \le T \le T_0$, so $T > 0$ and $L \to \infty$ is taken first at that $T$; at $T = 0$ no $\eta$ satisfies $0 < \eta \le T$, and this bound gives no control of $\sigma^\pm_\eta(T)$ for $T > 0$. **The earlier claim that a gapped phase violates the metallic lower bound is withdrawn.**
+   - (c) *Conditional low-temperature criterion (Revision 3).* Suppose that for some $U$ there are $T_k \downarrow 0$ and $\Delta' > 0$ such that
+     $$a_k := \limsup_{L\to\infty}\bigl(\Upsilon_L(T_k) + D_L(T_k)\bigr), \qquad b_k := \limsup_{L\to\infty}\mu_{L,T_k}\bigl((0, \Delta')\bigr)$$
+     satisfy $(a_k + b_k)/T_k \to 0$. Then, with $\eta_k = T_k$ (so $0 < \eta_k \le T_k$), $\sigma^-_{\eta_k}(T_k) \le \sigma^+_{\eta_k}(T_k) \le \frac{a_k + b_k}{T_k} + \frac{T_k}{\Delta'^2} \to 0$, so no metallic lower bound $c > 0$ holds at that $U$. **We do not prove these hypotheses for any $U$.** They concern positive temperature in infinite volume (thermally activated stiffness, Drude weight and low-frequency spectral weight); they are not derived from a $T = 0$ gap, and the decay bounds of Theorem 3 do not imply them.
 
 2. **(Free-energy concavity, virial identity & exact ground-state brackets)** Let $f_L(U, T) = -\frac{T}{L^2}\log Z_L(\beta)$ be the free energy density. Then $f_L(U, T)$ is concave in $U > 0$ with exact derivative
    $$\frac{\partial f_L}{\partial U}(U, T) = \frac{1}{2}\langle n_x^2 \rangle_{L,T} \ge 0,$$
    so $\langle n_x^2 \rangle_{L,T}$ is non-increasing in $U$. At $T = 0$, the ground-state energy density $e_0(L, U) = E_0(L)/L^2$ and charge fluctuations obey the exact $L$-uniform brackets:
-   $$-2 \;\le\; e_0(L, U) \;\le\; -\frac{L-1}{L}\frac{U}{4U^2 + 2} \;<; 0, \qquad \langle n_x^2 \rangle_{L,0} \;\le\; \frac{4}{U}.$$
+   $$-2 \;\le\; e_0(L, U) \;\le\; -\frac{L-1}{L}\frac{U}{4U^2 + 2} \;<\; 0, \qquad \langle n_x^2 \rangle_{L,0} \;\le\; \frac{4}{U}.$$
 
 **Proof.**
-*Part 1.* From Theorem 1, $\sigma_{L,\eta}(T) \ge \Upsilon_L(T)/\eta$; taking $\liminf_{L\to\infty}$ gives $\sigma^-_\eta(T) \ge \Upsilon_\infty^-(U, T)/\eta$. For any $C > 0$, choosing $\eta = \min(T, \Upsilon_\infty^-(U, T)/(2C)) \in (0, T]$ gives $\sigma^-_\eta(T) \ge 2C > C$. At $T = 0$, the unique ground state has $\langle 0|J|0\rangle = 0$ (by $\mathcal{C}$ symmetry), so $D_L(0) = 0$; if $\operatorname{supp}(\mu_{L,0}) \subset [\Delta, \infty)$, then $\sigma_{L,\eta}(0) = \frac{\Upsilon_L(0)}{\eta} + \int_{[\Delta,\infty)} \frac{\eta}{\omega^2+\eta^2}\, d\mu_{L,0} \le \frac{\Upsilon_L(0)}{\eta} + \frac{\eta}{\Delta^2} k_{L,0} \le \frac{\Upsilon_L(0)}{\eta} + \frac{\eta}{\Delta^2}$. Taking $\limsup_{L\to\infty}$ with $\Upsilon_L(0) \to 0$ gives $\sigma^+_\eta(0) \le \eta/\Delta^2$.
+*Part 1.* (a) From Theorem 1, $\sigma_{L,\eta}(T) \ge \Upsilon_L(T)/\eta$; taking $\liminf_{L\to\infty}$ gives $\sigma^-_\eta(T) \ge \Upsilon_\infty^-(U, T)/\eta$. For any $C > 0$, choosing $\eta = \min(T, \Upsilon_\infty^-(U, T)/(2C)) \in (0, T]$ gives $\sigma^-_\eta(T) \ge 2C > C$.
+(b) At $T = 0$, the unique ground state has $\langle 0|J|0\rangle = 0$ (by $\mathcal{C}$ symmetry), so $D_L(0) = 0$; if $\operatorname{supp}(\mu_{L,0}) \subset [\Delta_L, \infty)$, then $\sigma_{L,\eta}(0) = \frac{\Upsilon_L(0)}{\eta} + \int_{[\Delta_L,\infty)} \frac{\eta}{\omega^2+\eta^2}\, d\mu_{L,0} \le \frac{\Upsilon_L(0)}{\eta} + \frac{\eta}{\Delta_L^2} k_{L,0} \le \frac{\Upsilon_L(0)}{\eta} + \frac{\eta}{\Delta_L^2}$. (Revision 2 and earlier went on to take $\limsup_{L\to\infty}$ and read the result as a violation of the metallic lower bound; as explained in the statement, that step does not reach the window $0 < \eta \le T$ and is withdrawn.)
+(c) For $T > 0$ and $\eta > 0$, Theorem 1 gives $\sigma_{L,\eta}(T) = \frac{\Upsilon_L + D_L}{\eta} + \int_{(0,\infty)} \frac{\eta}{\omega^2+\eta^2}\, d\mu_{L,T}$. Use $\frac{\eta}{\omega^2+\eta^2} \le \frac{1}{\eta}$ on $(0, \Delta')$ and $\frac{\eta}{\omega^2+\eta^2} \le \frac{\eta}{\Delta'^2}$ on $[\Delta', \infty)$, and $\mu_{L,T}((0,\infty)) \le k_{L,T} \le 1$ (f-sum rule): $\sigma_{L,\eta}(T) \le \frac{\Upsilon_L + D_L + \mu_{L,T}((0,\Delta'))}{\eta} + \frac{\eta}{\Delta'^2}$. Taking $\limsup_{L\to\infty}$ (subadditive) at $T = T_k$, $\eta = T_k$ gives $\sigma^+_{T_k}(T_k) \le \frac{a_k + b_k}{T_k} + \frac{T_k}{\Delta'^2}$, which tends to $0$ by hypothesis. Then $\sigma^-_{T_k}(T_k) \le \sigma^+_{T_k}(T_k)$ eventually lies below any $c > 0$. Exact spot checks of the kernel bounds and of this inequality on explicit atomic measures: `verify_certificate.py`, Suite 5(c)–(d), and NC13.
 
 *Part 2.* Since $H$ is linear in $U$ with $\partial_U H = \frac{1}{2}\sum_x n_x^2$, standard statistical-mechanics convexity gives $\partial_U f_L(U, T) = \frac{1}{2L^2}\sum_x \langle n_x^2 \rangle_{L,T} = \frac{1}{2}\langle n_x^2 \rangle_{L,T}$ (by translation invariance) and $\partial_U^2 f_L(U, T) = -\frac{\beta}{L^2} \mathrm{Var}_{L,T}(\frac{1}{2}\sum_x n_x^2) \le 0$ (concavity in $U$). At $T = 0$, $H_0 \ge 0$ and $\|V_{\mathrm{hop}}\| \le 2L^2$ give $e_0(L, U) \ge -2$, while the dimer variational state of Theorem 1 gives $e_0(L, U) \le -\frac{L-1}{L}\frac{U}{4U^2+2} < 0$. Finally, $e_0(L, U) = \frac{U}{2}\langle n_x^2 \rangle_{L,0} - 2 k_{L,0} \le 0$ and $k_{L,0} \le 1$ give $\frac{U}{2}\langle n_x^2 \rangle_{L,0} \le 2$, hence $\langle n_x^2 \rangle_{L,0} \le 4/U$. $\square$
 
@@ -245,9 +254,14 @@ In $J_E = \frac{i}{2}\sum_{x,y}(x_1 - y_1)[h_y, h_x]$, each horizontal bond $(x,
 
 ## Verification Summary & Open Caveats
 
-- All algebraic operator identities, spectral sum rules, certified rational $I_2$ upper bound ($I_2 \le 93331/100000 < 94/100$, $U_c \ge 4/(93331/100000)^2 \ge 4592/1000 > 9/2$), the reality of $n^2, \cos\theta, \sin\theta$ in the $\theta$ representation, the unit translation of [WPS, Thm 3.3], Rivasseau's directed-graph Lemma, single-site susceptibility telescoping, discrete symmetries, closed-form $J_E$, Pollock–Ceperley winding-number stiffness, and 12 negative controls (`NC1`–`NC12`) are verified in pure Python 3 stdlib exact rational arithmetic (`verify_certificate.py`, **74 exact positive checks + 12/12 negative controls**, `ALL_CHECKS_PASSED`).
+- All algebraic operator identities, spectral sum rules, certified rational $I_2$ upper bound ($I_2 \le 93331/100000 < 94/100$, $U_c \ge 4/(93331/100000)^2 \ge 4592/1000 > 9/2$), the reality of $n^2, \cos\theta, \sin\theta$ in the $\theta$ representation, the unit translation of [WPS, Thm 3.3], Rivasseau's directed-graph Lemma, single-site susceptibility telescoping, discrete symmetries, closed-form $J_E$, Pollock–Ceperley winding-number stiffness, and the negative controls `NC1`–`NC12` are verified in pure Python 3 stdlib exact rational arithmetic (`verify_certificate.py`, `ALL_CHECKS_PASSED`).
+- **Revision 3 (2026-12-28):** the gapped-phase non-metallicity claim of Theorem 5 is withdrawn (replaced by the finite-volume $T = 0$ bound 1(b) and the conditional criterion 1(c), whose hypotheses are not proved), and the existence of the large-$U$ disordered phase is credited to Klein–Perez [KP]. The verifier now reports **78 exact positive checks + 14/14 negative controls**.
 - **Open problems preserved:** The main Task (whether $U = U_c$ is *metallic*, i.e., $c \le \sigma^-_\eta(T) \le \sigma^+_\eta(T) \le C$ for all $0 < \eta \le T \le T_0$), Milestone 1 (super-polynomial divergence of $\kappa_{L,\eta}(T)$ as $T \downarrow 0$ at $U = U_c$), and Milestone 2 (metallicity of $U_c(N)$ for large $N$) remain open.
 
 ## Reference added in revision (2026-12-28)
 
 - [WPS] J. Wojtkiewicz, W. Pusz and P. Stachura, *Operator reflection positivity inequalities and their applications to interacting quantum rotors*, Rep. Math. Phys. **77**, 183 (2016), arXiv:1507.03079. Theorem 3.3 proves ground-state long-range order of the two-dimensional rotor model for $\sqrt{IJ} > \mathcal{I}_2$, i.e. $U < 1/I_2^2$ in our units; Theorem 2 above improves this threshold to $U < 4/I_2^2$.
+
+## Reference added in Revision 3 (2026-12-28)
+
+- [KP] A. Klein and J. F. Perez, *Localization in the ground state of a disordered array of quantum rotators*, Commun. Math. Phys. **147**, 241–252 (1992), doi:10.1007/BF02096586. According to the abstract: exponential decay of ground-state correlations in every dimension for quantum rotators with i.i.d. random kinetic coefficients $h(x)$ (with $\int h^{-\delta}d\mu < \infty$) and small enough coupling $J$; the constant-coefficient case is included, i.e. large $U$ in our units. Theorem 3 above credits [KP] for the existence of the large-$U$ disordered phase.

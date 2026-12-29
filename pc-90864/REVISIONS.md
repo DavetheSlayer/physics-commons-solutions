@@ -25,3 +25,23 @@
 
 - verify_certificate.py no longer prints wall-clock timing, so the output is deterministic, and it no longer imports time.
 - Totals: 74 exact positive checks + 12/12 negative controls, ALL_CHECKS_PASSED. Exit code 0 normally and 2 under python3 -O. check_output.txt was regenerated, and a second run is byte-identical.
+
+## Revision 3 (2026-12-28): response to the second maintainer review (OpenRSI-Foundation/physics-commons#7965, @Schuture)
+
+### Point 1: Theorem 5.1, second bullet (gapped case)
+
+- **Checked.** The maintainer is right. The metallic definition asks for $c \le \sigma^-_\eta(T)$ for $0 < \eta \le T \le T_0$, with $L \to \infty$ taken first at that $T > 0$. The old proof bounded $\sigma_{L,\eta}(0)$ at $T = 0$, where no $\eta$ satisfies $0 < \eta \le T$, and it gave no control at $T > 0$. At $T > 0$ the stiffness, the Drude weight and thermally populated low-frequency spectral weight all enter $\sigma_{L,\eta}(T)$, and a $T = 0$ gap alone bounds none of them in infinite volume.
+- **Changed (withdrawn).** proof.md Theorem 5 (title, statement Part 1(b), proof, Verification Summary), RESULTS.md and the issue text no longer claim that a gapped phase violates the metallic lower bound. Part 1(b) keeps the finite-volume $T = 0$ bound $\sigma_{L,\eta}(0) \le \Upsilon_L(0)/\eta + \eta/\Delta_L^2$ and says it does not reach the metallic window. New Part 1(c) is a conditional criterion: if $(a_k + b_k)/T_k \to 0$ along $T_k \downarrow 0$, where $a_k = \limsup_L(\Upsilon_L + D_L)(T_k)$ and $b_k = \limsup_L \mu_{L,T_k}((0,\Delta'))$, then $\sigma^\pm_{T_k}(T_k) \to 0$. Its proof uses only $\eta/(\omega^2+\eta^2) \le \min(1/\eta, \eta/\Delta'^2)$ (the second for $\omega \ge \Delta'$) and the f-sum rule. These hypotheses are **not proved** for any $U$, so this is not a replacement for the withdrawn claim.
+- **Verifier.** Suite 5(c) is now a finite-volume $T = 0$ check on explicit atomic measures. Suite 5(d) checks the kernel bounds, the Part 1(c) inequality on explicit atomic measures, and that the bound $3/k$ along $T_k = \eta_k = 1/k$ drops below $c = 1/10$. NC10 is reworded as a $T = 0$ statement only. New NC13 catches the withdrawn claim: the window $0 < \eta \le T$ is empty at $T = 0$, and a Drude weight $D(T) = T/5$ (compatible with the $T = 0$ data) keeps $\sigma_\eta(T) \ge 1/5$ on the whole window.
+
+### Point 2: Klein–Perez (1992)
+
+- **Checked.** A. Klein and J. F. Perez, *Localization in the ground state of a disordered array of quantum rotators*, Commun. Math. Phys. 147, 241–252 (1992), doi:10.1007/BF02096586. We read the abstract (OSTI ETDEWEB record 5319184). It treats $H = -\sum_x \frac{h(x)}{2}\frac{d^2}{d\varphi_x^2} - J\sum\cos(\varphi_x - \varphi_y)$ with i.i.d. $h(x) > 0$, $\int h^{-\delta}d\mu < \infty$, and proves exponential decay of ground-state correlations in every dimension for $J$ small enough. A point mass $h(x) \equiv h$ satisfies the moment condition. Our $H$ is the case $h = U$, $J = 1$, or $h = 1$, $J = 1/U$ after dividing by $U$, so their small-$J$ result gives the large-$U$ disordered phase. We did not read the full text, and we make no statement about whether their $J(m)$ is explicit.
+- **Changed.** proof.md Theorem 3 (title "Sharp" changed to "Explicit", new "Prior work" paragraph, reference [KP]), RESULTS.md and the issue text (summary bullet, "Earlier submissions", Theorem 3 paragraph, Sources) credit Klein–Perez. The phrase "sketched but not carried out" is removed. The new claim is limited to (i) the explicit threshold $U > 8$, hence $U_c \le 8$ and the bracket with Theorem 2; (ii) the positive-temperature decay bounds, uniform in $L$ and imaginary time, including every $T > 2$ at every $U > 0$; (iii) the method. No novelty is claimed for the $U$-monotonicity.
+- **Verifier.** Suite 3(e) checks the unit map ($h = 1$, $J = 1/U$; $U > 8$ iff $J < 1/8$; $J \le J_0$ iff $U \ge 1/J_0$). New NC14 catches the superseded novelty claim: for every $J_0 > 0$ Klein–Perez's regime meets $U > 8$.
+
+### Other changes
+
+- "100% rigorous", "Complete" and "Rigorous" in the issue text are softened. A proposed title without "Rigorous" is in title_new.txt; the title on GitHub was not edited.
+- Fixed a LaTeX typo in Theorem 5 Part 2.
+- Totals: 78 exact positive checks + 14/14 negative controls, ALL_CHECKS_PASSED. Exit code 0 normally and 2 under python3 -O. check_output.txt was regenerated, and a second run is byte-identical.

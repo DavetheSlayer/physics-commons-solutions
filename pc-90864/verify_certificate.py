@@ -638,6 +638,21 @@ def suite_3() -> int:
         assert Fraction(0) < I1_trunc / I0_trunc < half_x
     checks += 1
 
+    # 3(e) Revision 3: unit map to Klein-Perez, Commun. Math. Phys. 147, 241 (1992).
+    # KP: H_KP = -sum_x (h(x)/2) d^2/dphi_x^2 - J sum_<x,y> cos(phi_x - phi_y), h(x) i.i.d.
+    # Constant coefficients h(x) = h (point mass, int h^{-delta} dmu = h^{-delta} < inf).
+    # Our H = (U/2) sum n_x^2 - sum cos equals H_KP with h = U, J = 1; dividing by U
+    # (same ground state) gives h = 1, J = 1/U.  So "J <= J0" (KP small coupling) is
+    # exactly "U >= 1/J0", and our explicit threshold U > 8 is J = 1/U < 1/8 at h = 1.
+    for U_val in [Fraction(9), Fraction(16), Fraction(1000)]:
+        h_scaled, J_scaled = (U_val / 2) / U_val * 2, Fraction(1) / U_val
+        assert h_scaled == 1 and J_scaled * U_val == 1
+        assert Fraction(1) / h_scaled == 1          # point-mass moment int h^{-1} dmu finite (delta = 1)
+        assert (U_val > 8) == (J_scaled < Fraction(1, 8))
+        for J0 in [Fraction(1, 8), Fraction(1, 100)]:
+            assert (J_scaled <= J0) == (U_val >= 1 / J0)
+    checks += 1
+
     return checks
 
 
@@ -721,8 +736,9 @@ def suite_4() -> int:
 
 
 # =============================================================================
-# SUITE 5: Theorem 5 (Thermodynamic convexity, superfluid/gapped non-metallicity
-#          criteria, ground-state charge-fluctuation bound & energy bracket)
+# SUITE 5: Theorem 5 (Thermodynamic convexity, superfluid non-metallicity criterion,
+#          finite-volume T=0 bound, conditional T>0 criterion (Revision 3),
+#          ground-state charge-fluctuation bound & energy bracket)
 # =============================================================================
 
 def suite_5() -> int:
@@ -752,24 +768,59 @@ def suite_5() -> int:
         assert Ups / eta >= 2 * C > C
         checks += 1
 
-    # 5(c) Gapped T=0 insulator non-metallicity criterion:
-    # If Upsilon = 0, D = 0, and supp(mu) subset [Delta, inf) with total mass <= 1,
-    # then sigma_eta(0) <= eta / Delta^2. For any candidate lower bound c > 0,
-    # choosing eta = min(T, c * Delta^2 / 2) gives sigma_eta(0) <= c/2 < c.
-    for Delta, T, c in [
-        (Fraction(2), Fraction(1), Fraction(1, 10)),
-        (Fraction(5), Fraction(1, 2), Fraction(1, 100)),
+    # 5(c) Finite-volume T = 0 bound ONLY (Revision 3).  If D_L(0) = 0 and
+    # supp(mu_{L,0}) is in [Delta_L, inf) with Upsilon_L(0) + mu_{L,0}((0,inf)) <= 1, then
+    # sigma_{L,eta}(0) <= Upsilon_L(0)/eta + eta/Delta_L^2 for every eta > 0.
+    # Checked on explicit atomic measures.  This says nothing about sigma^-_eta(T) for
+    # 0 < eta <= T (T > 0, L -> infinity first); see NC13.
+    for Delta, ups, atoms in [
+        (Fraction(2), Fraction(0), [(Fraction(2), Fraction(1, 2)), (Fraction(3), Fraction(1, 4)), (Fraction(7), Fraction(1, 4))]),
+        (Fraction(5), Fraction(1, 10**6), [(Fraction(5), Fraction(1, 3)), (Fraction(11, 2), Fraction(1, 3)), (Fraction(40), Fraction(1, 4))]),
     ]:
-        eta = min(T, c * Delta * Delta / 2)
-        assert Fraction(0) < eta <= T
-        assert eta / (Delta * Delta) <= c / 2 < c
+        assert ups + sum(w for _, w in atoms) <= 1 and all(om >= Delta for om, _ in atoms)
+        for eta in [Fraction(1, 10), Fraction(1, 100), Fraction(1)]:
+            sig = ups / eta + sum(w * eta / (om * om + eta * eta) for om, w in atoms)
+            assert sig <= ups / eta + eta / (Delta * Delta)
         checks += 1
+
+    # 5(d) Conditional criterion at T > 0 (Revision 3, Theorem 5 Part 1(c)).
+    # Kernel bounds: eta/(om^2+eta^2) <= 1/eta for all om > 0, and <= eta/Delta'^2 for om >= Delta'.
+    # Hence sigma_{L,eta}(T) <= (Upsilon+D + mu((0,Delta')))/eta + eta/Delta'^2 when the total mass is <= 1.
+    for Dp, a, atoms in [
+        (Fraction(1), Fraction(1, 50), [(Fraction(1, 20), Fraction(1, 100)), (Fraction(1, 2), Fraction(1, 50)), (Fraction(1), Fraction(1, 2)), (Fraction(3), Fraction(1, 4))]),
+        (Fraction(1, 2), Fraction(0), [(Fraction(1, 1000), Fraction(1, 1000)), (Fraction(1, 2), Fraction(9, 10))]),
+    ]:
+        assert a + sum(w for _, w in atoms) <= 1
+        b = sum(w for om, w in atoms if om < Dp)
+        for eta in [Fraction(1, 1000), Fraction(1, 10), Fraction(1, 2), Fraction(2)]:
+            for om, _ in atoms:
+                assert eta / (om * om + eta * eta) <= 1 / eta
+                if om >= Dp:
+                    assert eta / (om * om + eta * eta) <= eta / (Dp * Dp)
+            sig = a / eta + sum(w * eta / (om * om + eta * eta) for om, w in atoms)
+            assert sig <= (a + b) / eta + eta / (Dp * Dp)
+        checks += 1
+    # Along T_k = 1/k with eta_k = T_k (so 0 < eta_k <= T_k) and hypothetical a_k = b_k = T_k^2,
+    # Delta' = 1: the bound 2 T_k + T_k = 3/k -> 0, so it drops below any c > 0 (here c = 1/10 for k >= 31).
+    c_low = Fraction(1, 10)
+    prev = None
+    for k in range(1, 61):
+        Tk = Fraction(1, k)
+        etak = Tk
+        assert Fraction(0) < etak <= Tk
+        bound = (Tk * Tk + Tk * Tk) / etak + etak / 1
+        assert bound == Fraction(3, k)
+        if prev is not None:
+            assert bound < prev
+        prev = bound
+        assert (bound < c_low) == (k >= 31)
+    checks += 1
 
     return checks
 
 
 # =============================================================================
-# NEGATIVE CONTROLS NC1 - NC10 (each must catch the exact expected failure)
+# NEGATIVE CONTROLS NC1 - NC14 (each must catch the exact expected failure)
 # =============================================================================
 
 def run_negative_controls() -> list:
@@ -867,9 +918,10 @@ def run_negative_controls() -> list:
     assert Fraction(1, 5) / Fraction(1, 100) == Fraction(20) > Fraction(10)
     caught.append("NC9: Superfluid stiffness Upsilon = 1/5 gives sigma >= 20 > C = 10 at eta = 1/100 (non-metallic)")
 
-    # NC10: Gapped T=0 insulator (Delta = 2, Upsilon = 0) violates candidate metallic lower bound c = 1/10 at eta = 1/10
+    # NC10 (reworded in Revision 3): finite-volume T = 0 bound with Delta = 2, Upsilon = 0 at eta = 1/10
+    # gives sigma_{L,eta}(0) <= 1/40 < 1/10.  This is a T = 0 statement only (see NC13).
     assert Fraction(1, 10) / Fraction(4) == Fraction(1, 40) < Fraction(1, 10)
-    caught.append("NC10: Gapped T=0 insulator (Delta = 2) gives sigma <= 1/40 < c = 1/10 at eta = 1/10 (non-metallic)")
+    caught.append("NC10: T=0 finite-volume bound (Delta = 2) gives sigma_{L,eta}(0) <= 1/40 < 1/10 at eta = 1/10 (T = 0 only, not the metallic window)")
 
     # NC11: The superseded chain "I_2 <= 9334/10000 => 4/I_2^2 >= 4.592" is false:
     #       4/(9334/10000)^2 lies in [4591/1000, 4592/1000).
@@ -892,6 +944,28 @@ def run_negative_controls() -> list:
     assert re01 == 0 and im01 != 0 and im10 == -im01    # imaginary antisymmetric (Hermitian, not real)
     assert not (im01 == 0)                              # a "real symmetric in |n>" claim fails
     caught.append("NC12: Claiming sin(theta) is real symmetric in the |n> basis is caught: <1|sin|0> = -i/2 (imaginary, antisymmetric)")
+
+    # NC13 (Revision 3): the withdrawn claim "a gapped T = 0 phase violates the metallic lower bound".
+    # (i) The metallic window 0 < eta <= T is empty at T = 0.
+    for eta in [Fraction(1, 10), Fraction(1, 10**6), Fraction(1)]:
+        assert not (Fraction(0) < eta <= Fraction(0))
+    # (ii) T = 0 data with a gap (sigma_{L,eta}(0) <= 1/40 at eta = 1/10) are logically compatible with a
+    #      Drude weight D(T) = T/5 at every T > 0, which gives sigma_eta(T) >= D(T)/eta >= 1/5 > c = 1/10
+    #      for ALL 0 < eta <= T.  So the T = 0 bound alone cannot give sigma^-_{eta_k}(T_k) -> 0.
+    for k in range(1, 41):
+        Tk = Fraction(1, k)
+        for etak in [Tk, Tk / 2, Tk / 1000]:
+            assert Fraction(0) < etak <= Tk
+            assert (Tk / 5) / etak >= Fraction(1, 5) > Fraction(1, 10)
+    caught.append("NC13: Withdrawn claim 'gapped T=0 phase violates the metallic lower bound' is caught: window 0<eta<=T is empty at T=0, and D(T)=T/5 keeps sigma >= 1/5 on it")
+
+    # NC14 (Revision 3): the superseded attribution "existence of the large-U disordered phase is new".
+    # Klein-Perez (CMP 147, 241 (1992)) give exponential ground-state decay for J <= J0 (some J0 > 0),
+    # i.e. U >= 1/J0 in our units (3(e)).  For every J0 > 0 that region meets our region U > 8.
+    for J0 in [Fraction(1, 8), Fraction(1, 1000), Fraction(1, 10**9)]:
+        U_both = max(Fraction(9), 1 / J0)
+        assert U_both > 8 and Fraction(1) / U_both <= J0
+    caught.append("NC14: Claiming the large-U disordered phase is new is caught: Klein-Perez's small-J regime U >= 1/J0 overlaps U > 8 for every J0 > 0")
 
     return caught
 
@@ -917,13 +991,13 @@ def main():
     print(f"       WPS (arXiv:1507.03079) Thm 3.3 threshold in our units: U < 1/I_2^2, certified 1/I_2^2 >= {wps_micro_lo}/1000000; improvement factor 4")
 
     c3 = suite_3()
-    print(f"[PASS] Suite 3 (Theorem 3: Rivasseau Lemma, 1-site telescoping & U_c <= 8):            {c3} exact checks")
+    print(f"[PASS] Suite 3 (Theorem 3: Rivasseau Lemma, 1-site telescoping, U_c <= 8 & Klein-Perez unit map): {c3} exact checks")
 
     c4 = suite_4()
     print(f"[PASS] Suite 4 (Theorem 4: Symmetries C/R_1, Milestone 1 J_E & winding stiffness):     {c4} exact checks")
 
     c5 = suite_5()
-    print(f"[PASS] Suite 5 (Theorem 5: Non-metallicity criteria, <n_x^2><=4/U & energy bracket):   {c5} exact checks")
+    print(f"[PASS] Suite 5 (Theorem 5: superfluid criterion, T=0 and conditional T>0 bounds, <n_x^2><=4/U): {c5} exact checks")
 
     nc = run_negative_controls()
     for msg in nc:
