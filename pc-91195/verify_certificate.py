@@ -736,6 +736,67 @@ def main():
     rev2_pos = checks - rev2_pos_start
     rev2_neg = neg_controls - rev2_neg_start
 
+    # =========================================================================
+    # REVISION 3 (2026-12-29): Theorem 3(1)-(2) fiber-collapse claim withdrawn
+    # =========================================================================
+    rev3_pos_start = checks
+    rev3_neg_start = neg_controls
+    # R3-1: decimal size of Delta_DW (about 1.92e-11, not > 1.919e-8)
+    record_check(Delta_DW == F(132224264252161, 6887475360000000000000000),
+                 "R3-1: Delta_DW is the stated exact fraction")
+    record_check(F(1919, 10 ** 14) < Delta_DW < F(192, 10 ** 13),
+                 "R3-1: 1.919e-11 < Delta_DW < 1.92e-11")
+    record_neg(not (Delta_DW > F(1919, 10 ** 11)),
+               "R3-1: former decimal claim Delta_DW > 1.919e-8 rejected")
+    record_neg(not (Delta_DW > F(1, 10 ** 10)),
+               "R3-1: Delta_DW is not even > 1e-10")
+    # R3-1: the local energy barrier on Sigma that remains (an energy statement only)
+    record_check(sz_bad_ub < rc3_2 and sxy_bad_ub < rc3_2,
+                 "R3-1: both clash bounds used for the barrier are < r_c^2 = 9")
+    record_check(1 - F(1, 16) > F(4, 5) ** 2,
+                 "R3-1: on Sigma with |u_z| < 1/4 the other in-plane component exceeds 4/5")
+    # R3-2: the maintainer's configuration; flipping the y components of all bonds changes U_4
+    R_dw = [O, cages_3[0], cages_3[1], cages_3[2]]
+    record_check(R_dw[1] == (F(-10, 3), F(0), F(0)) and R_dw[2] == (F(0), F(-10, 3), F(0))
+                 and R_dw[3] == (F(0), F(0), F(-3)) and O == (F(0), F(0), F(0)),
+                 "R3-2: R_DW = (O, c_x, c_y, c_z) as in Theorem 2(1)")
+    b_ce = [(F(1, 2), F(1, 2), F(0)), (F(3, 2), F(-3, 2), F(0)), (F(-3, 2), F(3, 2), F(0)), (F(0), F(0), F(1))]
+    b_ce_flip = [(w[0], -w[1], w[2]) for w in b_ce]
+
+    def u4(bs):
+        tot = F(0)
+        for i in range(4):
+            for j in range(i + 1, 4):
+                tot += pair_energy_c4(R_dw[i], bs[i], R_dw[j], bs[j], F(9))
+        return tot
+
+    U_before = u4(b_ce)
+    U_after = u4(b_ce_flip)
+    record_check(U_before == F(1615409995, 29386561536), "R3-2: U_4/c4 before the y-flip")
+    record_check(U_after == F(4484532577, 88159684608), "R3-2: U_4/c4 after the y-flip")
+    record_check(min_atom_dist2(R_dw[1], b_ce[1], R_dw[2], b_ce[2]) == F(121, 18) < 9,
+                 "R3-2: c_x-c_y pair interacts before the flip (s = 121/18 < 9)")
+    record_check(min_atom_dist2(R_dw[1], b_ce_flip[1], R_dw[2], b_ce_flip[2]) == F(200, 9) > 9,
+                 "R3-2: c_x-c_y pair does not interact after the flip (s = 200/9 > 9)")
+    record_neg(not (U_before == U_after),
+               "R3-2: former claim that the y-flip leaves U_4 invariant rejected")
+    # R3-2: spectators do not factorize: a spectator 9 > 8 away interacts through a long bond
+    spec_R = (F(9), F(0), F(0))
+    spec_b = (F(14), F(0), F(0))
+    record_check(vec_norm2(vec_sub(spec_R, O)) > (2 * 3 + 2) ** 2,
+                 "R3-2: spectator centre is more than 2 r_c + 2 = 8 from the spin")
+    record_check(pair_energy_c4(O, u_plus, spec_R, spec_b, F(9)) > 0,
+                 "R3-2: spectator with bond length 14 has positive pair energy with the spin")
+    record_neg(not (pair_energy_c4(O, u_plus, spec_R, spec_b, F(9)) == 0),
+               "R3-2: former exact gadget/spectator factorization rejected")
+    # R3-3: centres pairwise > 8 apart give disjoint balls of radius 4, so density <= 3/(256 pi)
+    record_check(F(2 * 3 + 2, 2) == 4 and F(4, 3) * 4 ** 3 == F(256, 3),
+                 "R3-3: radius-4 ball volume is (256/3) pi, density <= 3/(256 pi)")
+    record_check(bond_gap3 == F(39601, 400000000) and bond_gap3 < F(1, 10000),
+                 "R3-3: the exponent never exceeds (39601/400000000) kappa < kappa/10000")
+    rev3_pos = checks - rev3_pos_start
+    rev3_neg = neg_controls - rev3_neg_start
+
     print("========================================================================")
     print("PC-91195 EXACT RATIONAL CERTIFICATE VERIFIER: ALL CHECKS PASSED")
     print("========================================================================")
@@ -749,7 +810,7 @@ def main():
     print(f"  T2 rc=3 cage sep^2 threshold        : {sep3_2}")
     print(f"  T2 rc=3 u_+ witness                 : {u_plus}")
     print(f"  T2 rc=1 zc=7/10 FM opp ub / same lb : {s1_FM_opp_ub_q} < 1 < {s1_FM_same_lb_q}")
-    print(f"  T3a rc=3 double-well Delta_DW       : {Delta_DW}")
+    print(f"  T3a rc=3 double-well Delta_DW       : {Delta_DW} (local energy barrier only)")
     print(f"  T3c rc=1 Peierls Delta_FM1          : {Delta_FM1}")
     print(f"  T4a former NC^0 Schur constant (superseded) : {C_schur}")
     print(f"  T4b MIS ratio E_HC(+,+)/E_F(-)      : {E_HC_pp / E_F_minus}")
@@ -761,6 +822,12 @@ def main():
     print("  R2 corrected decoding: delta_n=1/(100n), sigma_n=1/(40n), success >= 117/200")
     print(f"  R2 old sigma=1/10 disagreement      : > {D_lb}")
     print(f"  R2 wire-cage squared distance upper : {wire_ub} < 9")
+    print("Revision 3:")
+    print(f"  Revision 3 positive checks          : {rev3_pos}")
+    print(f"  Revision 3 negative controls        : {rev3_neg}")
+    print("  R3 Delta_DW decimal range           : 1.919e-11 < Delta_DW < 1.92e-11")
+    print(f"  R3 y-flip U_4/c4 before / after     : {U_before} / {U_after}")
+    print("  R3 Theorem 3(1)-(2) fiber-collapse  : withdrawn")
     print("========================================================================")
 
 

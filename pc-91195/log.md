@@ -21,3 +21,10 @@
   - Point 2: confirmed the decoding failure at fixed $\sigma=\frac1{10}$. Replaced Theorem 4(1) by an explicit construction with $\sigma_n=\frac1{40n}$ and a written decoding proof. Its LSI constant depends on $n$; the uniform-in-$N$ claim is withdrawn.
   - Point 3: confirmed the stray interaction between a straight wire and an $x$-cage at distance $\frac13$. Withdrew Theorem 4(2).
   - Extended \`verify_certificate.py\`: **195** positive checks + **23** negative controls = **218/218**.
+
+- **2026-12-29 — Revision 3 (response to the second maintainer review on issue #12169):**
+  - The Stage 3 claim of an exponential fiber collapse in $c_4$ (Theorem 3a-3b) and the Revision 2 retention of Theorem 3(1)-(2) are superseded by this entry. Those entries are kept as history.
+  - Point 1: confirmed $\Delta_{\mathrm{DW}} \approx 1.92 \times 10^{-11}$, not $> 1.919 \times 10^{-8}$. Corrected the decimal; no other statement used the larger value.
+  - Point 2: confirmed by exact arithmetic that the $y$-flip changes $U_4$ for the maintainer's long-bond configuration, and that a spectator more than $8$ away interacts through a long bond. Withdrew the fiber-collapse claim of Theorem 3(1) and the open-ball extension of Theorem 3(2); Theorem 3(1) keeps only the local energy barrier.
+  - Point 3: agreed that the former statement covered only densities at most $\frac{3}{256\pi}$ and had an unbounded prefactor; recorded this as part of the open problem.
+  - Extended `verify_certificate.py`: **208** positive checks + **27** negative controls = **235/235**.

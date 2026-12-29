@@ -21,3 +21,25 @@ Response to the review comment https://github.com/OpenRSI-Foundation/physics-com
 
 ### Verification
 The verifier passes 195 positive checks (94 previous and 101 new) and 23 negative controls (7 previous and 16 new).
+
+## Revision 3 (2026-12-29)
+
+Response to the second review comment on issue #12169 (Schuture, 2026-12-29).
+
+### 1. Decimal value of $\Delta_{\mathrm{DW}}$: fixed
+- **Review:** $\Delta_{\mathrm{DW}} > 1.919 \times 10^{-8}$ is false; the fraction is about $1.92 \times 10^{-11}$.
+- **Check:** Confirmed exactly: $1.919 \times 10^{-11} < \Delta_{\mathrm{DW}} < 1.92 \times 10^{-11}$. The only place that used the decimal was Theorem 3(1); the exact fraction itself is unchanged, and no other statement used the larger value.
+- **Change:** The decimal is corrected in proof.md and RESULTS.md, and the verifier checks the new range and rejects the old one.
+
+### 2. Proof of Theorem 3(1), and Theorem 3(2): weakened (withdrawn)
+- **Review:** Flipping the $y$ components of the bond vectors is not a symmetry of $U_4$ for long bonds, and spectators do not factorize because bond vectors are unbounded.
+- **Check:** Confirmed with the maintainer's configuration: $U_4/c_4$ is $\frac{1615409995}{29386561536}$ before the flip and $\frac{4484532577}{88159684608}$ after it (the $c_x$-$c_y$ pair goes from $s = \frac{121}{18} < 9$ to $s = \frac{200}{9} > 9$). A spectator at $(9,0,0)$ with bond $(14,0,0)$ interacts with the spin at $O$.
+- **Change:** The fiber spectral-gap/LSI collapse of Theorem 3(1) and the open-ball extension in Theorem 3(2) are withdrawn. Theorem 3(1) now states only the local energy barrier $U_4 \ge c_4\Delta_{\mathrm{DW}}$ on $\Sigma$ for bond lengths in $[\frac{99}{100}, \frac{101}{100}]$, with its proof. proof.md explains why the former proof fails.
+
+### 3. Content of Theorem 3(1): addressed by the withdrawal
+- **Review:** Spectators more than $8$ apart exist only at densities of at most about $\frac{3}{256\pi}$, and $C(\kappa)$ and any $N$-dependence must be bounded before the bound shows an exponential collapse.
+- **Check:** Agreed: disjoint balls of radius $4$ have volume $\frac{256\pi}{3}$, and the exponent never exceeds $\frac{39601}{400000000}\kappa$ while $C(\kappa)$ and its $N$-dependence were not bounded.
+- **Change:** No fiber-collapse statement remains. proof.md and RESULTS.md record the density restriction and the missing prefactor bound as part of the open problem.
+
+### Verification
+The verifier passes 208 positive checks (195 previous and 13 new) and 27 negative controls (23 previous and 4 new).
