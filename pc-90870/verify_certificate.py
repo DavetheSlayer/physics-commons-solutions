@@ -6,10 +6,13 @@ Prove or disprove it for hard rods."
 
 Zero third-party dependencies, zero floats, zero math imports.
 Uses exclusively Python standard-library fractions.Fraction and exact integer/rational algebra.
+
+Revision 2 (2026-12-28): adds P16-P20 and N13-N18 (Theorem 2 prefactor u_lin = (1/4) iint |y-y'|,
+low/high-temperature coefficients, failure of linear convexity, displacement structure, scaled-energy
+range of gamma_{N,tau}, single-angle scope of the Sturm certificates); removes timing output.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -512,7 +515,91 @@ def birkhoff_ratio_4_5(dx_new, dy_new):
 
 
 # =============================================================================
-# Positive Checks (P01 .. P15)
+# Revision 2 helpers: Gini identity / thermal-state functionals (exact)
+# =============================================================================
+
+def gini_discrete(meas):
+    """meas: list of (point, mass), masses summing to 1 (repeated points allowed: ties).
+    Returns (int y (F - 1/2) dmu, iint |y - y'| dmu dmu) with the symmetric CDF F = mu(<y) + mu({y})/2."""
+    merged = {}
+    for p, mm in meas:
+        merged[p] = merged.get(p, Fraction(0)) + mm   # coincident atoms (ties) are merged
+    pts = sorted(merged.items())
+    assert sum(mm for _, mm in pts) == 1
+    lhs = Fraction(0)
+    below = Fraction(0)
+    for p, mm in pts:
+        F = below + mm / 2
+        lhs += p * (F - Fraction(1, 2)) * mm
+        below += mm
+    dbl = sum(m1 * m2 * abs(p1 - p2) for p1, m1 in pts for p2, m2 in pts)
+    return lhs, dbl
+
+
+def _pmul(a, b):
+    out = [Fraction(0)] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            out[i + j] += x * y
+    return out
+
+
+def _pint(p, a, b):
+    return sum(c * (b ** (k + 1) - a ** (k + 1)) / (k + 1) for k, c in enumerate(p))
+
+
+def gini_blocks(blocks):
+    """blocks: sorted disjoint intervals (a, b, mass) of a piecewise-uniform probability density.
+    Exact integrals: yF = int y (F-1/2) rho, dbl = iint |y-y'| rho rho, FF = int (F-1/2)^2 rho,
+    uquad = (1/2) int y^2 rho, energy = (1/2) int (y + F - 1/2)^2 rho."""
+    res = {"mass": Fraction(0), "yF": Fraction(0), "FF": Fraction(0), "uquad": Fraction(0), "energy": Fraction(0)}
+    below = Fraction(0)
+    prev_b = None
+    for a, b, mm in blocks:
+        assert b > a and mm > 0 and (prev_b is None or a >= prev_b)
+        prev_b = b
+        dens = mm / (b - a)
+        G = [below - Fraction(1, 2) - dens * a, dens]   # F(y) - 1/2 on [a, b]
+        res["mass"] += _pint([dens], a, b)
+        res["yF"] += _pint(_pmul([Fraction(0), dens], G), a, b)
+        res["FF"] += _pint(_pmul([dens], _pmul(G, G)), a, b)
+        res["uquad"] += Fraction(1, 2) * _pint([Fraction(0), Fraction(0), dens], a, b)
+        S = [G[0], G[1] + 1]                             # s(y) = y + F(y) - 1/2
+        res["energy"] += Fraction(1, 2) * _pint(_pmul([dens], _pmul(S, S)), a, b)
+        below += mm
+    dbl = Fraction(0)
+    for i, (a1, b1, m1) in enumerate(blocks):
+        for j, (a2, b2, m2) in enumerate(blocks):
+            if i == j:
+                dbl += m1 * m1 * (b1 - a1) / 3
+            else:
+                dbl += m1 * m2 * abs((a2 + b2) / 2 - (a1 + b1) / 2)
+    res["dbl"] = dbl
+    return res
+
+
+GINI_DISCRETE_TESTS = [
+    [(Fraction(0), Fraction(1))],
+    [(Fraction(-1), Fraction(1, 2)), (Fraction(3), Fraction(1, 2))],
+    [(Fraction(-2), Fraction(1, 5)), (Fraction(0), Fraction(2, 5)), (Fraction(1, 3), Fraction(1, 10)), (Fraction(7, 2), Fraction(3, 10))],
+    [(Fraction(k * k - 5 * k, 3), Fraction(1, 9)) for k in range(9)],
+]
+
+GINI_BLOCK_TESTS = [
+    [(Fraction(-1, 2), Fraction(1, 2), Fraction(1))],
+    [(Fraction(-3), Fraction(-1), Fraction(1, 4)), (Fraction(0), Fraction(1, 2), Fraction(1, 2)), (Fraction(2), Fraction(5), Fraction(1, 4))],
+    [(Fraction(-7, 2), Fraction(-3, 2), Fraction(1, 2)), (Fraction(5, 2), Fraction(7, 2), Fraction(1, 2))],
+    [(Fraction(-1), Fraction(0), Fraction(1, 3)), (Fraction(0), Fraction(1, 5), Fraction(1, 3)), (Fraction(1, 5), Fraction(4), Fraction(1, 3))],
+]
+
+DISP_TESTS = [
+    ([Fraction(-2), Fraction(0), Fraction(1), Fraction(5)], [Fraction(-1), Fraction(-1, 2), Fraction(3), Fraction(4)]),
+    ([Fraction(-1), Fraction(1)], [Fraction(-5), Fraction(7)]),
+    ([Fraction(k, 3) for k in range(-3, 4)], [Fraction(k * k * k, 9) for k in range(-3, 4)]),
+]
+
+# =============================================================================
+# Positive Checks (P01 .. P20)
 # =============================================================================
 
 def run_positive_checks():
@@ -743,7 +830,7 @@ def run_positive_checks():
         assert len(Q) - 1 == N - 2
         n_roots = count_real_roots_open(Q, Fraction(-2), Fraction(2))
         assert n_roots == N - 2, f"Expected {N-2} elliptic roots in (-2,2) for N={N}, got {n_roots}"
-    results.append(("P10", "Sturm-sequence proof of strict linear ellipticity of gamma_{N,tau} for N=3,4,5,6,7,8"))
+    results.append(("P10", "Sturm certificate of strict linear ellipticity of gamma_{N,tau} at one angle per N: N=3,4 at (4/5,3/5); N=5,6,7 at (12/13,5/13); N=8 at (24/25,7/25)"))
 
     # P11: Pure-rational Sturm-sequence certification of Krein-collision instability at N=12
     P12 = charpoly_faddeev(orbits[12]["M"])
@@ -751,7 +838,7 @@ def run_positive_checks():
     assert len(Q12) - 1 == 10
     n_roots_12 = count_real_roots_closed(Q12, Fraction(-2), Fraction(2))
     assert n_roots_12 < 10, f"Expected Krein instability (<10 real roots in [-2,2]) for N=12, got {n_roots_12}"
-    results.append(("P11", f"Sturm-sequence proof of Krein-collision instability at N=12 ({n_roots_12} < 10 roots in [-2,2])"))
+    results.append(("P11", f"Sturm certificate of linear instability of gamma_{{12,tau}} at the single angle (40/41, 9/41) ({n_roots_12} < 10 roots in [-2,2])"))
 
     # P12: Exact rational verification of 1D rearrangement-CDF-to-W1 inequality (including ties & equality case)
     # Test on uniform density rho = 1/2 on [-1, 1] (M = 1/2, F(y) = (y+1)/2 on [-1, 1], F^{-1}(u) = 2u - 1)
@@ -861,11 +948,92 @@ def run_positive_checks():
     assert mat_trace(Mh_hi) - 2 == Fraction(33, 65) - Fraction(3, 2) == Fraction(-129, 130)
     results.append(("P15", "High/low-energy sharpness & exact trace -129/130 at Pythagorean triple (33/65, 56/65)"))
 
+    # P16 (Revision 2): exact Gini identity int y (F - 1/2) dmu = (1/4) iint |y - y'| dmu dmu,
+    # hence u_lin = (1/4) iint |y-y'| rho rho is the prefactor for which theta = 2 u_quad + u_lin and
+    # (1/2) int (y + F - 1/2)^2 rho dy = 1/24 + u_quad + u_lin hold. Checked on discrete measures (with
+    # ties, symmetric CDF) and on piecewise-uniform densities (exact polynomial integration).
+    for meas in GINI_DISCRETE_TESTS:
+        lhs, dbl = gini_discrete(meas)
+        assert lhs == dbl / 4
+    for blocks in GINI_BLOCK_TESTS:
+        g = gini_blocks(blocks)
+        assert g["mass"] == 1
+        assert g["yF"] == g["dbl"] / 4
+        assert g["FF"] == Fraction(1, 12)
+        assert g["energy"] == Fraction(1, 24) + g["uquad"] + g["dbl"] / 4
+    results.append(("P16", "Exact u_lin = (1/4) iint |y-y'| rho rho: Gini identity, virial and energy expansion (discrete + piecewise-uniform)"))
+
+    # P17 (Revision 2): low-temperature profile. G = F - 1/2 = (1/2) tanh(y/(4 theta)) solves
+    # theta G' = 1/8 - G^2/2 (checked as a rational identity in T = tanh), the profile
+    # (1/(8 theta)) sech^2(y/(4 theta)) has mass (1/8)*4*2 = 1, and u_lin/theta -> int_{-1}^{1} x artanh(x) dx = 1,
+    # certified by the exact telescoping partial sums 1 - 1/(2K+1) of sum_k 2/((2k+1)(2k+3)).
+    for T in [Fraction(-9, 10), Fraction(-1, 3), Fraction(0), Fraction(2, 7), Fraction(5, 6)]:
+        dG_times_theta = Fraction(1, 2) * (1 - T * T) / 4
+        assert dG_times_theta == Fraction(1, 8) - (Fraction(1, 2) * T) ** 2 / 2
+    assert Fraction(1, 8) * 4 * 2 == 1
+    part = Fraction(0)
+    for K in range(1, 301):
+        k = K - 1
+        part += Fraction(2, (2 * k + 1) * (2 * k + 3))
+        assert part == 1 - Fraction(1, 2 * K + 1)
+    assert 1 - part < Fraction(1, 600)
+    results.append(("P17", "Low-temperature limit: profile (1/8)sech^2(xi/4) has mass 1 and u_lin = theta + o(theta), e - 1/24 = 3 theta/2 - u_quad"))
+
+    # P18 (Revision 2): high-temperature coefficients, exact in the symbol k = 1/sqrt(pi).
+    # Gaussian mean absolute difference E|Y - Y'| = 2 k sqrt(theta) (standard). Coefficients of k*sqrt(theta):
+    c_ulin = Fraction(1, 4) * 2                  # u_lin = (1/4) E|Y-Y'|
+    c_uquad = -c_ulin / 2                        # u_quad = theta/2 - u_lin/2 (virial)
+    c_e = c_uquad + c_ulin                       # e - 1/24 = theta/2 + u_quad + u_lin = theta + (...)
+    assert (c_ulin, c_uquad, c_e) == (Fraction(1, 2), Fraction(-1, 4), Fraction(1, 4))
+    # Inversion: theta = x^2 + a x + O(1) with x = sqrt(e); sqrt(theta) = x + O(1), so the x-term of
+    # e = theta + c_e k sqrt(theta) cancels iff a = -c_e k.
+    a_coef = -c_e
+    assert a_coef + c_e == 0 and a_coef == Fraction(-1, 4)
+    results.append(("P18", "High-temperature law: u_lin = (1/2)sqrt(theta/pi), e = theta + (1/4)sqrt(theta/pi) + O(1), theta(e) = e - (1/4)sqrt(e/pi) + O(1)"))
+
+    # P19 (Revision 2): structure behind strict displacement convexity in 1D. Along the monotone
+    # (order-preserving) interpolation z_i(t) = (1-t) x_i + t y_i, u_lin is exactly affine in t and
+    # u_quad has second difference (1/(4n)) sum (y_i - x_i)^2 > 0 (strict); entropy is displacement
+    # convex by McCann (1997), Theorem 2.2.
+    for xs, ys in DISP_TESTS:
+        n = len(xs)
+        assert xs == sorted(xs) and ys == sorted(ys) and xs != ys
+        def ul(t):
+            z = [(1 - t) * xs[i] + t * ys[i] for i in range(n)]
+            return Fraction(1, 4) * sum(abs(z[i] - z[j]) for i in range(n) for j in range(n)) / (n * n)
+        def uq(t):
+            return Fraction(1, 2) * sum(((1 - t) * xs[i] + t * ys[i]) ** 2 for i in range(n)) / n
+        for t in [Fraction(1, 4), Fraction(1, 3), Fraction(1, 2), Fraction(3, 4)]:
+            assert ul(t) == (1 - t) * ul(Fraction(0)) + t * ul(Fraction(1))
+        sd = uq(Fraction(0)) + uq(Fraction(1)) - 2 * uq(Fraction(1, 2))
+        assert sd == Fraction(1, 4 * n) * sum((ys[i] - xs[i]) ** 2 for i in range(n)) > 0
+    results.append(("P19", "Displacement structure: u_lin affine and u_quad strictly convex along monotone transport"))
+
+    # P20 (Revision 2): scaled energy range of gamma_{N,tau}: E_0(N)/N^3 = (1 - 1/N^2)/24, E_rel > E_0(N)
+    # on every certified orbit, and small angles give E_rel/N^3 in ((1 - 1/N^2)/24, 1/24).
+    for N, c, s in test_cases:
+        E0N = Fraction(N * (N * N - 1), 24)
+        assert E0N / N ** 3 == (1 - Fraction(1, N * N)) / 24
+        assert orbits[N]["dE"] > 0
+    cs_small = (Fraction(200 * 200 - 1, 200 * 200 + 1), Fraction(400, 200 * 200 + 1))
+    # tau < pi/12 <= pi/N for N <= 12: cos(tau) > 99/100 > cos(pi/12) = sqrt((2 + sqrt(3))/4), since
+    # (99/100)^2 > (2 + sqrt(3))/4 iff 4 (99/100)^2 - 2 > sqrt(3) iff (4 (99/100)^2 - 2)^2 > 3 (both sides positive).
+    assert cs_small[0] > Fraction(99, 100)
+    q99 = 4 * Fraction(99, 100) ** 2 - 2
+    assert q99 > 0 and q99 * q99 > 3
+    for N in range(3, 13):
+        orb = bipartite_orbit_and_monodromy(N, cs_small[0], cs_small[1])
+        assert orb["z_2tau"] == orb["z0"] and orb["dz_2tau_p"] == orb["dz0"]
+        assert all(wk > 0 for wk in orb["w"])
+        Er = Fraction(N * (N * N - 1), 24) + orb["dE"]
+        assert (1 - Fraction(1, N * N)) / 24 < Er / N ** 3 < Fraction(1, 24)
+    results.append(("P20", "Scaled energy E_rel/N^3 of gamma_{N,tau} lies in ((1-1/N^2)/24, inf); values below 1/24 attained (N=3..12)"))
+
     return results
 
 
 # =============================================================================
-# Negative Controls (N01 .. N12)
+# Negative Controls (N01 .. N18)
 # =============================================================================
 
 def run_negative_controls():
@@ -967,14 +1135,68 @@ def run_negative_controls():
     assert k4_parab != Fraction(3) and Fraction(3) - k4_parab == Fraction(6, 7) > Fraction(4, 5)
     results.append(("N12", "Rejected thermal Gaussian kurtosis on polytrope f_{*,eta} (gap 3 - 15/7 = 6/7 > 4/5)"))
 
+    # N13 (Revision 2): the superseded prefactor u_lin = (1/2) iint |y-y'| rho rho breaks the virial/energy identities
+    for blocks in GINI_BLOCK_TESTS:
+        g = gini_blocks(blocks)
+        assert g["dbl"] > 0 and g["yF"] != g["dbl"] / 2
+        assert g["energy"] != Fraction(1, 24) + g["uquad"] + g["dbl"] / 2
+    results.append(("N13", "Rejected superseded prefactor u_lin = (1/2) iint |y-y'| (breaks virial and energy identities)"))
+
+    # N14 (Revision 2): the superseded low-temperature profile (1/4) sech^2(xi/4) has mass 2, not 1
+    assert Fraction(1, 4) * 4 * 2 == 2 != 1
+    results.append(("N14", "Rejected superseded low-temperature profile (1/4)sech^2(xi/4) (mass 2, not a probability density)"))
+
+    # N15 (Revision 2): the superseded high-temperature laws e = theta + sqrt(theta/pi), theta(e) = e - sqrt(e/pi)
+    c_e = Fraction(1, 4) * 2 - Fraction(1, 4) * 2 / 2
+    assert c_e == Fraction(1, 4) and c_e != 1 and -c_e != -1
+    results.append(("N15", "Rejected superseded high-temperature law theta(e) = e - sqrt(e/pi) + O(1) (coefficient is 1/4, not 1)"))
+
+    # N16 (Revision 2): strict (linear) convexity of F_theta is false. Uniform unit blocks at -a and +a
+    # (a = 4), equal mixture vs average, theta = 1: u_quad is linear, u_lin rises by (1/8)(2a - 1/3) = 23/24,
+    # entropy theta int rho ln rho drops by exactly theta ln 2 < 7/10 (since e^{7/10} > sum_{k<=6} (7/10)^k/k! > 2).
+    a4 = Fraction(4)
+    bp = [(a4 - Fraction(1, 2), a4 + Fraction(1, 2), Fraction(1))]
+    bm = [(-a4 - Fraction(1, 2), -a4 + Fraction(1, 2), Fraction(1))]
+    bmix = [(-a4 - Fraction(1, 2), -a4 + Fraction(1, 2), Fraction(1, 2)), (a4 - Fraction(1, 2), a4 + Fraction(1, 2), Fraction(1, 2))]
+    gp, gm, gx = gini_blocks(bp), gini_blocks(bm), gini_blocks(bmix)
+    assert gx["uquad"] == (gp["uquad"] + gm["uquad"]) / 2
+    ul_gain = gx["dbl"] / 4 - (gp["dbl"] / 4 + gm["dbl"] / 4) / 2
+    assert ul_gain == Fraction(1, 8) * (2 * a4 - Fraction(1, 3)) == Fraction(23, 24)
+    exp_lower = Fraction(0)
+    term = Fraction(1)
+    for kk in range(7):
+        exp_lower += term
+        term = term * Fraction(7, 10) / (kk + 1)
+    assert exp_lower > 2                          # so ln 2 < 7/10
+    theta_cx = Fraction(1)
+    assert ul_gain - theta_cx * Fraction(7, 10) > 0   # F_theta(mixture) > average: not convex
+    results.append(("N16", "Rejected strict linear convexity of F_theta: block mixture at +-4 exceeds the chord by > 23/24 - 7/10"))
+
+    # N17 (Revision 2): the superseded range E_rel/N^3 in (1/24, inf) is false for every N tested
+    cs_small = (Fraction(200 * 200 - 1, 200 * 200 + 1), Fraction(400, 200 * 200 + 1))
+    for N in [4, 5, 6, 7, 8]:
+        orb = bipartite_orbit_and_monodromy(N, cs_small[0], cs_small[1])
+        Er = Fraction(N * (N * N - 1), 24) + orb["dE"]
+        assert not (Er / N ** 3 > Fraction(1, 24))
+    results.append(("N17", "Rejected superseded range E_rel/N^3 in (1/24, inf) (small-tau orbits lie below 1/24, N=4..8)"))
+
+    # N18 (Revision 2): one certified angle does not fix the stability type of the whole family:
+    # at N = 10 the Sturm count of Q in [-2, 2] is 8 (elliptic) at (p, q) = (20, 1) and 5 (unstable) at (9, 1).
+    counts10 = []
+    for p_, q_ in [(20, 1), (9, 1)]:
+        c_ = Fraction(p_ * p_ - q_ * q_, p_ * p_ + q_ * q_)
+        s_ = Fraction(2 * p_ * q_, p_ * p_ + q_ * q_)
+        Q10 = reduce_symplectic_charpoly(charpoly_faddeev(bipartite_orbit_and_monodromy(10, c_, s_)["M"]))
+        counts10.append(count_real_roots_closed(Q10, Fraction(-2), Fraction(2)))
+    assert counts10 == [8, 5]
+    results.append(("N18", "Rejected extrapolating one Sturm angle to the whole tau-family (N=10: elliptic at (399/401, 40/401), unstable at (40/41, 9/41))"))
+
     return results
 
 
 def main():
-    t0 = time.monotonic()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    dt = time.monotonic() - t0
 
     print("=== PC-90870 PURE-RATIONAL VERIFICATION CERTIFICATE ===")
     print(f"Positive checks: {len(pos)} passed")
@@ -983,8 +1205,8 @@ def main():
     print(f"Negative controls: {len(neg)} passed")
     for cid, desc in neg:
         print(f"  [PASS] {cid}: {desc}")
+    assert len(pos) == 20 and len(neg) == 18
     print(f"Total checks: {len(pos) + len(neg)} ({len(pos)} positive, {len(neg)} negative)")
-    print(f"Elapsed: {dt:.3f}s")
     print("ALL_CHECKS_PASSED")
 
 

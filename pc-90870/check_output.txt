@@ -1,5 +1,5 @@
 === PC-90870 PURE-RATIONAL VERIFICATION CERTIFICATE ===
-Positive checks: 15 passed
+Positive checks: 20 passed
   [PASS] P01: Exact E_0(N)=N(N^2-1)/24 and rod-to-sheet Hamiltonian isomorphism (N=2..20)
   [PASS] P02: A_{N-1} Cartan inverse, gap-energy equivalence, Weyl reflection symplecticity (N=3..6)
   [PASS] P03: Exact Clausius virial jump Delta V = v_i - v_{i+1} and zero-jump Delta V_y = 0
@@ -9,13 +9,18 @@ Positive checks: 15 passed
   [PASS] P07: Exact N=3 half-period Floquet trace = cos(tau) - 3/2 across 5 Pythagorean triples
   [PASS] P08: Exact N=3 3rd-order Darboux Poincare jet & area preservation det(DH)=1 mod deg 3
   [PASS] P09: Exact N=3 Birkhoff twist c21/lam = -(3833/168480)*i*sqrt(39) (certifies KAM non-ergodicity)
-  [PASS] P10: Sturm-sequence proof of strict linear ellipticity of gamma_{N,tau} for N=3,4,5,6,7,8
-  [PASS] P11: Sturm-sequence proof of Krein-collision instability at N=12 (5 < 10 roots in [-2,2])
+  [PASS] P10: Sturm certificate of strict linear ellipticity of gamma_{N,tau} at one angle per N: N=3,4 at (4/5,3/5); N=5,6,7 at (12/13,5/13); N=8 at (24/25,7/25)
+  [PASS] P11: Sturm certificate of linear instability of gamma_{12,tau} at the single angle (40/41, 9/41) (5 < 10 roots in [-2,2])
   [PASS] P12: Exact 1D rearrangement-CDF-to-W1 inequality verified (including ties & out-of-support)
   [PASS] P13: Exact polytrope kurtosis limits 15/7 and 64/(3*pi^2) in (2.1, 2.2) < 3 & parabolic virial
   [PASS] P14: Exact thermal-state contracted-coordinate cancellation & Tonks excess-pressure identity
   [PASS] P15: High/low-energy sharpness & exact trace -129/130 at Pythagorean triple (33/65, 56/65)
-Negative controls: 12 passed
+  [PASS] P16: Exact u_lin = (1/4) iint |y-y'| rho rho: Gini identity, virial and energy expansion (discrete + piecewise-uniform)
+  [PASS] P17: Low-temperature limit: profile (1/8)sech^2(xi/4) has mass 1 and u_lin = theta + o(theta), e - 1/24 = 3 theta/2 - u_quad
+  [PASS] P18: High-temperature law: u_lin = (1/2)sqrt(theta/pi), e = theta + (1/4)sqrt(theta/pi) + O(1), theta(e) = e - (1/4)sqrt(e/pi) + O(1)
+  [PASS] P19: Displacement structure: u_lin affine and u_quad strictly convex along monotone transport
+  [PASS] P20: Scaled energy E_rel/N^3 of gamma_{N,tau} lies in ((1-1/N^2)/24, inf); values below 1/24 attained (N=3..12)
+Negative controls: 18 passed
   [PASS] N01: Rejected wrong ground-state energy N^3/24 (missing -N/24 term)
   [PASS] N02: Rejected wrong-sign repulsive sheet interaction (-U_lin)
   [PASS] N03: Rejected wrong-sign Weyl reflection (breaks kinetic energy conservation)
@@ -28,6 +33,11 @@ Negative controls: 12 passed
   [PASS] N10: Rejected false instability claim at N=8 (Sturm confirms all 6 roots in (-2,2))
   [PASS] N11: Rejected halved constant M/2 in 1D CDF-to-W1 inequality (1/4 > 5/32 counterexample)
   [PASS] N12: Rejected thermal Gaussian kurtosis on polytrope f_{*,eta} (gap 3 - 15/7 = 6/7 > 4/5)
-Total checks: 27 (15 positive, 12 negative)
-Elapsed: 2.273s
+  [PASS] N13: Rejected superseded prefactor u_lin = (1/2) iint |y-y'| (breaks virial and energy identities)
+  [PASS] N14: Rejected superseded low-temperature profile (1/4)sech^2(xi/4) (mass 2, not a probability density)
+  [PASS] N15: Rejected superseded high-temperature law theta(e) = e - sqrt(e/pi) + O(1) (coefficient is 1/4, not 1)
+  [PASS] N16: Rejected strict linear convexity of F_theta: block mixture at +-4 exceeds the chord by > 23/24 - 7/10
+  [PASS] N17: Rejected superseded range E_rel/N^3 in (1/24, inf) (small-tau orbits lie below 1/24, N=4..8)
+  [PASS] N18: Rejected extrapolating one Sturm angle to the whole tau-family (N=10: elliptic at (399/401, 40/401), unstable at (40/41, 9/41))
+Total checks: 38 (20 positive, 18 negative)
 ALL_CHECKS_PASSED
