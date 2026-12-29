@@ -1,5 +1,5 @@
 === PC-90845 Exact Rational Certificate Verifier ===
-Positive certificate suite (16 checks):
+Positive certificate suite (18 checks):
   [PASS] P01: c_1=1/8, kappa_1=3/256, recurrence matches closed form for m=1..40
   [PASS] P02: 64(2m+1)^2 m^3 - (16m^2-1)^2(m+1) = 96m^3+32m^2-m-1 >= 126 > 0 for m=1..199
   [PASS] P03: 0.012562285 < kappa < 0.012562286 and 0.9328 < (3/256)/kappa < 0.9329 (M=250)
@@ -8,15 +8,17 @@ Positive certificate suite (16 checks):
   [PASS] P06: e^pi > 23 (certified via Taylor) => h_ell(0,0)*ell < -88/23 < 0
   [PASS] P07: 2x2 Coulomb matrix PSD & W_q = t(|r+|^2 - |r-|^2) >= -t|r-|^2 verified
   [PASS] P08: Single-mode variational energy equals -a^2/(b + 2(a^2/b)N^2 S^2) < 0
-  [PASS] P09: Exact rescaling sqrt(n) d^(-5/2) = n^2 * n^(-1/4) * (sqrt(n) d)^(-5/2) ~ r_s^(1/2)
+  [PASS] P09: Exact rescaling sqrt(n) d^(-5/2) = n^(7/4) (sqrt(n) d)^(-5/2); dilatation U_n: T_ell -> T_sqrt(N) normalised
   [PASS] P10: P*Q >= omega^2/16 & P+Q >= omega/2 verified (equality at single pole, strict for 2-pole)
   [PASS] P11: (u+v)^3 - (u-v)^3 = 3 q^2 u^2 + q^6/4 & m2^2 <= m1*m3, S_N^2 >= q^6/(8 m3) verified
-  [PASS] P12: Exact N(N-1)-N(S-1)=N^2-NS and bilayer omega_pm^2 = omega_q^2(1 +/- e^{-qd}) verified
+  [PASS] P12: Corrected R_N^int(q) = -q^4 v(q)/(2l^2) + (1/4l^2) sum_(k!=0) B_v(q,k)(S(k)-1) matches direct evaluation exactly (12 cases, N=2,5)
   [PASS] P13: One-layer displacement quadratic optimum <= -omega_q e^{-2qd}/(8(1+delta)^{3/2}) verified
   [PASS] P14: Squeezing e^{2 theta_pm} = (1 +/- t)^{-1/2} equalizes P_q, Q_q coeffs to sqrt(1+t)+sqrt(1-t)-2 < 0
-  [PASS] P15: Inverse squeezing: c_+ < 0 (unconditional), c_- > 0 (needs L2), sum = (omega_q/2)(2-sqrt(1+t)-sqrt(1-t))
+  [PASS] P15: Inverse-squeezing algebra: c_+ < 0, c_- > 0, sum = (omega_q/2)(2-sqrt(1+t)-sqrt(1-t)) (identity only)
   [PASS] P16: Strict plasmon mode bracket t^2/4 < 2 - sqrt(1+t) - sqrt(1-t) < t^2 verified
-Adversarial negative-control suite (12 checks):
+  [PASS] P17: Bilayer R^(int,+-) written in full matches direct evaluation exactly (12 cases, N=2,3 per layer)
+  [PASS] P18: Former Theorem 6: with U Psi_0 = Psi_d, (U) is equivalent to the target inequality (withdrawn)
+Adversarial negative-control suite (16 checks):
   [PASS] N01: REJECTED (c_1 must be positive)
   [PASS] N02: REJECTED (kappa strictly exceeds 3/256)
   [PASS] N03: REJECTED (kappa exceeds 0.012562285)
@@ -27,7 +29,11 @@ Adversarial negative-control suite (12 checks):
   [PASS] N08: REJECTED (Violates Cauchy-Schwarz m2^2 <= m1*m3)
   [PASS] N09: REJECTED (Wrong squeezing parameter fails to equalize P_q and Q_q)
   [PASS] N10: REJECTED (Inverse-squeezing minus-mode coeff is strictly positive)
-  [PASS] N11: REJECTED (r_s^2 scales as n^(-1), not n^(-1/4))
+  [PASS] N11: REJECTED (r_s^2 sqrt(n)/d has the wrong density exponent (-1/2, not 1/2))
   [PASS] N12: REJECTED (t >= 1 gives non-positive eigenvalue 1 - t <= 0)
-Summary: 16/16 positive passed, 12/12 negative controls rejected in 0.114s
+  [PASS] N13: REJECTED (old remainder with S_N(q) diagonal fails direct evaluation)
+  [PASS] N14: REJECTED (the k = +-q terms (2 v(2q) - v(q))|q|^4 (S(q)-1)/l^2 cannot be dropped)
+  [PASS] N15: REJECTED (old bilayer remainder description fails direct evaluation)
+  [PASS] N16: REJECTED (no separation: with U Psi_0 = Psi_d, (U) is exactly the energy inequality)
+Summary: 18/18 positive passed, 16/16 negative controls rejected
 ALL_CHECKS_PASSED

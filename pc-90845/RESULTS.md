@@ -1,8 +1,8 @@
-# PC-90845 Results Summary
+# PC-90845 Results Summary (Revision 2)
 
 **Problem:** Physics Commons PC-90845 (Issue #6882) -- *Two distant electron layers: prove or disprove that their attraction is $-\kappa\sqrt{n}\,d^{-5/2}$ at every density*.
 
-**Status:** Rigorous partial progress (five unconditional theorems proved from first principles for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, plus an Exact Conditional Reduction Theorem separating Milestone 1 and Milestone 2 / the sharp lower bound). Neither the full Task nor Milestones 1--3 are claimed as unconditionally settled.
+**Status:** Partial progress (Revision 2, 2026-12-28). Five theorems (Theorems 1--5) are proved for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, under the hypotheses stated in each theorem. The former Theorem 6 (a claimed conditional reduction of Milestones 1 and 2) is withdrawn. The full Task and Milestones 1--3 remain open. See `REVISIONS.md` for the point-by-point changes.
 
 ## Main Theorems Proved
 
@@ -29,7 +29,7 @@
      $$
      E_N(d) - 2E_N \le -\frac{a^2}{b + 2(a^2/b)\,N^2 S_N(q)^2} < 0.
      $$
-   - Exact unitary rescaling $U_n H_N(d;n) U_n^\dagger = n[T_{\tilde{x}} + T_{\tilde{y}} + n^{-1/2}(V_{\tilde{x}} + V_{\tilde{y}} + W_{\sqrt{n}\,d})]$, showing the target law scales as $r_s^{1/2}$ (non-perturbative in $r_s = (\pi n)^{-1/2}$).
+   - Exact unitary rescaling $U_n H_N(d;n) U_n^\dagger = n[T_{\tilde{x}} + T_{\tilde{y}} + n^{-1/2}(V_{\tilde{x}} + V_{\tilde{y}} + W_{\sqrt{n}\,d})]$ with $(U_n\Psi)(\tilde{x},\tilde{y}) = n^{-N}\Psi(n^{-1/2}\tilde{x}, n^{-1/2}\tilde{y})$ (direction corrected in Revision 2), so the target law reads $-\kappa\, n^{7/4}\tilde{d}^{-5/2}$ with $\tilde{d} = \sqrt{n}\,d$. Revision 2 removes the underived comparison with second-order perturbation theory.
 
 4. **Theorem 4 (Exact Single-Layer and Coupled-Bilayer Spectral Sum Rules):**
    - Exact f-sum rules $m_1(q) = m_1^+(q;d) = m_1^-(q;d) = |q|^2/2$.
@@ -38,19 +38,18 @@
      (\ell^2 P_q^\pm(d))(\ell^2 Q_q^\pm(d)) \ge \frac{\omega_\pm(q)^2}{16}, \qquad \ell^2\left(P_q^\pm(d) + Q_q^\pm(d)\right) \ge \frac{\omega_\pm(q)}{2},
      $$
      with equality iff the mode excites an exact single-pole eigenstate at $\omega_q$ (resp. $\omega_\pm(q)$).
-   - Exact third-moment sum rules $m_3(q)$ and $m_3^\pm(q;d)$ extracting $\frac{1}{2}\omega_q^2 |q|^2$ and $\frac{1}{2}\omega_\pm(q)^2 |q|^2$ explicitly, with Cauchy-Schwarz bounds $m_2 \le \frac{|q|}{\sqrt{2}}\sqrt{m_3}$ and $S_N(q) \ge \frac{|q|^3}{2\sqrt{2\,m_3(q)}}$.
+   - Exact third-moment sum rules $m_3(q)$ and $m_3^\pm(q;d)$ extracting $\frac{1}{2}\omega_q^2 |q|^2$ and $\frac{1}{2}\omega_\pm(q)^2 |q|^2$. Revision 2 corrects the single-layer remainder to $R_N^{\mathrm{int}}(q) = -\frac{|q|^4\hat{v}(q)}{2\ell^2} + \frac{1}{4\ell^2}\sum_{k\neq 0}B_v(q,k)(S_N(k)-1)$ (no factor $S_N(q)$ in the diagonal term; the $k = \pm q$ terms are kept in the sum) and writes the bilayer remainder out in full; both are checked by exact direct evaluation (P12, P17). Cauchy-Schwarz bounds $m_2 \le \frac{|q|}{\sqrt{2}}\sqrt{m_3}$ and $S_N(q) \ge \frac{|q|^3}{2\sqrt{2\,m_3(q)}}$.
 
 5. **Theorem 5 (Exact Unitary Displacement and Collective-Mode Squeezing Functionals):**
    - One-layer unitary displacement $U(t) = e^{itG}$ has strictly extensive $f'(0)/\ell^2$ and $f''_0(0)/\ell^2$, whose unconstrained quadratic minimum satisfies $\le -\frac{1}{8\ell^2}\sum_{q\neq 0} \frac{\omega_q e^{-2|q|d}}{(1+\delta_q)^{3/2}}$ without needing any upper bound on $S_N(q)$, approaching $-\frac{3}{256}\sqrt{n}\,d^{-5/2}$ as $\delta_q \to 0$.
-   - Harmonic collective-mode squeezing $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ collapses the quadratic energy identically to $(P_q + Q_q)[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \le \frac{\omega_q}{2\ell^2}[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \to -\kappa\sqrt{n}\,d^{-5/2}$ using only the unconditional f-sum rule.
+   - Harmonic collective-mode squeezing $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ collapses the quadratic energy identically to $(P_q + Q_q)[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \le \frac{\omega_q}{2\ell^2}[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \to -\kappa\sqrt{n}\,d^{-5/2}$ using only the f-sum rule. These are statements about quadratic functionals, not bounds on $E_N(d) - 2E_N$.
 
-6. **Theorem 6 (Exact Conditional Reduction Theorem):**
-   - Reduces Milestone 1 ($\limsup_{d\to\infty} d^{5/2} e^+(d) \le -\kappa\sqrt{n}$) to nonlinear remainder control **(U)** for forward unitary squeezing $U_{\mathrm{sq}}(\Lambda(d))\Psi_0$.
-   - Via inverse-squeezing duality $U_{\mathrm{sq}}(\Lambda(d))^\dagger\Psi_d$, shows that the in-phase ($+$) mode already goes in the exact right direction unconditionally by Theorem 4(2) (since $\frac{1}{\sqrt{1+e^{-|q|d}}} - 1 < 0$), reducing Milestone 2 and the sharp lower bound $\liminf_{d\to\infty} d^{5/2} e^-(d) \ge -\kappa\sqrt{n}$ to inverse remainder control **(L1)** plus the out-of-phase fluctuation upper bound **(L2)** (with $C_-(n) < \infty$ for Milestone 2 and $C_-(n) = 1/2$ for the sharp constant $\kappa$).
+6. **Former Theorem 6 (withdrawn in Revision 2):** Its hypotheses (U), (L1), (L2) were stated for an arbitrary unitary with remainders defined by subtraction. Choosing $U\Psi_0 = \Psi_d$ (or $U^\dagger\Psi_d = \Psi_0$) turns each hypothesis back into essentially the inequality to be proved, so no reduction is claimed.
 
 ## Verification Summary
 
-- Command: `python3 -I -B verify_certificate.py`
-- Result: **16/16 positive certificates passed, 12/12 adversarial negative controls rejected** in **0.114s** (`ALL_CHECKS_PASSED`, exit code `0`).
-- Guard check: `python3 -O -I -B verify_certificate.py` exits with code `2` as required.
+- Command: `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
+- Result: **18/18 positive certificates passed, 16/16 negative controls rejected** (`ALL_CHECKS_PASSED`, exit code `0`); a rerun is byte-identical.
+- Guard check: `python3 -O verify_certificate.py` exits with code `2`.
+- The verifier uses only `sys` and `fractions.Fraction` (exact integer/rational arithmetic, no floats, no timing output).
 - Exact captured output: `check_output.txt`.

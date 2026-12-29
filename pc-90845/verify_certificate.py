@@ -3,14 +3,17 @@
 Exact pure-rational certificate verifier for PC-90845:
 "Two distant electron layers: prove or disprove that their attraction is -kappa sqrt(n) d^(-5/2) at every density"
 
-Zero external packages. Pure Python 3 standard library (fractions.Fraction, math.isqrt).
-Runs 16/16 positive certificates (P01-P16) and 12/12 adversarial negative controls (N01-N12).
+Zero external packages. Pure Python 3 standard library (sys, fractions.Fraction only);
+integer square roots and factorials are implemented locally. No floats, no timing.
+Runs 18 positive certificates (P01-P18) and 16 adversarial negative controls (N01-N16).
+Revision 2 (2026-12-28): P12 now checks the corrected single-layer third-moment remainder
+(Theorem 4(3)) by exact evaluation on explicit particle configurations; P17 checks the
+bilayer remainder written out in full; P18 records why the former Theorem 6 is withdrawn;
+N11 and N13-N16 reject the superseded statements.
 """
 
 import sys
-import time
 from fractions import Fraction
-from math import factorial, isqrt
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (optimization disabled __debug__).\n")
@@ -20,6 +23,33 @@ if not __debug__:
 def require(cond: bool, msg: str) -> None:
     if not cond:
         raise RuntimeError(msg)
+
+
+def isqrt(n: int) -> int:
+    """Exact integer square root floor(sqrt(n)) by Newton iteration on integers."""
+    if n < 0:
+        raise RuntimeError("isqrt of negative number")
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    while x * x > n:
+        x -= 1
+    while (x + 1) * (x + 1) <= n:
+        x += 1
+    return x
+
+
+def factorial(n: int) -> int:
+    """Exact integer factorial."""
+    r = 1
+    for k in range(2, n + 1):
+        r *= k
+    return r
 
 
 def sqrt_rat_bracket(x: Fraction, scale: int = 10**18) -> tuple[Fraction, Fraction]:
@@ -145,7 +175,7 @@ def check_P03() -> str:
     """Theorem 1(3): Pure-rational certified bracket for kappa and kappa_1/kappa."""
     lo, hi = kappa_bracket(M=250)
     require(Fraction(12562285, 10**9) < lo < hi < Fraction(12562286, 10**9),
-            f"kappa bracket out of target: [{float(lo)}, {float(hi)}]")
+            f"kappa bracket out of target: [{lo}, {hi}]")
     k1 = Fraction(3, 256)
     ratio_lo = k1 / hi
     ratio_hi = k1 / lo
@@ -258,7 +288,15 @@ def check_P09() -> str:
     require(exp_n_lhs == exp_n_rhs and exp_d_lhs == exp_d_rhs, "Rescaling exponents mismatch")
     # r_s = (pi n)^(-1/2) => r_s^(1/2) ~ n^(-1/4)
     require(Fraction(-1, 2) * Fraction(1, 2) == Fraction(-1, 4), "r_s^(1/2) exponent mismatch")
-    return "Exact rescaling sqrt(n) d^(-5/2) = n^2 * n^(-1/4) * (sqrt(n) d)^(-5/2) ~ r_s^(1/2)"
+    # Revision 2: dilatation direction. (U_n Psi)(xt) = n^(-N) Psi(n^(-1/2) xt) maps T_ell -> T_sqrt(N):
+    # 2N particles in 2D, Jacobian n^(-1) per particle, so |U_n Psi|^2 carries n^(-2N) * n^(2N) = 1.
+    for N in [1, 2, 7]:
+        require(Fraction(-2 * N) + Fraction(2 * N) == 0, "dilatation normalisation failed")
+        # side lengths: sqrt(N/n) * n^(1/2) = sqrt(N): exponent of n is -1/2 + 1/2 = 0
+        require(Fraction(-1, 2) + Fraction(1, 2) == 0, "dilatation side length failed")
+    # T ~ n^1, V and W ~ n^(1/2) = n * n^(-1/2); w-hat exponent: e^{-|q| d} = e^{-|qt| sqrt(n) d}
+    require(Fraction(1) - Fraction(1, 2) == Fraction(1, 2), "coupling exponent failed")
+    return "Exact rescaling sqrt(n) d^(-5/2) = n^(7/4) (sqrt(n) d)^(-5/2); dilatation U_n: T_ell -> T_sqrt(N) normalised"
 
 
 def check_P10() -> str:
@@ -310,23 +348,217 @@ def check_P11() -> str:
     return "(u+v)^3 - (u-v)^3 = 3 q^2 u^2 + q^6/4 & m2^2 <= m1*m3, S_N^2 >= q^6/(8 m3) verified"
 
 
-def check_P12() -> str:
-    """Theorem 4(3): Exact k=q Coulomb commutator extraction for single layer & bilayer."""
-    for N in [2, 7, 25]:
-        for S_q in [Fraction(1, 3), Fraction(1), Fraction(5, 2)]:
-            # Single-layer: N(N-1) - N(S_q - 1) = N^2 - N*S_q
-            combined = N * (N - 1) - N * (S_q - 1)
-            require(combined == N * N - N * S_q, "N(N-1) - N(S_q - 1) = N^2 - N S_q failed")
-            # Bilayer: intralayer (1/2)*omega_q^2*q^2 +/- interlayer (1/2)*omega_q^2*t*q^2 = (1/2)*omega_pm^2*q^2
-            for t in [Fraction(1, 4), Fraction(3, 5)]:
-                w2 = Fraction(6)
-                q2 = Fraction(4)
-                intra = Fraction(1, 2) * w2 * q2
-                inter = Fraction(1, 2) * w2 * t * q2
-                require(intra + inter == Fraction(1, 2) * w2 * (1 + t) * q2, "Bilayer + mode m3 failed")
-                require(intra - inter == Fraction(1, 2) * w2 * (1 - t) * q2, "Bilayer - mode m3 failed")
-    return "Exact N(N-1)-N(S-1)=N^2-NS and bilayer omega_pm^2 = omega_q^2(1 +/- e^{-qd}) verified"
+# ---------------------------------------------------------------------------
+# Revision 2 helpers: exact evaluation of the double-commutator multiplication
+# operators of Theorem 4(3) on explicit particle configurations.
+# Positions lie on the grid (ell/4) Z^2 of the torus T_ell, wavevectors are
+# k = (2 pi/ell) m with m in Z^2, so e^{i k.x} is a power of i (exact Gaussian
+# integers).  The common factor (2 pi/ell)^4 / ell^2 multiplies every term on
+# both sides and is dropped.  Potentials are cut-off (finitely many Fourier
+# modes) with arbitrary even rational Fourier coefficients; the identities are
+# operator identities between multiplication operators, so they must hold at
+# every configuration and for every even potential.
+# ---------------------------------------------------------------------------
+_IPOW = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+_KCUT = 3
+_KS = [(a, b) for a in range(-_KCUT, _KCUT + 1) for b in range(-_KCUT, _KCUT + 1) if (a, b) != (0, 0)]
+_ALLK = [(a, b) for a in range(-2 * _KCUT - 2, 2 * _KCUT + 3)
+         for b in range(-2 * _KCUT - 2, 2 * _KCUT + 3) if (a, b) != (0, 0)]
 
+
+def _ex(k, r):
+    return _IPOW[(k[0] * r[0] + k[1] * r[1]) % 4]
+
+
+def _vsub(a, b):
+    return (a[0] - b[0], a[1] - b[1])
+
+
+def _vadd(a, b):
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def _dot(a, b):
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def _cutoff_potential(seed: int) -> dict:
+    pot = {}
+    for k in _KS:
+        kk = min(k, (-k[0], -k[1]))
+        pot[k] = Fraction((kk[0] * 7 + kk[1] * 13 + seed * 5) % 11 + 1, abs(k[0]) + abs(k[1]) + seed)
+    return pot
+
+
+def _ph(pot: dict, k) -> Fraction:
+    # zero mode omitted: pot-hat(0) := 0 (and 0 outside the cut-off)
+    return pot.get(k, Fraction(0))
+
+
+def _qgrad2(pot: dict, q, r):
+    """(q.grad)^2 pot at r, i.e. -sum_k (q.k)^2 pot-hat(k) e^{ik.r}, as exact (re, im)."""
+    re = Fraction(0)
+    im = Fraction(0)
+    for k, val in pot.items():
+        e = _ex(k, r)
+        c = -(_dot(q, k) ** 2) * val
+        re += c * e[0]
+        im += c * e[1]
+    return re, im
+
+
+def _pair_sum(xs, ys, k):
+    """sum_{a in xs, b in ys} e^{i k.(a - b)} as exact Gaussian integer."""
+    re = 0
+    im = 0
+    for a in xs:
+        for b in ys:
+            e = _ex(k, _vsub(a, b))
+            re += e[0]
+            im += e[1]
+    return re, im
+
+
+def _S(xs, k) -> Fraction:
+    s = _pair_sum(xs, xs, k)
+    require(s[1] == 0, "|rho_k|^2 must be real")
+    return Fraction(s[0], len(xs))
+
+
+def _B(pot: dict, q, k, sp: int = 1, sm: int = 1) -> Fraction:
+    kp = _vadd(k, q)
+    km = _vsub(k, q)
+    return (sp * _dot(q, kp) ** 2 * _ph(pot, kp) + sm * _dot(q, km) ** 2 * _ph(pot, km)
+            - 2 * _dot(q, k) ** 2 * _ph(pot, k))
+
+
+def _lhs_single(xs, q, pot: dict) -> Fraction:
+    """(1/2N) sum_{i != j} (1 - e^{i q.(x_j - x_i)}) (q.grad)^2 v(x_i - x_j)  (position space)."""
+    N = len(xs)
+    re = Fraction(0)
+    im = Fraction(0)
+    for i in range(N):
+        for j in range(N):
+            if i == j:
+                continue
+            e = _ex(q, _vsub(xs[j], xs[i]))
+            fr, fi = 1 - e[0], -e[1]
+            gr, gi = _qgrad2(pot, q, _vsub(xs[i], xs[j]))
+            re += fr * gr - fi * gi
+            im += fr * gi + fi * gr
+    require(im == 0, "single-layer double commutator must be real")
+    return re / (2 * N)
+
+
+def _main_single(N: int, q, pot: dict) -> Fraction:
+    # (1/2) omega_q^2 |q|^2 = N |q|^4 v-hat(q) / (2 ell^2)
+    return Fraction(N) * _dot(q, q) ** 2 * _ph(pot, q) / 2
+
+
+def _R_single_new(xs, q, pot: dict) -> Fraction:
+    """Corrected remainder: -|q|^4 v(q)/(2 ell^2) + (1/4 ell^2) sum_{k != 0} B_v(q,k) (S(k) - 1)."""
+    tot = sum((_B(pot, q, k) * (_S(xs, k) - 1) for k in _ALLK), Fraction(0)) / 4
+    return -Fraction(_dot(q, q) ** 2) * _ph(pot, q) / 2 + tot
+
+
+def _R_single_old(xs, q, pot: dict) -> Fraction:
+    """Superseded remainder (Revision 1): -|q|^4 v(q) S(q)/(2 ell^2) + (1/4 ell^2) sum_{k != 0, +-q}."""
+    mq = (-q[0], -q[1])
+    tot = sum((_B(pot, q, k) * (_S(xs, k) - 1) for k in _ALLK if k != q and k != mq), Fraction(0)) / 4
+    return -Fraction(_dot(q, q) ** 2) * _ph(pot, q) * _S(xs, q) / 2 + tot
+
+
+def _R_single_dropped(xs, q, pot: dict) -> Fraction:
+    """Diagonal -|q|^4 v(q)/(2 ell^2) but with the k = +-q terms of the sum dropped."""
+    mq = (-q[0], -q[1])
+    tot = sum((_B(pot, q, k) * (_S(xs, k) - 1) for k in _ALLK if k != q and k != mq), Fraction(0)) / 4
+    return -Fraction(_dot(q, q) ** 2) * _ph(pot, q) / 2 + tot
+
+
+def _lhs_bilayer(xs, ys, q, sgn: int, v: dict, w: dict) -> Fraction:
+    """(1/2N) <[A^{+-dag}, [V_x + V_y + W, A^{+-}]]> at a configuration, position space:
+    (1/2)(intralayer x + intralayer y) + (1/2N) sum_{i,j} (1 -+ cos(q.(x_i - y_j))) (q.grad)^2 w(x_i - y_j)."""
+    N = len(xs)
+    intra = (_lhs_single(xs, q, v) + _lhs_single(ys, q, v)) / 2
+    re = Fraction(0)
+    im = Fraction(0)
+    for a in xs:
+        for b in ys:
+            r = _vsub(a, b)
+            cosv = _ex(q, r)[0]
+            gr, gi = _qgrad2(w, q, r)
+            re += (1 - sgn * cosv) * gr
+            im += (1 - sgn * cosv) * gi
+    require(im == 0, "interlayer double commutator must be real")
+    return intra + re / (2 * N)
+
+
+def _main_bilayer(N: int, q, sgn: int, v: dict, w: dict) -> Fraction:
+    # (1/2) omega_pm(q)^2 |q|^2 = N |q|^4 (v-hat(q) +- w-hat_d(q)) / (2 ell^2)
+    return Fraction(N) * _dot(q, q) ** 2 * (_ph(v, q) + sgn * _ph(w, q)) / 2
+
+
+def _R_bilayer_new(xs, ys, q, sgn: int, v: dict, w: dict) -> Fraction:
+    """Bilayer remainder written out in full (Theorem 4(3), Revision 2):
+    R^{+-} = -|q|^4 v(q)/(2 ell^2) + (1/4 ell^2) sum_{k != 0} B_v(q,k) ((S_x(k)+S_y(k))/2 - 1)
+             + (1/4 ell^2) sum_{k != 0} [+-(q.(k+q))^2 w(k+q) +-(q.(k-q))^2 w(k-q) - 2 (q.k)^2 w(k)] C(k),
+    with C(k) = <rho^x_{-k} rho^y_k>/N and v(0) = w(0) := 0."""
+    N = len(xs)
+    rv = sum((_B(v, q, k) * ((_S(xs, k) + _S(ys, k)) / 2 - 1) for k in _ALLK), Fraction(0)) / 4
+    rv -= Fraction(_dot(q, q) ** 2) * _ph(v, q) / 2
+    re = Fraction(0)
+    im = Fraction(0)
+    for k in _ALLK:
+        c = _pair_sum(xs, ys, k)
+        coef = _B(w, q, k, sgn, sgn)
+        re += coef * c[0]
+        im += coef * c[1]
+    require(im == 0, "interlayer remainder must be real")
+    return rv + re / (4 * N)
+
+
+def _R_bilayer_old(xs, ys, q, sgn: int, v: dict, w: dict) -> Fraction:
+    """Superseded Revision-1 description: all k != 0, +-q terms plus the -S_N diagonal subtraction."""
+    N = len(xs)
+    mq = (-q[0], -q[1])
+    rv = (_R_single_old(xs, q, v) + _R_single_old(ys, q, v)) / 2
+    re = Fraction(0)
+    for k in _ALLK:
+        if k == q or k == mq:
+            continue
+        re += _B(w, q, k, sgn, sgn) * _pair_sum(xs, ys, k)[0]
+    return rv + re / (4 * N)
+
+
+_CONF1 = [(0, 0), (1, 2)]
+_CONF2 = [(0, 0), (1, 0), (2, 3), (3, 1), (1, 1)]
+_QS = [(1, 0), (1, 1), (2, 1)]
+_BIL = [([(0, 0), (1, 2)], [(2, 1), (3, 3)]), ([(0, 0), (1, 0), (2, 3)], [(0, 1), (3, 2), (1, 1)])]
+
+
+def check_P12() -> str:
+    """Theorem 4(3) (Revision 2): corrected single-layer third-moment remainder, exact evaluation."""
+    count = 0
+    for pot in [_cutoff_potential(1), _cutoff_potential(2)]:
+        for xs in [_CONF1, _CONF2]:
+            for q in _QS:
+                lhs = _lhs_single(xs, q, pot)
+                rhs = _main_single(len(xs), q, pot) + _R_single_new(xs, q, pot)
+                require(lhs == rhs, "corrected single-layer m3 potential part mismatch")
+                # the k = +-q terms of the sum equal (2 v(2q) - v(q)) |q|^4 (S(q) - 1) / ell^2
+                q2 = (2 * q[0], 2 * q[1])
+                kq = (2 * _ph(pot, q2) - _ph(pot, q)) * _dot(q, q) ** 2 * (_S(xs, q) - 1)
+                require(_R_single_new(xs, q, pot) - _R_single_dropped(xs, q, pot) == kq,
+                        "explicit k = +-q contribution mismatch")
+                count += 1
+    # Bilayer main terms: (1/2) omega_q^2 |q|^2 (1 +/- e^{-|q|d}) = (1/2) omega_pm(q)^2 |q|^2
+    for t in [Fraction(1, 4), Fraction(3, 5)]:
+        w2 = Fraction(6)
+        q2 = Fraction(4)
+        require(w2 * q2 / 2 + w2 * t * q2 / 2 == w2 * (1 + t) * q2 / 2, "Bilayer + mode m3 failed")
+        require(w2 * q2 / 2 - w2 * t * q2 / 2 == w2 * (1 - t) * q2 / 2, "Bilayer - mode m3 failed")
+    return (f"Corrected R_N^int(q) = -q^4 v(q)/(2l^2) + (1/4l^2) sum_(k!=0) B_v(q,k)(S(k)-1) "
+            f"matches direct evaluation exactly ({count} cases, N=2,5)")
 
 def check_P13() -> str:
     """Theorem 5(1): Exact one-layer unitary displacement quadratic bound <= -omega_q e^{-2qd}/(8(1+delta)^{3/2})."""
@@ -378,7 +610,8 @@ def check_P14() -> str:
 
 
 def check_P15() -> str:
-    """Theorem 6(2): Exact inverse-squeezing duality sign split and recovery of 2 - sqrt(1+t) - sqrt(1-t)."""
+    """Algebraic identity for the inverse-squeezing coefficients (formerly used in Theorem 6, which is
+    withdrawn in Revision 2; kept only as an exact algebraic check, no reduction is claimed)."""
     for p, q in [(2, 1), (3, 2), (5, 2)]:
         denom = p * p + q * q
         a = Fraction(p * p - q * q + 2 * p * q, denom)
@@ -396,7 +629,7 @@ def check_P15() -> str:
         total = e_plus + e_minus
         expected = (omega_q / 2) * (2 - a - b)
         require(total == expected and total > 0, "Inverse squeezing recovery of kappa integrand failed")
-    return "Inverse squeezing: c_+ < 0 (unconditional), c_- > 0 (needs L2), sum = (omega_q/2)(2-sqrt(1+t)-sqrt(1-t))"
+    return "Inverse-squeezing algebra: c_+ < 0, c_- > 0, sum = (omega_q/2)(2-sqrt(1+t)-sqrt(1-t)) (identity only)"
 
 
 def check_P16() -> str:
@@ -419,6 +652,34 @@ def check_P16() -> str:
 # Adversarial Negative-Control Suite (N01 - N12)
 # Each control injects a specific error and MUST be rejected by our checker.
 # ---------------------------------------------------------------------------
+
+def check_P17() -> str:
+    """Theorem 4(3) (Revision 2): bilayer remainder R_{N,d}^{int,+-}(q) written out in full, exact evaluation."""
+    v = _cutoff_potential(1)
+    w = _cutoff_potential(2)
+    count = 0
+    for xs, ys in _BIL:
+        for q in _QS:
+            for sgn in (1, -1):
+                lhs = _lhs_bilayer(xs, ys, q, sgn, v, w)
+                rhs = _main_bilayer(len(xs), q, sgn, v, w) + _R_bilayer_new(xs, ys, q, sgn, v, w)
+                require(lhs == rhs, "bilayer m3 potential part mismatch")
+                count += 1
+    return f"Bilayer R^(int,+-) written in full matches direct evaluation exactly ({count} cases, N=2,3 per layer)"
+
+
+def check_P18() -> str:
+    """Why the former Theorem 6 is withdrawn: with U Psi_0 = Psi_d the forward remainder defined by
+    subtraction is R_fwd/l^2 = (E_N(d) - 2E_N)/l^2 - sum Q^sq, so hypothesis (U) is the target inequality."""
+    for e_diff in [Fraction(-3, 7), Fraction(-1, 100), Fraction(-5, 2)]:
+        for sumq in [Fraction(-1, 3), Fraction(-1, 50), Fraction(-2)]:
+            r_fwd = e_diff - sumq  # defined by subtraction when U Psi_0 = Psi_d
+            bound = sumq + r_fwd   # the Theorem-6(1) variational bound
+            require(bound == e_diff, "forward bound must collapse to E_N(d) - 2E_N")
+            # (U) [r_fwd <= 0] holds iff e_diff <= sumq, i.e. iff the target-type inequality holds
+            require((r_fwd <= 0) == (e_diff <= sumq), "(U) must be equivalent to the energy inequality")
+    return "Former Theorem 6: with U Psi_0 = Psi_d, (U) is equivalent to the target inequality (withdrawn)"
+
 
 def expect_rejection(fn, label: str) -> str:
     try:
@@ -517,11 +778,14 @@ def check_N10() -> str:
 
 def check_N11() -> str:
     def bad():
-        # Perturbative scaling mismatch: claiming r_s^2 matches n^(-1/4)
-        exp_pert = Fraction(-1, 2) * Fraction(2)  # r_s^2 ~ n^(-1)
-        require(exp_pert == Fraction(-1, 4), "r_s^2 scales as n^(-1), not n^(-1/4)")
+        # Superseded Theorem 3(3) comparison: free-fermion 2nd-order attraction ~ r_s^2 sqrt(n)/d (Hartree).
+        # Rescaled units: energy per area = n^2 g^2 e2(dt) with g^2 = 1/n and e2 ~ 1/dt, dt = sqrt(n) d,
+        # so the n-exponent is 2 - 1 - 1/2 = 1/2 (sqrt(n)/d); r_s^2 sqrt(n)/d has n-exponent -1 + 1/2 = -1/2.
+        exp_scaling = Fraction(2) - Fraction(1) - Fraction(1, 2)
+        require(exp_scaling == Fraction(1, 2), "scaling bookkeeping")
+        exp_superseded = Fraction(-1) + Fraction(1, 2)
+        require(exp_superseded == exp_scaling, "r_s^2 sqrt(n)/d has the wrong density exponent (-1/2, not 1/2)")
     return expect_rejection(bad, "N11")
-
 
 def check_N12() -> str:
     def bad():
@@ -531,18 +795,73 @@ def check_N12() -> str:
     return expect_rejection(bad, "N12")
 
 
+def check_N13() -> str:
+    def bad():
+        # Superseded diagonal term -|q|^4 v(q) S_N(q)/(2 l^2) (Revision 1 of Theorem 4(3))
+        v = _cutoff_potential(1)
+        for xs in [_CONF1, _CONF2]:
+            for q in _QS:
+                lhs = _lhs_single(xs, q, v)
+                require(lhs == _main_single(len(xs), q, v) + _R_single_old(xs, q, v),
+                        "old remainder with S_N(q) diagonal fails direct evaluation")
+    return expect_rejection(bad, "N13")
+
+
+def check_N14() -> str:
+    def bad():
+        # Diagonal fixed but the k = +-q terms of the correlation sum dropped
+        v = _cutoff_potential(1)
+        for xs in [_CONF1, _CONF2]:
+            for q in _QS:
+                lhs = _lhs_single(xs, q, v)
+                require(lhs == _main_single(len(xs), q, v) + _R_single_dropped(xs, q, v),
+                        "the k = +-q terms (2 v(2q) - v(q))|q|^4 (S(q)-1)/l^2 cannot be dropped")
+    return expect_rejection(bad, "N14")
+
+
+def check_N15() -> str:
+    def bad():
+        # Superseded verbal bilayer remainder: k != 0, +-q terms plus -S_N diagonal subtraction
+        v = _cutoff_potential(1)
+        w = _cutoff_potential(2)
+        for xs, ys in _BIL:
+            for q in _QS:
+                for sgn in (1, -1):
+                    lhs = _lhs_bilayer(xs, ys, q, sgn, v, w)
+                    require(lhs == _main_bilayer(len(xs), q, sgn, v, w) + _R_bilayer_old(xs, ys, q, sgn, v, w),
+                            "old bilayer remainder description fails direct evaluation")
+    return expect_rejection(bad, "N15")
+
+
+def check_N16() -> str:
+    def bad():
+        # Superseded claim: hypothesis (U) of former Theorem 6 is strictly weaker than the target, i.e. there
+        # is a case with U Psi_0 = Psi_d where (U) holds but the energy inequality fails.
+        found = False
+        for e_num in range(-20, 21):
+            for s_num in range(-20, 21):
+                e_diff = Fraction(e_num, 7)
+                sumq = Fraction(s_num, 5)
+                r_fwd = e_diff - sumq
+                if r_fwd <= 0 and not (e_diff <= sumq):
+                    found = True
+        require(found, "no separation: with U Psi_0 = Psi_d, (U) is exactly the energy inequality")
+    return expect_rejection(bad, "N16")
+
+
 def main() -> int:
-    t0 = time.perf_counter()
     pos_checks = [
         ("P01", check_P01), ("P02", check_P02), ("P03", check_P03), ("P04", check_P04),
         ("P05", check_P05), ("P06", check_P06), ("P07", check_P07), ("P08", check_P08),
         ("P09", check_P09), ("P10", check_P10), ("P11", check_P11), ("P12", check_P12),
         ("P13", check_P13), ("P14", check_P14), ("P15", check_P15), ("P16", check_P16),
+        ("P17", check_P17), ("P18", check_P18),
     ]
     neg_checks = [
         ("N01", check_N01), ("N02", check_N02), ("N03", check_N03), ("N04", check_N04),
         ("N05", check_N05), ("N06", check_N06), ("N07", check_N07), ("N08", check_N08),
         ("N09", check_N09), ("N10", check_N10), ("N11", check_N11), ("N12", check_N12),
+        ("N13", check_N13), ("N14", check_N14), ("N15", check_N15), ("N16", check_N16),
     ]
 
     print("=== PC-90845 Exact Rational Certificate Verifier ===")
@@ -556,10 +875,8 @@ def main() -> int:
         detail = fn()
         print(f"  [PASS] {code}: {detail}")
 
-    elapsed = time.perf_counter() - t0
     print(f"Summary: {len(pos_checks)}/{len(pos_checks)} positive passed, "
-          f"{len(neg_checks)}/{len(neg_checks)} negative controls rejected "
-          f"in {elapsed:.3f}s")
+          f"{len(neg_checks)}/{len(neg_checks)} negative controls rejected")
     print("ALL_CHECKS_PASSED")
     return 0
 
