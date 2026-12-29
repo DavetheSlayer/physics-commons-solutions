@@ -15,7 +15,6 @@ if not __debug__:
     sys.exit(2)
 
 import itertools
-import time
 from fractions import Fraction
 
 
@@ -463,11 +462,10 @@ def solve_rational_linear_system(A_rows, b_vec):
 
 
 # =============================================================================
-# 5. Positive Checks (P1 - P14) and Negative Controls (N1 - N12)
+# 5. Positive Checks (P1 - P16) and Negative Controls (N1 - N13)
 # =============================================================================
 
 def main():
-    t0_ns = time.perf_counter_ns()
     pos_passed = 0
     neg_passed = 0
 
@@ -985,6 +983,116 @@ def main():
     pos_passed += 1
     print("[PASS P14] Exact momentum-gap pigeonhole bounds & ||rho(q)||_op <= Ne sparsity bound certified")
 
+    # -------------------------------------------------------------------------
+    # P15 (Revision 2): Hermitian Theta-symmetric 3-body operators only see the
+    # part of the kernel ANTISYMMETRIC under q1 <-> q3; the symmetric part cancels.
+    # -------------------------------------------------------------------------
+    def c4(q):
+        return (-q[1], q[0])
+
+    def c4_orbit(t):
+        out = [t]
+        for _ in range(3):
+            t = tuple(c4(q) for q in t)
+            out.append(t)
+        return out
+
+    def rev(t):
+        return (t[2], t[1], t[0])
+
+    def cross_idx(q1, q2):
+        return q1[0] * q2[1] - q1[1] * q2[0]
+
+    def neg(q):
+        return (-q[0], -q[1])
+
+    def triple_ops(mod, t):
+        q1, q2, q3 = t
+        r1, r2, r3 = mod.rho(*q1), mod.rho(*q2), mod.rho(*q3)
+        fwd = smat_mul(r1, smat_mul(r2, r3))
+        bwd = smat_mul(r3, smat_mul(r2, r1))
+        return fwd, bwd
+
+    def two_body_form(mod, t):
+        # X_t = rho(-q3)rho(q3) - rho(q2)rho(-q2) + rho(-q1)rho(q1)
+        q1, q2, q3 = t
+        a = smat_mul(mod.rho(*neg(q3)), mod.rho(*q3))
+        b = smat_mul(mod.rho(*q2), mod.rho(*neg(q2)))
+        c = smat_mul(mod.rho(*neg(q1)), mod.rho(*q1))
+        return smat_add(smat_add(a, b, Cm1), c)
+
+    def theta_conj(mod, A):
+        return smat_mul(mod.ThetaM, smat_mul(smat_conj(A), smat_dag(mod.ThetaM)))
+
+    # (At Ne=2 every sector X, Y, M is a single 2-dim irrep of <T1,T2>, so every
+    # translation-invariant Theta-odd operator vanishes there; Ne=4 is the first informative size.)
+    # Triple families (q1 + q2 + q3 = 0, all q_i outside N Z^2), closed under C4.
+    fam = {
+        4: [(((1, 0), (0, 1), (-1, -1)), 1), (((2, 0), (0, 2), (-2, -2)), 2), (((1, 0), (1, 1), (-2, -1)), 3)],
+    }
+    rev2 = {}
+    for mod in (m4,):
+        Nm = mod.N
+        trip = []
+        for base, cval in fam[mod.Ne]:
+            for t in c4_orbit(base):
+                for q in t:
+                    assert (q[0] % Nm, q[1] % Nm) != (0, 0)
+                assert tuple(sum(q[i] for q in t) for i in range(2)) == (0, 0)
+                trip.append((t, cval))
+        ops = {}
+        for t, cval in trip:
+            for tt in (t, rev(t)):
+                if tt not in ops:
+                    ops[tt] = triple_ops(mod, tt)
+        # (a) Theta H^dag Theta^{-1} = - sum w(q) rho3 rho2 rho1 for a generic complex kernel
+        wgen = {}
+        for idx, tt in enumerate(sorted(ops)):
+            wgen[tt] = Cyc16.from_frac(idx * idx + 1) + CI * Fraction((idx * idx * idx) % 7 - 3, 5)
+        Hgen, Hrev = {}, {}
+        for tt, (fwd, bwd) in ops.items():
+            Hgen = smat_add(Hgen, fwd, wgen[tt])
+            Hrev = smat_add(Hrev, bwd, -wgen[tt])
+        assert len(Hgen) > 0
+        assert smat_eq(theta_conj(mod, smat_dag(Hgen)), Hrev)
+        # (b) Symmetric real kernel u(q1,q2,q3) = u(q3,q2,q1): commutator sum vanishes identically
+        Hsym_comm, Hsym_fwd = {}, {}
+        for t, cval in trip:
+            for tt in (t, rev(t)):
+                fwd, bwd = ops[tt]
+                Hsym_comm = smat_add(Hsym_comm, smat_add(fwd, bwd, Cm1), Cyc16.from_frac(cval))
+                Hsym_fwd = smat_add(Hsym_fwd, fwd, Cyc16.from_frac(cval))
+        assert smat_eq(Hsym_comm, {})
+        assert not smat_eq(Hsym_fwd, {})
+        rev2[mod.Ne] = (trip, ops)
+    pos_passed += 1
+    print("[PASS P15] Exact: Theta H^dag Theta^-1 = -sum w rho3 rho2 rho1; q1<->q3-SYMMETRIC kernel gives vanishing commutator sum (Ne=4)")
+
+    # -------------------------------------------------------------------------
+    # P16 (Revision 2): finite-N operator identity for an antisymmetric kernel
+    # w = i*a, a(q3,q2,q1) = -a(q1,q2,q3), a real and C4-invariant:
+    #   sum_t w(t) rho1 rho2 rho3 = sum_t (i a(t)/2) (2i sin(q1 x q2 / 2)) X_t
+    # The right side is an explicit N-dependent pair operator.
+    # -------------------------------------------------------------------------
+    for mod in (m4,):
+        trip, ops = rev2[mod.Ne]
+        Nm = mod.N
+        H3a, rhs = {}, {}
+        for t, cval in trip:
+            for tt, sgn in ((t, 1), (rev(t), -1)):
+                a_t = Fraction(sgn * cval)
+                fwd, _ = ops[tt]
+                H3a = smat_add(H3a, fwd, CI * a_t)
+                cr = cross_idx(tt[0], tt[1])
+                two_i_sin = phase_pi_over_N(cr, Nm) - phase_pi_over_N(-cr, Nm)
+                rhs = smat_add(rhs, two_body_form(mod, tt), CI * two_i_sin * Fraction(a_t, 2))
+        assert len(H3a) > 0
+        assert smat_eq(smat_dag(H3a), H3a)
+        assert smat_eq(theta_conj(mod, H3a), H3a)
+        assert smat_eq(H3a, rhs)
+    pos_passed += 1
+    print("[PASS P16] Exact finite-N identity: Hermitian Theta-symmetric antisymmetric-kernel H3 = explicit N-dependent pair operator (Ne=4)")
+
     # =========================================================================
     # Negative Controls (N1 - N12): Actively falsify perturbed/wrong claims
     # =========================================================================
@@ -1094,12 +1202,12 @@ def main():
     neg_passed += 1
     print("[PASS N7] Falsified 2-body collapse for Theta-breaking 3-body interaction on Ne=4")
 
-    # N8: Even p=4 normal-ordered sign is (-1)^{4^2} = +1 (no Theta-cancellation at k=4)
+    # N8: Even p=4 normal-ordered sign is (-1)^{4^2} = +1 (the parity cancellation argument does not apply at p=4)
     seq4 = ["c0", "c1", "c2", "c3", "d4", "d5", "d6", "d7"]
     swaps4 = sum(1 for i in range(8) for j in range(i + 1, 8) if seq4[i].startswith("c") and seq4[j].startswith("d"))
     assert swaps4 == 16 and ((-1) ** swaps4) == +1
     neg_passed += 1
-    print("[PASS N8] Falsified odd-body cancellation at p=4 ((-1)^16 = +1 => k>=4 sharp threshold)")
+    print("[PASS N8] Falsified odd-body cancellation at p=4 ((-1)^16 = +1: the parity argument does not apply to even p)")
 
     # N9: In 4D Gamma=(1,1) sector (Ne=4), Automatic-(S) FAILS (non-zero <psi|B_X|psi> exists!)
     # Find a non-zero basis of the 2D space V_{+1} = im(P_Vplus1) and test B4_3 on it
@@ -1160,12 +1268,26 @@ def main():
     neg_passed += 1
     print("[PASS N12] Falsified character formula without (-1)^d sign (gives 3 != 0 for Gamma at Ne=2)")
 
-    elapsed_ns = time.perf_counter_ns() - t0_ns
-    ms_int = elapsed_ns // 1_000_000
-    ms_frac = (elapsed_ns % 1_000_000) // 10_000
+    # N13 (Revision 2): superseded condition "u_3^+(q3,q2,q1) = u_3^+(q1,q2,q3)".
+    # A q1<->q3-symmetric kernel H = sum i*u rho1 rho2 rho3 is NOT Hermitian and
+    # Theta-symmetric, and its Hermitian/Theta-symmetric part (H + Theta H^dag Theta^-1)/2 is 0.
+    for mod in (m4,):
+        trip, ops = rev2[mod.Ne]
+        Hs = {}
+        for t, cval in trip:
+            for tt in (t, rev(t)):
+                Hs = smat_add(Hs, ops[tt][0], CI * Fraction(cval))
+        assert len(Hs) > 0
+        sym_part = smat_add(Hs, theta_conj(mod, smat_dag(Hs)))
+        assert smat_eq(sym_part, {})
+        assert not (smat_eq(smat_dag(Hs), Hs) and smat_eq(theta_conj(mod, Hs), Hs))
+    neg_passed += 1
+    print("[PASS N13] Falsified superseded q1<->q3-symmetric condition on u_3^+ (its Theta-Hermitian part is exactly 0, Ne=4)")
+
     print("=" * 72)
-    print(f"SUMMARY: {pos_passed}/14 positive checks PASSED, {neg_passed}/12 negative controls PASSED")
-    print(f"Elapsed: {ms_int}.{ms_frac:02d} ms (pure exact arithmetic over Q and Q(zeta_16), zero floats)")
+    assert pos_passed == 16 and neg_passed == 13
+    print(f"SUMMARY: {pos_passed}/16 positive checks PASSED, {neg_passed}/13 negative controls PASSED")
+    print("Exact arithmetic over Q and Q(zeta_16) only; zero floats; no timing output")
     print("ALL_CHECKS_PASSED")
 
 

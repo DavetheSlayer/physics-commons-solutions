@@ -1,4 +1,6 @@
-# Unconditional Structural, Symmetry, Spectral, and Odd-Body Collapse Theorems for the Particle-Hole-Symmetric Half-Filled Landau Level (PC-90865)
+# Structural, Symmetry, Spectral, and Odd-Body Reduction Results for the Particle-Hole-Symmetric Half-Filled Landau Level (PC-90865)
+
+*Revision 2 (2026-12-28): adds Section 1.1 (credit to the problem statement #7210), replaces the former Theorem 4(2) "complete collapse of Milestone 2 at k = 3 to k = 2" by a finite-N operator identity with the corrected (antisymmetric) kernel condition, and adjusts Corollary 6. See `REVISIONS.md`.*
 
 ## 1. Scope and Problem Statement
 
@@ -18,7 +20,19 @@ $$
 $$
 Conditions **(G)** (Gapped with uniform gap $\Delta > 0$, fixed degeneracy $D \ge 1$, and splitting $\epsilon_{N_e} \to 0$ over all sufficiently large even $N_e$) and **(S)** (Symmetric: $\lim_{N_e \to \infty} \sup_{\psi \in \mathcal{G}_{N_e}, \|\psi\|=1} |\langle\psi, X\psi\rangle - (-1)^k \langle\psi, X^\dagger\psi\rangle| = 0$ for all $k \ge 1$ and $X = \delta n(f_1)\cdots\delta n(f_k)$) are taken verbatim from PC-90865.
 
-**Honest scope.** We do **not** resolve the full PC-90865 conjecture (whether (G) and (S) are mutually incompatible for every admissible $V$ as $N_e \to \infty$). Instead, we prove **five unconditional theorems** directly on the exact torus model $H_{N_e}(V)$ (and the multi-body Milestone 2 family) plus an **Exact Conditional Reduction Corollary** that isolates the precise remaining spectral-gap obstruction. Every finite-dimensional algebraic and spectral identity is independently certified in pure rational/cyclotomic arithmetic over $\mathbb{Q}$ and $\mathbb{Q}(\zeta_{16})$ in `verify_certificate.py`.
+**Scope.** We do **not** resolve the full PC-90865 problem (whether (G) and (S) are mutually incompatible for every admissible $V$ as $N_e \to \infty$). We prove five theorems directly on the exact finite-torus model $H_{N_e}(V)$ (and, for Theorem 4, on finite-$N$ Milestone 2 operators), plus a conditional reduction (Corollary 6) that isolates the remaining spectral-gap question. Theorems 1, 2(1), 3, 4 and 5 are finite-$N_e$ identities; Theorem 2(2) is an asymptotic statement that assumes (G) with a specified sector pattern. Several ingredients are already in the problem statement #7210; Section 1.1 states exactly what is taken from it and what is added here. The finite-dimensional algebraic identities are checked in exact rational/cyclotomic arithmetic over $\mathbb{Q}$ and $\mathbb{Q}(\zeta_{16})$ in `verify_certificate.py` on $N_e = 2$ and $N_e = 4$ (and $N_e \le 12$ for the character formula); these checks support, but do not replace, the general-$N_e$ proofs.
+
+### 1.1 Credit to the problem statement (#7210) and what is new here
+
+The problem statement #7210 (Remarks 1 and 3, marked there as short derivations of the proposer) already contains the following, which we use and do not claim:
+- **Remark 3 of #7210:** the relations $T_1 T_2 = -T_2 T_1$, $\Theta^2 = (-1)^{N_e}$ and $\Theta T_a \Theta^{-1} = -T_a$ ($a = 1,2$); the consequence that for even $N_e$ every level in the sector $(T_1^2, T_2^2) = (1,1)$ has degeneracy divisible by four; that a twofold degeneracy is allowed in the three sectors $(1,-1)$, $(-1,1)$, $(-1,-1)$; and that this leaves room for $D = 6$. In particular, that every level has even multiplicity (so odd $D$, including $D = 1$, is excluded) is an immediate consequence of $T_1 T_2 = -T_2 T_1$ as stated there. Theorem 1 restates these facts with proofs for completeness.
+- **Remark 1 of #7210:** if $\Theta\psi$ is proportional to $\psi$, then $\langle X\rangle = (-1)^k \langle X^\dagger\rangle$ exactly. This is precisely the diagonal step in the proof of Theorem 2(2).
+- **Milestone 1 paragraph of #7210** (citing Peterson-Park-Das Sarma 2008 and Hutzel et al. 2019): up to a positive factor and one-body terms, $V_1 = 1$, $V_3 = 1/3$ is the sum of the three-body interaction whose exact ground state is the Moore-Read state and its particle-hole conjugate.
+
+What goes beyond #7210 in this submission:
+- Theorem 1: the relations involving the rotation $R$ and inversion $\mathcal{I}$ ($R\Theta = (-1)^{N_e/2} i\,\Theta R$, $\mathcal{I}\Theta = -\Theta\mathcal{I}$, $R$ pairing $X$ with $Y$), the character formula $\mathrm{Tr}(T_1^{2r}T_2^{2s}) = (-1)^d\binom{2d}{d}$ and the closed-form sector-dimension formula, the divisibility by $4$ in $X \oplus Y$ and by $8$ on non-TRIM $R$-orbits, and the consequences that $D \equiv 2 \pmod 4$ needs an odd number of 2-dimensional irreps in $M$ and that $D = 2$ forces $\mathcal{G}_{N_e} \subset \mathcal{H}_{N_e}(M)$.
+- Theorem 2: the reformulation of (S) through the Hermitian $\Theta$-odd operator $B_X$ (a routine restatement), and the off-diagonal decay bound which, combined with the diagonal step of Remark 1, gives (S) for ground-state spaces with multiplicity at most $2$ in each of $X, Y, M$.
+- Theorem 3 (exact finite-torus Fierz identity and even-pseudopotential collapse; this is an exact torus form of the standard fact that only odd relative angular momenta act on spin-polarized fermion pairs), Theorem 4 (odd-body cancellation and the finite-$N$ pair-operator identity at $p = 3$), Theorem 5 ($N_e = 2$ spectrum), and Corollary 6.
 
 ---
 
@@ -53,6 +67,8 @@ Define on $\mathcal{H}_{N_e}$ the unitary magnetic translations $T_1 = e^{2\pi i
    - divisible by **$8$** in the $R$-orbit of every non-TRIM sector $(k_1, k_2) \notin \{0, N_e/2\}^2$.
 
    Consequently, for **every** admissible $V$ satisfying (G): (i) the ground-state degeneracy $D$ must be **even** (in particular $D = 1$ is strictly impossible); (ii) $D \equiv 2 \pmod 4$ (including $D = 2$ and the PH-Pfaffian value $D = 6$) requires an odd number of $2$-dimensional irreps in the $M$-sector $(-1,-1)$; and (iii) $D = 2$ forces $\mathcal{G}_{N_e} \subset \mathcal{H}_{N_e}(N_e/2, N_e/2)$ for all sufficiently large even $N_e$.
+
+*Credit.* The relations $T_1T_2 = -T_2T_1$, $\Theta^2 = +I$ (even $N_e$), $\Theta T_a\Theta^{-1} = -T_a$, the fourfold degeneracy in $\Gamma$, the allowed twofold levels in $X, Y, M$, the evenness of every multiplicity and the room for $D = 6$ are Remark 3 of #7210 (Section 1.1). New here are the statements involving $R$ and $\mathcal{I}$, item (2), the divisibility by $4$ in $X \oplus Y$ and by $8$ on non-TRIM orbits, and consequences (ii)-(iii) of item (3).
 
 *Proof.*
 **(1)** Direct conjugation of $c_j^\dagger$ gives $T_1 T_2 c_j^\dagger (T_1 T_2)^{-1} = e^{2\pi i(j+1)/N} c_{j+1}^\dagger = e^{2\pi i/N} T_2 T_1 c_j^\dagger (T_2 T_1)^{-1}$, so on $\mathcal{H}_{N_e}$ we get $T_1 T_2 = e^{2\pi i N_e/N} T_2 T_1 = -T_2 T_1$. On Fock space, $\Theta^2|0\rangle = c_0 \cdots c_{N-1} c_0^\dagger \cdots c_{N-1}^\dagger |0\rangle = (-1)^{N(N-1)/2}|0\rangle = (-1)^{N_e}|0\rangle = +|0\rangle$ for even $N_e$, so $\Theta^2 = +I$. Antiunitarity gives $\Theta T_1 \Theta^{-1} = e^{-2\pi i \sum_{j=0}^{N-1} j (1 - c_j^\dagger c_j)/N} = e^{-i\pi(N-1)} T_1 = -T_1$. For $T_2$, $T_2|\mathrm{full}\rangle = (-1)^{N-1}|\mathrm{full}\rangle = -|\mathrm{full}\rangle$ while $(\Theta T_2 \Theta^{-1})|\mathrm{full}\rangle = \Theta T_2|0\rangle = +|\mathrm{full}\rangle$, and both act identically on $c_j^\dagger$, hence $\Theta T_2 \Theta^{-1} = -T_2$.
@@ -116,13 +132,13 @@ $$
 - in $Y = (-1, 1)$ (if present, dim $2$): eigenstates $|\psi_{Y,+}\rangle, |\psi_{Y,-}\rangle$ of $T_1$ with eigenvalues $+i, -i$;
 - in $X = (1, -1)$ (if present, dim $2$): eigenstates $|\psi_{X,+}\rangle, |\psi_{X,-}\rangle$ of $T_2$ with eigenvalues $+i, -i$.
 
-*Diagonal elements vanish identically:* For $u \in \{|\psi_{M,\pm}\rangle, |\psi_{Y,\pm}\rangle\}$ with $T_1 u = \pm i u$, antiunitarity of $\Theta$ and $\Theta T_1 \Theta^{-1} = -T_1$ give
+*Diagonal elements vanish identically (Remark 1 of #7210):* The identity used here, $\langle X\rangle = (-1)^k\langle X^\dagger\rangle$ whenever $\Theta\psi \propto \psi$, is Remark 1 of the problem statement; we only check that the adapted basis vectors satisfy $\Theta u \propto u$. For $u \in \{|\psi_{M,\pm}\rangle, |\psi_{Y,\pm}\rangle\}$ with $T_1 u = \pm i u$, antiunitarity of $\Theta$ and $\Theta T_1 \Theta^{-1} = -T_1$ give
 $$
 T_1 (\Theta u) = -\Theta T_1 u = -\Theta(\pm i u) = \pm i (\Theta u).
 $$
 Since $\mathcal{G}_{N_e}$ is $\Theta$-invariant and the $(\pm i)$-eigenspace of $T_1$ inside each $2$-dimensional sector is $1$-dimensional, $\Theta u = e^{i\alpha} u$ for some phase $e^{i\alpha}$. Therefore $\langle u, B_X u \rangle = \langle \Theta u, \Theta B_X u \rangle^* = \langle u, (-B_X) u \rangle = -\langle u, B_X u \rangle = 0$ **identically at every finite $N_e$**. The exact same argument with $T_2$ shows $\langle u, B_X u \rangle = 0$ identically for $u = |\psi_{X,\pm}\rangle$.
 
-*Off-diagonal elements decay exponentially in $N_e$:* Let $u \neq v$ be two distinct basis vectors above, and consider any monomial $P = \rho(q_1)\cdots\rho(q_k)$ with $q_r = \frac{2\pi}{L}(m_r, n_r) \in \mathcal{Q}_N$. Recall $T_1 \rho(q) T_1^{-1} = e^{2\pi i n / N} \rho(q)$ and $T_2 \rho(q) T_2^{-1} = e^{-2\pi i m / N} \rho(q)$.
+*Off-diagonal elements decay exponentially in $N_e$ (new here):* Let $u \neq v$ be two distinct basis vectors above, and consider any monomial $P = \rho(q_1)\cdots\rho(q_k)$ with $q_r = \frac{2\pi}{L}(m_r, n_r) \in \mathcal{Q}_N$. Recall $T_1 \rho(q) T_1^{-1} = e^{2\pi i n / N} \rho(q)$ and $T_2 \rho(q) T_2^{-1} = e^{-2\pi i m / N} \rho(q)$.
 - If $u, v$ lie in the same sector (say $T_1 u = +i u$, $T_1 v = -i v$), then $\langle u, P v \rangle = -e^{2\pi i (\sum_r n_r)/N} \langle u, P v \rangle$, which vanishes unless $\sum_{r=1}^k n_r \equiv N_e \pmod{2N_e}$, implying $\sum_r |n_r| \ge N_e$ and hence $\max_r |n_r| \ge N_e / k$ (and similarly $\max_r |m_r| \ge N_e / k$ inside $X$).
 - If $u, v$ lie in different sectors among $X, Y, M$, they have opposite eigenvalues of $T_1^2$ or $T_2^2$. Since $T_1^2 \rho(q) T_1^{-2} = e^{2\pi i n / N_e} \rho(q)$ and $T_2^2 \rho(q) T_2^{-2} = e^{-2\pi i m / N_e} \rho(q)$, $\langle u, P v \rangle = 0$ unless $\sum_r n_r \equiv N_e/2 \pmod{N_e}$ or $\sum_r m_r \equiv N_e/2 \pmod{N_e}$, which implies $\max_r \max(|m_r|, |n_r|) \ge N_e / (2k)$.
 
@@ -148,13 +164,13 @@ $$
    $$
    \widehat{A}(m', n') := \frac{1}{N} \sum_{m, n \in \mathbb{Z}/N\mathbb{Z}} e^{2\pi i (m n' - n m')/N}\, A(m, n) = -A(m', n') \qquad \text{on } \mathcal{H}_{N_e}.
    $$
-2. *(Exact even-pseudopotential collapse and gauge invariance).* For every even Haldane pseudopotential $V(q) = 4\pi L_{2r}(|q|^2)$ ($r \in \mathbb{Z}_{\ge 0}$), $H_{N_e}(4\pi L_{2r})$ is an **exact scalar multiple of the identity** on $\mathcal{H}_{N_e}$:
+2. *(Exact even-pseudopotential collapse and gauge invariance; an exact torus form of the standard fact that only odd relative angular momenta act on spin-polarized fermion pairs).* For every even Haldane pseudopotential $V(q) = 4\pi L_{2r}(|q|^2)$ ($r \in \mathbb{Z}_{\ge 0}$), $H_{N_e}(4\pi L_{2r})$ is an **exact scalar multiple of the identity** on $\mathcal{H}_{N_e}$:
    $$
    H_{N_e}(4\pi L_{2r}) = \frac{2\pi}{L^2}\Bigl(N_e \sum_{(m,n) \neq (0,0)} W_{\Phi_{2r}}(m,n) - N_e(N_e - 1)\, W_{\Phi_{2r}}(0,0)\Bigr) I_{\mathcal{H}_{N_e}},
    $$
    where $\Phi_{2r}(q) = L_{2r}(|q|^2) e^{-|q|^2/2}$ and $W_\Phi(m,n) = \sum_{(a,b)\in\mathbb{Z}^2} \Phi(\frac{2\pi}{L}(m+aN, n+bN))$. Consequently:
    - Adding any finite linear combination $\sum_{r=0}^K c_{2r} L_{2r}(|q|^2)$ to $V(q)$ leaves all eigenstates, energy differences, (G), and (S) strictly unchanged.
-   - For the entire infinite-dimensional subspace of admissible interactions $V(q) = \sum_{r=0}^K c_{2r} L_{2r}(|q|^2)$ (including all constant interactions), $H_{N_e}(V)$ is completely flat ($\Delta = 0$, $D = \binom{2N_e}{N_e} \to \infty$), so **(G) fails unconditionally**.
+   - For the entire infinite-dimensional subspace of admissible interactions $V(q) = \sum_{r=0}^K c_{2r} L_{2r}(|q|^2)$ (including all constant interactions), $H_{N_e}(V)$ is completely flat ($\Delta = 0$, $D = \binom{2N_e}{N_e} \to \infty$), so **(G) fails** for every such $V$.
 
 *Proof.*
 **(1)** Substituting $A(m,n)$ into $\widehat{A}(m',n')$ gives
@@ -174,7 +190,7 @@ forcing $\sum_{(m,n)} W_{\Phi_{2k}}(m,n) A(m,n) = 0$. Subtracting the $(0,0)$ te
 
 ---
 
-## 5. Theorem 4: Exact Odd-Body Collapse Theorem for Milestone 2 ($k = 3$ and General Odd $p = 2r + 1$)
+## 5. Theorem 4: Odd-Body Cancellation for Milestone 2 Operators and a Finite-$N$ Pair-Operator Identity at $p = 3$
 
 Consider a $p$-body term in Milestone 2:
 $$
@@ -184,11 +200,25 @@ where $w_p$ is continuous, $SO(2)$-rotation-invariant, and Gaussian-bounded in e
 
 **Theorem 4.** *For every odd integer $p = 2r + 1 \ge 3$, if $H_p(w_p)$ is Hermitian ($H_p^\dagger = H_p$) and $\Theta$-symmetric ($\Theta H_p \Theta^{-1} = H_p$), then:*
 1. *(Vanishing of the normal-ordered $p$-body part).* The normal-ordered $p$-body component $H_p^{\mathrm{top}} = L^{-2(p-1)} \sum w_p(q_1,\dots,q_p) :\rho(q_1)\cdots\rho(q_p):$ vanishes **identically** on Fock space (for both mirror-even $O(2)$-invariant and chiral mirror-odd $SO(2)$-invariant kernels $w_p$). Thus $H_p(w_p)$ is identically an at-most-$(p-1)$-body operator.
-2. *(Complete collapse of Milestone 2 at $k = 3$ to pure two-body).* For $p = 3$, every Hermitian, $\Theta$-symmetric, $SO(2)$-invariant 3-body operator $H_3(w_3)$ collapses **identically** on $\mathcal{H}_{N_e}$ to a pure two-body operator $\frac{1}{2L^2} \sum_{q \in \mathcal{Q}_N} V_{\mathrm{eff},N}(q)\, \rho(q)\rho(-q) + c_N I$. For the mirror-even part $u_3^+(q_3,q_2,q_1) = u_3^+(q_1,q_2,q_3)$, the exact GMP commutator identity
+2. *(Finite-$N$ pair-operator identity at $p = 3$; Revision 2).* For $p = 3$ the operator depends only on the part of the kernel that is **antisymmetric** under exchange of $q_1$ and $q_3$: with $w_3^-(q_1,q_2,q_3) := \frac12\bigl(w_3(q_1,q_2,q_3) - w_3(q_3,q_2,q_1)\bigr)$, at every finite $N$,
    $$
-   i\bigl(\rho(q_1)\rho(q_2)\rho(q_3) - \rho(q_3)\rho(q_2)\rho(q_1)\bigr) = -2\sin\!\left(\frac{q_1 \times q_2}{2}\right)\bigl(\rho(-q_3)\rho(q_3) - \rho(q_2)\rho(-q_2) + \rho(-q_1)\rho(q_1)\bigr)
+   H_3(w_3) = \frac{1}{2L^4} \sum_{\substack{q_1,q_2,q_3 \in \mathcal{Q}_N\\ q_1+q_2+q_3 = 0}} w_3^-(q_1,q_2,q_3)\,\bigl(\rho(q_1)\rho(q_2)\rho(q_3) - \rho(q_3)\rho(q_2)\rho(q_1)\bigr)
+   = \frac{i}{L^4} \sum_{\substack{q_1,q_2,q_3 \in \mathcal{Q}_N\\ q_1+q_2+q_3 = 0}} w_3^-(q_1,q_2,q_3)\,\sin\!\Bigl(\frac{q_1 \times q_2}{2}\Bigr)\, Y(q_1,q_2,q_3),
    $$
-   exhibits the explicit 2-body reduction directly. Consequently, Milestone 2 cannot produce any genuinely beyond-two-body interaction until **$k \ge 4$**.
+   $$
+   Y(q_1,q_2,q_3) := \rho(-q_3)\rho(q_3) - \rho(q_2)\rho(-q_2) + \rho(-q_1)\rho(q_1),
+   $$
+   using the exact GMP identity
+   $$
+   \rho(q_1)\rho(q_2)\rho(q_3) - \rho(q_3)\rho(q_2)\rho(q_1) = 2i\sin\!\Bigl(\frac{q_1 \times q_2}{2}\Bigr)\, Y(q_1,q_2,q_3) \qquad (q_1+q_2+q_3 = 0).
+   $$
+   The part of $w_3$ that is symmetric under $q_1 \leftrightarrow q_3$ contributes exactly zero (its commutator sum vanishes after relabelling $q_1 \leftrightarrow q_3$). Since $\rho(q)\rho(-q) = \rho(-q)\rho(q)$ for $q \in \mathcal{Q}_N$, collecting terms gives, at every finite $N$, the pair-operator form $H_3(w_3) = \frac{1}{2L^2}\sum_{q \in \mathcal{Q}_N} V_{\mathrm{eff},N}(q)\,\rho(q)\rho(-q)$ with one admissible choice of coefficients
+   $$
+   V_{\mathrm{eff},N}(q) = \frac{2i}{L^2}\Bigl[\sum_{q_1+q_2 = q} w_3^-(q_1,q_2,-q)\, s(q_1,q_2) - \sum_{q_1} w_3^-(q_1,q,-q_1-q)\, s(q_1,q) + \sum_{q_2} w_3^-(-q,q_2,q-q_2)\, s(-q,q_2)\Bigr],
+   $$
+   where $s(a,b) = \sin(a \times b/2)$ and all momenta in the sums range over $\mathcal{Q}_N$. (The representation by $\rho(q)\rho(-q)$ is not unique, by Theorem 3; one-body and constant terms are contained in $\rho(q)\rho(-q)$.)
+
+   **Scope of (2).** $V_{\mathrm{eff},N}$ depends on $N$ (through the lattice $\mathcal{Q}_N$ and the normalization $L^{-2}\sum$), and it is in general only $C_4$-invariant on the lattice, not a function of $|q|$. Milestone 2 requires $N$-independent kernels. We do **not** prove that $V_{\mathrm{eff},N}$ converges to an $N$-independent kernel, nor that the many-body error of such a replacement is small enough to transfer (G) and (S). Hence (2) is a finite-$N$ operator identity only; it does **not** show that Milestone 2 at $k = 3$ reduces to Milestone 2 at $k = 2$, and the former claim to that effect (and the claim that $k \ge 4$ is a sharp threshold) is withdrawn. The parity argument of (1) does not apply to even $p$.
 
 *Proof.*
 **(1)** Inside normal ordering, swapping any two $(c^\dagger_a c_b)$ pairs swaps two creation operators ($-1$) and two annihilation operators ($-1$), net sign $+1$, so $:\rho(q_{\sigma(1)})\cdots\rho(q_{\sigma(p)}): \; = \; :\rho(q_1)\cdots\rho(q_p):$ for all $\sigma \in S_p$. Hence $H_p^{\mathrm{top}}$ depends only on the totally symmetrized kernel $w_p^{\mathrm{sym}} = \frac{1}{p!}\sum_{\sigma \in S_p} w_p \circ \sigma$. By $SO(2)$ rotation by $\pi$, $w_p^{\mathrm{sym}}(-q_1, \dots, -q_p) = w_p^{\mathrm{sym}}(q_1, \dots, q_p)$.
@@ -207,7 +237,13 @@ $$
 \frac{1}{4}\bigl(w_p^{\mathrm{sym}} + \overline{w_p^{\mathrm{sym}}} - \overline{w_p^{\mathrm{sym}}} - w_p^{\mathrm{sym}}\bigr) \equiv 0.
 $$
 
-**(2)** At $p = 3$, since the normal-ordered 3-body term vanishes identically, $H_3(w_3)$ consists solely of 2-body, 1-body, and 0-body terms. Because $H_3(w_3)$ commutes with $T_1$ and $T_2$, the 1-body term is proportional to $\hat N = N_e I$ on $\mathcal{H}_{N_e}$, and the 2-body term is a linear combination of $\rho(q)\rho(-q)$ (which span all magnetic-translation-invariant two-body LLL operators). For the commutator identity, with $q_1 + q_2 + q_3 = 0$ we have $q_1 \times q_2 = q_2 \times q_3 = q_3 \times q_1 =: A$ and $[\rho(q_a), \rho(q_b)] = 2i\sin(\frac{q_a \times q_b}{2})\rho(q_a + q_b)$; expanding $\rho_1\rho_2\rho_3 - \rho_3\rho_2\rho_1 = [\rho_1,\rho_2]\rho_3 + \rho_2[\rho_1,\rho_3] + [\rho_2,\rho_3]\rho_1$ immediately gives the stated formula. (This provides an operator-level proof of why the PH-symmetrized Moore--Read interaction $H_3^{\mathrm{MR}} + \Theta H_3^{\mathrm{MR}} \Theta^{-1}$ of Milestone 1 collapses to the pure two-body interaction $V_1 = 1, V_3 = 1/3$.) $\square$
+**(2)** Let $H_3 = H_3(w_3) = L^{-4}\sum w_3(q_1,q_2,q_3)\,\rho(q_1)\rho(q_2)\rho(q_3)$ be Hermitian and $\Theta$-symmetric. Then $H_3 = \Theta H_3^\dagger \Theta^{-1}$. Since $\rho(q)^\dagger = \rho(-q)$ and $\Theta\rho(q)\Theta^{-1} = -\rho(-q)$ for $q \in \mathcal{Q}_N$, with $\Theta$ antiunitary,
+$$
+\Theta H_3^\dagger \Theta^{-1} = L^{-4}\sum w_3(q_1,q_2,q_3)\,(-1)^3\rho(q_3)\rho(q_2)\rho(q_1),
+$$
+so $H_3 = \frac12(H_3 + \Theta H_3^\dagger\Theta^{-1}) = \frac{1}{2L^4}\sum w_3(q)\,(\rho_1\rho_2\rho_3 - \rho_3\rho_2\rho_1)$. Relabelling $q_1 \leftrightarrow q_3$ in the second term shows that only $w_3^-$ survives; in particular a kernel symmetric under $q_1 \leftrightarrow q_3$ gives exactly zero. With $q_1 + q_2 + q_3 = 0$ we have $q_1 \times q_2 = q_2 \times q_3 = q_3 \times q_1 =: A$, and $[\rho(q_a), \rho(q_b)] = 2i\sin(\frac{q_a \times q_b}{2})\rho(q_a + q_b)$. Expanding $\rho_1\rho_2\rho_3 - \rho_3\rho_2\rho_1 = [\rho_1,\rho_2]\rho_3 + \rho_2[\rho_1,\rho_3] + [\rho_2,\rho_3]\rho_1 = 2i\sin(A/2)\,\bigl(\rho(-q_3)\rho(q_3) - \rho(q_2)\rho(-q_2) + \rho(-q_1)\rho(q_1)\bigr)$ gives the displayed identity, and assigning the three terms of $Y$ to $q = -q_3$, $q = q_2$ and $q = -q_1$ respectively gives the formula for $V_{\mathrm{eff},N}$. Each step is an exact identity at fixed $N$; no limit is taken. (Consistency with #7210: the Milestone 1 paragraph of #7210, citing Peterson-Park-Das Sarma 2008 and Hutzel et al. 2019, states that $V_1 = 1$, $V_3 = 1/3$ is, up to a positive factor and one-body terms, the PH-symmetrized Moore-Read three-body interaction. That statement is theirs; our identity is consistent with the two-body character of such a symmetrized operator, but we do not re-derive the coefficients $V_1 = 1$, $V_3 = 1/3$.)
+
+*Exact checks.* P10 checks the GMP identity at $q_1 \times q_2$ index $1$ ($\sin(\pi/8) \in \mathbb{Q}(\zeta_{16})$) and the pair-operator span on $N_e = 4$. P15 checks $\Theta H^\dagger\Theta^{-1} = -\sum w\,\rho_3\rho_2\rho_1$ for a generic complex kernel and that a $q_1 \leftrightarrow q_3$-symmetric kernel gives a vanishing commutator sum while its forward sum is non-zero ($N_e = 4$). P16 checks the finite-$N$ identity above, term by term, for an antisymmetric $C_4$-invariant kernel on three $C_4$-orbits of triples ($N_e = 4$). N13 rejects the former condition: for a $q_1 \leftrightarrow q_3$-symmetric kernel, $(H + \Theta H^\dagger\Theta^{-1})/2 = 0$ exactly, so that part carries no Hermitian $\Theta$-symmetric content. (At $N_e = 2$ every translation-invariant $\Theta$-odd operator vanishes, since each of $X, Y, M$ is a single 2-dimensional irrep of $\langle T_1, T_2\rangle$, so $N_e = 2$ is not informative here.) $\square$
 
 ---
 
@@ -231,16 +267,16 @@ $$
 
 ---
 
-## 7. Corollary 6: Exact Conditional Reduction for PC-90865
+## 7. Corollary 6: Conditional Reduction for PC-90865
 
-Combining Theorems 1--4 yields a sharp structural reduction of PC-90865:
+Combining Theorems 1--4 gives the following conditional reduction of PC-90865:
 
 **Corollary 6 (Conditional Reduction).**
-1. *(Sufficiency for disproof).* To disprove PC-90865, it is **sufficient** to construct an admissible pair interaction $V$ (or, for Milestone 2, a $k \ge 4$ interaction) satisfying **(G)** whose ground-state subspace $\mathcal{G}_{N_e}$ lies in $X \oplus Y \oplus M$ with multiplicity $\le 2$ in each sector ($D \in \{2, 4, 6}$, in particular $D = 6$ with $2_X \oplus 2_Y \oplus 2_M$) for all sufficiently large even $N_e$. Condition **(S)** then holds **unconditionally** by Theorem 2, without any additional verification.
-2. *(Necessity for proof and remaining open gap).* Conversely, any proof of PC-90865 must rule out a uniform spectral gap $\Delta > 0$ above a minimal non-$\Gamma$ TRIM multiplet ($D \in \{2, 4, 6}$) for every admissible pair interaction $V(q) = 2\pi\lambda/|q| + g(|q|)$ (modulo the even-pseudopotential kernel of Theorem 3), as well as any $D \ge 4$ multiplet in $\Gamma$ or higher-multiplicity $X, Y, M$ where $\|P_{\mathcal{G}_{N_e}} B_X P_{\mathcal{G}_{N_e}}\|_{\mathrm{op}} \to 0$ dynamically. For Milestone 2, $k = 3$ is completely reduced to $k = 2$ by Theorem 4, so the first genuinely multi-body frontier is $k = 4$.
+1. *(Sufficiency for disproof).* To disprove PC-90865, it is **sufficient** to construct an admissible pair interaction $V$ (or, for Milestone 2, a Milestone 2 Hamiltonian with any $k$) satisfying **(G)** whose ground-state subspace $\mathcal{G}_{N_e}$ lies in $X \oplus Y \oplus M$ with multiplicity $\le 2$ in each sector ($D \in \{2, 4, 6}$, in particular $D = 6$ with $2_X \oplus 2_Y \oplus 2_M$) for all sufficiently large even $N_e$. Condition **(S)** then follows from Theorem 2(2), without further verification.
+2. *(Necessity for proof and remaining open gap).* Conversely, any proof of PC-90865 must rule out a uniform spectral gap $\Delta > 0$ above a minimal non-$\Gamma$ TRIM multiplet ($D \in \{2, 4, 6}$) for every admissible pair interaction $V(q) = 2\pi\lambda/|q| + g(|q|)$ (modulo the even-pseudopotential kernel of Theorem 3), as well as any $D \ge 4$ multiplet in $\Gamma$ or higher-multiplicity $X, Y, M$ where $\|P_{\mathcal{G}_{N_e}} B_X P_{\mathcal{G}_{N_e}}\|_{\mathrm{op}} \to 0$ dynamically. For Milestone 2 at $k = 3$, Theorem 4(2) shows only that, at each finite $N$, a Hermitian $\Theta$-symmetric Hamiltonian equals a pair operator with an $N$-dependent kernel $V_{\mathrm{eff},N}$; since no convergence to an $N$-independent kernel with control of the many-body error is proved, $k = 3$ is **not** reduced to the $k = 2$ case of Milestone 2 here, and remains open as a separate question.
 
 ---
 
 ## 8. Computational Certification Summary
 
-The self-contained pure-rational/cyclotomic verification script `verify_certificate.py` (zero floats, zero `math` imports, `if not __debug__: sys.exit(2)` guard) certifies **14/14 positive checks** (P1--P14) and **12/12 negative controls** (N1--N12) over exact $\mathbb{Q}$ and $\mathbb{Q}(\zeta_{16})$ in `check_output.txt`. In particular, it directly certifies the exact symmetry algebra on $N_e = 2$ ($\dim 6$) and $N_e = 4$ ($\dim 70$), the character and sector-dimension formulas for $N_e = 2, 4, 6, 8, 10, 12$, quaternionic Kramers doubling in $\Gamma = (1,1)$, exact diagonal vanishing of $B_X$ on minimal non-$\Gamma$ TRIM irreps (and non-vanishing in $\Gamma$), the discrete symplectic Fierz identity $\widehat{A} = -A$, even-pseudopotential collapse vs. odd-pseudopotential non-collapse, chiral $p = 3$ collapse to 2-body vs. $\Theta$-breaking $p = 3$ non-collapse, the $N_e = 2$ closed-form spectrum, and Milestone 1 Laguerre orthogonality/expansion.
+The self-contained exact-arithmetic script `verify_certificate.py` (standard library only, no floats, no `math`/`time`/`random` imports, `if not __debug__: sys.exit(2)` guard, no timing output) runs **16 positive checks** (P1--P16) and **13 negative controls** (N1--N13) over exact $\mathbb{Q}$ and $\mathbb{Q}(\zeta_{16})$; the output is in `check_output.txt`. It checks the symmetry algebra on $N_e = 2$ ($\dim 6$) and $N_e = 4$ ($\dim 70$), the character and sector-dimension formulas for $N_e = 2, 4, 6, 8, 10, 12$, quaternionic Kramers doubling in $\Gamma = (1,1)$, diagonal vanishing of $B_X$ on minimal non-$\Gamma$ TRIM irreps (and non-vanishing in $\Gamma$), the discrete symplectic Fierz identity $\widehat{A} = -A$, even-pseudopotential collapse versus odd-pseudopotential non-collapse, the $p = 3$ GMP identity and pair-operator span, the $\Theta$/Hermitian projection and the vanishing of the $q_1 \leftrightarrow q_3$-symmetric part (P15, N13), the finite-$N$ pair-operator identity (P16), the $N_e = 2$ closed-form spectrum, and the Milestone 1 Laguerre expansion. These finite checks support the general proofs; they are not a substitute for them.
