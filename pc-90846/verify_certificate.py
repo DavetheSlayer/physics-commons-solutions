@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Exact pure-rational verification certificate for PC-90846.
 
-Runs 16 positive certificate checks and 12 adversarial negative controls using
+Runs 17 positive certificate checks and 14 adversarial negative controls using
 pure Python 3 standard library integer and fractions.Fraction arithmetic
 (zero floats, zero math imports, zero external packages).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # Explicit -O guard: must exit with code 2 under python3 -O
@@ -392,25 +391,141 @@ def test_p08_closed_form_ray_upper_bound():
     return 'verified closed-form convex-secant ray upper bounds on S(alpha,kappa) at all 3 PC-90846 benchmarks'
 
 
+# ---- exact polynomial helpers (coefficient lists of Fractions, index = power of L) ----
+def poly_add(p, q):
+    n = max(len(p), len(q))
+    return [(p[i] if i < len(p) else Fraction(0)) + (q[i] if i < len(q) else Fraction(0)) for i in range(n)]
+
+
+def poly_mul(p, q):
+    r = [Fraction(0)] * (len(p) + len(q) - 1)
+    for i, a in enumerate(p):
+        for j, b in enumerate(q):
+            r[i + j] += a * b
+    return r
+
+
+def poly_scale(p, c):
+    return [c * a for a in p]
+
+
+def poly_pow(p, k):
+    r = [Fraction(1)]
+    for _ in range(k):
+        r = poly_mul(r, p)
+    return r
+
+
+def poly_shift_one(p):
+    """Coefficients of p(1 + m) as a polynomial in m (Horner)."""
+    r = [Fraction(0)]
+    for c in reversed(p):
+        r = poly_add(poly_mul(r, [Fraction(1), Fraction(1)]), [c])
+    return r
+
+
+def poly_eval(p, x):
+    return sum(c * x ** i for i, c in enumerate(p))
+
+
+def poly_trim(p):
+    p = list(p)
+    while len(p) > 1 and p[-1] == 0:
+        p.pop()
+    return p
+
+
+def positive_for_all_L_ge_1(p):
+    """Sufficient exact test: all coefficients of p(1+m) are >= 0 and the constant term is > 0."""
+    s = poly_shift_one(poly_trim(p))
+    return s[0] > 0 and all(c >= 0 for c in s)
+
+
+# Exact tent data as polynomials in L: A = 3(6L^4+10L^2-1), Q = 2L^2+1, B = 5L(2L^2+1)^2, R = 4L^2-1,
+# so F_L = ||f_L||^2 = (A/B)^3, K_L = 18/Q, r_L = ||grad f_L||^2/||f_L||^2 = 90 R / A.
+POLY_L = [Fraction(0), Fraction(1)]
+POLY_A = [Fraction(-3), Fraction(0), Fraction(30), Fraction(0), Fraction(18)]
+POLY_Q = [Fraction(1), Fraction(0), Fraction(2)]
+POLY_B = poly_scale(poly_mul(POLY_L, poly_mul(POLY_Q, POLY_Q)), Fraction(5))
+POLY_R = [Fraction(-1), Fraction(0), Fraction(4)]
+
+
+def theorem24_ray_poly(X):
+    """20*81*A*B^3*Q * Phi1(x), Phi1(x) = (4000x/81) F_L - 2 K_L (1 + x^2 r_L / 20), with x = X(L)."""
+    t1 = poly_scale(poly_mul(X, poly_mul(poly_pow(POLY_A, 4), POLY_Q)), Fraction(4000 * 20))
+    inner = poly_add(poly_scale(POLY_A, Fraction(20)), poly_scale(poly_mul(poly_mul(X, X), POLY_R), Fraction(90)))
+    t2 = poly_scale(poly_mul(poly_pow(POLY_B, 3), inner), Fraction(36 * 81))
+    return poly_add(t1, poly_scale(t2, Fraction(-1)))
+
+
+def theorem24_bound_poly():
+    """49*18^4*81^2*20*A*B^6 * Phi2(L), Phi2 = (114000 F_L/(7 K_L^2))^2 - (4000(L+1)/81)^2 (1 + (L+1)^2 r_L/20)."""
+    X1 = [Fraction(1), Fraction(1)]
+    t1 = poly_scale(poly_mul(poly_pow(POLY_A, 7), poly_pow(POLY_Q, 4)), Fraction(114000 ** 2 * 81 ** 2 * 20))
+    inner = poly_add(poly_scale(POLY_A, Fraction(20)), poly_scale(poly_mul(poly_mul(X1, X1), POLY_R), Fraction(90)))
+    t2 = poly_scale(poly_mul(poly_mul(poly_pow(POLY_B, 6), poly_mul(X1, X1)), inner), Fraction(4000 ** 2 * 49 * 18 ** 4))
+    return poly_add(t1, poly_scale(t2, Fraction(-1)))
+
+
+def tent_exact(L):
+    s2 = Fraction(L * (2 * L * L + 1), 3)
+    s4 = Fraction(L * (6 * L**4 + 10 * L * L - 1), 15)
+    K = Fraction(18, 2 * L * L + 1)
+    f2 = (s4 / (s2 * s2)) ** 3
+    grad_ratio = Fraction(30 * (4 * L * L - 1), 6 * L**4 + 10 * L * L - 1)
+    return K, f2, grad_ratio
+
+
+def theorem24_sample(kappa, alpha2):
+    """Exact check of the Theorem 2.4 construction at one (kappa, alpha^2) in the stated range."""
+    x = Fraction(81, 4000) * alpha2
+    check(x >= 1 and 20 * kappa <= x * x, f'P09 sample outside stated range kappa={kappa}, alpha2={alpha2}')
+    L = x.numerator // x.denominator
+    K, f2, grad_ratio = tent_exact(L)
+    two_a = f2 * (1 + kappa * grad_ratio)
+    b2 = alpha2 * f2 * f2
+    check(b2 > 2 * two_a * K, f'P09 ray condition failed kappa={kappa}, alpha2={alpha2}')
+    S_ub_sq = Fraction(49, 36) * f2 * two_a * (K ** 4) / (b2 * b2)
+    bound_sq = (Fraction(19000, 1) / (alpha2 * alpha2)) ** 2
+    lb_sq = (Fraction(2, 3) / (alpha2 * alpha2)) ** 2
+    check(lb_sq < S_ub_sq < bound_sq, f'P09 scaling sandwich failed kappa={kappa}, alpha2={alpha2}')
+    return L
+
+
 def test_p09_large_alpha_action_scaling():
-    # Verify (2/3)/alpha^4 <= S(alpha,kappa) < 19000/alpha^4 for large alpha via 3D tent L = floor(81*alpha^2/4000)
+    # Revision 2: Theorem 2.4 on the full stated range alpha^2 >= (4000/81) max(1, sqrt(20 kappa)),
+    # i.e. x = 81 alpha^2/4000 >= 1 and 20 kappa <= x^2, with L = floor(x), from the exact tent values.
+    p_lo = theorem24_ray_poly(POLY_L)                       # x = L
+    p_hi = theorem24_ray_poly([Fraction(1), Fraction(1)])   # x = L + 1
+    p_bd = theorem24_bound_poly()
+    degs = []
+    for name, poly in (('ray x=L', p_lo), ('ray x=L+1', p_hi), ('bound', p_bd)):
+        check(positive_for_all_L_ge_1(poly), f'P09 polynomial certificate failed: {name}')
+        degs.append(len(poly_trim(poly)) - 1)
+    check(degs == [17, 17, 36], f'P09 unexpected certificate degrees {degs}')
+    # cross-check the cleared polynomials against direct Fraction evaluation for L = 1..6
+    for L in range(1, 7):
+        K, f2, r = tent_exact(L)
+        for x, poly in ((Fraction(L), p_lo), (Fraction(L + 1), p_hi)):
+            phi1 = Fraction(4000, 81) * x * f2 - 2 * K * (1 + x * x * r / 20)
+            check((phi1 > 0) == (poly_eval(poly, Fraction(L)) > 0) and phi1 > 0, f'P09 phi1 cross-check L={L}')
+        phi2 = (Fraction(114000, 7) * f2 / (K * K)) ** 2 - (Fraction(4000 * (L + 1), 81)) ** 2 * (1 + (L + 1) ** 2 * r / 20)
+        check(phi2 > 0 and poly_eval(p_bd, Fraction(L)) > 0, f'P09 phi2 cross-check L={L}')
+    # direct exact samples, including the maintainer's point and range-boundary points with sqrt(20 kappa) not an integer
+    samples = [(Fraction(19, 100), Fraction(963, 10))]
     for kappa in [Fraction(0), Fraction(1, 200), Fraction(1, 20), Fraction(1, 2)]:
         for alpha2 in [Fraction(100), Fraction(400), Fraction(1600)]:
-            L = (81 * alpha2.numerator) // (4000 * alpha2.denominator)
-            check(L >= 1, f'P09 L<1 at alpha2={alpha2}')
-            s2 = Fraction(L * (2 * L * L + 1), 3)
-            s4 = Fraction(L * (6 * L**4 + 10 * L * L - 1), 15)
-            K = Fraction(18, 2 * L * L + 1)
-            f2 = (s4 / (s2 * s2)) ** 3
-            grad_ratio = Fraction(30 * (4 * L * L - 1), 6 * L**4 + 10 * L * L - 1)
-            two_a = f2 * (1 + kappa * grad_ratio)
-            b2 = alpha2 * f2 * f2
-            check(b2 > 2 * two_a * K, f'P09 ray condition failed kappa={kappa}, alpha2={alpha2}')
-            S_ub_sq = Fraction(49, 36) * f2 * two_a * (K ** 4) / (b2 * b2)
-            bound_sq = (Fraction(19000, 1) / (alpha2 * alpha2)) ** 2
-            lb_sq = (Fraction(2, 3) / (alpha2 * alpha2)) ** 2
-            check(lb_sq < S_ub_sq < bound_sq, f'P09 scaling sandwich failed kappa={kappa}, alpha2={alpha2}')
-    return 'verified exact two-sided large-alpha scaling 2/(3 alpha^4) <= S(alpha,kappa) < 19000/alpha^4'
+            x = Fraction(81, 4000) * alpha2
+            if 20 * kappa <= x * x:          # keep only points inside the stated range
+                samples.append((kappa, alpha2))
+    for x in [Fraction(1), Fraction(3, 2), Fraction(199, 100), Fraction(2), Fraction(29, 10), Fraction(39, 10), Fraction(79, 10), Fraction(1001, 100)]:
+        alpha2 = Fraction(4000, 81) * x
+        samples.append((x * x / 20, alpha2))      # extreme kappa = x^2/20
+        samples.append((Fraction(0), alpha2))
+    for kappa, alpha2 in samples:
+        theorem24_sample(kappa, alpha2)
+    return (f'verified Theorem 2.4 (2/(3 alpha^4) <= S < 19000/alpha^4) on the full stated range via exact '
+            f'polynomial certificates (degrees 17, 17, 36 in L) and {len(samples)} exact samples incl. (kappa, alpha^2) = (0.19, 96.3)')
 
 
 def test_p10_watson_integral_rational_bound():
@@ -673,8 +788,63 @@ def test_n12_falsified_off_resonant_decay():
     return 'correctly detected that off-resonant breather (|E0-E1|=4V) keeps survival >= 4/5 > 1/2'
 
 
+def toy_window_constant(E_t, W, s):
+    """For the toy self-energy Delta(lam) = s/(0 - lam) with the pole at 0 < E_t - W: sup bounds on the window."""
+    lo = E_t - W
+    check(lo > 0, 'toy window must exclude the pole')
+    # |Delta(lam)| <= s/lo and |Delta(lam) - Delta(E_t)| = s|lam - E_t|/(lam E_t) <= (s/(lo E_t)) |lam - E_t|
+    return max(Fraction(1) / lo, Fraction(1) / (lo * E_t))
+
+
+def test_p17_theorem6_window_hypothesis():
+    # Revision 2: with E_in in I_eps the step |Delta(E_in)| <= C eps^-M sigma^2 and the bound
+    # |Delta(lam) - Delta(E_in)| <= C eps^-M sigma^2 (|x| + |Delta(E_in)|) hold (toy real self-energy, s plays eps^-M sigma^2).
+    s = Fraction(1, 10**6)
+    W = Fraction(1, 100)
+    E_in = Fraction(1, 10)
+    delta = lambda lam: s / (0 - lam)
+    E_t = E_in - delta(E_in)
+    check(abs(E_in - E_t) <= W, 'P17 E_in should lie in I_eps')
+    C = toy_window_constant(E_t, W, s)
+    check(abs(delta(E_in)) <= C * s, 'P17 |Delta(E_in)| bound')
+    for k in range(-4, 5):
+        lam = E_t + W * Fraction(k, 4)
+        x = lam - E_t
+        check(abs(delta(lam)) <= C * s, f'P17 |Delta| window bound k={k}')
+        check(abs(delta(lam) - delta(E_t)) <= C * s * abs(x), f'P17 Lipschitz window bound k={k}')
+        check(abs(delta(lam) - delta(E_in)) <= C * s * (abs(x) + abs(delta(E_in))), f'P17 chain bound k={k}')
+    return 'verified Theorem 6 window step on a toy self-energy: E_in in I_eps gives |Delta(E_in)| <= C s and the chain bound'
+
+
+def test_n13_falsified_floor_step_theorem24():
+    # Superseded step: L = floor(81 alpha^2/4000) >= sqrt(20 kappa), hence <f_L, D f_L> <= 2 ||f_L||^2.
+    kappa = Fraction(19, 100)
+    alpha2 = Fraction(963, 10)
+    check(alpha2 * alpha2 * 81 * 81 >= 4000 * 4000 * 20 * kappa and Fraction(81, 4000) * alpha2 >= 1, 'N13 point not in the stated range')
+    L = (81 * alpha2.numerator) // (4000 * alpha2.denominator)
+    check(L == 1 and L * L < 20 * kappa, 'N13 failed to refute L >= sqrt(20 kappa)')
+    _, _, r = tent_exact(L)
+    check(1 + kappa * r == Fraction(214, 100) and 1 + kappa * r > 2, 'N13 failed to refute <f,Df> <= 2||f||^2')
+    return 'correctly refuted superseded step floor(81 alpha^2/4000) >= sqrt(20 kappa) at (0.19, 96.3): L = 1, <f,Df> = 2.14 ||f||^2 > 2 ||f||^2'
+
+
+def test_n14_falsified_theorem6_without_window():
+    # Superseded step: window bounds on I_eps alone give |Delta(E_in)| <= C eps^-M sigma^2. Toy counterexample with E_in outside I_eps.
+    s = Fraction(1, 10**6)
+    W = Fraction(1, 100)
+    E_in = Fraction(1, 10**5)
+    delta = lambda lam: s / (0 - lam)
+    E_t = E_in - delta(E_in)
+    C = toy_window_constant(E_t, W, s)
+    for k in range(-4, 5):
+        lam = E_t + W * Fraction(k, 4)
+        check(abs(delta(lam)) <= C * s and abs(delta(lam) - delta(E_t)) <= C * s * abs(lam - E_t), f'N14 window bounds k={k}')
+    check(abs(E_in - E_t) > W, 'N14 E_in should lie outside I_eps')
+    check(abs(delta(E_in)) > 100 * C * s, 'N14 failed to show |Delta(E_in)| unbounded by C s')
+    return 'correctly showed window bounds do not control Delta(E_in) when E_in is outside I_eps (toy: |Delta(E_in)| = 1/10 > 100 C s)'
+
+
 def main():
-    t0 = time.perf_counter()
     positives = [
         ('P01', test_p01_loomis_whitney_sobolev),
         ('P02', test_p02_tent_identities),
@@ -692,6 +862,7 @@ def main():
         ('P14', test_p14_exact_phonon_group_velocity),
         ('P15', test_p15_band_overlap_and_resonant_breather),
         ('P16', test_p16_feshbach_schur_and_lorentzian_reduction),
+        ('P17', test_p17_theorem6_window_hypothesis),
     ]
     negatives = [
         ('N01', test_n01_falsified_l3_sobolev_constant),
@@ -706,6 +877,8 @@ def main():
         ('N10', test_n10_falsified_1d_axis_group_velocity),
         ('N11', test_n11_falsified_band_overlap_33),
         ('N12', test_n12_falsified_off_resonant_decay),
+        ('N13', test_n13_falsified_floor_step_theorem24),
+        ('N14', test_n14_falsified_theorem6_without_window),
     ]
     print('=== PC-90846 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===')
     print(f'Positive checks ({len(positives)}/{len(positives)}):')
@@ -716,8 +889,7 @@ def main():
     for tag, fn in negatives:
         detail = fn()
         print(f'  [PASS] {tag}: {detail}')
-    elapsed = time.perf_counter() - t0
-    print(f'Summary: {len(positives)}/{len(positives)} positive, {len(negatives)}/{len(negatives)} negative passed in {elapsed:.4f}s')
+    print(f'Summary: {len(positives)}/{len(positives)} positive, {len(negatives)}/{len(negatives)} negative passed')
     print('ALL_CHECKS_PASSED')
 
 
