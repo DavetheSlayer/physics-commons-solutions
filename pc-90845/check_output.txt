@@ -1,5 +1,5 @@
 === PC-90845 Exact Rational Certificate Verifier ===
-Positive certificate suite (18 checks):
+Positive certificate suite (21 checks):
   [PASS] P01: c_1=1/8, kappa_1=3/256, recurrence matches closed form for m=1..40
   [PASS] P02: 64(2m+1)^2 m^3 - (16m^2-1)^2(m+1) = 96m^3+32m^2-m-1 >= 126 > 0 for m=1..199
   [PASS] P03: 0.012562285 < kappa < 0.012562286 and 0.9328 < (3/256)/kappa < 0.9329 (M=250)
@@ -18,7 +18,10 @@ Positive certificate suite (18 checks):
   [PASS] P16: Strict plasmon mode bracket t^2/4 < 2 - sqrt(1+t) - sqrt(1-t) < t^2 verified
   [PASS] P17: Bilayer R^(int,+-) written in full matches direct evaluation exactly (12 cases, N=2,3 per layer)
   [PASS] P18: Former Theorem 6: with U Psi_0 = Psi_d, (U) is equivalent to the target inequality (withdrawn)
-Adversarial negative-control suite (16 checks):
+  [PASS] P19: Corrected f''_0 = 2 sum alpha^2 [M3x(q)M0y(q) + M2x(q)M1y(-q)] matches direct Fock-space evaluation (18 cases, K != 0); maintainer example: direct 22, Revision 2 formula 24
+  [PASS] P20: Symmetric formula n^2 sum alpha^2 (2 m3 S + q^2 m2) equals inversion-averaged f''_0 and holds for inversion-symmetric states (15 cases; maintainer example averages to 24)
+  [PASS] P21: Pure-state curvature <= n^2 sum alpha^2 (2 m3 S + 2 q^2 m2) (24 cases); optimum <= -omega_q e^(-2qd)/(12(1+delta)^(3/2)), limit -(1/128) sqrt(n) d^(-5/2)
+Adversarial negative-control suite (19 checks):
   [PASS] N01: REJECTED (c_1 must be positive)
   [PASS] N02: REJECTED (kappa strictly exceeds 3/256)
   [PASS] N03: REJECTED (kappa exceeds 0.012562285)
@@ -35,5 +38,8 @@ Adversarial negative-control suite (16 checks):
   [PASS] N14: REJECTED (the k = +-q terms (2 v(2q) - v(q))|q|^4 (S(q)-1)/l^2 cannot be dropped)
   [PASS] N15: REJECTED (old bilayer remainder description fails direct evaluation)
   [PASS] N16: REJECTED (no separation: with U Psi_0 = Psi_d, (U) is exactly the energy inequality)
-Summary: 18/18 positive passed, 16/16 negative controls rejected
+  [PASS] N17: REJECTED (K = (1,0) free-fermion example: direct 22 != 24 from the Revision 2 formula)
+  [PASS] N18: REJECTED (cross term does not factor into averaged moments when K != 0 (7/2 != 9/2))
+  [PASS] N19: REJECTED (psi (x) P psi gives 26 > 24: the Revision 2 formula is not an upper bound in general)
+Summary: 21/21 positive passed, 19/19 negative controls rejected
 ALL_CHECKS_PASSED

@@ -5,11 +5,15 @@ Exact pure-rational certificate verifier for PC-90845:
 
 Zero external packages. Pure Python 3 standard library (sys, fractions.Fraction only);
 integer square roots and factorials are implemented locally. No floats, no timing.
-Runs 18 positive certificates (P01-P18) and 16 adversarial negative controls (N01-N16).
+Runs 21 positive certificates (P01-P21) and 19 adversarial negative controls (N01-N19).
 Revision 2 (2026-12-28): P12 now checks the corrected single-layer third-moment remainder
 (Theorem 4(3)) by exact evaluation on explicit particle configurations; P17 checks the
 bilayer remainder written out in full; P18 records why the former Theorem 6 is withdrawn;
 N11 and N13-N16 reject the superseded statements.
+Revision 3 (2026-12-28): P19-P21 check the corrected Theorem 5(1) curvature formula by exact
+free-fermion Fock-space evaluation for ground states with nonzero total momentum, the
+inversion-averaged symmetric formula, and the weaker pure-state bound; N17-N19 reject the
+Revision 2 symmetric formula for pure states with K != 0.
 """
 
 import sys
@@ -681,6 +685,233 @@ def check_P18() -> str:
     return "Former Theorem 6: with U Psi_0 = Psi_d, (U) is equivalent to the target inequality (withdrawn)"
 
 
+# ---------------------------------------------------------------------------------------------
+# Revision 3: Theorem 5(1) for single-layer ground states with nonzero total momentum.
+# Exact free-fermion Fock-space evaluation (units 2*pi/l = 1, overall factor 1/l^4 dropped).
+# Modes are (kx, ky, s); a basis state is a sorted tuple of occupied modes (Slater determinant).
+# ---------------------------------------------------------------------------------------------
+
+def _ff_energy(conf) -> Fraction:
+    return sum((Fraction(kx * kx + ky * ky, 2) for (kx, ky, _s) in conf), Fraction(0))
+
+
+def _ff_add(out: dict, key, val: Fraction) -> None:
+    out[key] = out.get(key, Fraction(0)) + val
+    if out[key] == 0:
+        del out[key]
+
+
+def _ff_rho(state: dict, q) -> dict:
+    """rho_q = sum_j e^{-i q.x_j} = sum_{k,s} c^dagger_{k-q,s} c_{k,s} on a Fock vector."""
+    out: dict = {}
+    for conf, amp in state.items():
+        for idx, (kx, ky, s) in enumerate(conf):
+            new = (kx - q[0], ky - q[1], s)
+            if new in conf:
+                continue
+            rest = conf[:idx] + conf[idx + 1:]
+            pos = sum(1 for m in rest if m < new)
+            sign = -1 if (idx + pos) % 2 else 1
+            _ff_add(out, tuple(sorted(rest + (new,))), sign * amp)
+    return out
+
+
+def _ff_H(state: dict) -> dict:
+    out: dict = {}
+    for conf, amp in state.items():
+        _ff_add(out, conf, _ff_energy(conf) * amp)
+    return out
+
+
+def _ff_A(state: dict, q) -> dict:
+    """A_q = [H, rho_q] applied directly as H rho_q - rho_q H (free kinetic H)."""
+    out = dict(_ff_H(_ff_rho(state, q)))
+    for conf, amp in _ff_rho(_ff_H(state), q).items():
+        _ff_add(out, conf, -amp)
+    return out
+
+
+def _ff_inner(a: dict, b: dict) -> Fraction:
+    return sum((amp * b[c] for c, amp in a.items() if c in b), Fraction(0))
+
+
+def _ff_state(modes) -> dict:
+    return {tuple(sorted(modes)): Fraction(1)}
+
+
+def _ff_invert(state: dict) -> dict:
+    """Spatial inversion P: (k, s) -> (-k, s); the overall sign of a Slater determinant is irrelevant here."""
+    out: dict = {}
+    for conf, amp in state.items():
+        _ff_add(out, tuple(sorted((-kx, -ky, s) for (kx, ky, s) in conf)), amp)
+    return out
+
+
+def _ff_f2_direct(psix: dict, psiy: dict, alpha: dict) -> Fraction:
+    """f''_0(0) = <Psi0,[G,[H0,G]]Psi0> = 2<G Psi0,(H0 - 2E) G Psi0>, G Psi0 built term by term (phase i dropped)."""
+    ex = _ff_energy(next(iter(psix)))
+    ey = _ff_energy(next(iter(psiy)))
+    gpsi: dict = {}
+    for q, a in alpha.items():
+        ax = _ff_A(psix, q)
+        ry = _ff_rho(psiy, (-q[0], -q[1]))
+        for cx, vx in ax.items():
+            for cy, vy in ry.items():
+                _ff_add(gpsi, (cx, cy), a * vx * vy)
+    total = Fraction(0)
+    for (cx, cy), amp in gpsi.items():
+        total += amp * amp * (_ff_energy(cx) + _ff_energy(cy) - ex - ey)
+    return 2 * total
+
+
+def _ff_M(psi: dict, q, k: int) -> Fraction:
+    e0 = _ff_energy(next(iter(psi)))
+    r = _ff_rho(psi, q)
+    acc = Fraction(0)
+    for conf, amp in r.items():
+        acc += amp * amp * (_ff_energy(conf) - e0) ** k
+    return acc
+
+
+def _ff_f2_general(psix: dict, psiy: dict, alpha: dict) -> Fraction:
+    """Corrected general formula: 2 sum_q alpha_q^2 [M3x(q) M0y(q) + M2x(q) M1y(-q)]."""
+    tot = Fraction(0)
+    for q, a in alpha.items():
+        mq = (-q[0], -q[1])
+        tot += a * a * (_ff_M(psix, q, 3) * _ff_M(psiy, q, 0) + _ff_M(psix, q, 2) * _ff_M(psiy, mq, 1))
+    return 2 * tot
+
+
+def _ff_msym(psi: dict, q, k: int) -> Fraction:
+    N = len(next(iter(psi)))
+    mq = (-q[0], -q[1])
+    return (_ff_M(psi, q, k) + _ff_M(psi, mq, k)) / (2 * N)
+
+
+def _ff_f2_sym(psi: dict, alpha: dict) -> Fraction:
+    """Symmetric (Revision 2) formula: N^2 sum_q alpha_q^2 (2 m3 S + |q|^2 m2)."""
+    N = len(next(iter(psi)))
+    tot = Fraction(0)
+    for q, a in alpha.items():
+        q2 = q[0] * q[0] + q[1] * q[1]
+        S = _ff_M(psi, q, 0) / N
+        tot += a * a * N * N * (2 * _ff_msym(psi, q, 3) * S + q2 * _ff_msym(psi, q, 2))
+    return tot
+
+
+def _ff_f2_genbound(psi: dict, alpha: dict) -> Fraction:
+    """Unconditional pure-state bound: N^2 sum_q alpha_q^2 (2 m3 S + 2 |q|^2 m2)."""
+    N = len(next(iter(psi)))
+    tot = Fraction(0)
+    for q, a in alpha.items():
+        q2 = q[0] * q[0] + q[1] * q[1]
+        S = _ff_M(psi, q, 0) / N
+        tot += a * a * N * N * (2 * _ff_msym(psi, q, 3) * S + 2 * q2 * _ff_msym(psi, q, 2))
+    return tot
+
+
+# Maintainer's example: N = 3, momenta 0, 0 (both spins) and (1,0); total momentum K = (1,0).
+_FF_PSI_K = _ff_state([(0, 0, 1), (0, 0, -1), (1, 0, 1)])
+_FF_ALPHA_MAINT = {(1, 0): Fraction(1), (-1, 0): Fraction(1)}
+_FF_ALPHAS = [
+    _FF_ALPHA_MAINT,
+    {(1, 0): Fraction(2), (-1, 0): Fraction(2), (0, 1): Fraction(-1, 3), (0, -1): Fraction(-1, 3)},
+    {(1, 1): Fraction(3, 2), (-1, -1): Fraction(3, 2), (1, -1): Fraction(1, 5), (-1, 1): Fraction(1, 5),
+     (2, 0): Fraction(-1), (-2, 0): Fraction(-1)},
+]
+# Further K != 0 free-fermion ground states (open shells) used as test cases.
+_FF_PSI_K2 = _ff_state([(0, 0, 1), (0, 0, -1), (1, 0, 1), (0, 1, 1), (0, 1, -1)])
+_FF_PSI_K3 = _ff_state([(0, 0, 1), (0, 0, -1), (1, 0, 1), (1, 0, -1), (0, 1, 1), (-1, 0, -1)])
+# Inversion-symmetric (closed-shell, K = 0) ground states.
+_FF_PSI_C2 = _ff_state([(0, 0, 1), (0, 0, -1)])
+_FF_PSI_C10 = _ff_state([(0, 0, 1), (0, 0, -1)] + [(kx, ky, s) for (kx, ky) in ((1, 0), (-1, 0), (0, 1), (0, -1))
+                                                    for s in (1, -1)])
+
+
+def check_P19() -> str:
+    """Theorem 5(1)(a), Revision 3: corrected general formula matches direct evaluation; maintainer's 22."""
+    d = _ff_f2_direct(_FF_PSI_K, _FF_PSI_K, _FF_ALPHA_MAINT)
+    require(d == 22, f"direct evaluation of maintainer example gave {d}, expected 22")
+    require(_ff_f2_general(_FF_PSI_K, _FF_PSI_K, _FF_ALPHA_MAINT) == 22, "general formula must give 22")
+    require(_ff_f2_sym(_FF_PSI_K, _FF_ALPHA_MAINT) == 24, "symmetric formula must give 24 (maintainer)")
+    count = 0
+    for psi in (_FF_PSI_K, _FF_PSI_K2, _FF_PSI_K3):
+        for psiy in (psi, _ff_invert(psi)):
+            for alpha in _FF_ALPHAS:
+                require(_ff_f2_direct(psi, psiy, alpha) == _ff_f2_general(psi, psiy, alpha),
+                        "general formula fails direct evaluation")
+                count += 1
+        # f-sum rule M1(q) + M1(-q) = N |q|^2, M0(q) = M0(-q), and M1 >= 0
+        N = len(next(iter(psi)))
+        for q in ((1, 0), (0, 1), (1, 1), (2, 0)):
+            mq = (-q[0], -q[1])
+            require(_ff_M(psi, q, 1) + _ff_M(psi, mq, 1) == N * (q[0] ** 2 + q[1] ** 2), "f-sum rule failed")
+            require(_ff_M(psi, q, 0) == _ff_M(psi, mq, 0), "M0 must be even in q")
+            require(_ff_M(psi, q, 1) >= 0, "M1 must be non-negative")
+    return (f"Corrected f''_0 = 2 sum alpha^2 [M3x(q)M0y(q) + M2x(q)M1y(-q)] matches direct Fock-space "
+            f"evaluation ({count} cases, K != 0); maintainer example: direct 22, Revision 2 formula 24")
+
+
+def check_P20() -> str:
+    """Theorem 5(1)(b), Revision 3: symmetric formula holds for inversion-averaged layers and under (S)."""
+    count = 0
+    for psi in (_FF_PSI_K, _FF_PSI_K2, _FF_PSI_K3):
+        ppsi = _ff_invert(psi)
+        for alpha in _FF_ALPHAS:
+            sym = _ff_f2_sym(psi, alpha)
+            require(_ff_f2_sym(ppsi, alpha) == sym, "symmetrised moments must be inversion invariant")
+            avg4 = (_ff_f2_direct(psi, psi, alpha) + _ff_f2_direct(psi, ppsi, alpha)
+                    + _ff_f2_direct(ppsi, psi, alpha) + _ff_f2_direct(ppsi, ppsi, alpha)) / 4
+            require(avg4 == sym, "inversion-averaged f''_0 must equal the symmetric formula")
+            avg_y = (_ff_f2_direct(psi, psi, alpha) + _ff_f2_direct(psi, ppsi, alpha)) / 2
+            require(avg_y == sym, "averaging one layer must already give the symmetric formula")
+            count += 1
+    require((_ff_f2_direct(_FF_PSI_K, _FF_PSI_K, _FF_ALPHA_MAINT)
+             + _ff_f2_direct(_FF_PSI_K, _ff_invert(_FF_PSI_K), _FF_ALPHA_MAINT)
+             + _ff_f2_direct(_ff_invert(_FF_PSI_K), _FF_PSI_K, _FF_ALPHA_MAINT)
+             + _ff_f2_direct(_ff_invert(_FF_PSI_K), _ff_invert(_FF_PSI_K), _FF_ALPHA_MAINT)) == 4 * 24,
+            "maintainer example averaged over inversions must give 24")
+    for psi in (_FF_PSI_C2, _FF_PSI_C10):
+        require(_ff_invert(psi) == psi, "closed shell must be inversion symmetric")
+        for alpha in _FF_ALPHAS:
+            require(_ff_f2_direct(psi, psi, alpha) == _ff_f2_sym(psi, alpha),
+                    "symmetric formula must hold for an inversion-symmetric ground state")
+            count += 1
+    return (f"Symmetric formula n^2 sum alpha^2 (2 m3 S + q^2 m2) equals inversion-averaged f''_0 and holds for "
+            f"inversion-symmetric states ({count} cases; maintainer example averages to 24)")
+
+
+def check_P21() -> str:
+    """Theorem 5(1)(c), Revision 3: unconditional pure-state bound with constant 1/12 (limit 1/128)."""
+    count = 0
+    for psi in (_FF_PSI_K, _FF_PSI_K2, _FF_PSI_K3, _FF_PSI_C10):
+        for psiy in (psi, _ff_invert(psi)):
+            for alpha in _FF_ALPHAS:
+                require(_ff_f2_direct(psi, psiy, alpha) <= _ff_f2_genbound(psi, alpha),
+                        "pure-state curvature bound N^2 sum alpha^2 (2 m3 S + 2 q^2 m2) failed")
+                count += 1
+    for q, omega_q, t, r in [
+        (Fraction(2), Fraction(4), Fraction(1, 3), Fraction(1)),
+        (Fraction(3), Fraction(6), Fraction(1, 2), Fraction(5, 4)),
+        (Fraction(1), Fraction(2), Fraction(2, 5), Fraction(3, 2)),
+    ]:
+        q2 = q * q
+        m1 = q2 / 2
+        m3 = Fraction(1, 2) * (omega_q ** 2) * q2 * (r * r)
+        for f2, f0 in [(Fraction(1), Fraction(1)), (Fraction(3, 4), Fraction(5, 4)), (Fraction(1, 2), Fraction(2))]:
+            m2 = Fraction(1, 2) * omega_q * q2 * r * f2
+            m0 = (m1 * m1 / m2) * f0
+            require(m1 * m1 <= m0 * m2 and m2 * m2 <= m1 * m3, "Test tuple invalid")
+            opt = -Fraction(1, 2) * (omega_q ** 4) * (t * t) * (m0 * m0) / (2 * m3 * m0 + 2 * q2 * m2)
+            bound = -(omega_q * t * t) / (12 * (r ** 3))
+            require(opt <= bound, "pure-state quadratic bound with constant 1/12 failed")
+            if f2 == 1 and f0 == 1:
+                require(opt == bound, "Sharpness at f0=f2=1 failed")
+    require(Fraction(8, 12) * Fraction(3, 256) == Fraction(1, 128), "limit constant must be 1/128")
+    return (f"Pure-state curvature <= n^2 sum alpha^2 (2 m3 S + 2 q^2 m2) ({count} cases); optimum "
+            f"<= -omega_q e^(-2qd)/(12(1+delta)^(3/2)), limit -(1/128) sqrt(n) d^(-5/2)")
+
+
 def expect_rejection(fn, label: str) -> str:
     try:
         fn()
@@ -849,19 +1080,49 @@ def check_N16() -> str:
     return expect_rejection(bad, "N16")
 
 
+def check_N17() -> str:
+    def bad():
+        # Superseded Revision 2 claim: the symmetric formula holds for any momentum-eigenstate ground state.
+        require(_ff_f2_direct(_FF_PSI_K, _FF_PSI_K, _FF_ALPHA_MAINT) == _ff_f2_sym(_FF_PSI_K, _FF_ALPHA_MAINT),
+                "K = (1,0) free-fermion example: direct 22 != 24 from the Revision 2 formula")
+    return expect_rejection(bad, "N17")
+
+
+def check_N18() -> str:
+    def bad():
+        # Superseded step: M2(q)M1(-q) + M2(-q)M1(q) = (N|q|^2/2)(M2(q) + M2(-q)) for every ground state.
+        psi, q, mq = _FF_PSI_K, (1, 0), (-1, 0)
+        lhs = _ff_M(psi, q, 2) * _ff_M(psi, mq, 1) + _ff_M(psi, mq, 2) * _ff_M(psi, q, 1)
+        rhs = Fraction(3, 2) * (_ff_M(psi, q, 2) + _ff_M(psi, mq, 2))
+        require(lhs == rhs, "cross term does not factor into averaged moments when K != 0 (7/2 != 9/2)")
+    return expect_rejection(bad, "N18")
+
+
+def check_N19() -> str:
+    def bad():
+        # Unsupported strengthening: the symmetric formula is an upper bound for every product of
+        # momentum-eigenstate ground states (which would keep the 1/8 constant without hypothesis (S)).
+        psi = _FF_PSI_K
+        require(_ff_f2_direct(psi, _ff_invert(psi), _FF_ALPHA_MAINT) <= _ff_f2_sym(psi, _FF_ALPHA_MAINT),
+                "psi (x) P psi gives 26 > 24: the Revision 2 formula is not an upper bound in general")
+    return expect_rejection(bad, "N19")
+
+
 def main() -> int:
     pos_checks = [
         ("P01", check_P01), ("P02", check_P02), ("P03", check_P03), ("P04", check_P04),
         ("P05", check_P05), ("P06", check_P06), ("P07", check_P07), ("P08", check_P08),
         ("P09", check_P09), ("P10", check_P10), ("P11", check_P11), ("P12", check_P12),
         ("P13", check_P13), ("P14", check_P14), ("P15", check_P15), ("P16", check_P16),
-        ("P17", check_P17), ("P18", check_P18),
+        ("P17", check_P17), ("P18", check_P18), ("P19", check_P19), ("P20", check_P20),
+        ("P21", check_P21),
     ]
     neg_checks = [
         ("N01", check_N01), ("N02", check_N02), ("N03", check_N03), ("N04", check_N04),
         ("N05", check_N05), ("N06", check_N06), ("N07", check_N07), ("N08", check_N08),
         ("N09", check_N09), ("N10", check_N10), ("N11", check_N11), ("N12", check_N12),
         ("N13", check_N13), ("N14", check_N14), ("N15", check_N15), ("N16", check_N16),
+        ("N17", check_N17), ("N18", check_N18), ("N19", check_N19),
     ]
 
     print("=== PC-90845 Exact Rational Certificate Verifier ===")

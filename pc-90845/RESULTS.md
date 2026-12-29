@@ -1,8 +1,8 @@
-# PC-90845 Results Summary (Revision 2)
+# PC-90845 Results Summary (Revision 3)
 
 **Problem:** Physics Commons PC-90845 (Issue #6882) -- *Two distant electron layers: prove or disprove that their attraction is $-\kappa\sqrt{n}\,d^{-5/2}$ at every density*.
 
-**Status:** Partial progress (Revision 2, 2026-12-28). Five theorems (Theorems 1--5) are proved for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, under the hypotheses stated in each theorem. The former Theorem 6 (a claimed conditional reduction of Milestones 1 and 2) is withdrawn. The full Task and Milestones 1--3 remain open. See `REVISIONS.md` for the point-by-point changes.
+**Status:** Partial progress (Revision 3, 2026-12-28; Revision 3 corrects Theorem 5(1) for layer ground states with nonzero total momentum). Five theorems (Theorems 1--5) are proved for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, under the hypotheses stated in each theorem. The former Theorem 6 (a claimed conditional reduction of Milestones 1 and 2) is withdrawn. The full Task and Milestones 1--3 remain open. See `REVISIONS.md` for the point-by-point changes.
 
 ## Main Theorems Proved
 
@@ -41,7 +41,8 @@
    - Exact third-moment sum rules $m_3(q)$ and $m_3^\pm(q;d)$ extracting $\frac{1}{2}\omega_q^2 |q|^2$ and $\frac{1}{2}\omega_\pm(q)^2 |q|^2$. Revision 2 corrects the single-layer remainder to $R_N^{\mathrm{int}}(q) = -\frac{|q|^4\hat{v}(q)}{2\ell^2} + \frac{1}{4\ell^2}\sum_{k\neq 0}B_v(q,k)(S_N(k)-1)$ (no factor $S_N(q)$ in the diagonal term; the $k = \pm q$ terms are kept in the sum) and writes the bilayer remainder out in full; both are checked by exact direct evaluation (P12, P17). Cauchy-Schwarz bounds $m_2 \le \frac{|q|}{\sqrt{2}}\sqrt{m_3}$ and $S_N(q) \ge \frac{|q|^3}{2\sqrt{2\,m_3(q)}}$.
 
 5. **Theorem 5 (Exact Unitary Displacement and Collective-Mode Squeezing Functionals):**
-   - One-layer unitary displacement $U(t) = e^{itG}$ has strictly extensive $f'(0)/\ell^2$ and $f''_0(0)/\ell^2$, whose unconstrained quadratic minimum satisfies $\le -\frac{1}{8\ell^2}\sum_{q\neq 0} \frac{\omega_q e^{-2|q|d}}{(1+\delta_q)^{3/2}}$ without needing any upper bound on $S_N(q)$, approaching $-\frac{3}{256}\sqrt{n}\,d^{-5/2}$ as $\delta_q \to 0$.
+   - One-layer unitary displacement $U(t) = e^{itG}$ has strictly extensive $f'(0)/\ell^2$. **Corrected in Revision 3:** the exact $H_0$-curvature is $f''_0(0) = \frac{2}{\ell^4}\sum_{q\neq 0}\alpha_q^2[M_3^{(x)}(q)M_0^{(y)}(q) + M_2^{(x)}(q)M_1^{(y)}(-q)]$ in terms of the unsymmetrised moments $M_k(q) = \langle\rho_q\psi_0,(H_N - E_N)^k\rho_q\psi_0\rangle$. The symmetric formula $f''_0(0) = n^2\sum_q\alpha_q^2(2m_3 S_N + |q|^2 m_2)$ holds under the hypothesis (S) that the layer ground state is inversion symmetric ($P\psi_0 = c\,\psi_0$, automatic if it is non-degenerate, and forcing $K = 0$), or exactly for the inversion-averaged layer state $\frac{1}{2}(|\psi_0\rangle\langle\psi_0| + |P\psi_0\rangle\langle P\psi_0|)$ in each layer. It can fail for a pure ground state with total momentum $K \neq 0$ (maintainer's free-fermion example: $22$ versus $24$).
+   - In those cases the unconstrained quadratic minimum satisfies $\le -\frac{1}{8\ell^2}\sum_{q\neq 0} \frac{\omega_q e^{-2|q|d}}{(1+\delta_q)^{3/2}}$ without needing any upper bound on $S_N(q)$, approaching $-\frac{3}{256}\sqrt{n}\,d^{-5/2}$ as $\delta_q \to 0$. For a pure product state without (S) only the weaker bound $\le -\frac{1}{12\ell^2}\sum_{q\neq 0} \frac{\omega_q e^{-2|q|d}}{(1+\delta_q)^{3/2}}$ is proved, approaching $-\frac{1}{128}\sqrt{n}\,d^{-5/2}$.
    - Harmonic collective-mode squeezing $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ collapses the quadratic energy identically to $(P_q + Q_q)[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \le \frac{\omega_q}{2\ell^2}[\sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2] \to -\kappa\sqrt{n}\,d^{-5/2}$ using only the f-sum rule. These are statements about quadratic functionals, not bounds on $E_N(d) - 2E_N$.
 
 6. **Former Theorem 6 (withdrawn in Revision 2):** Its hypotheses (U), (L1), (L2) were stated for an arbitrary unitary with remainders defined by subtraction. Choosing $U\Psi_0 = \Psi_d$ (or $U^\dagger\Psi_d = \Psi_0$) turns each hypothesis back into essentially the inequality to be proved, so no reduction is claimed.
@@ -49,7 +50,7 @@
 ## Verification Summary
 
 - Command: `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
-- Result: **18/18 positive certificates passed, 16/16 negative controls rejected** (`ALL_CHECKS_PASSED`, exit code `0`); a rerun is byte-identical.
+- Result: **21/21 positive certificates passed, 19/19 negative controls rejected** (`ALL_CHECKS_PASSED`, exit code `0`); a rerun is byte-identical.
 - Guard check: `python3 -O verify_certificate.py` exits with code `2`.
 - The verifier uses only `sys` and `fractions.Fraction` (exact integer/rational arithmetic, no floats, no timing output).
 - Exact captured output: `check_output.txt`.

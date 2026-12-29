@@ -2,7 +2,7 @@
 
 **Problem:** Physics Commons PC-90845 (Issue #6882) -- *Two distant electron layers: prove or disprove that their attraction is $-\kappa\sqrt{n}\,d^{-5/2}$ at every density*.
 
-**Scope of this work (Revision 2, 2026-12-28).** This document proves five theorems (Theorems 1--5) for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, under the hypotheses stated in each theorem (for example $N \ge 6$ and $d \ge \sqrt{14/(3\pi n)}$ in Theorem 2). These are partial results. The former Theorem 6, a claimed conditional reduction of Milestones 1 and 2, is withdrawn in Revision 2: its hypotheses, stated for an arbitrary unitary with remainders defined by subtraction, are essentially the inequalities to be proved (see the note that replaces Theorem 6, and `REVISIONS.md`). Revision 2 also corrects the third-moment remainder in Theorem 4(3), writes the bilayer remainder out in full, corrects the direction of the dilatation in Theorem 3(3), and removes an underived perturbation-theory comparison from Theorem 3(3). `verify_certificate.py` checks the algebraic identities and rational bounds in exact rational arithmetic (18 positive checks and 16 negative controls). These checks cover identities and bounds; they do not replace the analytic steps of the proofs.
+**Scope of this work (Revisions 2 and 3, 2026-12-28).** This document proves five theorems (Theorems 1--5) for the exact many-body bilayer 2D jellium Hamiltonian $H_N(d)$ at every density $n > 0$, under the hypotheses stated in each theorem (for example $N \ge 6$ and $d \ge \sqrt{14/(3\pi n)}$ in Theorem 2). These are partial results. The former Theorem 6, a claimed conditional reduction of Milestones 1 and 2, is withdrawn in Revision 2: its hypotheses, stated for an arbitrary unitary with remainders defined by subtraction, are essentially the inequalities to be proved (see the note that replaces Theorem 6, and `REVISIONS.md`). Revision 2 also corrects the third-moment remainder in Theorem 4(3), writes the bilayer remainder out in full, corrects the direction of the dilatation in Theorem 3(3), and removes an underived perturbation-theory comparison from Theorem 3(3). **Revision 3 (2026-12-28)** corrects Theorem 5(1): the symmetric curvature formula for $f''_0(0)$ can fail when the layer ground state has nonzero total momentum. Theorem 5(1) now gives the exact general formula, keeps the symmetric formula and the $\frac{3}{256}$ bound under an inversion-symmetry hypothesis (S) or for the inversion-averaged layer state, and proves only a weaker $\frac{1}{128}$ limit for pure product states without (S). `verify_certificate.py` checks the algebraic identities and rational bounds in exact rational arithmetic (21 positive checks and 19 negative controls). These checks cover identities and bounds; they do not replace the analytic steps of the proofs.
 
 ---
 
@@ -446,22 +446,39 @@ Split $[A_q^\dagger, [H_N, A_q]] = [A_q^\dagger, [T^{(x)}, A_q]] + [A_q^\dagger,
 
 **Theorem 5.** *Let $\Psi_0 = \psi_0^{(x)} \otimes \psi_0^{(y)}$ be the momentum-eigenstate product of single-layer ground states from Theorem 3.*
 
-1. *(Exact one-layer unitary displacement curvature)* *For any real even coefficients $\{\alpha_q\}_{q\neq 0}$ ($\alpha_q = \alpha_{-q} \in \mathbb{R}$, finitely supported), define the self-adjoint displacement generator*
+1. *(Exact one-layer unitary displacement curvature; corrected in Revision 3)* *For any real even coefficients $\{\alpha_q\}_{q\neq 0}$ ($\alpha_q = \alpha_{-q} \in \mathbb{R}$, finitely supported), define the self-adjoint displacement generator*
    $$
    G := \frac{1}{\ell^2}\sum_{q\neq 0} \alpha_q \left(i A_q^{(x)}\right)\rho_{-q}^{(y)}, \qquad A_q^{(x)} := [H_N^{(x)}, \rho_q^{(x)}],
    $$
-   *and the unitary family $U(t) := e^{itG}$ with energy $f(t) := \langle \Psi_0, e^{-itG} H_N(d) e^{itG} \Psi_0 \rangle$. Then $f(0) = 2E_N$, and the exact first derivative and $H_0$-curvature at $t=0$ are strictly extensive:*
+   *and the unitary family $U(t) := e^{itG}$ with energy $f(t) := \langle \Psi_0, e^{-itG} H_N(d) e^{itG} \Psi_0 \rangle$. Here $\psi_0^{(x)} = \psi_0$ is a single-layer ground state that is a momentum eigenstate with total momentum $K$, and $\psi_0^{(y)}$ is either $\psi_0$ or its spatial inversion $P\psi_0$, $(P\psi)(x_1,\dots,x_N) := \psi(-x_1,\dots,-x_N)$ (spins unchanged), which is again a ground state, with momentum $-K$. For a single-layer state $\psi$ write $M_k^{\psi}(q) := \langle \rho_q\psi, (H_N - E_N)^k \rho_q\psi \rangle$ ($k = 0,\dots,3$) for the unsymmetrised moments, so that the $\pm q$-symmetrised moments of Theorem 4 are $m_k(q) = \frac{1}{2N}(M_k^{\psi_0}(q) + M_k^{\psi_0}(-q))$ and $S_N(q) = m_0(q) = M_0^{\psi_0}(q)/N$. These symmetrised quantities are the same for $\psi_0$ and $P\psi_0$. Then $f(0) = 2E_N$ and the first derivative is strictly extensive:*
    $$
-   \frac{f'(0)}{\ell^2} = -\frac{n^2}{\ell^2}\sum_{q\neq 0} \hat{w}_d(q)\,\alpha_q |q|^2 S_N(q), \qquad
-   \frac{f''_0(0)}{\ell^2} := \frac{1}{\ell^2}\langle \Psi_0, [G, [H_0, G]] \Psi_0 \rangle = \frac{n^2}{\ell^2}\sum_{q\neq 0} \alpha_q^2\left(2 m_3(q) S_N(q) + |q|^2 m_2(q)\right).
+   \frac{f'(0)}{\ell^2} = -\frac{n^2}{\ell^2}\sum_{q\neq 0} \hat{w}_d(q)\,\alpha_q |q|^2 S_N(q).
    $$
-   *Moreover, defining $\delta_q := \frac{m_3(q)}{\frac{1}{2}\omega_q^2 |q|^2} - 1 > -1$, the unconstrained minimum of the quadratic functional $\frac{1}{\ell^2}(f'(0) + \frac{1}{2}f''_0(0))$ over $\{\alpha_q\}$ satisfies the upper bound (which requires no upper bound on $S_N(q)$):*
+   *(a) (General $H_0$-curvature, valid for every $K$.)*
+   $$
+   f''_0(0) := \langle \Psi_0, [G, [H_0, G]] \Psi_0 \rangle = \frac{2}{\ell^4}\sum_{q\neq 0} \alpha_q^2\left[M_3^{\psi_0^{(x)}}(q)\,M_0^{\psi_0^{(y)}}(q) + M_2^{\psi_0^{(x)}}(q)\,M_1^{\psi_0^{(y)}}(-q)\right].
+   $$
+   *(b) (Symmetric form.) Suppose hypothesis*
+   *(S): $\psi_0^{(y)} = \psi_0$ and $P\psi_0 = c\,\psi_0$ for some $|c| = 1$ (this holds automatically when the ground state of $H_N$ is non-degenerate, and forces $K = 0$).*
+   *Then*
+   $$
+   \frac{f''_0(0)}{\ell^2} = \frac{n^2}{\ell^2}\sum_{q\neq 0} \alpha_q^2\left(2 m_3(q) S_N(q) + |q|^2 m_2(q)\right).
+   $$
+   *Without (S), the same formula holds exactly for the inversion-averaged functional $\bar f(t) := \operatorname{tr}\big(\bar\varrho\, e^{-itG} H_N(d) e^{itG}\big)$ with the layer-wise averaged product state $\bar\varrho := \bar\varrho_x \otimes \bar\varrho_y$, $\bar\varrho_\alpha := \frac{1}{2}\big(|\psi_0\rangle\langle\psi_0| + |P\psi_0\rangle\langle P\psi_0|\big)$: $\bar f(0) = 2E_N$, $\bar f'(0)$ is given by the formula for $f'(0)$ above, and $\bar f''_0(0) := \operatorname{tr}(\bar\varrho\,[G,[H_0,G]]) = n^2\sum_{q\neq 0}\alpha_q^2(2 m_3(q) S_N(q) + |q|^2 m_2(q))$. If (S) holds, $\bar\varrho = |\Psi_0\rangle\langle\Psi_0|$ and nothing changes.* *Without (S) the formula can fail for the pure state $\Psi_0$: for free fermions with $N = 3$, momenta $0, 0$ and $(1,0)$ in units of $2\pi/\ell$, and $\alpha_q = 1$ only for $q = (\pm 1, 0)$, the left side of (a) is $22$ and the symmetric formula gives $24$ (with the common factor $\ell^{-4}$ removed), and for $\psi_0^{(y)} = P\psi_0$ the left side is $26$. So the symmetric formula is neither exact nor a one-sided bound for pure states in general.*
+
+   *(c) (Quadratic minimum.) Defining $\delta_q := \frac{m_3(q)}{\frac{1}{2}\omega_q^2 |q|^2} - 1 > -1$, under (S), or for the inversion-averaged functional $\bar f$ in place of $f$, the unconstrained minimum over $\{\alpha_q\}$ satisfies (no upper bound on $S_N(q)$ is needed)*
    $$
    \min_{\{\alpha_q\}} \frac{1}{\ell^2}\left(f'(0) + \frac{1}{2}f''_0(0)\right)
    = -\frac{n^2}{2\ell^2}\sum_{q\neq 0}\frac{\hat{w}_d(q)^2 |q|^4 S_N(q)^2}{2 m_3(q) S_N(q) + |q|^2 m_2(q)}
    \le -\frac{1}{8\ell^2}\sum_{q\neq 0} \frac{\omega_q\, e^{-2|q|d}}{(1 + \delta_q)^{3/2}}.
    $$
-   *In the plasmonic limit $\delta_q \to 0$ and $\ell \to \infty$, the right-hand side converges to $-\frac{3}{256}\sqrt{n}\,d^{-5/2} = -\kappa_1\sqrt{n}\,d^{-5/2}$.*
+   *In the plasmonic limit $\delta_q \to 0$ and $\ell \to \infty$, the right-hand side converges to $-\frac{3}{256}\sqrt{n}\,d^{-5/2} = -\kappa_1\sqrt{n}\,d^{-5/2}$. For the pure product state $\Psi_0$ without (S) (either choice of $\psi_0^{(y)}$), we prove only the weaker bound*
+   $$
+   \min_{\{\alpha_q\}} \frac{1}{\ell^2}\left(f'(0) + \frac{1}{2}f''_0(0)\right)
+   \le -\frac{n^2}{2\ell^2}\sum_{q\neq 0}\frac{\hat{w}_d(q)^2 |q|^4 S_N(q)^2}{2 m_3(q) S_N(q) + 2|q|^2 m_2(q)}
+   \le -\frac{1}{12\ell^2}\sum_{q\neq 0} \frac{\omega_q\, e^{-2|q|d}}{(1 + \delta_q)^{3/2}},
+   $$
+   *whose right-hand side converges to $-\frac{1}{128}\sqrt{n}\,d^{-5/2} = -\frac{2}{3}\kappa_1\sqrt{n}\,d^{-5/2}$ in the same limit.*
 
 2. *(Exact harmonic squeezing algebraic collapse to $\kappa$)* *For each $q \in \Lambda_\ell^* \setminus \{0\}$, define the quadratic collective-mode squeezing functional with parameters $\theta_q^\pm \in \mathbb{R}$:*
    $$
@@ -479,23 +496,37 @@ Split $[A_q^\dagger, [H_N, A_q]] = [A_q^\dagger, [T^{(x)}, A_q]] + [A_q^\dagger,
 
 ### Proof of Theorem 5
 
-*(1) Unitary displacement.* Since $(A_q^{(x)})^\dagger = -A_{-q}^{(x)}$, $(i A_q^{(x)})^\dagger = i A_{-q}^{(x)}$, so $\alpha_q = \alpha_{-q} \in \mathbb{R}$ implies $G^\dagger = G$. Because $H_0 \Psi_0 = 2E_N\Psi_0$, $\langle \Psi_0, i[H_0, G]\Psi_0 \rangle = 0$, and hence
+*(1) Unitary displacement.* Since $(A_q^{(x)})^\dagger = -A_{-q}^{(x)}$, $(i A_q^{(x)})^\dagger = i A_{-q}^{(x)}$, so $\alpha_q = \alpha_{-q} \in \mathbb{R}$ implies $G^\dagger = G$. Write $\psi_x := \psi_0^{(x)}$ and $\psi_y := \psi_0^{(y)}$. Because $H_0 \Psi_0 = 2E_N\Psi_0$, $\langle \Psi_0, i[H_0, G]\Psi_0 \rangle = 0$, and hence
 $$
 f'(0) = \langle \Psi_0, i[W_{N,d}, G]\Psi_0 \rangle = \frac{i}{\ell^4}\sum_{k,q\neq 0} \hat{w}_d(k)\alpha_q\, i[\rho_k^{(x)}, A_q^{(x)}]\rho_{-k}^{(y)}\rho_{-q}^{(y)}.
 $$
-Since $[\rho_k^{(x)}, A_q^{(x)}] = -(k\cdot q)\rho_{k+q}^{(x)}$ and $\langle \psi_0, \rho_{k+q}^{(x)}\psi_0 \rangle = N\delta_{k+q, 0}$, only $k = -q$ survives, giving
+Since $[\rho_k^{(x)}, A_q^{(x)}] = -(k\cdot q)\rho_{k+q}^{(x)}$ and $\langle \psi_x, \rho_{k+q}^{(x)}\psi_x \rangle = N\delta_{k+q, 0}$ (momentum conservation), only $k = -q$ survives, giving
 $$
-f'(0) = -\frac{N}{\ell^4}\sum_{q\neq 0} \hat{w}_d(q)\alpha_q |q|^2 \langle |\rho_q^{(y)}|^2 \rangle = -n^2\sum_{q\neq 0}\hat{w}_d(q)\alpha_q |q|^2 S_N(q).
+f'(0) = -\frac{N}{\ell^4}\sum_{q\neq 0} \hat{w}_d(q)\alpha_q |q|^2 \langle \rho_q^{(y)}\rho_{-q}^{(y)} \rangle_{\psi_y} = -n^2\sum_{q\neq 0}\hat{w}_d(q)\alpha_q |q|^2 S_N(q),
 $$
-For the $H_0$-curvature $f''_0(0) = \langle \Psi_0, [G, [H_0, G]]\Psi_0 \rangle = 2\langle G\Psi_0, (H_0 - 2E_N)G\Psi_0 \rangle$, momentum conservation orthogonally decouples all $q \neq q'$ terms (because $A_q^{(x)}\psi_0$ has momentum $K-q$ and $\rho_{-q}^{(y)}\psi_0$ has momentum $K+q$), yielding
+because $\langle \rho_q\rho_{-q}\rangle_{\psi} = M_0^{\psi}(-q) = M_0^{\psi}(q)$ (the $\rho$'s commute) and $M_0^{P\psi_0}(q) = M_0^{\psi_0}(-q)$; so $S_N$ is even in $q$ and the same for $\psi_0$ and $P\psi_0$.
+
+*(a) General curvature (Revision 3).* We have $f''_0(0) = \langle \Psi_0, [G, [H_0, G]]\Psi_0 \rangle = 2\langle G\Psi_0, (H_0 - 2E_N)G\Psi_0 \rangle$ and $G\Psi_0 = \ell^{-2}\sum_q \alpha_q\, (iA_q\psi_x)\otimes(\rho_{-q}\psi_y)$. The vector $A_q\psi_x$ has momentum $K_x - q$, so terms with $q \neq q'$ are orthogonal. Since $A_q\psi_x = (H_N - E_N)\rho_q\psi_x$ and $(H_0 - 2E_N)(\phi\otimes\chi) = ((H_N - E_N)\phi)\otimes\chi + \phi\otimes(H_N - E_N)\chi$,
 $$
-f''_0(0) = \frac{1}{\ell^4}\sum_{q\neq 0} \alpha_q^2 \left[\langle [A_{-q}^{(x)}, [H_N^{(x)}, A_q^{(x)}]] \rangle \langle |\rho_q^{(y)}|^2 \rangle + \langle |A_q^{(x)}|^2 \rangle \langle [\rho_q^{(y)}, [H_N^{(y)}, \rho_{-q}^{(y)}]] \rangle\right].
+f''_0(0) = \frac{2}{\ell^4}\sum_{q\neq 0}\alpha_q^2\Big[\langle A_q\psi_x, (H_N - E_N)A_q\psi_x\rangle\,\|\rho_{-q}\psi_y\|^2 + \|A_q\psi_x\|^2\,\langle \rho_{-q}\psi_y, (H_N - E_N)\rho_{-q}\psi_y\rangle\Big],
 $$
-Substituting $\langle [A_{-q}, [H_N, A_q]] \rangle = 2N m_3(q)$, $\langle |\rho_q|^2 \rangle = N S_N(q)$, $\langle |A_q|^2 \rangle + (q\leftrightarrow -q) = 2N m_2(q)$, and $\langle [\rho_q, [H_N, \rho_{-q}]] \rangle = N|q|^2$ gives $f''_0(0) = n^2\sum_{q\neq 0} \alpha_q^2(2 m_3(q) S_N(q) + |q|^2 m_2(q))$. Minimizing the quadratic in each $\alpha_q$ gives $-\frac{n^2}{2}\sum_{q\neq 0}\frac{\hat{w}_d(q)^2 |q|^4}{2 m_3(q)/S_N(q) + |q|^2 m_2(q)/S_N(q)^2}$. By Theorem 4(4), with $m_3(q) = \frac{1}{2}\omega_q^2 |q|^2 (1+\delta_q)$,
+which is (a): $M_3^{\psi_x}(q)M_0^{\psi_y}(-q) + M_2^{\psi_x}(q)M_1^{\psi_y}(-q)$ with $M_0^{\psi_y}(-q) = M_0^{\psi_y}(q)$. This uses only translation invariance and $H_N\psi = E_N\psi$, so it holds for the interacting $H_N$.
+
+*Where Revision 2 went wrong.* Pair the terms $q$ and $-q$ (same $\alpha_q$). The $M_3 M_0$ terms give $M_0^{\psi_y}(q)(M_3^{\psi_x}(q) + M_3^{\psi_x}(-q))$, which is already in symmetrised form. The f-sum rule fixes only the sum $M_1^{\psi}(q) + M_1^{\psi}(-q) = \langle[\rho_{-q},[H_N,\rho_q]]\rangle = N|q|^2$. Writing $M_1^{\psi_y}(\pm q) = \frac{N|q|^2}{2} \pm D_y(q)$, the cross terms are
+$$
+M_2^{\psi_x}(q)M_1^{\psi_y}(-q) + M_2^{\psi_x}(-q)M_1^{\psi_y}(q) = \frac{N|q|^2}{2}\big(M_2^{\psi_x}(q) + M_2^{\psi_x}(-q)\big) - D_y(q)\big(M_2^{\psi_x}(q) - M_2^{\psi_x}(-q)\big).
+$$
+Revision 2 kept only the first term; the second need not vanish when $K \neq 0$. In the maintainer's free-fermion example ($q = (1,0)$, momenta in units of $2\pi/\ell$, energies in units of $(2\pi/\ell)^2$) one finds $(M_0, M_1, M_2, M_3)(q) = (2, 1, \frac{1}{2}, \frac{1}{4})$ and $(M_0, M_1, M_2, M_3)(-q) = (2, 2, \frac{5}{2}, \frac{7}{2})$. This gives $2[(\frac{1}{4}\cdot 2 + \frac{1}{2}\cdot 2) + (\frac{7}{2}\cdot 2 + \frac{5}{2}\cdot 1)] = 22$, while the symmetric formula gives $2\cdot 9\cdot(2\cdot\frac{5}{8}\cdot\frac{2}{3} + \frac{1}{2}) = 24$, as the maintainer stated. With $\psi_y = P\psi_0$ the sign of $D_y$ flips and the value is $26$.
+
+*(b) Symmetric form.* $P$ commutes with $H_N$ ($v_\ell$ is even and $P$ maps the torus to itself and preserves antisymmetry), and $P\rho_qP^{-1} = \rho_{-q}$. Hence $M_k^{P\psi}(q) = M_k^{\psi}(-q)$. Under (S), $M_k^{\psi_0}$ is even in $q$, so $D_y = 0$ and $M_2^{\psi_x}(q) - M_2^{\psi_x}(-q) = 0$. The pair sum is then $2N^2(2 m_3(q) S_N(q) + |q|^2 m_2(q))$, which gives (b). If the ground state is non-degenerate, $P\psi_0$ is a ground state and so $P\psi_0 = c\,\psi_0$. Since $PK = -K$ on $\Lambda_\ell^*$, this forces $K = 0$. For $\bar f$, everything is linear in $\bar\varrho = \frac{1}{4}\sum_{\sigma_x,\sigma_y}|\psi_{\sigma_x}\otimes\psi_{\sigma_y}\rangle\langle\psi_{\sigma_x}\otimes\psi_{\sigma_y}|$ ($\psi_\sigma \in \{\psi_0, P\psi_0\}$). So $\bar f(0) = 2E_N$, and $\bar f'(0)$ and $\bar f''_0(0)$ are the averages of the four pure-state values. In (a) the averages factor: the average of $M_k^{\psi_\sigma}(q)$ is $N m_k(q)$, which is even in $q$, so the correction term averages to $0$ (averaging one layer already suffices). This gives (b) for $\bar f$.
+
+*(c) Quadratic minimum.* Since $\alpha_q = \alpha_{-q}$, write $L_q := -n^2\hat{w}_d(q)|q|^2 S_N(q)$ and $\bar C_q := \frac{1}{2}(C_q + C_{-q})$, where $C_q$ is the $q$-summand coefficient of $\alpha_q^2$ in $f''_0(0)$, so that $f'(0) + \frac{1}{2}f''_0(0) = \sum_{q\neq 0}(\alpha_q L_q + \frac{1}{2}\alpha_q^2\bar C_q)$. Minimising over each pair $\{q, -q\}$ gives $\min = -\sum_{q\neq 0} L_q^2/(2\bar C_q)$, and a larger $\bar C_q$ makes this less negative. Under (S) or for $\bar f$, $\bar C_q = n^2(2 m_3 S_N + |q|^2 m_2)$ exactly. In general $0 \le M_1^{\psi_y}(\mp q) \le N|q|^2$ (because both $M_1$'s are non-negative and sum to $N|q|^2$). So the cross terms are at most $N|q|^2(M_2^{\psi_x}(q) + M_2^{\psi_x}(-q))$, and $\bar C_q \le n^2(2 m_3 S_N + 2|q|^2 m_2)$. Minimizing then gives the two displayed equalities and inequalities. By Theorem 4(4), with $m_3(q) = \frac{1}{2}\omega_q^2 |q|^2 (1+\delta_q)$,
 $$
 m_2(q) \le \frac{1}{2}\omega_q |q|^2\sqrt{1+\delta_q}, \qquad S_N(q) \ge \frac{|q|^2}{2\omega_q\sqrt{1+\delta_q}},
 $$
-whence $\frac{2 m_3(q)}{S_N(q)} \le 2\omega_q^3(1+\delta_q)^{3/2}$ and $\frac{|q|^2 m_2(q)}{S_N(q)^2} \le 2\omega_q^3(1+\delta_q)^{3/2}$. Summing the denominator bounds gives $\le 4\omega_q^3(1+\delta_q)^{3/2}$, so each mode contributes at most $-\frac{n^2 \hat{w}_d(q)^2 |q|^4}{8\omega_q^3 (1+\delta_q)^{3/2}} = -\frac{\omega_q e^{-2|q|d}}{8(1+\delta_q)^{3/2}}$ (using $n^2 \hat{w}_d(q)^2 |q|^4 = 4\pi^2 n^2 |q|^2 e^{-2|q|d} = \omega_q^4 e^{-2|q|d}$). As $\ell\to\infty$ and $\delta_q\to 0$, $\frac{1}{8\ell^2}\sum_{q\neq 0}\omega_q e^{-2|q|d} \to \frac{1}{8}\int \frac{d^2q}{(2\pi)^2}\sqrt{2\pi n|q|} e^{-2|q|d} = \frac{3}{256}\sqrt{n}\,d^{-5/2}$.
+whence $\frac{2 m_3(q)}{S_N(q)} \le 2\omega_q^3(1+\delta_q)^{3/2}$ and $\frac{|q|^2 m_2(q)}{S_N(q)^2} \le 2\omega_q^3(1+\delta_q)^{3/2}$. In the symmetric case the denominator (divided by $S_N^2$) is at most $4\omega_q^3(1+\delta_q)^{3/2}$, so each mode contributes at most $-\frac{n^2 \hat{w}_d(q)^2 |q|^4}{8\omega_q^3 (1+\delta_q)^{3/2}} = -\frac{\omega_q e^{-2|q|d}}{8(1+\delta_q)^{3/2}}$ (using $n^2 \hat{w}_d(q)^2 |q|^4 = 4\pi^2 n^2 |q|^2 e^{-2|q|d} = \omega_q^4 e^{-2|q|d}$). In the general case it is at most $6\omega_q^3(1+\delta_q)^{3/2}$, giving $-\frac{\omega_q e^{-2|q|d}}{12(1+\delta_q)^{3/2}}$. As $\ell\to\infty$ and $\delta_q\to 0$, $\frac{1}{8\ell^2}\sum_{q\neq 0}\omega_q e^{-2|q|d} \to \frac{1}{8}\int \frac{d^2q}{(2\pi)^2}\sqrt{2\pi n|q|} e^{-2|q|d} = \frac{3}{256}\sqrt{n}\,d^{-5/2}$, and the $\frac{1}{12}$ version tends to $\frac{2}{3}\cdot\frac{3}{256} = \frac{1}{128}$ times $\sqrt{n}\,d^{-5/2}$.
+
+*Checks.* P19 evaluates $f''_0(0)$ directly in free-fermion Fock space for three open-shell ground states with $K \neq 0$, for both $\psi_0^{(y)} \in \{\psi_0, P\psi_0\}$ and three choices of $\{\alpha_q\}$, and confirms (a) and the value $22$ in the maintainer's example. P20 confirms that the inversion average equals the symmetric formula, and that the formula holds for two inversion-symmetric closed shells ($N = 2, 10$). P21 checks the general pure-state bound and the constant $\frac{1}{12}$. N17--N19 reject, respectively, the Revision 2 formula for the $K \neq 0$ example, the factorisation of the cross term, and the claim that the symmetric formula is an upper bound for every pure product state.
 
 *(2) Squeezing collapse.* Substituting $e^{2\theta_q^\pm} = (1 \pm e^{-|q|d})^{-1/2}$ into $\mathcal{Q}_q^{\mathrm{sq}}$ gives:
 - Coefficient of $P_q$: $\frac{1+e^{-|q|d}}{\sqrt{1+e^{-|q|d}}} + \frac{1-e^{-|q|d}}{\sqrt{1-e^{-|q|d}}} - 2 = \sqrt{1+e^{-|q|d}} + \sqrt{1-e^{-|q|d}} - 2 < 0$.
@@ -522,6 +553,6 @@ Consequences: the quadratic functionals of Theorem 5 are correct statements abou
 | Single-layer & bilayer stability + uniform kinetic bound | **Proved** (Theorem 2) | $E_N/N \ge -C_{\mathrm{stab}}\sqrt{n}$, $E_N(d)/N \ge -2C_{\mathrm{stab}}\sqrt{n}$ ($C_{\mathrm{stab}} = \frac{6\sqrt{6\pi}}{5\sqrt{7}}$) |
 | Non-positivity, strict attraction, and rescaling law | **Proved** (Theorem 3) | $E_N(d) < 2E_N$ for all $N \ge 1, d > 0$; exact density-distance rescaling |
 | Single-layer & coupled-bilayer f-sum and 3rd-moment rules | **Proved** (Theorem 4) | $\ell^2(P_q + Q_q) \ge \omega_q/2$, $\ell^2(P_q^\pm + Q_q^\pm) \ge \omega_\pm(q)/2$, exact $m_3, m_3^\pm$ (remainders corrected / written in full in Revision 2) |
-| Unitary displacement & harmonic squeezing collapse | **Proved** (Theorem 5) | Quadratic displacement $\le -\frac{3}{256}\sqrt{n}\,d^{-5/2}$; squeezing functional $\le -\kappa\sqrt{n}\,d^{-5/2}$ (quadratic functionals only, not energy bounds) |
+| Unitary displacement & harmonic squeezing collapse | **Proved** (Theorem 5) | Quadratic displacement $\le -\frac{3}{256}\sqrt{n}\,d^{-5/2}$ under (S) or for the inversion-averaged layer state, $\le -\frac{1}{128}\sqrt{n}\,d^{-5/2}$ for pure product states in general (Theorem 5(1) corrected in Revision 3); squeezing functional $\le -\kappa\sqrt{n}\,d^{-5/2}$ (quadratic functionals only, not energy bounds) |
 | Milestone 1 (upper bound) | **Open** (former Theorem 6(1) withdrawn in Revision 2) | No reduction is claimed; an explicitly constructed squeezing unitary with controlled remainders would be needed |
 | Milestone 2 & sharp lower bound | **Open** (former Theorem 6(2) withdrawn in Revision 2) | No reduction is claimed; an upper bound on long-wavelength out-of-phase fluctuations is one natural missing ingredient, stated here as a heuristic only |
