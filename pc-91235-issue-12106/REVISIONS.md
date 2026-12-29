@@ -31,3 +31,19 @@ Answers the review by @Schuture on #12106 (Dec 28, 2026, 11:39 PM CST), which ha
 - Verifier: removed `import time` and the timing line, so check_output.txt is byte-identical on rerun. Added `verify_revision_2()` with 60 exact checks (R1 problem identity, R2 earlier answers, R3 Gaussian normalisation C_PI = 1, C_mLSI = 1/2, R4 linearisation coefficient 1/2, R5 corrected Theorem 1(3) benchmark, R6 exponent ratio 1/4, R7 Theorem 3 versus Proposition 1). New negative controls NC9-NC13 reject the old ID, C_mLSI >= C_PI, the sharpness claim, "still open", and Theorem 3 as unrelated to Proposition 1. Totals: 386 exact checks + 13/13 negative controls, exit 0; `python3 -O` exits 2. The Theorem 1-5 checks and NC1-NC8 are unchanged.
 - Wording: "No-Go" became "limitation" (Theorem 2), "decoupling" became "stagewise variance bound" (Theorem 5), and "unconditional", "rigorous" and "sharply bracket" were removed. The verifier now states that it checks the exact rational inputs, while the analytic steps are in proof.md.
 - Proposed title (title_new.txt): corrected ID, "Sharp" removed, Theorem 3 described as an extension of Proposition 1, "regime localization" replaced by the fixed-dimension upper bound.
+
+## Revision 3 (2026-12-29)
+
+Answers the review by @Schuture on #12106 (Dec 29, 2026, 4:07 AM CST), which has one numbered point. Builds on the published Revision 2; the Revision 2 record above is kept as history.
+
+### Point 1: present Theorem 5 as a known step from He, Lei, Shao, and Zhang -- fixed
+
+- Opened arXiv:2507.11236v4 (PDF). Theorem 6 bounds the Poincaré constant of the restricted Gaussian dynamics by exp(integral from 0 to T of theta_s ds) when the conditional covariance is at most theta_s. Its proof in Section D.1 derives the differential inequality for the expected conditional variance. Section 1.2 applies it with theta_s = 1/s + L_s/(s(1+s)), from their Condition 1.
+- Theorem 5 is the same estimate integrated over [s1, s2], with L_s <= Lbar. Integrating (Lbar+1)/s - Lbar/(1+s) gives exactly the factor (s2/s1)^(Lbar+1) ((1+s1)/(1+s2))^Lbar; successive dyadic stages are repeated applications.
+- Attributed to He, Lei, Shao, and Zhang in proof.md (Sections 1, 7 and 9), RESULTS.md and the issue body. Removed from the lists of added results in all three. What this work adds beyond #12069 and #12084 is now Theorems 1-4.
+- Additional correction: the outer inequality of Theorem 5 is now non-strict. The previous strict inequality, stated for every f in L^2, failed for constant f, where both sides are zero. It remains strict whenever the expected variance at s2 is positive.
+
+### Other changes
+
+- Verifier: added verify_revision_3() with 36 checks and negative controls NC14-NC17. NC14-NC16 reject Theorem 5 presented as new or listed among the added results in proof.md or RESULTS.md; NC17 rejects the old strict inequality for constant f. The verifier now reads proof.md and RESULTS.md. Totals: 422 checks + 17/17 negative controls, exit 0; python3 -O exits 2.
+- Title: no change. The current title does not mention Theorem 5.

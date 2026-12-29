@@ -17,6 +17,10 @@ Revision 2 (2026-12-28): adds verify_revision_2() (problem identity, Gaussian
 normalisation of C_PI and C_mLSI in eq. (3) of He, Lei, Shao and Zhang,
 corrected Theorem 1(3) with C_mLSI >= C_PI/2, exponent comparison, Theorem 3 as
 an extension of Proposition 1 of #10980) and negative controls NC9-NC13.
+
+Revision 3 (2026-12-29): adds verify_revision_3(), which checks the correspondence of
+Theorem 5 with arXiv:2507.11236v4 (Theorem 6, Section 1.2) and reads proof.md and
+RESULTS.md to check its attribution, and negative controls NC14-NC17.
 """
 
 from fractions import Fraction
@@ -357,7 +361,7 @@ def verify_theorem_4() -> int:
 
 
 # ---------------------------------------------------------------------------
-# Theorem 5: Geometric-schedule stagewise decoupling
+# Theorem 5: Known stagewise variance bound (He, Lei, Shao and Zhang, arXiv:2507.11236v4)
 # ---------------------------------------------------------------------------
 
 def verify_theorem_5() -> int:
@@ -506,6 +510,133 @@ def verify_revision_2() -> int:
 
 
 # ---------------------------------------------------------------------------
+# Revision 3 checks: Theorem 5 is a known step from He, Lei, Shao and Zhang
+# ---------------------------------------------------------------------------
+
+def load_attribution_texts() -> tuple:
+    # Read the two published text files next to this script.
+    path = sys.argv[0]
+    cut = path.rfind("/")
+    folder = path[:cut + 1] if cut >= 0 else ""
+    texts = []
+    for name in ("proof.md", "RESULTS.md"):
+        with open(folder + name, encoding="utf-8") as fh:
+            texts.append(fh.read())
+    return (texts[0], texts[1])
+
+
+def between(text: str, start: str, end: str) -> str:
+    i = text.find(start)
+    if i < 0:
+        return ""
+    i += len(start)
+    j = text.find(end, i)
+    return text[i:j] if j >= 0 else text[i:]
+
+
+def line_starting(text: str, prefix: str) -> str:
+    for line in text.split("\n"):
+        if line.startswith(prefix):
+            return line
+    return ""
+
+
+def lists_only_first_four(section: str) -> bool:
+    return (bool(section) and all(("Theorem " + str(k) + ")") in section for k in (1, 2, 3, 4))
+            and "Theorem 5" not in section and "variance" not in section.lower())
+
+
+def theorem5_attribution_ok(proof: str, results: str) -> bool:
+    author = "He, Lei, Shao, and Zhang"
+    sec7 = between(proof, "## 7. Theorem 5:", "## 8. Status")
+    heading7 = line_starting(proof, "## 7. Theorem 5:")
+    label7 = line_starting(sec7, "**Theorem 5")
+    summary1 = between(proof, "**What is proved here", "- **Theorem 1")
+    summary5 = line_starting(proof, "- **Theorem 5")
+    added9 = between(proof, "**What this submission adds beyond them.**", "\n\n")
+    status = line_starting(results, "**Status:**")
+    res5 = between(results, "5. **Theorem 5", "## What is added")
+    # The list follows the heading after a blank line; take the bullet block itself.
+    after = between(results, "## What is added beyond #12069 and #12084", "## Revision 2")
+    added_res = "\n".join(line for line in after.split("\n") if line.startswith("- "))
+
+    proof_ok = (
+        author in heading7 and "Known" in heading7
+        and label7.startswith("**Theorem 5 (" + author + ", arXiv:2507.11236v4, Theorem 6 and Section 1.2).")
+        and "not a new theorem of this package" in sec7
+        and author in summary5 and "arXiv:2507.11236v4, Theorem 6, applied in Section 1.2" in summary5
+        and "not one of the results added here" in summary5
+        and bool(summary1) and "Theorem 5)" not in summary1
+        and "five theorems" not in summary1
+        and lists_only_first_four(added9)
+    )
+    results_ok = (
+        "(Known step: " + author in line_starting(results, "5. **Theorem 5")
+        and "arXiv:2507.11236v4, Theorem 6, applied in Section 1.2" in res5
+        and "not an added result" in status and author in status and "five theorems" not in status
+        and lists_only_first_four(added_res)
+    )
+    novelty = ("Theorem 5 is a new theorem", "Theorem 5 is new", "new Theorem 5", "**Theorem 5.**")
+    no_novelty = not any(phrase in proof or phrase in results for phrase in novelty)
+    return proof_ok and results_ok and no_novelty
+
+
+def verify_revision_3() -> int:
+    checks = 0
+    proof, results = load_attribution_texts()
+
+    # He et al., Section 1.2: 1/s + L_s/(s(1+s)) <= 1/s + Lbar/(s(1+s)) for L_s <= Lbar.
+    for Lbar in (Fraction(2), Fraction(5), Fraction(17)):
+        for Ls in (Fraction(0), Lbar / 2, Lbar):
+            for s in (Fraction(1, 10), Fraction(1), Fraction(3)):
+                used = 1 / s + Ls / (s * (1 + s))
+                upper = 1 / s + Lbar / (s * (1 + s))
+                assert upper - used == (Lbar - Ls) / (s * (1 + s))
+                assert used <= upper == (1 + Lbar) / s - Lbar / (1 + s)
+                checks += 1
+
+    # Integrated factor over [s1, s2], for integer Lbar; subintervals compose.
+    def factor(L, a, b):
+        return (b / a) ** (L + 1) * ((1 + a) / (1 + b)) ** L
+
+    for L in (2, 5):
+        for a, b, c in ((Fraction(1, 4), Fraction(1, 2), Fraction(1)),
+                        (Fraction(1), Fraction(2), Fraction(4)),
+                        (Fraction(1, 3), Fraction(5, 3), Fraction(7))):
+            ab, bc, ac = factor(L, a, b), factor(L, b, c), factor(L, a, c)
+            assert ab == (b ** (L + 1) / (1 + b) ** L) / (a ** (L + 1) / (1 + a) ** L)
+            assert ab * bc == ac and factor(L, b, a) * ab == 1
+            assert 0 < ab <= (b / a) ** L * (b / a)
+            checks += 1
+
+    # Integrate with the antiderivative (Lbar+1) ln(s) - Lbar ln(1+s) on [1, 2].
+    l2_lo, l2_hi = ln_rational_bounds(Fraction(2))
+    l32_lo, l32_hi = ln_rational_bounds(Fraction(3, 2))
+    L = 2
+    integral_lo = (L + 1) * l2_lo - L * l32_hi
+    integral_hi = (L + 1) * l2_hi - L * l32_lo
+    exact = factor(L, Fraction(1), Fraction(2))
+    assert exact == Fraction(32, 9)
+    assert exp_rational_bounds(integral_lo)[0] <= exact <= exp_rational_bounds(integral_hi)[1]
+    fl_lo, fl_hi = ln_rational_bounds(exact)
+    assert integral_lo <= fl_hi and fl_lo <= integral_hi
+    assert fl_hi <= (L + 1) * l2_lo
+    checks += 1
+
+    # Constant f: both expected variances are zero; the non-strict bound holds.
+    z = Fraction(0)
+    assert z <= factor(2, Fraction(1), Fraction(2)) * z <= 8 * z
+    sec7 = between(proof, "## 7. Theorem 5:", "## 8. Status")
+    assert r"\le \left(\frac{s_2}{s_1}\right)^{\overline{L} + 1} \mathbb{E}" in sec7
+    assert r"< \left(\frac{s_2}{s_1}\right)^{\overline{L} + 1} \mathbb{E}" not in sec7
+    checks += 1
+
+    assert theorem5_attribution_ok(proof, results), "Theorem 5 attribution"
+    checks += 1
+    return checks
+
+
+# ---------------------------------------------------------------------------
 # Adversarial Negative Controls (every corrupted claim MUST fail!)
 # ---------------------------------------------------------------------------
 
@@ -580,6 +711,33 @@ def verify_negative_controls() -> int:
     assert not (Fraction(2, 5) != Fraction(2, 5) or Fraction(12, 3) != Fraction(8, 2)), "NC13 must fail"
     nc_passed += 1
 
+    # NC14: Superseded presentation of Theorem 5 as a new theorem in proof.md.
+    proof3, results3 = load_attribution_texts()
+    label = "**Theorem 5 (He, Lei, Shao, and Zhang, arXiv:2507.11236v4, Theorem 6 and Section 1.2).**"
+    assert label in proof3
+    bad_proof = proof3.replace(label, "**Theorem 5.** Theorem 5 is a new theorem of this package.")
+    assert not theorem5_attribution_ok(bad_proof, results3), "NC14 must fail"
+    nc_passed += 1
+
+    # NC15: Superseded inclusion of Theorem 5 among the added results in proof.md.
+    marker9 = "4. *Fixed-dimension upper bound (Theorem 4).*"
+    assert marker9 in proof3
+    bad_proof9 = proof3.replace(marker9, "5. *Stagewise variance bound (Theorem 5).*\n" + marker9)
+    assert not theorem5_attribution_ok(bad_proof9, results3), "NC15 must fail"
+    nc_passed += 1
+
+    # NC16: Superseded inclusion of Theorem 5 among the added results in RESULTS.md.
+    markerR = "- A fixed-dimension polynomial upper bound (Theorem 4).\n"
+    assert markerR in results3
+    bad_results = results3.replace(markerR, "- A fixed-dimension polynomial upper bound (Theorem 4) and a stagewise variance bound (Theorem 5).\n")
+    assert not theorem5_attribution_ok(proof3, bad_results), "NC16 must fail"
+    nc_passed += 1
+
+    # NC17: Superseded strict inequality in Theorem 5 fails for constant f (variance 0).
+    zero = Fraction(0)
+    assert not (zero < Fraction(2) ** 3 * zero), "NC17 must fail"
+    nc_passed += 1
+
     return nc_passed
 
 
@@ -593,18 +751,20 @@ def main() -> None:
     c4 = verify_theorem_4()
     c5 = verify_theorem_5()
     r2 = verify_revision_2()
+    r3 = verify_revision_3()
     nc = verify_negative_controls()
 
-    total = c1 + c2 + c3 + c4 + c5 + r2
-    print("PC-91235 Exact Rational Certificate Verification (issue #12106, Revision 2)")
+    total = c1 + c2 + c3 + c4 + c5 + r2 + r3
+    print("PC-91235 Exact Rational Certificate Verification (issue #12106, Revision 3)")
     print("=" * 56)
     print(f"Theorem 1 (C_PI / P^(T) lower bound; C_mLSI >= C_PI/2): PASS ({c1} exact checks)")
     print(f"Theorem 2 (Gaussian-base packing limitation):          PASS ({c2} exact checks)")
     print(f"Theorem 3 (Proposition 1 of #10980 in k coordinates):  PASS ({c3} exact checks)")
     print(f"Theorem 4 (Fixed-dimension deterministic grid bound):  PASS ({c4} exact checks)")
-    print(f"Theorem 5 (Geometric-schedule stagewise variance bound): PASS ({c5} exact checks)")
+    print(f"Theorem 5 (Known variance bound of He-Lei-Shao-Zhang): PASS ({c5} exact checks)")
     print(f"Revision 2 (ID, eq. (3) normalisation, Prop. 1 map):   PASS ({r2} exact checks)")
-    print(f"Adversarial negative controls:                         PASS ({nc}/13 rejected as required)")
+    print(f"Revision 3 (Theorem 5 attribution and covariance map): PASS ({r3} checks)")
+    print(f"Adversarial negative controls:                         PASS ({nc}/17 rejected as required)")
     print("-" * 56)
     print(f"Total exact rational checks passed: {total} (+ {nc} negative controls)")
     print("Arithmetic mode: pure Python stdlib int/Fraction (no floats)")

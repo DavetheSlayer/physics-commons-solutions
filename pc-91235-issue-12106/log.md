@@ -1,6 +1,6 @@
 # Research Log: PC-91235 (first filed as PC-090941, issue #12106)
 
-The entries for Phases 1-4 are kept as history. They use the old label PC-090941; the problem studied is PC-91235 (proposal #10980) throughout. Claims in them that were corrected or withdrawn are listed in the Revision 2 entry at the end.
+The entries for Phases 1-4 are kept as history. They use the old label PC-090941; the problem studied is PC-91235 (proposal #10980) throughout. Claims in them that were corrected or withdrawn are listed in the Revision 2 and Revision 3 entries at the end.
 
 ## Phase 1: Problem Intake and Literature Inspection
 - Read the full problem statement for PC-090941 (OpenRSI Physics Commons issue #10980).
@@ -31,3 +31,8 @@ The entries for Phases 1-4 are kept as history. They use the old label PC-090941
 - **Theorem 1.** Opened arXiv:2507.11236v4 (PDF, Section 2.2): eq. (2) is $\mathrm{Var}_\mu[f] \le C\,\mathbb{E}_\mu[\|\nabla f\|^2]$ and eq. (3) is $\mathrm{Ent}_\mu[f] \le C'\,\mathbb{E}_\mu[f^{-1}\|\nabla f\|^2]$. In this normalisation linearisation gives only $C_{\mathrm{mLSI}} \ge C_{\mathrm{PI}}/2$ (standard Gaussian: $C_{\mathrm{PI}} = 1$, $C_{\mathrm{mLSI}} = 1/2$). Theorem 1(3) is corrected. The claims of sharpness and of resolving the tightness of their Theorem 2 are withdrawn: our exponent is $(\overline{L}+1)/4$, theirs $\overline{L}+1$ in $O(\lambda^2)^{\overline{L}+1}$. The Phase 3 sentence "proving sharpness of Theorem 2 of He et al." above is superseded.
 - **Wording.** "No-Go" (Theorem 2) became "limitation", "decoupling" (Theorem 5) became "stagewise variance bound", and "unconditional", "rigorous" and "sharply bracket" were removed.
 - **Verifier.** Removed `import time` and the timing line, so reruns are byte-identical. Added `verify_revision_2()` (60 exact checks) and negative controls NC9-NC13, which reject the old ID, $C_{\mathrm{mLSI}} \ge C_{\mathrm{PI}}$, the sharpness claim, the "still open" claim, and Theorem 3 as unrelated to Proposition 1. Result: 386 exact checks + 13/13 negative controls, exit 0; `python3 -O` exits 2.
+
+## 2026-12-29: Revision 3 (maintainer's second review after the refile, issue #12106)
+- **Theorem 5.** Opened arXiv:2507.11236v4 (He, Lei, Shao, and Zhang), Theorem 6, its proof in Section D.1, and Section 1.2 (Condition 1). Theorem 5 is their approximate conservation of variance bound with the covariance bound $1/s + L_s/(s(1+s))$ and $L_s \le \overline{L}$ over $[s_1, s_2]$. It is now attributed to them in proof.md, RESULTS.md and the issue body, and removed from the lists of results this work adds. The Phase 3 entry above that presents it as part of the work's own contributions is superseded.
+- **Strictness.** The outer inequality of Theorem 5 was written as strict for every $f \in L^2(\pi_V)$, which fails for constant $f$ (both sides are zero). It is now non-strict; it is strict when the expected variance at $s_2$ is positive.
+- **Verifier.** Added `verify_revision_3()` (36 checks) and negative controls NC14-NC17 (NC14-NC16 reject presenting Theorem 5 as new or listing it as an added result; NC17 rejects the strict inequality for constant $f$). Result: 422 checks + 17/17 negative controls, exit 0; `python3 -O` exits 2.
