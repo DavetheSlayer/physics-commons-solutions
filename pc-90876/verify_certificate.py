@@ -3,12 +3,17 @@
 Exact rational verification certificate for PC-90876 (#7214):
 "Is a metal ever the final state?"
 
-Pure Python 3 standard library only (fractions.Fraction, sys, time).
+Pure Python 3 standard library only (fractions.Fraction, sys).
 Zero floating-point arithmetic, zero math module, refuses -O with exit code 2.
+Output is deterministic (no wall-clock timing).
+
+Revision 2026-12-28: adds T1.6 (valid cone witnesses N_{B_R}, -N_{B_R}),
+T5.3 (shifted-window constants for the small-lambda BCS-over-HF bound),
+T5.4 (exact filled-band counterexample at strong attraction on a 2x2 torus),
+and negative controls NC11-NC12.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -184,8 +189,124 @@ def compute_hubbard_kl(L: int, mu: Fraction):
     return eps, f, chi0, results
 
 
+def theta_map(M: int) -> dict:
+    """Basis action of the antiunitary T on M sites: bits 2x (up), 2x+1 (down)."""
+    mapping = {}
+    for b in range(1 << (2 * M)):
+        nb = 0
+        sgn = 1
+        for x in range(M):
+            up = (b >> (2 * x)) & 1
+            dn = (b >> (2 * x + 1)) & 1
+            if up == 1 and dn == 0:
+                nb |= 1 << (2 * x + 1)
+            elif up == 0 and dn == 1:
+                nb |= 1 << (2 * x)
+                sgn *= -1
+            elif up == 1 and dn == 1:
+                nb |= (1 << (2 * x)) | (1 << (2 * x + 1))
+        mapping[b] = (nb, sgn)
+    return mapping
+
+
+def cone_ratios(M: int, diag):
+    """For a diagonal number-conserving h (diag: basis -> value), return
+    (min_n (lmin(h^(n)) - c0)/n over n>=1, min_n (lmin(h^(n)) - c_full)/(2M-n) over n<2M)."""
+    lmin = {}
+    for b in range(1 << (2 * M)):
+        n = b.bit_count()
+        v = diag(b)
+        if n not in lmin or v < lmin[n]:
+            lmin[n] = v
+    c0 = lmin[0]
+    cf = lmin[2 * M]
+    r_vac = min(Fraction(lmin[n] - c0, n) for n in range(1, 2 * M + 1))
+    r_full = min(Fraction(lmin[n] - cf, 2 * M - n) for n in range(0, 2 * M))
+    return r_vac, r_full
+
+
+def bareiss_leading_minors(A):
+    """Fraction-free elimination on an integer matrix; returns the leading principal minors
+    (stops early, returning the partial list, if a pivot vanishes)."""
+    n = len(A)
+    M = [row[:] for row in A]
+    minors = []
+    prev = 1
+    for k in range(n):
+        piv = M[k][k]
+        minors.append(piv)
+        if piv == 0:
+            return minors
+        for i in range(k + 1, n):
+            for j in range(k + 1, n):
+                num = M[i][j] * piv - M[i][k] * M[k][j]
+                assert num % prev == 0
+                M[i][j] = num // prev
+        prev = piv
+    return minors
+
+
+def torus2_hubbard_sectors(mu: int, lam: int):
+    """2x2 periodic torus, h = -1/2 sum_{|e|=1,s}(c^+_{0s}c_{es}+h.c.) - mu n_0 - lam n_0up n_0dn,
+    H = sum_x tau_x(h). Orbital index 2x+s (s=0 up, 1 down). Returns (T, {(Nup,Ndn): matrix})."""
+    L = 2
+    sites = [(i, j) for i in range(L) for j in range(L)]
+    idx = {p: a for a, p in enumerate(sites)}
+    T = [[Fraction(0)] * 4 for _ in range(4)]
+    for p in sites:
+        for e in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = ((p[0] + e[0]) % L, (p[1] + e[1]) % L)
+            T[idx[p]][idx[q]] += Fraction(-1, 2)
+            T[idx[q]][idx[p]] += Fraction(-1, 2)
+    Ti = [[int(v) for v in row] for row in T]
+    assert all(Ti[a][b] == T[a][b] for a in range(4) for b in range(4))
+
+    def hop(state, i, j):
+        # c^+_i c_j |state>, returns (sign, new) or None
+        if not (state >> j) & 1:
+            return None
+        sgn = -1 if bin(state & ((1 << j) - 1)).count("1") % 2 else 1
+        s1 = state & ~(1 << j)
+        if (s1 >> i) & 1:
+            return None
+        if bin(s1 & ((1 << i) - 1)).count("1") % 2:
+            sgn = -sgn
+        return sgn, s1 | (1 << i)
+
+    sectors = {}
+    for nu in range(5):
+        for nd in range(5):
+            basis = []
+            for b in range(1 << 8):
+                cu = sum((b >> (2 * a)) & 1 for a in range(4))
+                cd = sum((b >> (2 * a + 1)) & 1 for a in range(4))
+                if cu == nu and cd == nd:
+                    basis.append(b)
+            pos = {b: r for r, b in enumerate(basis)}
+            H = [[0] * len(basis) for _ in basis]
+            for b in basis:
+                r = pos[b]
+                for a in range(4):
+                    up = (b >> (2 * a)) & 1
+                    dn = (b >> (2 * a + 1)) & 1
+                    H[r][r] += -mu * (up + dn) - lam * up * dn
+                for a in range(4):
+                    for c in range(4):
+                        if Ti[a][c] == 0:
+                            continue
+                        for s in (0, 1):
+                            res = hop(b, 2 * a + s, 2 * c + s)
+                            if res is not None:
+                                sgn, nb = res
+                                H[pos[nb]][r] += Ti[a][c] * sgn
+            for r1 in range(len(basis)):
+                for r2 in range(len(basis)):
+                    assert H[r1][r2] == H[r2][r1]
+            sectors[(nu, nd)] = H
+    return T, sectors
+
+
 def main():
-    t0 = time.monotonic()
     pos_checks = 0
     neg_checks = 0
 
@@ -274,6 +395,18 @@ def main():
             assert energy > c0
     pos_checks += 2
     print("[PASS] T1.5: Open vacuum-insulator cone U_vac spectral-gap certificate verified (Delta = 5/4).")
+
+    # T1.6: valid witnesses for every R: N_{B_R} in U_vac(R), -N_{B_R} in U_full(R), gap exactly 1.
+    # Checked on the full Fock space of B_0 (M=1) and B_1 (M=5, 1024 states); Theta-invariance via T.
+    for R in (0, 1):
+        M = len(disk_sites(R))
+        tm = theta_map(M)
+        r_vac, _ = cone_ratios(M, lambda b: b.bit_count())
+        _, r_full = cone_ratios(M, lambda b: -b.bit_count())
+        assert r_vac == 1 and r_full == 1
+        assert all(tm[b][0].bit_count() == b.bit_count() for b in tm)
+        pos_checks += 2
+    print("[PASS] T1.6: Cone witnesses N_{B_R} in U_vac(R) and -N_{B_R} in U_full(R) (gap 1, Theta-invariant) verified for R=0,1.")
 
     # ------------------------------------------------------------------
     # THEOREM 2: Exact analytic theory of J(omega)
@@ -479,10 +612,66 @@ def main():
         pos_checks += 1
     print("[PASS] T5.2: Exact harmonic lower bound H_{2^k} >= 1 + k/2 for logarithmic Cooper divergence verified.")
 
+    # T5.3: constants of the corrected small-lambda BCS-over-HF bound (Theorem 5.2, revised).
+    # (a) Hartree shift s = lam*rho/2 with rho in [0,2] and 0 < lam <= delta/2 keeps the
+    #     window [s - delta/2, s + delta/2] inside [-delta, delta] (where nu >= nu0 is assumed).
+    for delta in (Fraction(1, 3), Fraction(1), Fraction(5, 2)):
+        for lam in (delta / 2, delta / 7):
+            for rho in (Fraction(0), Fraction(1, 3), Fraction(1), Fraction(2)):
+                s = lam * rho / 2
+                assert 0 <= s <= delta / 2
+                assert -delta <= s - delta / 2 and s + delta / 2 <= delta
+            # (b) 2*delta^2/lam >= 4*delta for lam <= delta/2
+            assert 2 * delta * delta / lam >= 4 * delta
+        pos_checks += 1
+    # (c) r - lam*r^2 <= -2/lam whenever lam*r >= 2
+    for lam in (Fraction(1, 10), Fraction(1, 2), Fraction(3)):
+        for t in (Fraction(2), Fraction(5, 2), Fraction(7)):
+            r = t / lam
+            assert r - lam * r * r <= -2 / lam
+    pos_checks += 1
+    # (d) BCS kinetic identity on Pythagorean triples (eps, Delta, E):
+    #     eps*(2v^2 - 2*1[eps<0]) = |eps|*Delta^2/(E(E+|eps|)) <= Delta^2/(2E)
+    for (e_t, D_t, E_t) in ((3, 4, 5), (-3, 4, 5), (5, 12, 13), (-12, 5, 13), (0, 1, 1), (-8, 15, 17)):
+        e_t, D_t, E_t = Fraction(e_t), Fraction(D_t), Fraction(E_t)
+        assert e_t * e_t + D_t * D_t == E_t * E_t
+        v2 = (1 - e_t / E_t) / 2
+        u2 = 1 - v2
+        assert u2 * v2 == (D_t / (2 * E_t)) ** 2
+        ind = 1 if e_t < 0 else 0
+        lhs = e_t * (2 * v2 - 2 * ind)
+        ae = abs(e_t)
+        assert lhs == ae * D_t * D_t / (E_t * (E_t + ae))
+        assert lhs <= D_t * D_t / (2 * E_t)
+    pos_checks += 1
+    print("[PASS] T5.3: Small-lambda constants verified (Hartree shift <= delta/2 keeps window in [-delta,delta], 2delta^2/lam >= 4delta, gain algebra, BCS identity).")
+
+    # T5.4: strong-attraction counterexample to the old 'every lambda > 0' claim.
+    # t=1, mu=-1, 2x2 torus: one-body max eigenvalue of T is 4 (eps_max = 4 - mu = 5); for lam = 11, 21
+    # H - E_full is positive definite on every (Nup, Ndn) sector except the filled one, E_full = 4(2 - lam).
+    T22, _ = torus2_hubbard_sectors(-1, 11)
+    stag = [Fraction(1), Fraction(-1), Fraction(-1), Fraction(1)]  # sites (0,0),(0,1),(1,0),(1,1)
+    assert [sum(T22[a][c] * stag[c] for c in range(4)) for a in range(4)] == [4 * v for v in stag]
+    unif = [Fraction(1)] * 4
+    assert [sum(T22[a][c] * unif[c] for c in range(4)) for a in range(4)] == [-4 * v for v in unif]
+    pos_checks += 1
+    for lam in (11, 21):
+        _, secs = torus2_hubbard_sectors(-1, lam)
+        E_full = 4 * (2 - lam)
+        assert secs[(4, 4)] == [[E_full]]
+        for key, H in secs.items():
+            if key == (4, 4):
+                continue
+            A = [[H[i][j] - (E_full if i == j else 0) for j in range(len(H))] for i in range(len(H))]
+            mins = bareiss_leading_minors(A)
+            assert len(mins) == len(A) and all(m > 0 for m in mins)
+        pos_checks += 1
+    print("[PASS] T5.4: Filled-band counterexample (t=1, mu=-1): unique ground state on 2x2 torus for lambda=11,21 (HF gain 0).")
+
     # ------------------------------------------------------------------
     # 10 NEGATIVE CONTROLS (NC1 - NC10)
     # ------------------------------------------------------------------
-    print("--- Running 10 Negative Controls (NC1-NC10) ---")
+    print("--- Running 12 Negative Controls (NC1-NC12) ---")
 
     # NC1: Wrong sign (+1 instead of -1) in odd-n sector dimension fails Fock-space count at M=1, n=1
     sec1 = fock_T_check(1)
@@ -545,9 +734,24 @@ def main():
     assert C_Q_fflo != 0 and J_fflo_lo > 0
     neg_checks += 1
 
-    elapsed = time.monotonic() - t0
-    print(f"[PASS] All {neg_checks}/10 negative controls verified.")
-    print(f"Summary: {pos_checks} positive checks + {neg_checks}/10 negative controls passed in {elapsed:.4f}s.")
+    # NC11: the old witness n_{0,up} + n_{0,dn} is NOT in U_vac(1): a single electron off the origin
+    #        has energy 0 = c0, so the defining minimum is 0 (not > 0); same failure for -n_0 and U_full(1).
+    M1 = len(disk_sites(1))
+    o1 = disk_sites(1).index((0, 0))
+    n0 = lambda b: ((b >> (2 * o1)) & 1) + ((b >> (2 * o1 + 1)) & 1)
+    r_vac_old, _ = cone_ratios(M1, n0)
+    _, r_full_old = cone_ratios(M1, lambda b: -n0(b))
+    assert r_vac_old == 0 and r_full_old == 0
+    neg_checks += 1
+
+    # NC12: at weak attraction lam = 1 the filled band is not the ground state on the 2x2 torus
+    #        (vacuum energy 0 < E_full = 4), so the filled-band test is not vacuous.
+    _, secs1 = torus2_hubbard_sectors(-1, 1)
+    assert secs1[(0, 0)] == [[0]] and secs1[(4, 4)] == [[4]] and 0 < 4
+    neg_checks += 1
+
+    print(f"[PASS] All {neg_checks}/12 negative controls verified.")
+    print(f"Summary: {pos_checks} positive checks + {neg_checks}/12 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 
