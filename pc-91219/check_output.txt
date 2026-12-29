@@ -11,17 +11,24 @@ PC-91219 Standalone Exact Rational Certificate Verifier
 [PASS] Certified mu <= 6607/2500 => T(log(27/10)) > 20023/49743 > T(log(3)) (improves 2.6413)
 [PASS] Fixed location t = 48/119 certified for 6593/2500 <= mu <= 26389/10000
 
---- Theorem 3A: Unconditional High-Field Monotonicity Tail ---
-[PASS] Analytic tail lemma: T(g; nu) strictly increasing on [log(48), inf) for all nu >= 12/5
+--- Theorem 3A: High-Field Monotonicity Tail ---
+[PASS] Analytic tail lemma: T(g; nu) strictly increasing on [log(48), inf) for 12/5 <= nu < R(48)
 [PASS] Elementary tail (mu >= 1+sqrt(2)): T(g) strictly increasing on [log(19/2), inf) (34 cells)
 [PASS] Jensen tail (mu > 21/8): T(g) strictly increasing on [log(5), inf) (7 + 40 cells); R(5) <= 6.7473
 
---- Theorem 3B: Inflection Barrier & No-Go Theorem ---
-[PASS] Inflection ceiling (nu >= 5289/2000): T(g_k; nu) < T(g_{k+1}; nu) strictly across 7-point dip grid
-[PASS] Continuum No-Go (nu >= 2662343/1000000): T(g; nu) strictly increasing on [log(14/5), inf) (79 + 40 cells)
+--- Theorem 3B: Restricted Grid and Ray Barrier ---
+[PASS] Seven-point grid ceiling (5289/2000 <= nu < R(2)): T(g_k; nu) < T(g_{k+1}; nu) strictly across 7-point dip grid
+[PASS] Continuum monotonicity (2662343/1000000 <= nu < R(14/5)): T(g; nu) strictly increasing on [log(14/5), inf) (79 + 40 cells)
 
---- Theorem 4: Tightened Unconditional Onset at t = 7/16 ---
+--- Theorem 4: Tightened Onset at t = 7/16 ---
 [PASS] t = 7/16 unique onset on a >= 4: x_* in (59.3, 64.6), a_* in (61.1, 66.6) (improves (58, 67))
+
+--- Revision 2: Domain and Scope Checks ---
+[PASS] Domain: Lemma 2 for 12/5 <= nu < R(48); true mu <= 3 is below every certified left-end bound
+[PASS] Domain: Theorem 3B(1) for 5289/2000 <= nu < R(2); Theorem 3B(2) for 2662343/1000000 <= nu < R(14/5)
+[PASS] Scope: all 21 ordered pairs of the seven-point grid are strictly ordered at nu = 5289/2000
+[PASS] Scope: fixed pair (27/10, 3) drops at nu = 6607/2500 and increases at nu = 5289/2000; unique threshold in (2.6428, 2.6445)
+[PASS] Scope: for a >= 6.75, x > 5; monotonicity there excludes internal holes in M_t intersect [6.75, inf)
 
 --- Adversarial Negative Controls ---
 [PASS] Negative control 1: inflated lower bound R(27/10) > 4.34620 rejected
@@ -29,6 +36,11 @@ PC-91219 Standalone Exact Rational Certificate Verifier
 [PASS] Negative control 3: above-threshold mu = 2.6435 rejected by Theorem 2
 [PASS] Negative control 4: monotonicity at nu = 2.638 on dip [27/10, 29/10] rejected
 [PASS] Negative control 5: invalid pulling fraction t = 1/2 rejected
+[PASS] Negative control 6: Lemma 1 without upper limit rejected at nu = 100 (11 < T(log 9) < 12, -6 < T(log 12) < -5)
+[PASS] Negative control 7: Lemma 2 without upper limit rejected at nu = 3000 (T(log 54) > T(log 55))
+[PASS] Negative control 8: Theorem 3B without upper limits rejected at nu = 6 on the grid and nu = 100 on the ray
+[PASS] Negative control 9: general inflection bracket and region-wide Couronne no-go not certified (off-grid pair (21/10, 31/10) uncovered)
+[PASS] Negative control 10: inference from mu > 2.625 that no hole reaches a >= 6.75 rejected at trial nu = 1313/500 (T(log 2) >= 0.406985 > 0.406975 >= T(log 25/4))
 
 ============================================================
-ALL POSITIVE CERTIFICATES AND 5/5 NEGATIVE CONTROLS PASSED.
+ALL ORIGINAL POSITIVE CERTIFICATES, 5/5 REVISION 2 POSITIVE CHECKS, AND 10/10 NEGATIVE CONTROLS PASSED.

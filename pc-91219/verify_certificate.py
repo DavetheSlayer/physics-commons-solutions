@@ -2,12 +2,25 @@
 """Standalone pure-Python exact rational verifier for PC-91219.
 
 Zero floating-point arithmetic in certification; uses only Python stdlib
-(fractions.Fraction, math.isqrt, sys). Fails closed with exit code 2 under -O.
+(fractions.Fraction, sys), with its own integer square root. Fails closed with exit code 2 under -O.
 """
 
 from fractions import Fraction as Q
-from math import isqrt
 import sys
+
+
+def isqrt(n: int) -> int:
+    """Floor square root of a nonnegative integer by integer Newton iteration."""
+    require(isinstance(n, int) and n >= 0, "isqrt domain")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            require(x * x <= n < (x + 1) * (x + 1), "integer square root")
+            return x
+        x = y
 
 
 def fail(msg: str) -> None:
@@ -367,6 +380,29 @@ def compute_certified_memory_upper(
 # 4. Exact rational verification of monotonicity cells (convexity secants)
 # ---------------------------------------------------------------------------
 
+def in_trial_domain(nu: Q, lower: Q, left_lower: Q) -> bool:
+    """Sufficient test for lower <= nu < R(x_left), where left_lower <= R(x_left)."""
+    return 1 < lower and lower <= nu and nu < left_lower
+
+
+def ratio_enclosure(rl: Q, ru: Q, r2l: Q, r2u: Q, nu: Q) -> tuple[Q, Q]:
+    """Enclose log(R(x)/nu)/log(R(x^2)/nu) given rl <= R(x) <= ru and r2l <= R(x^2) <= r2u.
+    Requires the denominator enclosure to have a definite nonzero sign; the numerator may be negative."""
+    cl, ch = log_interval(nu)
+    a = log_interval(rl)[0] - ch
+    b = log_interval(ru)[1] - cl
+    c = log_interval(r2l)[0] - ch
+    d = log_interval(r2u)[1] - cl
+    require(c > 0 or d < 0, "ratio enclosure denominator sign")
+    corners = [u / w for u in (a, b) for w in (c, d)]
+    return min(corners), max(corners)
+
+
+def elementary_ratio(x: Q, nu: Q) -> tuple[Q, Q]:
+    return ratio_enclosure(M_interval(x)[0], N_interval(x)[1],
+                           M_interval(x * x)[0], N_interval(x * x)[1], nu)
+
+
 def verify_affine_mono_cell(
     xa: Q, xb: Q,
     Pa_lo: Q, Pa_up: Q,
@@ -376,7 +412,7 @@ def verify_affine_mono_cell(
     c_lo: Q,
     dg_lo: Q, dg_hi: Q,
 ) -> tuple[Q, Q]:
-    """Certify T'(g; nu') > 0 on [log(xa), log(xb)] for all log(nu') >= c_lo."""
+    """Certify a positive lower bound for Phi on [log(xa), log(xb)] for c_lo <= log(nu') < P(log(xa))."""
     require(d1_lo > 0 and d2_lo > 0 and d1_up > 0 and d2_up > 0, "positive slopes")
     require(2 * d2_up >= d1_lo, "monotone in c check")
     require(P2a_lo > c_lo and Pa_up > c_lo, "pressure above c")
@@ -389,7 +425,8 @@ def verify_affine_mono_cell(
 
 
 def verify_mn_mono_range(x_start: Q, x_end: Q, nu: Q, r_sec: Q) -> int:
-    """Certify T(g; nu') strictly increasing on [log(x_start), log(x_end)] for all nu' >= nu."""
+    """Certify T(g; nu') strictly increasing on [log(x_start), log(x_end)] for nu <= nu' < R(x_start)."""
+    require(1 < nu < M_interval(x_start)[0], "mn range trial parameter domain")
     c_lo, _ = log_interval(nu)
     lr_lo, lr_hi = log_interval(r_sec)
     grid = [x_start]
@@ -431,7 +468,8 @@ def verify_mn_mono_range(x_start: Q, x_end: Q, nu: Q, r_sec: Q) -> int:
 
 
 def verify_analytic_tail_48(nu_min: Q = Q(12, 5)) -> None:
-    """Certify analytic monotonicity tail on [log(48), inf) for all nu >= 12/5."""
+    """Certify analytic monotonicity tail on [log(48), inf) for 12/5 <= nu < R(48)."""
+    require(1 < nu_min < M_interval(Q(48))[0], "analytic tail trial parameter domain")
     c_lo, _ = log_interval(nu_min)
     x0 = Q(48)
     g32_lo, g32_hi = log_interval(x0)
@@ -522,9 +560,9 @@ def main() -> None:
     print(f"[PASS] Fixed location t = 48/119 certified for {A_fix} <= mu <= {B_fix}")
 
     # --- THEOREM 3A: Unconditional High-Field Monotonicity Tail ---
-    print("\n--- Theorem 3A: Unconditional High-Field Monotonicity Tail ---")
+    print("\n--- Theorem 3A: High-Field Monotonicity Tail ---")
     verify_analytic_tail_48(Q(12, 5))
-    print("[PASS] Analytic tail lemma: T(g; nu) strictly increasing on [log(48), inf) for all nu >= 12/5")
+    print("[PASS] Analytic tail lemma: T(g; nu) strictly increasing on [log(48), inf) for 12/5 <= nu < R(48)")
 
     s2_lo, _ = sqrt_interval(Q(2), digits=12)
     mu_elem_lo = Q(1) + s2_lo
@@ -562,16 +600,18 @@ def main() -> None:
     print(f"[PASS] Jensen tail (mu > {mu_jensen}): T(g) strictly increasing on [log(5), inf) (7 + {cells_j_hi} cells); R(5) <= 6.7473")
 
     # --- THEOREM 3B: Inflection Barrier & No-Go Theorem ---
-    print("\n--- Theorem 3B: Inflection Barrier & No-Go Theorem ---")
+    print("\n--- Theorem 3B: Restricted Grid and Ray Barrier ---")
     nu_ceil = Q("2.6445")
     c_ceil_lo, c_ceil_hi = log_interval(nu_ceil)
     grid7 = [Q(2), Q(9, 4), Q(5, 2), Q(27, 10), Q(29, 10), Q(3), Q(7, 2)]
     t_intervals: list[tuple[Q, Q, Q]] = []
+    grid7_bounds: dict[Q, tuple[Q, Q, Q, Q]] = {}
     for x in grid7:
         rl = find_renewal_lower(x, table20)
         ru = compute_certified_memory_upper(x, ns10, edges10, iters=24)
         r2l = find_renewal_lower(x * x, table20)
         r2u = compute_certified_memory_upper(x * x, ns8, edges8, iters=18)
+        grid7_bounds[x] = (rl, ru, r2l, r2u)
         lrl_lo, _ = log_interval(rl)
         _, lru_hi = log_interval(ru)
         lr2l_lo, _ = log_interval(r2l)
@@ -583,7 +623,7 @@ def main() -> None:
         xa_k, _, ta_up = t_intervals[k]
         xb_k, tb_lo, _ = t_intervals[k + 1]
         require(ta_up < tb_lo, f"3B ceiling order failed at {xa_k} < {xb_k}")
-    print(f"[PASS] Inflection ceiling (nu >= {nu_ceil}): T(g_k; nu) < T(g_{{k+1}}; nu) strictly across 7-point dip grid")
+    print(f"[PASS] Seven-point grid ceiling ({nu_ceil} <= nu < R(2)): T(g_k; nu) < T(g_{{k+1}}; nu) strictly across 7-point dip grid")
 
     nu_cour = Q("2.662343")
     cc_lo, _ = log_interval(nu_cour)
@@ -640,10 +680,10 @@ def main() -> None:
         d2_up = min(Q(1), (P2n_up - P2b_lo) / (2 * ln_lo))
         verify_affine_mono_cell(xa_c, xb_c, Pa_lo, Pa_up, P2a_lo, d1_lo, d1_up, d2_lo, d2_up, cc_lo, dg_lo, dg_hi)
         n_cells_c += 1
-    print(f"[PASS] Continuum No-Go (nu >= {nu_cour}): T(g; nu) strictly increasing on [log(14/5), inf) ({n_cells_c} + {cells_c_hi} cells)")
+    print(f"[PASS] Continuum monotonicity ({nu_cour} <= nu < R(14/5)): T(g; nu) strictly increasing on [log(14/5), inf) ({n_cells_c} + {cells_c_hi} cells)")
 
     # --- THEOREM 4: Tightened Unconditional Onset at t = 7/16 ---
-    print("\n--- Theorem 4: Tightened Unconditional Onset at t = 7/16 ---")
+    print("\n--- Theorem 4: Tightened Onset at t = 7/16 ---")
     x_lo7, x_hi7 = Q(593, 10), Q(646, 10)
     _, n_xlo = N_interval(x_lo7)
     m_xlo2, _ = M_interval(x_lo7 * x_lo7)
@@ -668,6 +708,67 @@ def main() -> None:
     require(n_646 < a_hi, "a_* < 66.6 check")
     certify_memory_upper(Q(9, 4), Q(4), ns8, edges8)
     print("[PASS] t = 7/16 unique onset on a >= 4: x_* in (59.3, 64.6), a_* in (61.1, 66.6) (improves (58, 67))")
+
+    # --- REVISION 2: DOMAIN AND SCOPE CHECKS ---
+    print("\n--- Revision 2: Domain and Scope Checks ---")
+    positive_rev2 = 0
+
+    def positive(cond: bool, msg: str) -> None:
+        nonlocal positive_rev2
+        require(cond, msg)
+        positive_rev2 += 1
+        print("[PASS] " + msg)
+
+    left_bounds = {
+        "tail": M_interval(Q(48))[0],
+        "grid": M_interval(Q(2))[0],
+        "ray": M_interval(Q(14, 5))[0],
+        "jensen": M_interval(Q(5))[0],
+        "elementary": M_interval(Q(19, 2))[0],
+    }
+    mu_elementary_up = N_interval(Q(1))[1]
+    positive(
+        mu_elementary_up == 3
+        and in_trial_domain(Q(12, 5), Q(12, 5), left_bounds["tail"])
+        and in_trial_domain(Q(48), Q(12, 5), left_bounds["tail"])
+        and all(mu_elementary_up < b for b in left_bounds.values())
+        and mu_jensen < mu_elementary_up
+        and 2 * _LOG2_LO > 1
+        and (6 + Q(2, 48)) / ((48 + 2 - Q(2, 48)) * 2 * _LOG2_LO) < 1
+        and N_interval(Q(48))[1] < 50 < 48 * 48,
+        "Domain: Lemma 2 for 12/5 <= nu < R(48); true mu <= 3 is below every certified left-end bound",
+    )
+    grid_ratios_cour = [elementary_ratio(x, nu_cour) for x in grid7]
+    ordered_grid_pairs = {(grid7[i], grid7[j]) for i in range(len(grid7)) for j in range(i + 1, len(grid7))}
+    checked_grid_pairs = {
+        (t_intervals[i][0], t_intervals[j][0])
+        for i in range(len(t_intervals)) for j in range(i + 1, len(t_intervals))
+        if t_intervals[i][2] < t_intervals[j][1]
+    }
+    positive(
+        in_trial_domain(nu_ceil, nu_ceil, left_bounds["grid"])
+        and in_trial_domain(nu_cour, nu_ceil, left_bounds["grid"])
+        and in_trial_domain(nu_cour, nu_cour, left_bounds["ray"])
+        and all(lo > 0 and hi < 1 for lo, hi in grid_ratios_cour)
+        and all(nu_cour < grid7_bounds[x][0] for x in grid7),
+        "Domain: Theorem 3B(1) for 5289/2000 <= nu < R(2); Theorem 3B(2) for 2662343/1000000 <= nu < R(14/5)",
+    )
+    positive(
+        checked_grid_pairs == ordered_grid_pairs and len(checked_grid_pairs) == 21,
+        "Scope: all 21 ordered pairs of the seven-point grid are strictly ordered at nu = 5289/2000",
+    )
+    positive(
+        H_new < nu_ceil and nu_cour > nu_ceil
+        and H_new < L1 and H_new < U1 and H_new < U2 and H_new < L2
+        and T1_lo_H > T2_up_H,
+        "Scope: fixed pair (27/10, 3) drops at nu = 6607/2500 and increases at nu = 5289/2000; unique threshold in (2.6428, 2.6445)",
+    )
+    positive(
+        Q("6.75") > Q("6.7473") and M_interval(Q(5))[0] > mu_elementary_up
+        and cells_j_hi == 40 and grid_57[0] == 5 and grid_57[-1] == 7
+        and all(grid_57[k] < grid_57[k + 1] for k in range(len(grid_57) - 1)),
+        "Scope: for a >= 6.75, x > 5; monotonicity there excludes internal holes in M_t intersect [6.75, inf)",
+    )
 
     # --- ADVERSARIAL NEGATIVE CONTROLS ---
     print("\n--- Adversarial Negative Controls ---")
@@ -733,9 +834,108 @@ def main() -> None:
     neg_passed += 1
     print("[PASS] Negative control 5: invalid pulling fraction t = 1/2 rejected")
 
-    require(neg_passed == 5, "all 5 negative controls must pass")
+    def negative(number: int, rejected: bool, msg: str) -> None:
+        nonlocal neg_passed
+        require(rejected, f"Negative control {number} did not reject the superseded statement")
+        neg_passed += 1
+        print(f"[PASS] Negative control {number}: {msg}")
+
+    nu100 = Q(100)
+    t9 = elementary_ratio(Q(9), nu100)
+    t12 = elementary_ratio(Q(12), nu100)
+    negative(
+        6,
+        N_interval(Q(5))[1] < nu100 and N_interval(Q(19, 2))[1] < nu100
+        and not in_trial_domain(nu100, mu_jensen, left_bounds["jensen"])
+        and 11 < t9[0] <= t9[1] < 12 and -6 < t12[0] <= t12[1] < -5
+        and t9[0] > t12[1],
+        "Lemma 1 without upper limit rejected at nu = 100 (11 < T(log 9) < 12, -6 < T(log 12) < -5)",
+    )
+
+    nu_big = Q(3000)
+    ca, cb = log_interval(nu_big)
+    def signed_tail(x: Q) -> tuple[Q, Q]:
+        # Both denominator bounds are certified to have the same nonzero sign.
+        al = log_interval(M_interval(x)[0])[0] - cb
+        ah = log_interval(N_interval(x)[1])[1] - ca
+        dl = log_interval(M_interval(x * x)[0])[0] - cb
+        dh = log_interval(N_interval(x * x)[1])[1] - ca
+        require(dl > 0 or dh < 0, "signed tail denominator sign")
+        vals = [u / w for u in (al, ah) for w in (dl, dh)]
+        return min(vals), max(vals)
+
+    t54 = signed_tail(Q(54))
+    t55 = signed_tail(Q(55))
+    tail_rejected = False
+    try:
+        verify_analytic_tail_48(nu_big)
+    except RuntimeError as exc:
+        tail_rejected = str(exc) == "CERTIFICATION FAILED: analytic tail trial parameter domain"
+    negative(
+        7,
+        tail_rejected and N_interval(Q(48))[1] < nu_big and t54[0] > t55[1],
+        "Lemma 2 without upper limit rejected at nu = 3000 (T(log 54) > T(log 55))",
+    )
+
+    # At nu = 6 the first grid point lies outside the defined domain; the formal
+    # values there also fail to increase between some grid points.
+    def formal_ratio(x: Q, nu: Q) -> tuple[Q, Q]:
+        rl, ru, r2l, r2u = grid7_bounds[x]
+        cl, ch = log_interval(nu)
+        al, ah = log_interval(rl)[0] - ch, log_interval(ru)[1] - cl
+        dl, dh = log_interval(r2l)[0] - ch, log_interval(r2u)[1] - cl
+        require(dl > 0 or dh < 0, "formal ratio denominator sign")
+        vals = [u / w for u in (al, ah) for w in (dl, dh)]
+        return min(vals), max(vals)
+
+    formal7 = [formal_ratio(x, Q(6)) for x in grid7]
+    formal_drop = any(formal7[i][0] > formal7[j][1] for i in range(7) for j in range(i + 1, 7))
+    negative(
+        8,
+        not in_trial_domain(Q(6), nu_ceil, left_bounds["grid"])
+        and not in_trial_domain(nu100, nu_cour, left_bounds["ray"])
+        and grid7_bounds[grid7[0]][1] < Q(6)
+        and N_interval(Q(14, 5))[1] < nu100
+        and formal_drop and t9[0] > t12[1],
+        "Theorem 3B without upper limits rejected at nu = 6 on the grid and nu = 100 on the ray",
+    )
+
+    off_grid_pair = (Q(21, 10), Q(31, 10))
+    def covered_by_3b(pair: tuple[Q, Q], nu: Q) -> bool:
+        u, w = pair
+        if u >= w:
+            return False
+        if pair in checked_grid_pairs and in_trial_domain(nu, nu_ceil, left_bounds["grid"]):
+            return True
+        return u >= Q(14, 5) and in_trial_domain(nu, nu_cour, left_bounds["ray"])
+
+    negative(
+        9,
+        off_grid_pair not in checked_grid_pairs
+        and not covered_by_3b(off_grid_pair, nu_ceil)
+        and not covered_by_3b(off_grid_pair, nu_cour),
+        "general inflection bracket and region-wide Couronne no-go not certified (off-grid pair (21/10, 31/10) uncovered)",
+    )
+
+    nu_trial = Q("2.626")
+    low2 = ratio_enclosure(*grid7_bounds[Q(2)], nu_trial)
+    high = elementary_ratio(Q(25, 4), nu_trial)
+    a_cut = Q("6.75")
+    lam_cut = a_cut + Q(6) / (a_cut - 2)
+    lam4 = Q(4) + Q(6) / (Q(4) - 2)
+    negative(
+        10,
+        mu_jensen < nu_trial < grid7_bounds[Q(2)][0]
+        and low2[0] >= Q("0.406985") > Q("0.406975") >= high[1]
+        and lam_cut == Q(609, 76) and lam4 < lam_cut
+        and M_interval(Q(25, 4))[0] > lam_cut,
+        "inference from mu > 2.625 that no hole reaches a >= 6.75 rejected at trial nu = 1313/500 "
+        "(T(log 2) >= 0.406985 > 0.406975 >= T(log 25/4))",
+    )
+
+    require(neg_passed == 10, "all 10 negative controls must pass")
     print("\n" + "=" * 60)
-    print("ALL POSITIVE CERTIFICATES AND 5/5 NEGATIVE CONTROLS PASSED.")
+    print(f"ALL ORIGINAL POSITIVE CERTIFICATES, {positive_rev2}/5 REVISION 2 POSITIVE CHECKS, AND 10/10 NEGATIVE CONTROLS PASSED.")
 
 
 if __name__ == "__main__":

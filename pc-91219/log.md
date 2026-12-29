@@ -24,3 +24,12 @@
 - `python3 -I -B verify_certificate.py > check_output.txt`: exit code `0` (~7.1s), all positive certificates, enumerator/automaton cross-checks, and 5/5 adversarial negative controls passed.
 - `python3 -I -B -O verify_certificate.py`: fail-closed exit code `2`.
 - Removed all scratch C/Python files and binaries; verified clean 6-file UTF-8 package with zero tabs and zero guillemets.
+
+## 5. 2026-12-28 — Revision 2
+
+- Entries 1--4 above are retained as the history of the original submission. Their exploratory statements about a general inflection barrier and the impossibility of any two-point comparison in the dip region were not proved by the certificates; Revision 2 withdraws those general claims.
+- Point 1 (fixed): added the upper limits on the trial parameter `nu` to Theorem 1(4), Lemmas 1 and 2, and Theorem 3B, consistent with the definition in Theorem 1(4). Reproduced the maintainer's example at `nu = 100`, `x = 9` and `x = 12`.
+- Point 2 (weakened): restricted Theorem 3B to the seven-point grid and the ray `x >= 14/5`. Retained `(2.6428, 2.6445)` only for the threshold of the single pair `(27/10, 3)`.
+- Point 3 (weakened): restated Theorem 3A(2) to say that `M_t intersect [6.75, inf)` has no internal hole. Certified the maintainer's trial counterexample at `nu = 2.626`. Did not use a sharper lower bound on `mu`.
+- Reopened Couronné's arXiv:2211.16146v2 (bound `mu <= 2.662343`) and sections 3, 11, 18--20 of the pinned Zhang & Cui proof.
+- Replaced `math.isqrt` with an integer Newton square root. `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt` exited 0; all original positive certificates, 5/5 Revision 2 positive checks, and 10/10 negative controls passed. The optimized run exited 2.

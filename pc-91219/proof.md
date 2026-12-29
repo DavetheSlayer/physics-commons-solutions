@@ -1,4 +1,6 @@
-# Partial Progress on PC-91219: Mixed Pulling Windows, High-Field Monotonicity, and the Inflection Barrier for Tethered Polymers
+# Partial Progress on PC-91219: Mixed Pulling Windows, High-Field Monotonicity, and a Restricted Inflection Barrier for Tethered Polymers
+
+Revision 2 (2026-12-28) corrects the admissible range of the trial parameter in Theorem 1(4), Lemmas 1 and 2, and Theorem 3B, and narrows Theorems 3A and 3B; see `REVISIONS.md`. The thermodynamic reduction is taken from Zhang & Cui [ZC]; this package adds the certificates and the monotonicity arguments below.
 
 ## 1. Setup and Definitions
 
@@ -55,7 +57,7 @@ We summarize and verify the exact thermodynamic reduction of Zhang & Cui (2026) 
    $$
    \Delta(\nu) := \frac{\log(L_1 / \nu)}{\log(U_1 / \nu)} - \frac{\log(U_2 / \nu)}{\log(L_2 / \nu)}
    $$
-   is strictly decreasing in its numerator as $\nu$ increases. Thus $\Delta(H) > 0$ implies that $\mu \le H$ forces $T(g_1) > T(g_2)$ and hence disconnected $\mathcal{M}_t$ for some $t \in (0, 1/2)$. Conversely, $T(g_1; \nu_0) < T(g_2; \nu_0)$ implies $T(g_1; \nu) < T(g_2; \nu)$ for all $\nu \ge \nu_0$.
+   is strictly decreasing in its numerator as $\nu$ increases. Thus $\Delta(H) > 0$ implies that $\mu \le H$ forces $T(g_1) > T(g_2)$ and hence disconnected $\mathcal{M}_t$ for some $t \in (0, 1/2)$. Conversely, if $1 < \nu_0 < R(e^{g_1})$ and $T(g_1; \nu_0) < T(g_2; \nu_0)$, then $T(g_1; \nu) < T(g_2; \nu)$ for all $\nu_0 \le \nu < R(e^{g_1})$. (Here $P$ is strictly increasing on $[0, \infty)$: by convexity, for $0 < u < v$, $0 < L(u) \le \frac{u}{v} L(v) < L(v)$.) Thus both ratios are in the domain of their definition on this range.
 
 *Proof sketch of Parts 1--4.* Parts 1--3 follow by splitting paths at the first wall return $m + j$ after $m = \lfloor tn \rfloor$ and distributing force $f = p + q$ across the outgoing arm of length $m$ and the reversed return arm of length $j$ (choosing $p = q = f/2$ for $f \le 2g$, and $q = g, p = f - g$ for $f > 2g$) for the upper bound, while matching the upper bound via unfolded arms of lengths $m = \lfloor tn \rfloor$ and $j = \lfloor rn \rfloor$ (with $r = t P'(f-g)/P'(g) < 1 - t$ at differentiability points, extended to corners by uniform Lipschitz continuity in $(\log a, f)$), or via Bradly et al.'s symmetric lower bound $2t L(f/2) + (1-2t)h$ at $f = 2g^+$ for sufficiency of $t < T(g)$ [ZC, sections 3--11]. Part 4 is an exact algebraic identity after clearing positive denominators, using convexity of $P$ to guarantee $(P(2g_2) - P(2g_1)) - (P(g_2) - P(g_1)) > 0$ (strict because $P(g) > P(0)$ for $g > 0$ and $P$ is nondecreasing with $P(g) \sim g$). $\square$
 
@@ -111,7 +113,7 @@ where $w(x) = x + 2 + x^{-1}$ [ZC, section 18]. Moreover:
    $$
    \mu \le 2.6428 \quad \Longrightarrow \quad T\left(\log\frac{27}{10}\right) > T(\log 3) \quad \Longrightarrow \quad \exists\, t \in (0, 1/2) \text{ with } \mathcal{M}_t \text{ disconnected}.
    $$
-   This improves the conditional threshold of Zhang & Cui [ZC] from $\mu \le 2.6413$ to $\mu \le 2.6428$ ($+0.0015$, closing roughly $70\%$ of the remaining gap to the inflection ceiling in Theorem 3B).
+   This improves the conditional threshold of Zhang & Cui [ZC] from $\mu \le 2.6413$ to $\mu \le 2.6428$ ($+0.0015$, closing roughly $70\%$ of the gap to the seven-point grid ceiling $2.6445$ in Theorem 3B).
 2. At $(9/4, 7/2)$, the same pure-Python $N \le 20$ and $h = 10$ tools certify $R(9/4) > 3.868515$, $R(81/16) \le 6.811725$, $R(7/2) \le 5.188579$, $R(49/4) > 14.118342$, which imply
    $$
    2.6372 \le \mu \le 2.6389 \quad \Longrightarrow \quad \mathcal{M}_{48/119} \text{ is disconnected}.
@@ -121,7 +123,7 @@ where $w(x) = x + 2 + x^{-1}$ [ZC, section 18]. Moreover:
 
 ---
 
-## 5. Theorem 3: High-Field Monotonicity Tail and the Inflection Barrier / No-Go Theorem
+## 5. Theorem 3: High-Field Monotonicity Tail and Restricted Inflection Barrier
 
 ### 5.1 Affine Convexity Criterion for Continuum Monotonicity of $T(g; \nu)$
 
@@ -140,64 +142,92 @@ $$
 m_0 := d_{1,\mathrm{lo}}(P_{2a,\mathrm{lo}} - c) - 2 d_{2,\mathrm{up}}(P_{a,\mathrm{up}} - c), \qquad
 m_1 := m_0 + 2(d_{1,\mathrm{lo}} d_{2,\mathrm{lo}} - d_{2,\mathrm{up}} d_{1,\mathrm{up}})(g_b - g_a).
 $$
-If $m_0 > 0$ and $m_1 > 0$, then $T(g; \nu')$ is **strictly increasing** on $[g_a, g_b]$ for **every** $\nu' \ge e^c$.
+If $m_0 > 0$ and $m_1 > 0$, then $T(g; \nu')$ is **strictly increasing** on $[g_a, g_b]$ for **every** $\nu'$ with
+$$
+e^c \le \nu' < R(e^{g_a}).
+$$
 
-*Proof.* For any $g \in [g_a, g_b]$ and $c' = \log \nu' \ge c$, convexity of $P$ gives:
+*Proof.* Fix $e^c \le \nu' < R(e^{g_a})$. For any $g \in [g_a, g_b]$ and $c' = \log \nu'$, we have $c' < P(g_a) \le P(g) < P(2g)$, so $T(g; \nu')$ is defined with positive numerator and denominator. Convexity of $P$ gives:
 1. $P'_-(g) \ge P'_-(g_a) \ge d_{1,\mathrm{lo}} > 0$;
-2. $P(2g) - c' \ge P(2g_a) - c' + 2 P'_+(2g_a)(g - g_a) \ge P_{2a,\mathrm{lo}} - c' + 2 d_{2,\mathrm{lo}}(g - g_a) > 0$;
+2. $P(2g) - c' \ge P(2g_a) - c' + 2 P'_+(2g_a)(g - g_a) \ge P_{2a,\mathrm{lo}} - c' + 2 d_{2,\mathrm{lo}}(g - g_a)$;
 3. $0 < P'_+(2g) \le P'_+(2g_b) \le d_{2,\mathrm{up}}$;
 4. $0 < P(g) - c' \le P(g_a) - c' + P'_-(g_b)(g - g_a) \le P_{a,\mathrm{up}} - c' + d_{1,\mathrm{up}}(g - g_a)$.
 
-Therefore,
+For the first product, write $X = P(2g) - c' > 0$ and let $Y$ be its lower bound in item 2. If $Y \ge 0$, then $P'_-(g) X \ge d_{1,\mathrm{lo}} Y$. If $Y < 0$, then $P'_-(g) X > 0 > d_{1,\mathrm{lo}} Y$. The second product obeys its upper bound by items 3 and 4. Therefore,
 $$
 \Phi(g; c') \ge d_{1,\mathrm{lo}}\bigl(P_{2a,\mathrm{lo}} - c' + 2 d_{2,\mathrm{lo}}(g - g_a)\bigr) - 2 d_{2,\mathrm{up}}\bigl(P_{a,\mathrm{up}} - c' + d_{1,\mathrm{up}}(g - g_a)\bigr).
 $$
 The coefficient of $c'$ is $2 d_{2,\mathrm{up}} - d_{1,\mathrm{lo}} \ge 0$, so replacing $c'$ by $c$ only decreases the right-hand side. The resulting expression is affine in $g \in [g_a, g_b]$ with endpoint values $m_0 > 0$ and $m_1 > 0$, hence strictly positive throughout $[g_a, g_b]$. $\square$
 
+When adjacent cells cover an interval or a ray starting at $g_*$, the single condition $\nu' < R(e^{g_*})$ suffices for every cell, because each later cell starts at $g_a \ge g_*$ and $R$ is nondecreasing. The same applies when Lemma 2 is appended to such cells.
+
 All four slope bounds are obtained without any differentiability assumption from convexity secants: for any $h > 0$, $P'_-(g) \ge (P(g) - P(g - h))/h$ and $P'_+(g) \le \min\{1,\, (P(g + h) - P(g))/h\}$.
 
 ### 5.2 Analytic Tail Lemma ($x \ge 48$)
 
-**Lemma 2 (Analytic High-Field Tail).** For every $\nu \ge 12/5 = 2.4$, $T(g; \nu)$ is strictly increasing on $[\log 48, \infty)$.
+**Lemma 2 (Analytic High-Field Tail).** For every $12/5 = 2.4 \le \nu < R(48)$, $T(g; \nu)$ is strictly increasing on $[\log 48, \infty)$.
 
-*Proof.* Let $x = e^g \ge 48$ and $c = \log \nu \ge \log(12/5)$. By Section 3.3, $M(x) > x + 2 - 2/x$ and $N(x) < x + 2$ for all $x > 1$. Hence $P(2g) > \log(x^2) = 2g$, $P(g) < \log(x + 2) < g + 2/x$, and using the secant of step $\log 4$ (note $x/4 \ge 12 > 1$):
+*Proof.* Let $x = e^g \ge 48$ and $c = \log \nu$ with $\log(12/5) \le c < \log R(48)$. By Section 3.3, $M(x) > x + 2 - 2/x$ and $N(x) < x + 2$ for all $x > 1$. Hence $P(2g) > \log(x^2) = 2g$, $P(g) < \log(x + 2) < g + 2/x$, and using the secant of step $\log 4$ (note $x/4 \ge 12 > 1$):
 $$
 P'_-(g) \ge \frac{P(g) - P(g - \log 4)}{\log 4} > \frac{\log(x + 2 - 2/x) - \log(x/4 + 2)}{\log 4} = 1 - \frac{\log\bigl(1 + \frac{6 + 2/x}{x + 2 - 2/x}\bigr)}{\log 4} > 1 - \frac{6 + 2/x}{(x + 2 - 2/x)\log 4}.
 $$
-Since $P'_+(2g) \le 1$, we have
+Write $\delta(x) = \frac{6 + 2/x}{(x + 2 - 2/x)\log 4}$. For $x \ge 48$, $0 < \delta(x) < 1$, because $\log 4 > 1$, $6 + 2/x < 7$, and $x + 2 - 2/x > 48$. Also $c < \log R(48) < \log 50 < \log(48^2) \le 2g$, so $2g - c > 0$, and $0 < P(g) - c < P(2g) - c$. Since $P'_+(2g) \le 1$, we have
 $$
 \Phi(g; c) > \left(1 - \frac{6 + 2/x}{(x + 2 - 2/x)\log 4}\right)(2g - c) - 2\left(g + \frac{2}{x} - c\right) > c - \frac{2 \log x \cdot (6 + 2/x)}{(x + 2 - 2/x)\log 4} - \frac{4}{x}.
 $$
-For $x \ge 48$, $\frac{d}{dx}\bigl(\frac{\log x}{x + 2 - 2/x}\bigr) = \frac{1 + 2/x - 2/x^2 - (1 + 2/x^2)\log x}{(x + 2 - 2/x)^2} < 0$ (since $1 + 2/48 < \log 48$, certified in `verify_certificate.py`), and $6 + 2/x$ and $4/x$ are strictly decreasing. Thus the subtracted error term is strictly decreasing on $[48, \infty)$, and verifying $c > \frac{2 \log 48 \cdot (6 + 2/48)}{(48 + 2 - 2/48)\log 4} + \frac{4}{48}$ at $x = 48$ (certified in exact rational interval arithmetic in `verify_certificate.py`) establishes $\Phi(g; c) > 0$ for all $g \ge \log 48$ and all $\nu \ge 12/5$. $\square$
+For $x \ge 48$, $\frac{d}{dx}\bigl(\frac{\log x}{x + 2 - 2/x}\bigr) = \frac{1 + 2/x - 2/x^2 - (1 + 2/x^2)\log x}{(x + 2 - 2/x)^2} < 0$ (since $1 + 2/48 < \log 48$, certified in `verify_certificate.py`), and $6 + 2/x$ and $4/x$ are strictly decreasing. Thus the subtracted error term is strictly decreasing on $[48, \infty)$, and verifying $c > \frac{2 \log 48 \cdot (6 + 2/48)}{(48 + 2 - 2/48)\log 4} + \frac{4}{48}$ at $x = 48$ (certified in exact rational interval arithmetic in `verify_certificate.py`) establishes $\Phi(g; c) > 0$ for all $g \ge \log 48$ and all $12/5 \le \nu < R(48)$. $\square$
 
-### 5.3 Theorem 3A (Unconditional High-Field Monotonicity Tail for True $\mu$)
+### 5.3 Theorem 3A (High-Field Monotonicity Tail for True $\mu$)
 
-**Theorem 3A (Unconditional High-Field Monotonicity Tail).**
+**Theorem 3A (High-Field Monotonicity Tail).**
 1. *(Elementary, using only $\mu \ge 1 + \sqrt{2}$ and $M, N$)*: $T(g)$ is strictly increasing on $[\log(19/2), \infty)$.
-2. *(Using Jensen's published lower bound $\mu > 2.625$ [Jensen, ZC])*: $T(g)$ is strictly increasing on $[\log 5, \infty)$. Moreover $R(5) \le 6.7473$, so for **every** $t \in (0, 1/2)$, no mixed-window gap can exist in the range $a \ge 6.75$ (since $e^{\kappa(a)} \ge a > R(5)$ implies $g > \log 5$).
+2. *(Using Jensen's published lower bound $\mu > 2.625$ [Jensen, ZC])*: $T(g)$ is strictly increasing on $[\log 5, \infty)$. Moreover $R(5) \le 6.7473$. Hence, for **every** $t \in (0, 1/2)$, the part of $\mathcal{M}_t$ in $[6.75, \infty)$ has no internal hole: if $6.75 \le a_1 < a_2$ and $a_1 \in \mathcal{M}_t$, then $a_2 \in \mathcal{M}_t$.
 
-*Proof.* Combine Lemma 2 on $[\log 48, \infty)$ with Lemma 1 certified in exact rational interval arithmetic by `verify_certificate.py` on 34 pure-$M/N$ cells covering $[19/2, 48]$ (Part 1), and on 7 $(N \le 20, h = 8)$ cells covering $[5, 7]$ plus 40 pure-$M/N$ cells covering $[7, 48]$ (Part 2), together with the $h = 8$ certificate $R(5) \le 6.7473$. $\square$
+This second conclusion does **not** exclude a hole with a member of $\mathcal{M}_t$ below $6.75$ and a nonmember at or above $6.75$. Excluding such holes would require comparing $T$ for $x \ge 5$ with $T$ for all $x < 5$. The bound $\mu > 2.625$ alone does not supply this comparison: at the trial value $\nu = 2.626 = 1313/500$,
+$$
+T(\log 2; \nu) \ge 0.406985 > 0.406975 \ge T\left(\log\frac{25}{4}; \nu\right),
+$$
+and the contact weight corresponding to $x = 25/4$ satisfies $a > 6.75$. Thus, replacing $\mu$ by this trial parameter, for any $t$ between the two values there would be a mixed window at the contact weight corresponding to $x = 2$ and none at the later contact weight corresponding to $x = 25/4$. This only shows that the broader conclusion does not follow from $\mu > 2.625$; it neither proves nor disproves such a hole for the true $\mu$.
 
-### 5.4 Theorem 3B (Inflection Barrier and No-Go Theorem)
+*Proof.* Combine Lemma 2 on $[\log 48, \infty)$ with Lemma 1 certified in exact rational interval arithmetic by `verify_certificate.py` on 34 pure-$M/N$ cells covering $[19/2, 48]$ (Part 1), and on 7 $(N \le 20, h = 8)$ cells covering $[5, 7]$ plus 40 pure-$M/N$ cells covering $[7, 48]$ (Part 2), together with the $h = 8$ certificate $R(5) \le 6.7473$. The true constant satisfies the upper domain limits: $\mu = R(1) \le N(1) = 3$, whereas $R(19/2) > 19/2$ and $R(5) > 5$ by Section 3.3.
 
-**Theorem 3B (Inflection Barrier and No-Go for Published $\mu$ Bounds).**
-1. *(Sharp Inflection Ceiling)*: For every $\nu \ge 2.6445$ (in particular at Couronne's published upper bound $\nu = 2.662343$ [C]), on the 7-point grid $x_0 < \dots < x_6$ given by $\{2, 9/4, 5/2, 27/10, 29/10, 3, 7/2\}$ spanning the dip region,
+For $a \ge 6.75$, $e^{\kappa(a)} \ge a > R(5)$ implies $a > a_c$ and $g > \log 5$. If $6.75 \le a_1 < a_2$, the corresponding values satisfy $\log 5 < g_1 < g_2$ [ZC, section 3], so $a_1 \in \mathcal{M}_t$ gives $t < T(g_1) < T(g_2)$, hence $a_2 \in \mathcal{M}_t$.
+
+The displayed trial-value inequalities are certified in `verify_certificate.py`. For the location of the second contact weight, use the bound of Lemma 3 (proved independently in Section 6.1): $\lambda(a) = a + 6/(a-2)$ decreases on $[4, 2+\sqrt{6}]$ and increases on $[2+\sqrt{6}, 6.75]$, so for $4 \le a \le 6.75$,
+$$
+e^{\kappa(a)} \le \max\{\lambda(4), \lambda(6.75)\} = \lambda(6.75) = \frac{609}{76};
+$$
+for $1 \le a < 4$, $e^{\kappa(a)} \le a+2 < 6$ [ZC, section 20]. Since $R(25/4) > 609/76$ (certified), the contact weight corresponding to $x=25/4$ is greater than $6.75$. $\square$
+
+### 5.4 Theorem 3B (Restricted Inflection Barrier)
+
+**Theorem 3B (Grid and Ray Barrier).**
+1. *(Seven-Point Grid Ceiling)*: For every $2.6445 \le \nu < R(2)$ (in particular at Couronne's published upper bound $\nu = 2.662343$ [C]), on the 7-point grid $x_0 < \dots < x_6$ given by $\{2, 9/4, 5/2, 27/10, 29/10, 3, 7/2\}$,
    $$
    T(\log x_0; \nu) < T(\log x_1; \nu) < \dots < T(\log x_6; \nu).
    $$
-   In particular, no pair $(x_i, x_j)$ in this grid can certify $T(g_i; \nu) > T(g_j; \nu)$ at any $\nu \ge 2.6445$.
-2. *(Continuum No-Go at Couronne's Bound)*: For every $\nu \ge 2.662343$ [C], $T(g; \nu)$ is **strictly increasing on the entire ray $[\log(14/5), \infty)$**.
-3. *(Exact Conditional Reduction / Bracketed Barrier)*: Combining Theorem 2 and Theorem 3B(1), the inflection threshold $\mu_{\mathrm{inflection}}$ for two-point comparisons in the dip region is rigorously bracketed in
+   In particular, no pair $(x_i, x_j)$, $i < j$, from this grid has $T(\log x_i; \nu) > T(\log x_j; \nu)$ for any $2.6445 \le \nu < R(2)$.
+2. *(Continuum Monotonicity at Couronne's Bound)*: For every $2.662343 \le \nu < R(14/5)$ [C], $T(g; \nu)$ is **strictly increasing on the ray $[\log(14/5), \infty)$**.
+3. *(Restricted consequences)*: For the single fixed pair $(27/10, 3)$ of Theorem 2(1), there is a unique value $\nu_*$ with
    $$
-   2.6428 < \mu_{\mathrm{inflection}} < 2.6445.
+   2.6428 < \nu_* < 2.6445
    $$
-   Consequently, Couronne's published bound $\mu \le 2.662343$ is structurally insufficient to prove disconnection via any two-point comparison on this region, and any unconditional proof of $T(g_1) > T(g_2)$ at any pair $(x_i, x_j)$ in the 7-point dip grid automatically implies a new rigorous upper bound $\mu < 2.6445$ on the square-lattice connective constant.
+   such that, for $1 < \nu < R(27/10)$,
+   $$
+   T\left(\log\frac{27}{10}; \nu\right) - T(\log 3; \nu)
+   \quad\text{is positive if }\nu < \nu_*,\quad\text{zero if }\nu = \nu_*,\quad\text{negative if }\nu > \nu_*.
+   $$
+   Substituting Couronne's published upper bound $\mu \le 2.662343$ as the trial value therefore cannot certify a drop between two points of this 7-point grid or between two points of $[\log(14/5), \infty)$. If $T(\log x_i) > T(\log x_j)$ holds for the true $\mu$ at some pair $i < j$ from the 7-point grid, then $\mu < 2.6445$.
 
-*Proof.* Part 1 follows from exact rational enclosures of $T(\log x_k; 2.6445)$ using $N \le 20$ bridges and $h = 10$ (for $x_k$) / $h = 8$ (for $x_k^2$) automata, together with Theorem 1(4) (monotonicity of $T(g_1; \nu) - T(g_2; \nu)$ in $\nu$). Part 2 follows from Lemma 2 on $[\log 48, \infty)$ combined with Lemma 1 on 79 $(N \le 20, h = 10/8)$ cells covering $[14/5, 7]$ and 40 pure-$M/N$ cells covering $[7, 48]$, all certified in `verify_certificate.py`. $\square$
+These certificates do not bracket a single threshold for all two-point comparisons in the dip region. In particular, Part 1 says nothing directly about pairs containing a point outside the seven-point grid, and Part 2 says nothing about pairs in which the first point is below $14/5$. Whether every such pair is likewise ordered at $\nu = 2.6445$ or at Couronne's bound is left open.
+
+*Proof.* Part 1 follows from exact rational enclosures of $T(\log x_k; 2.6445)$ using $N \le 20$ bridges and $h = 10$ (for $x_k$) / $h = 8$ (for $x_k^2$) automata, together with Theorem 1(4) (monotonicity of the cleared numerator of $T(g_1; \nu) - T(g_2; \nu)$ in $\nu$). Part 2 follows from Lemma 2 on $[\log 48, \infty)$ combined with Lemma 1 on 79 $(N \le 20, h = 10/8)$ cells covering $[14/5, 7]$ and 40 pure-$M/N$ cells covering $[7, 48]$, all certified in `verify_certificate.py`.
+
+For Part 3, let $S(\nu)$ be the cleared numerator in Theorem 1(4) for $g_1 = \log(27/10)$ and $g_2 = \log 3$. It is continuous and strictly decreasing in $\nu > 1$. The enclosures in Theorem 2(1) give $T(\log(27/10); \nu) > T(\log 3; \nu)$ at $\nu = 2.6428$, hence $S(2.6428) > 0$; Part 1 gives $S(2.6445) < 0$. The intermediate value theorem and strict decrease give the unique $\nu_*$ with the stated signs. The Couronne value lies in both domains because $R(14/5) > R(2) \ge M(2) > 7/2$. The final implication holds by contraposition: if $\mu \ge 2.6445$, then $\mu = R(1) \le 3 < R(2)$ and Part 1 rules out a drop on the grid. $\square$
 
 ---
 
-## 6. Theorem 4: Tightened Unconditional Onset at $t = 7/16$
+## 6. Theorem 4: Tightened Onset at $t = 7/16$
 
 ### 6.1 4-State Wall-Adsorption Upper Bound
 
@@ -227,7 +257,7 @@ By induction on walk length, the $n$-step weighted walk sum is bounded by $C \la
 
 ### 6.2 Tightened $t = 7/16$ Onset
 
-**Theorem 4 (Tightened Unconditional Onset at $t = 7/16$).** Using Jensen's $\mu > 2.625$ [Jensen, ZC] and Couronne's $\mu \le 2.662343$ [C], at $t = 7/16$ there is a unique mixed-window onset $a_*$ on $a \ge 4$ (equivalently $x_* = e^{g_*}$ on $x \ge 9/4$), satisfying
+**Theorem 4 (Tightened Onset at $t = 7/16$).** Using Jensen's $\mu > 2.625$ [Jensen, ZC] and Couronne's $\mu \le 2.662343$ [C], at $t = 7/16$ there is a unique mixed-window onset $a_*$ on $a \ge 4$ (equivalently $x_* = e^{g_*}$ on $x \ge 9/4$), satisfying
 $$
 59.3 < x_* < 64.6 \qquad \text{and} \qquad 61.1 < a_* < 66.6.
 $$
