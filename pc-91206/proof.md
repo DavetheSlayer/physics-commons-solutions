@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91206: Bravais Moduli Reduction, Local Optimality, Multi-Site Rigidity, and the Subadditivity Barrier for Pulsar Timing Array Triangular Grouping
+# Certified Partial Progress on PC-91206: Bravais Moduli Reduction, Local Optimality, Identical Scaled-Cluster Splitting and Pure Weight Modulation, and the Subadditivity Barrier for Pulsar Timing Array Triangular Grouping
 
 ## 1. Problem Setup and Notation
 
@@ -145,7 +145,7 @@ $$
    $$
    \partial_{xx} S(x, y, A) = \frac{A}{\pi} \int_{[0,1]^2} \big(F''(B) B_x^2 + F'(B) B_{xx}\big)\,du\,dv,
    $$
-   whose integrand vanishes to eighth order $O(r^8)$ at the pole $(0, 0)$.
+   whose integrand vanishes to fourth order $O(r^4)$ at the pole $(0, 0)$.
 3. **(Certified triangular enclosure and strict 3D local optimality)** Pure-rational exact arithmetic certifies
    $$
    0.8611323 < C_\triangle < 0.8611584, \qquad s_* \in [7.7812, 8.0000],
@@ -156,7 +156,13 @@ $$
    \qquad
    \partial_{xx} S(\tau_\triangle, A(7.9)) = \partial_{yy} S(\tau_\triangle, A(7.9)) \le -0.059131 < 0.
    $$
-   In particular, the 3D Hessian of $S$ at the triangular optimum is strictly negative definite, so the triangular lattice is a strict local maximizer in the Bravais moduli space $\mathcal{F} \times (0, \infty)$.
+   Moreover, for every $s \in [7.7812, 8.0000]$,
+   $$
+   \partial_{AA} S(\tau_\triangle, A(s)) \le -0.006165 < 0,
+   \qquad
+   \partial_{xx} S(\tau_\triangle, A(s)) = \partial_{yy} S(\tau_\triangle, A(s)) \le -0.036405 < 0.
+   $$
+   Consequently, the triangular family has a unique maximiser, and it lies in $(7.85, 7.95)$. The 3D Hessian of $S$ at the triangular optimum is strictly negative definite, so the triangular lattice is a strict local maximizer in the Bravais moduli space $\mathcal{F} \times (0, \infty)$.
 4. **(Global strict separation of the square lattice)** For the square Bravais lattice ($x = 0, y = 1$), $C_\square := \sup_{s > 0} S_\square(s)$ satisfies the pure-rational global enclosure
    $$
    0.858641 < C_\square < 0.859295 < 0.8611323 < C_\triangle,
@@ -182,19 +188,213 @@ $$
 \partial_x (r^{-4}) = -4 \alpha \beta r^{-6}, \qquad
 \partial_{xx} (r^{-4}) = 4 \beta^2 (6 \alpha^2 - r^2) r^{-8}.
 $$
-Near $(u, v) = (0, 0)$, the $(0,0)$ term has $B \sim r^{-4}$, $B_x = O(r^{-4})$, $B_{xx} = O(r^{-4})$, while $F'(B) = O(r^{12})$ and $F''(B) = O(r^{16})$, so $F''(B) B_x^2 + F'(B) B_{xx} = O(r^8) \to 0$.
+Near $(u, v) = (0, 0)$, the $(0,0)$ term has $B \sim r^{-4}$, $B_x = O(r^{-4})$, $B_{xx} = O(r^{-4})$, while $F'(B) = O(r^{8})$ and $F''(B) = O(r^{12})$, so $F''(B) B_x^2 + F'(B) B_{xx} = O(r^4) \to 0$. This order cannot be improved in general: the rescaled formulas of the near case below give, along every fixed real direction approaching the pole with $\beta \ne 0$,
+$$
+F''(B)B_x^2 + F'(B)B_{xx} = 2s^2\bigl(-8\alpha^2\beta^2 - 4\beta^2 r^2\bigr) + o(r^4),
+$$
+where $\alpha = u + v/2$ and $\beta = v$ are the coordinates of the nearest term.
 
 **Parts 3 & 4.** On the complex strips $|\operatorname{Im} u| \le 1/25$ and $|\operatorname{Im} v| \le 1/25$, Zhang and Cui's strip estimate (Section 17 of the pinned note) establishes $|Z/(Z+s^2)| \le 2$ for $3 \le s \le 17$, whence $|s^2/(Z+s^2)| = |1 - Z/(Z+s^2)| \le 3$. Thus on these strips:
 - $|F(B)| \le 4$,
 - $|B^2(B-3)/(1+B)^3| \le 4(2 + 9) = 44$,
 - $|12 B^2(1-B)/(1+B)^4| \le 12 \cdot 4 \cdot 3 \cdot 5 = 720$,
-- $|F''(B) B_x^2 + F'(B) B_{xx}| \le 2000$ (using $F'(B) B_{xx} = 2(\frac{Z}{Z+s^2})^2 (\frac{s^2}{Z+s^2}) \frac{Z_{xx}}{Z}$ and $F''(B) B_x^2 = 2(\frac{Z}{Z+s^2})^2 (\frac{s^2}{Z+s^2}) (\frac{s^2-2Z}{Z+s^2}) (\frac{Z_x}{Z})^2$).
+- $|F''(B) B_x^2 + F'(B) B_{xx}| \le 2000$ (derived in the shape-strip lemma below).
+
+The first three bounds follow by writing $p_0 = Z/(Z+s^2)$ and $t_0 = s^2/(Z+s^2)$, so that $|p_0| \le 2$ and $|t_0| \le 3$:
+$$
+\frac{B^2(B-3)}{(1+B)^3} = p_0^2 (p_0 - 3t_0),
+\qquad
+\frac{12 B^2(1-B)}{(1+B)^4} = 12 p_0^2 t_0 (t_0-p_0).
+$$
+
+**Lemma (shape second derivative on the strips).** Fix $3 \le s \le 17$. As in Section 17 of Zhang and Cui, let one of the coordinates $u, v$ have imaginary part of absolute value at most $\varepsilon = 1/25$, and let the other coordinate be real. For every such point,
+$$
+\mathcal{H} := F''(B) B_x^2 + F'(B) B_{xx}, \qquad |\mathcal{H}| \le 2000,
+$$
+where removable singularities are understood and the derivatives in $x$ are taken at the triangular shape with $y$ and $A$ fixed.
+
+*Coordinate estimates.* Both basis vectors $e$ and $h$ have unit length. For each $(m,n)$, the continued vector is therefore $w + i d$, with $w, d \in \mathbb{R}^2$ and $|d| \le \varepsilon$. Set $r = |w|$ and write $w+id = (X,Y)$, so that $\alpha = X$, $\beta = 2Y/\sqrt{3}$ and $q = X^2+Y^2 = r^2-|d|^2+2i\,w\cdot d$. Then $|X|^2+|Y|^2 = r^2+|d|^2 \le r^2+\varepsilon^2$. Since $2|X||Y| \le |X|^2+|Y|^2$ and $1/\sqrt{3} < k := 7/12$,
+$$
+|\alpha\beta| \le k\,(r^2+\varepsilon^2), \qquad |\beta|^2 \le \tfrac43 (r^2+\varepsilon^2), \qquad |q| \le (r+\varepsilon)^2.
+$$
+For an individual term $z=q^{-2}$,
+$$
+z_x = -4\alpha\beta\,q^{-3}, \qquad z_{xx}=24\alpha^2\beta^2\,q^{-4}-4\beta^2\,q^{-3}.
+$$
+Excluding at most one central term, each remaining term is associated with a nonzero lattice vector as in Section 17 of Zhang and Cui, and the series for $Z$, $Z_x$ and $Z_{xx}$ over these terms converge locally uniformly, since their terms decay as $|g|^{-4}$. The two regions are separated by the threshold $1/8$ for the real distances.
+
+*Far region.* Suppose every term has $r \ge 1/8$. Then $\operatorname{Re} q \ge r^2-\varepsilon^2 > 0$ and $|q| \ge r^2-\varepsilon^2$. Both functions
+$$
+\frac{2\varepsilon r}{r^2-\varepsilon^2}, \qquad \frac{r^2+\varepsilon^2}{r^2-\varepsilon^2}
+$$
+decrease for $r>\varepsilon$ (the derivative of the first has numerator $-2\varepsilon(r^2+\varepsilon^2)$). Hence, writing $q=a+ib$,
+$$
+\frac{|b|}{a} \le \frac{2\varepsilon/8}{1/64-\varepsilon^2} = \frac{400}{561} =: \tau < 1,
+\qquad
+\frac{r^2+\varepsilon^2}{|q|} \le \frac{1/64+\varepsilon^2}{1/64-\varepsilon^2}=\frac{689}{561}=:\sigma.
+$$
+For each term,
+$$
+\frac{\operatorname{Re} z}{|z|}=\frac{a^2-b^2}{a^2+b^2}\ge\frac{1-\tau^2}{1+\tau^2}=:c=\frac{154721}{474721}>0,
+$$
+because $(1-\chi)/(1+\chi)$ decreases in $\chi$. Thus $|Z|\ge\operatorname{Re} Z\ge c\sum |z_{m,n}|>0$, where the sum is over all lattice terms. Termwise,
+$$
+\left|\frac{z_x}{z}\right|=\frac{4|\alpha\beta|}{|q|}\le 4k\sigma,
+\qquad
+\left|\frac{z_{xx}}{z}\right|\le 24\frac{|\alpha\beta|^2}{|q|^2}+4\frac{|\beta|^2}{|q|}
+\le 24k^2\sigma^2+\frac{16}{3}\sigma.
+$$
+Summing absolute values of the derivative terms and dividing by $|Z|$ gives
+$$
+\left|\frac{Z_x}{Z}\right|\le\frac{4k\sigma}{c}<9,
+\qquad
+\left|\frac{Z_{xx}}{Z}\right|\le\frac{24k^2\sigma^2+\frac{16}{3}\sigma}{c}<58.
+$$
+In this region the bounds on $p_0$ and $t_0$ improve. Since $\operatorname{Re} Z>0$,
+$$
+|Z+s^2|^2-|Z|^2=2s^2\operatorname{Re} Z+s^4>0,
+\qquad |Z+s^2|\ge\operatorname{Re}(Z+s^2)>s^2,
+$$
+so $|p_0|<1$ and $|t_0|<1$. Also $|(s^2-2Z)/(Z+s^2)|=|t_0-2p_0|<3$. Using
+$$
+F'(B)B_{xx}=2\left(\frac{Z}{Z+s^2}\right)^2\left(\frac{s^2}{Z+s^2}\right)\frac{Z_{xx}}{Z},
+\qquad
+F''(B)B_x^2=2\left(\frac{Z}{Z+s^2}\right)^2\left(\frac{s^2}{Z+s^2}\right)\left(\frac{s^2-2Z}{Z+s^2}\right)\left(\frac{Z_x}{Z}\right)^2,
+$$
+we obtain $|\mathcal H|\le 2\cdot 3\cdot 9^2+2\cdot 58=602$.
+
+*Near region.* Suppose some term has $r<1/8$. This term is unique because nonzero triangular lattice vectors have length at least $1$. By periodicity, take it to be $(m,n)=(0,0)$, and write $q_0$, $\alpha$, $\beta$ for its quantities. Let $Z_{\mathrm{rest}}$, $Z_{\mathrm{rest},x}$ and $Z_{\mathrm{rest},xx}$ denote the sums over the remaining terms. These and the central term satisfy, wherever $q_0\ne0$,
+$$
+\frac{Z_x}{Z}=\frac{-4\alpha\beta\,q_0^{-3}+Z_{\mathrm{rest},x}}{q_0^{-2}+Z_{\mathrm{rest}}},
+\qquad
+\frac{Z_{xx}}{Z}=\frac{24\alpha^2\beta^2\,q_0^{-4}-4\beta^2\,q_0^{-3}+Z_{\mathrm{rest},xx}}{q_0^{-2}+Z_{\mathrm{rest}}}.
+$$
+In the integrand these singular factors cancel against $Z+s^2$, as follows.
+
+For a remaining vector $g=me+nh\ne0$, let $j=\max(|m|,|n|)$. There are $8j$ vectors on the shell $j$, and
+$$
+\frac{j^2}{2}\le |g|^2=m^2+mn+n^2\le 3j^2.
+$$
+The real distance $r_g$ of that term obeys
+$$
+r_g\ge |g|-\frac18\ge\frac78|g|,
+\qquad
+r_g\le |g|+\frac18\le\frac74 j+\frac18\le\frac{15}{8}j.
+$$
+Therefore
+$$
+\operatorname{Re} q_g\ge\left(\frac{49}{64}-\frac1{625}\right)|g|^2
+\ge\frac34|g|^2\ge Cj^2,\qquad C=\frac38,
+$$
+and $r_g^2+\varepsilon^2\le \mathcal A j^2$ with $\mathcal A=(15/8)^2+\varepsilon^2$. Summing over the shell gives bounds of the form constant times $j^{-3}$:
+$$
+\begin{aligned}
+\sum_{g\ne0}|z_g|&\le 57\sum_{j\ge1}j^{-3}\le\frac54\cdot57\le72,\\
+\sum_{g\ne0}|\partial_x z_g|&\le1250\sum_{j\ge1}j^{-3}\le\frac54\cdot1250\le1600,\\
+\sum_{g\ne0}|\partial_{xx}z_g|&\le43800\sum_{j\ge1}j^{-3}\le\frac54\cdot43800\le55000.
+\end{aligned}
+$$
+Indeed the exact shell coefficients are
+$$
+\frac{8}{C^2}<57,\qquad
+\frac{32k\mathcal A}{C^3}<1250,\qquad
+8\left(\frac{24k^2\mathcal A^2}{C^4}+\frac{16\mathcal A}{3C^3}\right)<43800,
+$$
+and $\sum_{j\ge1}j^{-3}\le1+\frac18+\int_2^\infty x^{-3}\,dx=\frac54$.
+
+Now set $D=Z+s^2$ and define the rescaled quantities
+$$
+U=q_0^2 Z,\qquad W=q_0^2D,\qquad
+\mathcal V_x=q_0^3Z_x,\qquad \mathcal V_{xx}=q_0^4Z_{xx}.
+$$
+Direct substitution of $B=Z/s^2$ into $F'$ and $F''$ yields
+$$
+F''(B)B_x^2=\frac{2s^2(s^2-2Z)Z_x^2}{D^4}
+=\frac{2s^2(s^2q_0^2-2U)\mathcal V_x^2}{W^4},
+$$
+$$
+F'(B)B_{xx}=\frac{2s^2 Z Z_{xx}}{D^3}
+=\frac{2s^2 U\mathcal V_{xx}}{W^3}.
+$$
+The right-hand sides extend holomorphically through $q_0=0$, because
+$$
+\begin{aligned}
+U&=1+q_0^2Z_{\mathrm{rest}},&
+W&=1+q_0^2(Z_{\mathrm{rest}}+s^2),\\
+\mathcal V_x&=-4\alpha\beta+q_0^3Z_{\mathrm{rest},x},&
+\mathcal V_{xx}&=24\alpha^2\beta^2-4\beta^2q_0+q_0^4Z_{\mathrm{rest},xx}.
+\end{aligned}
+$$
+Use $|q_0|\le (1/8+1/25)^2=1089/40000=:Q_0$, $|\alpha\beta|\le kQ_0$, $|\beta|^2\le\frac43 Q_0$ and $s^2\le289$. The tail bounds above give
+$$
+\begin{aligned}
+|W|&\ge1-Q_0^2(72+289)\ge\frac{73}{100},&
+|U|&\le1+72Q_0^2\le\frac{106}{100},\\
+|\mathcal V_x|&\le4kQ_0+1600Q_0^3\le\frac1{10},&
+|\mathcal V_{xx}|&\le24k^2Q_0^2+\frac{16}{3}Q_0^2+55000Q_0^4\le\frac{41}{1000}.
+\end{aligned}
+$$
+Consequently,
+$$
+|F''(B)B_x^2|\le
+\frac{2\cdot289\left(289Q_0^2+2\cdot\frac{106}{100}\right)\left(\frac1{10}\right)^2}{\left(\frac{73}{100}\right)^4}<48,
+\qquad
+|F'(B)B_{xx}|\le
+\frac{2\cdot289\cdot\frac{106}{100}\cdot\frac{41}{1000}}{\left(\frac{73}{100}\right)^3}<65.
+$$
+Thus $|\mathcal H|<113$ in the near region, and $|\mathcal H|\le602\le2000$ on both strips. All numerical comparisons in this lemma are checked with exact rational arithmetic in `check_strip_shape` of `verify_certificate.py`.
+
+*The separate logarithmic ratios on the whole strip.* Uniform bounds on $Z_x/Z$ and $Z_{xx}/Z$ cannot hold throughout the complex strips. For example, take the physical vector with real part $(0,1/25)$ and imaginary shift of $u$ by $i/25$. Then $\alpha=i/25$, $\beta=2/(25\sqrt3)$ and $q_0=0$, while $\alpha\beta\ne0$. Approaching this point,
+$$
+q_0^2 Z\to1,\qquad q_0^3Z_x\to-4\alpha\beta,\qquad q_0^4Z_{xx}\to24\alpha^2\beta^2,
+$$
+so both ratios are unbounded there. The near-region argument above bounds their combined contribution to $\mathcal H$ without asserting separate uniform bounds on these ratios. As a real point tends to the pole, the rescaled formulas also give the fourth-order vanishing stated in Part 2: substituting $U,W\to1$ yields the leading expression
+$$
+2s^2\bigl[-2(16\alpha^2\beta^2)+24\alpha^2\beta^2-4\beta^2r^2\bigr]
+=2s^2(-8\alpha^2\beta^2-4\beta^2r^2).
+$$
+
+**Whole-interval certificate for the Hessian.** Let $I=[7.7812,8.0000]$. The verifier computes the enclosure of $C_\triangle$ and a bracket, contained in $I$, for every maximising $s_*$. To certify the Hessian throughout $I$, use the same $64\times64$ grids and the same enclosures of $Z$, $Z_x$ and $Z_{xx}$ as for the point evaluations. For each non-pole grid point, let $[Z^-,Z^+]$ be its enclosure, with $Z^->0$. For all $s\in I$,
+$$
+B\in\left[\frac{Z^-}{8^2},\frac{Z^+}{(7.7812)^2}\right],
+\qquad \omega:=\frac{B}{1+B}\in[\omega^-,\omega^+]\subset[0,1].
+$$
+The integrands become polynomials:
+$$
+\begin{aligned}
+\frac{12B^2(1-B)}{(1+B)^4}&=G(\omega):=12\omega^2-36\omega^3+24\omega^4,\\
+F''(B)B_x^2+F'(B)B_{xx}&=\lambda^2 H_1(\omega)+\mu H_2(\omega),\\
+H_1(\omega)&=2\omega^2-8\omega^3+6\omega^4,\qquad H_2(\omega)=2\omega^2-2\omega^3,
+\end{aligned}
+$$
+where $\lambda=Z_x/Z$ and $\mu=Z_{xx}/Z$ do not depend on $s$. Indeed $H_1=B^2F''(B)$ and $H_2=BF'(B)$. At the pole all these integrands are zero.
+
+The quotient of two real intervals with a positive denominator interval has its extrema among the four quotients of endpoints. This encloses $\lambda$ and $\mu$, and hence $\lambda^2$. Let $\lambda^2\in[\Lambda^-,\Lambda^+]$ and $\mu\le\mu^+$, and choose a rational centre $\lambda_c$ with $|\lambda^2-\lambda_c|\le\varrho$. Since $H_2\ge0$ on $[0,1]$ and the degree-16 Bernstein coefficients of $H_1$ on $[0,1]$ lie in $[-9/20,9/20]$,
+$$
+\lambda^2H_1(\omega)+\mu H_2(\omega)
+\le \lambda_cH_1(\omega)+\mu^+H_2(\omega)+\frac9{20}\varrho.
+$$
+For a polynomial $P$ written as degree at most $N$ on an interval $[\omega^-,\omega^+]$, substitute $\omega=\omega^-+(\omega^+-\omega^-)t$. If $P=\sum_{j=0}^N c_jt^j$, its Bernstein coefficients are
+$$
+b_k=\sum_{j=0}^k\frac{\binom{k}{j}}{\binom{N}{j}}c_j,\qquad k=0,\dots,N.
+$$
+The Bernstein basis functions are nonnegative and sum to one on $[0,1]$, so $P\le\max_k b_k$ on that interval. The verifier applies this to $G$ and to $\lambda_cH_1+\mu^+H_2$ at every grid point, averaging the shape integrand over the three rotations as before and rounding every grid upper bound upward.
+
+Adding the quadrature errors, which hold uniformly for $s\in I$, gives an upper bound $M_{AA}<0$ for the integral of $G(\omega)$ and an upper bound $M_{xx}<0$ for the integral of the shape integrand. For every $s\in I$, therefore,
+$$
+\partial_{AA}S\le\frac{M_{AA}}{\pi_{\mathrm{hi}} A_{\mathrm{hi}}}\le-0.006165,
+\qquad
+\partial_{xx}S\le\frac{A_{\mathrm{lo}}M_{xx}}{\pi_{\mathrm{hi}}}\le-0.036405,
+$$
+where $\pi_{\mathrm{hi}}$ is the upper rational bound for $\pi$, and $A_{\mathrm{lo}}$ and $A_{\mathrm{hi}}$ are respectively a lower bound for $\frac{\sqrt3}{2}\,7.7812$ and an upper bound for $\frac{\sqrt3}{2}\,8$.
+
+As $A=\frac{\sqrt3}{2}s$ increases with $s$, the function $A\mapsto\partial_AS(\tau_\triangle,A)$ is strictly decreasing on the image of $I$. It changes from positive at $s=7.85$ to negative at $s=7.95$, so it has exactly one zero there. Every global maximiser of $T$ lies in $I$ and is stationary, hence the maximiser is unique. Part 1 and the two negative diagonal bounds then show that its 3D Hessian is negative definite.
 
 The exact same strip bound $|F(B)| \le 4$ holds for the square lattice ($|m e_1 + n e_2|^2 = m^2 + n^2 \ge \max(|m|, |n|)^2$). By the 2D periodic trapezoidal error bound $\frac{4 M}{e^{2\pi n / 25} - 1}$ and $D_6$ (resp. $D_4$) orbit reduction, `verify_certificate.py` certifies all stated enclosures and inequalities in pure integer/rational arithmetic. $\square$
 
 ---
 
-## 4. Theorem 3: Universal Non-Analytic Site-Splitting Cusp Penalty for All Bravais Lattices ($D \ge 2$)
+## 4. Theorem 3: Non-Analytic Cusp Penalty for Identical Scaled-Cluster Splitting at Every Site of a Bravais Lattice ($D \ge 2$)
 
 ### Statement (Theorem 3)
 
@@ -207,7 +407,7 @@ where the strictly positive lattice constant is
 $$
 \kappa(\Lambda) := \frac{1}{|Q|} \int_Q F'\!\big(Z_{\Lambda^*}(\xi)\big)\,d\xi > 0.
 $$
-In particular, splitting any Bravais lattice into tight multi-site clusters ($D \ge 2$) strictly decreases the Fisher score for all sufficiently small $\delta > 0$. For the optimal triangular lattice ($s_* \in [7.7812, 8.0000]$), pure-rational arithmetic certifies
+In particular, replacing every site of any Bravais lattice by the same sufficiently small scaled cluster $\mu_\delta$ ($D \ge 2$) strictly decreases the Fisher score for all sufficiently small $\delta > 0$. For the optimal triangular lattice ($s_* \in [7.7812, 8.0000]$), pure-rational arithmetic certifies
 $$
 0.186997 < \kappa_\triangle < 0.190982.
 $$
@@ -243,7 +443,7 @@ On the complex strip $|\operatorname{Im} u|, |\operatorname{Im} v| \le 1/25$, $|
 
 ---
 
-## 5. Theorem 4: Uniform Supercell Mass-Modulation Rigidity Across All Supercells $M \ge 2$
+## 5. Theorem 4: Pure Weight Modulation at Fixed Sites Across All Supercells $M \ge 2$
 
 ### Statement (Theorem 4)
 
@@ -268,7 +468,7 @@ Let $\tilde{\Lambda} \subset \Lambda_\triangle$ be **any** sublattice (supercell
    \le \frac{1}{\pi} \int_Q \psi_{b_0}\big(B(\xi)\big)\,d\xi
    \le -0.035566 < 0,
    $$
-   where $\psi_{b_0}(a) = \frac{2a(c_0 - c_1 a)}{(1+a)^3}$ with $c_0 = \frac{b_0}{(1+b_0)^3}$ and $c_1 = \frac{b_0^2(3+b_0)}{(1+b_0)^3}$. Thus **no** mass modulation in any finite supercell of any index $M \ge 2$ can locally improve upon the triangular lattice.
+   where $\psi_{b_0}(a) = \frac{2a(c_0 - c_1 a)}{(1+a)^3}$ with $c_0 = \frac{b_0}{(1+b_0)^3}$ and $c_1 = \frac{b_0^2(3+b_0)}{(1+b_0)^3}$. Thus **no** pure weight modulation, with all sites kept fixed, in any finite supercell of any index $M \ge 2$ can locally improve upon the triangular lattice.
 
 ### Proof
 
@@ -311,6 +511,8 @@ Now compare both endpoints to $\psi_{b_0}(a) = \frac{2a(c_0 - c_1 a)}{(1+a)^3}$:
 
 Thus $\mathcal{K}(a, b) \le \psi_{b_0}(a)$ for all $a, b \ge b_0$. In `verify_certificate.py`, we certify $B_{\min} \ge 0.454168 > 0.45 = b_0$ across $s \in [7.7812, 8.0000]$ via a $96 \times 48$ exact integer cover of $[0, 1] \times [0, 1/2]$, and certify $\frac{1}{\pi} \int_Q \psi_{b_0}(B(\xi))\,d\xi \le -0.035566 < 0$ via exact $D_6$ strip quadrature (using $|\psi_{b_0}(B)| \le 12$ on $|\operatorname{Im}| \le 1/25$ and exact unimodality of $\psi_{b_0}$ on $[b_0, \infty)$). $\square$
 
+**Scope of Theorems 3 and 4.** These theorems cover only identical scaled-cluster splitting at every site (Theorem 3) and pure weight modulation at fixed sites (Theorem 4). Displacements of sites within a supercell and site-dependent splittings remain open.
+
 ---
 
 ## 6. Theorem 5: Exact Multi-Site Subadditivity Barrier (Sharp Threshold $\sqrt{2}$)
@@ -352,4 +554,6 @@ Since $p \le s^2/4$ and $s^2 + 4s + 2 > 0$, the numerator is at most $\frac{p}{4
 
 Two complementary problems remain open to achieve a full proof of $C = C_\triangle$:
 1. **Bravais global closure on $\mathcal{K}$:** Ruling out secondary Bravais maxima inside the compact 3D region $\mathcal{K}$ away from the certified local basin of $(\tau_\triangle, A_*)$ and the square lattice.
-2. **Global multi-site upper bound:** Extending our local multi-site rigidity (Theorems 3--4) and weak-mode subadditivity barrier (Theorem 5) to a global upper bound $S(\Lambda, \{x_i, p_i\}) \le C_\triangle$ over arbitrary finite-site periodic motifs ($D \ge 2$) in the strong-mode pole region $Z_{\Lambda^*}(\xi) > \sqrt{2}$.
+2. **Global multi-site upper bound:** Extending the local results for identical scaled-cluster splitting and pure weight modulation (Theorems 3--4) and the weak-mode subadditivity barrier (Theorem 5) to a global upper bound $S(\Lambda, \{x_i, p_i\}) \le C_\triangle$ over arbitrary finite-site periodic motifs ($D \ge 2$) in the strong-mode pole region $Z_{\Lambda^*}(\xi) > \sqrt{2}$.
+
+Displacements of sites within a supercell and site-dependent splittings remain open; neither Theorem 3 nor Theorem 4 addresses these perturbations.

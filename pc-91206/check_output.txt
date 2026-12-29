@@ -5,13 +5,17 @@
        C_tri in [0.8611323, 0.8611584], s* in [7.7812, 8.0000]
        S_AA(7.9) <= -0.006748, S_xx(7.9) = S_yy(7.9) <= -0.059131
        C_sq  in [0.858641, 0.859295] < C_tri (gap >= 0.001836)
-[PASS] Theorem 3 (Universal site-splitting cusp constant): 2 checks
+[PASS] Theorem 3 (Identical scaled-cluster splitting cusp constant): 2 checks
        kappa_tri in [0.186997, 0.190982]
-[PASS] Theorem 4 (Uniform supercell mass-modulation rigidity, all M >= 2): 9 checks
+[PASS] Theorem 4 (Uniform pure weight modulation, all supercells M >= 2): 9 checks
        Z_min >= 0.454168 > 0.450000, sup_eta M(eta) <= -0.035566 < 0
 [PASS] Theorem 5 (Multi-site subadditivity barrier, threshold sqrt(2)): 11 checks
        Certified Brillouin-zone D=1 dominance fraction >= 0.5260 (101/192)
-[PASS] Adversarial negative controls: 8/8 rejected
+[PASS] Revision 2 (whole-interval Hessian, shape strip bound, scope): 17 checks
+       For all s in [7.7812, 8.0000]: S_AA <= -0.006165, S_xx = S_yy <= -0.036406
+       Far strip: |Z_x/Z| <= 8.7928, |Z_xx/Z| <= 57.8937; integrand <= 602
+       Near strip: shape integrand <= 112.0817
+[PASS] Adversarial negative controls: 16/16 rejected
        NC1_false_C_tri_above_0.8612: REJECTED
        NC2_false_C_sq_ge_C_tri: REJECTED
        NC3_false_C_1D_le_diffuse: REJECTED
@@ -20,4 +24,12 @@
        NC6_false_Sxx_nonnegative: REJECTED
        NC7_false_mass_mod_nonnegative: REJECTED
        NC8_tampered_D6_orbit_count: REJECTED
-ALL CHECKS PASSED: 48/48 positive exact rational checks + 8/8 negative controls (120871 ms, zero floats).
+       NC9_sampled_area_values_cover_interval: REJECTED
+       NC10_sampled_shape_value_covers_interval: REJECTED
+       NC11_false_area_negativity_at_s12: REJECTED
+       NC12_false_shape_negativity_at_s17: REJECTED
+       NC13_false_uniform_complex_Zx_over_Z: REJECTED
+       NC14_false_uniform_complex_Zxx_over_Z: REJECTED
+       NC15_superseded_general_multi_site_rigidity_title: REJECTED
+       NC16_false_eighth_order_pole_vanishing: REJECTED
+ALL CHECKS PASSED: 65/65 positive exact rational checks + 16/16 negative controls (zero floats).

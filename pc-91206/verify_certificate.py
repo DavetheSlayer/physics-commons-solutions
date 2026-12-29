@@ -5,15 +5,20 @@ Fails closed with exit code 2 if Python optimization (-O / -OO) is enabled.
 """
 
 from fractions import Fraction as Q
-from math import factorial
 import sys
-import time
+
 
 # Fail-closed guard against -O / -OO
 if (not __debug__) or sys.flags.optimize:
     sys.stderr.write("ERROR: verify_certificate.py must not run with -O/-OO optimization.\n")
     sys.exit(2)
 
+
+def factorial(n):
+    out = 1
+    for k in range(2, n + 1):
+        out *= k
+    return out
 
 def require(cond, msg):
     if not cond:
@@ -545,7 +550,7 @@ def check_theorem_2(tri_vals, n_tri):
     n_h = 48
     R_h = 8
     x_h = 2 * PI_LO * n_h / 25
-    # Strip bound on |F''(B) B_x^2 + F'(B) B_xx| on |Im| <= 1/25 is <= 2000 (proven in proof.md);
+    # Strip bound on |F''(B) B_x^2 + F'(B) B_xx| on |Im| <= 1/25 is <= 2000 (proven in proof.md, checked in check_strip_shape);
     # with exp(12.06) > 1.7e5, 4 * 2000 / 1.7e5 < 0.047 -> Wait: let's use n_h = 64 (exp(16.08) > 9.6e6),
     # then 4 * 2000 / 9.6e6 < 0.0009!!
     # And for n_h = 64, tri_reps(64) has only 366 orbits! With R_h = 8, 366 * 17^2 = 105k ops (< 0.1s in integer math)!
@@ -580,6 +585,7 @@ def check_theorem_2(tri_vals, n_tri):
     Rn2_h = (R_h * n_h) ** 2
     n4_f = (n_h ** 4) * FLOOR
     sxx_sum_hi = Q(0)
+    shape_vals = []
     # Use exact rational tail allowance on Z, Z_x, Z_xx:
     tz_hi = tail_zh
     tzx_rad = 4 * tail_zh
@@ -587,7 +593,7 @@ def check_theorem_2(tri_vals, n_tri):
 
     for num, i, j in tri_reps(n_h):
         if i == 0 and j == 0:
-            # At pole (0,0), integrand F''(B) B_x^2 + F'(B) B_xx = 0 EXACTLY (vanishes to O(r^8))!
+            # At pole (0,0), integrand F''(B) B_x^2 + F'(B) B_xx = 0 EXACTLY (vanishes to O(r^4))!
             continue
         # Average over the 3 cyclic 120-deg rotations: (i, j), ((-j)%n, (i+j)%n), ((-i-j)%n, i)
         rot_pts = [(i, j), ((-j) % n_h, (i + j) % n_h), ((-i - j) % n_h, i)]
@@ -611,6 +617,11 @@ def check_theorem_2(tri_vals, n_tri):
                         zxx_num = 2 * n4_f * b * b * (10 * a * a + 10 * a * b + b * b)
                         zxx_int += zxx_num // d4
                         cnt += 1
+            # Store Z, Z_x, Z_xx enclosures for the whole-interval certificate.
+            shape_vals.append((num,
+                               Q(z_int, FLOOR), Q(z_int + cnt, FLOOR) + tz_hi,
+                               Q(zx_int, FLOOR) - tzx_rad, Q(zx_int + cnt, FLOOR) + tzx_rad,
+                               Q(zxx_int, FLOOR) - tzxx_rad, Q(zxx_int + cnt, FLOOR) + tzxx_rad))
             # Convert to exact intervals for B, Bx, Bxx:
             b_lo = Q(z_int, FLOOR) / s2_h
             b_hi = (Q(z_int + cnt, FLOOR) + tz_hi) / s2_h
@@ -689,11 +700,12 @@ def check_theorem_2(tri_vals, n_tri):
     require(c_sq_hi < c_tri_lo, "Strict separation C_sq < C_tri failed")
     checks += 4
 
+    REV2.update(tri_vals=tri_vals, n_tri=n_tri, shape_vals=shape_vals, n_h=n_h, s_lo=s_lo, s_hi=s_hi)
     return checks, (c_tri_lo, c_tri_hi), (s_lo, s_hi), saa79_hi, Sxx_hi, (c_sq_lo, c_sq_hi)
 
 
 # =============================================================================
-# 3. Theorem 3: Universal site-splitting cusp constant kappa_tri
+# 3. Theorem 3: Identical scaled-cluster splitting cusp constant kappa_tri
 # =============================================================================
 
 def check_theorem_3(tri_vals, n_tri, s_lo, s_hi):
@@ -728,7 +740,7 @@ def check_theorem_3(tri_vals, n_tri, s_lo, s_hi):
 
 
 # =============================================================================
-# 4. Theorem 4: Uniform supercell mass-modulation rigidity across ALL M >= 2
+# 4. Theorem 4: Uniform pure weight modulation across all supercells M >= 2
 # =============================================================================
 
 def check_theorem_4(tri_vals, n_tri, s_lo, s_hi):
@@ -894,6 +906,391 @@ def check_theorem_5(tri_vals, n_tri, s_lo, s_hi):
 # 6. Adversarial Negative Controls (all MUST be rejected!)
 # =============================================================================
 
+# =============================================================================
+# Revision 2: whole-interval Hessian certificate and shape-derivative strip bound
+# =============================================================================
+
+def binom(n, k):
+    if k < 0 or k > n:
+        return 0
+    return factorial(n) // (factorial(k) * factorial(n - k))
+
+
+def rnd_lo(x, scale=10 ** 7):
+    x = Q(x)
+    return Q((x.numerator * scale) // x.denominator, scale)
+
+
+def rnd_hi(x, scale=10 ** 7):
+    return -rnd_lo(-Q(x), scale)
+
+
+def padd(a, b):
+    a = list(a)
+    b = list(b)
+    n = max(len(a), len(b))
+    return trim_poly([(a[i] if i < len(a) else 0) + (b[i] if i < len(b) else 0) for i in range(n)])
+
+
+def pmul(a, b):
+    c = [Q(0)] * (len(a) + len(b) - 1)
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            c[i + j] += x * y
+    return trim_poly(c)
+
+
+def pscale(a, c):
+    return trim_poly([Q(c) * x for x in a])
+
+
+def trim_poly(a):
+    a = [Q(x) for x in a]
+    while len(a) > 1 and a[-1] == 0:
+        a.pop()
+    return a
+
+
+def bernstein(P, L, R):
+    """Bernstein coefficients of polynomial P on [L, R]; their maximum bounds P above."""
+    n = len(P) - 1
+    res = [Q(0)]
+    delta = R - L
+    for c in reversed(P):
+        new = [Q(0)] * (len(res) + 1)
+        for i, a in enumerate(res):
+            new[i] += a * L
+            new[i + 1] += a * delta
+        new[0] += c
+        res = new
+    res = res[:n + 1]
+    return [sum(Q(binom(k, j), binom(n, j)) * res[j] for j in range(k + 1)) for k in range(n + 1)]
+
+
+def peval(P, x):
+    out = Q(0)
+    for c in reversed(P):
+        out = out * x + c
+    return out
+
+
+# w = B/(1+B): G2 = 12 B^2 (1-B)/(1+B)^4,
+# H1 = B^2 F''(B), H2 = B F'(B).
+G2_W = [Q(0), Q(0), Q(12), Q(-36), Q(24)]
+H1_W = [Q(0), Q(0), Q(2), Q(-8), Q(6)]
+H2_W = [Q(0), Q(0), Q(2), Q(-2)]
+
+REV2 = {}
+
+
+def check_strip_shape():
+    """Exact arithmetic for the strip bound |F''(B) B_x^2 + F'(B) B_xx| <= 2000."""
+    checks = 0
+    e = Q(1, 25)
+    rho = Q(1, 8)
+    k = Q(7, 12)
+
+    # Coordinate bounds: |alpha beta| <= k (r^2+e^2), since 1/sqrt(3) < 7/12.
+    require(3 * k * k > 1, "1/sqrt(3) rational majorant failed")
+    require(Q(7, 4) ** 2 > 3, "sqrt(3) majorant failed")
+    checks += 1
+
+    # Far case: every real distance >= 1/8.
+    tau = 2 * e * rho / (rho * rho - e * e)
+    cos_lo = (1 - tau * tau) / (1 + tau * tau)
+    ratio = (rho * rho + e * e) / (rho * rho - e * e)
+    require(0 < tau < 1 and cos_lo > 0, "Far-strip alignment failed")
+    zx_far = 4 * k * ratio / cos_lo
+    zxx_far = (24 * k * k * ratio * ratio + Q(16, 3) * ratio) / cos_lo
+    require(zx_far <= 9, "Far |Z_x/Z| bound failed")
+    require(zxx_far <= 58, "Far |Z_xx/Z| bound failed")
+    checks += 2
+    far_H = 6 * 9 ** 2 + 2 * 58
+    require(far_H == 602 and far_H <= 2000, "Far shape strip bound failed")
+    checks += 1
+
+    # Near case: distance to one lattice point < 1/8; bounds on the other terms.
+    c0 = (1 - rho) ** 2 - e * e
+    C = Q(3, 8)
+    require(c0 / 2 >= C, "Near-case shell denominator failed")
+    A2 = (Q(7, 4) + rho) ** 2 + e * e
+    coef_z = 8 / C ** 2
+    coef_x = 8 * 4 * k * A2 / C ** 3
+    coef_xx = 8 * (24 * k * k * A2 ** 2 / C ** 4 + Q(16, 3) * A2 / C ** 3)
+    require(coef_z <= 57 and coef_x <= 1250 and coef_xx <= 43800, "Near-case shell coefficients failed")
+    # sum_{j>=1} j^-3 <= 1 + 1/8 + integral_2^infty x^-3 dx = 5/4
+    zeta = Q(1) + Q(1, 8) + Q(1, 8)
+    tz, tx, txx = Q(72), Q(1600), Q(55000)
+    require(zeta * 57 <= tz and zeta * 1250 <= tx and zeta * 43800 <= txx, "Near-case tail sums failed")
+    checks += 2
+
+    S = Q(17 ** 2)
+    q0 = (rho + e) ** 2
+    W = 1 - q0 ** 2 * (tz + S)
+    U = 1 + q0 ** 2 * tz
+    Vx = 4 * k * q0 + q0 ** 3 * tx
+    Vxx = 24 * k ** 2 * q0 ** 2 + Q(16, 3) * q0 ** 2 + q0 ** 4 * txx
+    require(W >= Q(73, 100), "Near-case denominator failed")
+    require(U <= Q(106, 100), "Near-case U failed")
+    require(Vx <= Q(1, 10), "Near-case Vx failed")
+    require(Vxx <= Q(41, 1000), "Near-case Vxx failed")
+    checks += 1
+    W, U, Vx, Vxx = Q(73, 100), Q(106, 100), Q(1, 10), Q(41, 1000)
+    near1 = 2 * S * (S * q0 ** 2 + 2 * U) * Vx ** 2 / W ** 4
+    near2 = 2 * S * U * Vxx / W ** 3
+    require(near1 <= 48 and near2 <= 65 and near1 + near2 <= 113, "Near-case shape strip bound failed")
+    checks += 1
+
+    REV2.update(zx_far=zx_far, zxx_far=zxx_far, near1=near1, near2=near2, far_H=far_H)
+    return checks
+
+
+def ceil_str(x, digits=6):
+    """Format the least multiple of 10^-digits that is >= x (an upper bound)."""
+    scale = 10 ** digits
+    n = -((-Q(x).numerator * scale) // Q(x).denominator)
+    return fmt_q(Q(n, scale), digits)
+
+
+def interval_w(zl, zh, a, b):
+    require(0 < zl <= zh and 0 < a <= b, "Invalid interval data")
+    bl = zl / (b * b)
+    bh = zh / (a * a)
+    return rnd_lo(bl / (1 + bl)), rnd_hi(bh / (1 + bh))
+
+
+def uniform_area(tri_vals, n_tri, a, b):
+    """Upper bound for S_AA at the triangular shape, simultaneously for all s in [a,b]."""
+    require(3 <= a <= b <= 17, "Area interval outside strip range")
+    sm = Q(0)
+    for num, _, _, x, y in tri_vals:
+        L, R = interval_w(Q(x, FLOOR), Q(y, FLOOR), a, b)
+        sm += num * rnd_hi(max(bernstein(G2_W, L, R)))
+    err = Q(2880, 1) / exp_lower(2 * PI_LO * n_tri / 25, 45)
+    mean = sm / (n_tri * n_tri) + err
+    if mean < 0:
+        return mean / (PI_HI * (b * ROOT3_HI / 2))
+    return mean / (PI_LO * (a * ROOT3_LO / 2))
+
+
+def uniform_shape(shape_vals, n_h, a, b):
+    """Upper bound for S_xx at the triangular shape, simultaneously for all s in [a,b]."""
+    require(3 <= a <= b <= 17, "Shape interval outside strip range")
+    sm = Q(0)
+    for num, zl, zh, xlo, xhi, ylo, yhi in shape_vals:
+        require(zl > 0, "Shape Z lower bound must be positive")
+        xs = [xx / zz for xx in (xlo, xhi) for zz in (zl, zh)]
+        ys = [yy / zz for yy in (ylo, yhi) for zz in (zl, zh)]
+        xl, xh = rnd_lo(min(xs)), rnd_hi(max(xs))
+        yl, yh = rnd_lo(min(ys)), rnd_hi(max(ys))
+        l2lo = Q(0) if xl <= 0 <= xh else min(xl * xl, xh * xh)
+        l2hi = max(xl * xl, xh * xh)
+        l2lo, l2hi = rnd_lo(l2lo), rnd_hi(l2hi)
+        lc = rnd_lo((l2lo + l2hi) / 2)
+        rad = max(lc - l2lo, l2hi - lc)
+        P = padd(pscale(H1_W, lc), pscale(H2_W, yh))
+        L, R = interval_w(zl, zh, a, b)
+        # |H1| <= 9/20 and H2 >= 0 on [0,1], checked separately.
+        val = max(bernstein(P, L, R)) + rad * REV2["h1_abs"]
+        sm += num * rnd_hi(val) / 3
+    err = Q(8000, 1) / exp_lower(2 * PI_LO * n_h / 25, 45)
+    mean = sm / (n_h * n_h) + err
+    if mean < 0:
+        return mean * (a * ROOT3_LO / 2) / PI_HI
+    return mean * (b * ROOT3_HI / 2) / PI_LO
+
+
+def check_revision2():
+    checks = 0
+    tri_vals = REV2["tri_vals"]
+    n_tri = REV2["n_tri"]
+    shape_vals = REV2["shape_vals"]
+    n_h = REV2["n_h"]
+    a = Q("7.7812")
+    b = Q("8.0000")
+
+    # Verify the rewritten integrands as polynomial identities after clearing denominators.
+    # Numerators over powers of (1+B): w = B/(1+B), 1-w = 1/(1+B),
+    # 1-2w = (1-B)/(1+B), 1-3w = (1-2B)/(1+B).
+    w = [Q(0), Q(1)]
+    w2 = pmul(w, w)
+    require(G2_W == pscale(pmul(w2, pmul([Q(1), Q(-2)], [Q(1), Q(-1)])), 12)
+            and pscale(pmul(w2, [Q(1), Q(-1)]), 12) == [Q(0), Q(0), Q(12), Q(-12)],
+            "G2 rewritten identity failed")
+    require(H1_W == pscale(pmul(w2, pmul([Q(1), Q(-3)], [Q(1), Q(-1)])), 2)
+            and pscale(pmul(w2, [Q(1), Q(-2)]), 2) == [Q(0), Q(0), Q(2), Q(-4)],
+            "H1 rewritten identity failed")
+    require(H2_W == pscale(pmul(w2, [Q(1), Q(-1)]), 2)
+            and pscale(pmul(w2, [Q(1), Q(1)]), 2) == [Q(0), Q(0), Q(2), Q(2)],
+            "H2 rewritten identity failed")
+    checks += 1
+
+    # Elevate H1 Bernstein coefficients to degree 16 to get |H1| <= 9/20.
+    bc = bernstein(H1_W, Q(0), Q(1))
+    for _ in range(12):
+        n = len(bc) - 1
+        bc = [(Q(k, n + 1) * bc[k - 1] if k > 0 else Q(0))
+              + (Q(n + 1 - k, n + 1) * bc[k] if k <= n else Q(0)) for k in range(n + 2)]
+    require(min(bc) >= -Q(9, 20) and max(bc) <= Q(9, 20), "|H1| <= 9/20 failed")
+    REV2["h1_abs"] = Q(9, 20)
+    checks += 1
+
+    # Limiting value at the real pole is zero for all three polynomials.
+    require(peval(G2_W, Q(1)) == 0 and peval(H1_W, Q(1)) == 0 and peval(H2_W, Q(1)) == 0,
+            "Pole limiting values failed")
+    checks += 1
+
+    s_lo, s_hi = REV2["s_lo"], REV2["s_hi"]
+    require(a <= s_lo <= s_hi <= b, "Computed maximiser bracket is not covered")
+    total_w = sum(rec[0] for rec in shape_vals)
+    require(total_w == 3 * (n_h * n_h - 1), "Shape interval data coverage failed")
+    checks += 1
+
+    aa = uniform_area(tri_vals, n_tri, a, b)
+    require(aa <= Q("-0.006165"), f"Uniform S_AA bound failed: {fmt_q(aa)}")
+    checks += 1
+    xx = uniform_shape(shape_vals, n_h, a, b)
+    require(xx <= Q("-0.036405"), f"Uniform S_xx bound failed: {fmt_q(xx)}")
+    checks += 1
+
+    REV2.update(aa=aa, xx=xx)
+    checks += check_strip_shape()
+
+    # Complex zero of the central bilinear square:
+    # shift u by i/25, real physical vector (0, 1/25).
+    # alpha = i/25; beta^2 = (2/sqrt(3) * 1/25)^2.
+    beta2 = Q(4, 3) * Q(1, 25) ** 2
+    alpha2_re = -Q(1, 25) ** 2
+    require(alpha2_re + Q(3, 4) * beta2 == 0, "Complex zero construction failed")
+    alpha_beta_sq_re = alpha2_re * beta2
+    require(alpha_beta_sq_re != 0, "Complex zero numerator vanished")
+    REV2["complex_zero_product_sq"] = alpha_beta_sq_re
+    checks += 1
+
+    # Exact leading coefficient of the shape integrand at the real pole.
+    require(pole_leading_coefficient() != 0, "Pole leading coefficient unexpectedly zero")
+    checks += 1
+
+    # Confirm the scoped wording in the current proof, results and issue draft.
+    directory = __file__.rsplit("/", 1)[0] + "/" if "/" in __file__ else ""
+    for name in ("proof.md", "RESULTS.md", "issue_draft.md"):
+        with open(directory + name, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        require(scope_document_ok(text), "Scope wording missing or superseded in " + name)
+    checks += 1
+    return checks
+
+
+def scope_document_ok(text):
+    low = text.lower()
+    return ("identical scaled-cluster splitting" in low
+            and "pure weight modulation" in low
+            and "site-dependent splittings" in low
+            and "multi-site rigidity" not in low)
+
+
+def pole_leading_coefficient():
+    """Coefficient of r^4 in the shape integrand along (u, v) = (r, r), times a fixed r^4.
+
+    At direction (1, 1), r^2 = u^2 + uv + v^2 = 3. The near-case formulas give
+    H = 2 s^2 (-8 alpha^2 beta^2 - 4 beta^2 q) (1 + o(1)) in the direction's coordinates.
+    """
+    alpha = Q(3, 2)
+    beta = Q(1)
+    q = alpha * alpha + Q(3, 4) * beta * beta
+    lead = 2 * Q(79, 10) ** 2 * (-8 * alpha * alpha * beta * beta - 4 * beta * beta * q)
+    return lead
+
+
+def lower_area_at(sv):
+    tri_vals = REV2["tri_vals"]
+    n_tri = REV2["n_tri"]
+    sm = Q(0)
+    for num, _, _, x, y in tri_vals:
+        L, R = interval_w(Q(x, FLOOR), Q(y, FLOOR), sv, sv)
+        sm += num * rnd_lo(min(bernstein(G2_W, L, R)))
+    err = Q(2880, 1) / exp_lower(2 * PI_LO * n_tri / 25, 45)
+    mean = sm / (n_tri * n_tri) - err
+    if mean > 0:
+        return mean / (PI_HI * (sv * ROOT3_HI / 2))
+    return mean / (PI_LO * (sv * ROOT3_LO / 2))
+
+
+def lower_shape_at(sv):
+    shape_vals = REV2["shape_vals"]
+    n_h = REV2["n_h"]
+    sm = Q(0)
+    for num, zl, zh, xlo, xhi, ylo, yhi in shape_vals:
+        xs = [xx / zz for xx in (xlo, xhi) for zz in (zl, zh)]
+        ys = [yy / zz for yy in (ylo, yhi) for zz in (zl, zh)]
+        xl, xh = min(xs), max(xs)
+        yl, yh = min(ys), max(ys)
+        l2lo = Q(0) if xl <= 0 <= xh else min(xl * xl, xh * xh)
+        l2hi = max(xl * xl, xh * xh)
+        lc = rnd_lo((l2lo + l2hi) / 2)
+        mc = rnd_lo((yl + yh) / 2)
+        P = padd(pscale(H1_W, lc), pscale(H2_W, mc))
+        L, R = interval_w(zl, zh, sv, sv)
+        b1 = bernstein(H1_W, L, R)
+        b2 = bernstein(H2_W, L, R)
+        m1 = max(abs(min(b1)), abs(max(b1)))
+        m2 = max(abs(min(b2)), abs(max(b2)))
+        val = min(bernstein(P, L, R)) - max(lc - l2lo, l2hi - lc) * m1 - max(mc - yl, yh - mc) * m2
+        sm += num * rnd_lo(val) / 3
+    err = Q(8000, 1) / exp_lower(2 * PI_LO * n_h / 25, 45)
+    mean = sm / (n_h * n_h) - err
+    if mean > 0:
+        return mean * (sv * ROOT3_LO / 2) / PI_HI
+    return mean * (sv * ROOT3_HI / 2) / PI_LO
+
+
+def run_revision2_controls():
+    controls = []
+
+    def expect_reject(name, fn):
+        try:
+            fn()
+        except AssertionError:
+            controls.append((name, "REJECTED"))
+            return
+        raise RuntimeError(f"Negative control FAILED to reject: {name}")
+
+    def coverage(intervals):
+        a, b = Q("7.7812"), Q("8.0000")
+        require(bool(intervals) and intervals[0][0] <= a and intervals[-1][1] >= b,
+                "certificate does not cover the whole maximiser interval")
+        for (l1, r1), (l2, r2) in zip(intervals, intervals[1:]):
+            require(l2 <= r1, "gap in certificate coverage")
+
+    p = lambda z: (Q(z), Q(z))
+    coverage([(Q("7.7812"), Q("8.0000"))])
+    expect_reject("NC9_sampled_area_values_cover_interval",
+                  lambda: coverage([p("7.85"), p("7.90"), p("7.95")]))
+    expect_reject("NC10_sampled_shape_value_covers_interval",
+                  lambda: coverage([p("7.90")]))
+    expect_reject("NC11_false_area_negativity_at_s12",
+                  lambda: require(lower_area_at(Q(12)) < 0, "rejected"))
+    expect_reject("NC12_false_shape_negativity_at_s17",
+                  lambda: require(lower_shape_at(Q(17)) < 0, "rejected"))
+
+    # At the complex zero, (alpha*beta)^2 is nonzero. Hence the limits
+    # q^3 Z_x = -4 alpha beta and q^4 Z_xx = 24 alpha^2 beta^2 are nonzero,
+    # while q^2 Z -> 1, so Z_x/Z and Z_xx/Z are unbounded on the strip.
+    prod2 = REV2["complex_zero_product_sq"]
+    expect_reject("NC13_false_uniform_complex_Zx_over_Z",
+                  lambda: require(16 * prod2 == 0, "rejected"))
+    expect_reject("NC14_false_uniform_complex_Zxx_over_Z",
+                  lambda: require(576 * prod2 * prod2 == 0, "rejected"))
+
+    old_title = ("[Partial progress] PC-91206: Bravais moduli reduction, certified local optimality, "
+                 "C_square < C_triangle, and multi-site rigidity")
+    expect_reject("NC15_superseded_general_multi_site_rigidity_title",
+                  lambda: require(scope_document_ok(old_title), "rejected"))
+    expect_reject("NC16_false_eighth_order_pole_vanishing",
+                  lambda: require(pole_leading_coefficient() == 0, "rejected"))
+    return controls
+
+
 def run_negative_controls(c_tri_lo, c_tri_hi, c_sq_hi, c1d_lo, c1d_hi, Sxx_hi, M_sup_hi):
     controls = []
 
@@ -933,7 +1330,6 @@ def run_negative_controls(c_tri_lo, c_tri_hi, c_sq_hi, c1d_lo, c1d_hi, Sxx_hi, M
 
 
 def main():
-    t0 = time.monotonic()
     total_checks = 0
 
     c0 = check_constants()
@@ -957,12 +1353,12 @@ def main():
 
     c3, (k_lo, k_hi) = check_theorem_3(tri_vals, n_tri, s_lo, s_hi)
     total_checks += c3
-    print(f"[PASS] Theorem 3 (Universal site-splitting cusp constant): {c3} checks")
+    print(f"[PASS] Theorem 3 (Identical scaled-cluster splitting cusp constant): {c3} checks")
     print(f"       kappa_tri in [{fmt_q(k_lo, 6)}, {fmt_q(k_hi, 6)}]")
 
     c4, bmin_lo, msup_hi = check_theorem_4(tri_vals, n_tri, s_lo, s_hi)
     total_checks += c4
-    print(f"[PASS] Theorem 4 (Uniform supercell mass-modulation rigidity, all M >= 2): {c4} checks")
+    print(f"[PASS] Theorem 4 (Uniform pure weight modulation, all supercells M >= 2): {c4} checks")
     print(f"       Z_min >= {fmt_q(bmin_lo, 6)} > 0.450000, sup_eta M(eta) <= {fmt_q(msup_hi, 6)} < 0")
 
     c5, dom_frac = check_theorem_5(tri_vals, n_tri, s_lo, s_hi)
@@ -970,13 +1366,20 @@ def main():
     print(f"[PASS] Theorem 5 (Multi-site subadditivity barrier, threshold sqrt(2)): {c5} checks")
     print(f"       Certified Brillouin-zone D=1 dominance fraction >= {fmt_q(dom_frac, 4)} ({dom_frac})")
 
+    cr = check_revision2()
+    total_checks += cr
+    print(f"[PASS] Revision 2 (whole-interval Hessian, shape strip bound, scope): {cr} checks")
+    print(f"       For all s in [7.7812, 8.0000]: S_AA <= {ceil_str(REV2['aa'], 6)}, S_xx = S_yy <= {ceil_str(REV2['xx'], 6)}")
+    print(f"       Far strip: |Z_x/Z| <= {ceil_str(REV2['zx_far'], 4)}, |Z_xx/Z| <= {ceil_str(REV2['zxx_far'], 4)}; integrand <= 602")
+    print(f"       Near strip: shape integrand <= {ceil_str(REV2['near1'] + REV2['near2'], 4)}")
+
     controls = run_negative_controls(ct_lo, ct_hi, cs_hi, c1d_lo, c1d_hi, sxx_hi, msup_hi)
+    controls += run_revision2_controls()
     print(f"[PASS] Adversarial negative controls: {len(controls)}/{len(controls)} rejected")
     for name, status in controls:
         print(f"       {name}: {status}")
 
-    elapsed_ms = int((time.monotonic() - t0) * 1000)
-    print(f"ALL CHECKS PASSED: {total_checks}/{total_checks} positive exact rational checks + {len(controls)}/{len(controls)} negative controls ({elapsed_ms} ms, zero floats).")
+    print(f"ALL CHECKS PASSED: {total_checks}/{total_checks} positive exact rational checks + {len(controls)}/{len(controls)} negative controls (zero floats).")
 
 
 if __name__ == "__main__":

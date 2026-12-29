@@ -26,3 +26,12 @@
    - Verified `python3 -I -B verify_certificate.py > check_output.txt` exits with code `0` (48/48 positive exact rational checks + 8/8 adversarial negative controls rejected in ~6.5 s).
    - Verified `python3 -I -B -O verify_certificate.py` exits with code `2`.
    - Verified zero tabs, zero guillemets, and exact 6-file cleanliness in `/workspace/yang-mills/rmpr4/pc91206/`.
+
+## 2026-12-28 Revision 2
+
+- Startup receipt: RMPR 4.0.0-alpha.5, manifest_sha256 daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627; hostile verification pass on the existing package in /workspace/yang-mills/rmpr4/revisions/pc-91206/. No new project initialised. Reopened Zhang and Cui's pinned proof (commit b8a825101570e6a99c6fae3ffa99285d13c577a5), Sections 2, 17 and 18.
+- Confirmed the gap in Theorem 2(3): the second derivatives had been checked only at sampled scales. Added an exact Bernstein-based certificate covering every $s\in[7.7812,8.0000]$.
+- Derived the strip bound for the shape second derivative. Found that $Z_x/Z$ and $Z_{xx}/Z$ are unbounded near complex zeros of the continued squared distance; used ratio bounds away from the lattice and cancelled expressions near it.
+- Narrowed the wording for Theorems 3 and 4 to identical scaled-cluster splitting at every site and pure weight modulation.
+- Corrected the vanishing order at the real pole from $O(r^8)$ to $O(r^4)$.
+- Regenerated check_output.txt without timing output: 65/65 positive exact rational checks and 16/16 negative controls rejected. See REVISIONS.md.
