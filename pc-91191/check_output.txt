@@ -1,6 +1,6 @@
 PC-91191 Exact Rational Verification Certificate
 ============================================================
-Positive certificates: 22/22 PASS
+Positive certificates: 25/25 PASS
   [PASS] P01: Proposers' degree-6 real benchmark matches exact rational and proves P_2^R > 99657/100000
   [PASS] P02: Section 29 polynomial recurrence agrees identically with Section 26 variational formula at N=2
   [PASS] P03: Exact IBP identity Phi[u,w] = Phi_real[u] + T^2*beta^2 + B(T,eta,w) + I_4(w) verified (diff=0)
@@ -13,7 +13,7 @@ Positive certificates: 22/22 PASS
   [PASS] P10: Degree-6 1D Picone certificate for Q_0 <= (13/10)*gamma^2 certified (all Bernstein coeffs > 0)
   [PASS] P11: Sharp degree-7 1D Picone certificate for Q_0 <= (32/25)*gamma^2 certified (all Bernstein coeffs > 0)
   [PASS] P12: Unconditional large-phase exclusion: beta^2 >= 49/100 (< 1/2) implies J_2[Y] < P_2^R strictly
-  [PASS] P13: Exact gamma-dependent exclusion certified (at gamma^2 <= alpha^2/5, beta^2 >= 1/5 suffices)
+  [PASS] P13: Corrected gamma-dependent exclusion certified (at gamma^2 <= alpha^2/5, beta^2 >= 1/5 still suffices)
   [PASS] P14: Exact 5-term expansion of (T*v + eta)^4 - (4/3)*T*(T*v + eta)^3 in eta verified identically
   [PASS] P15: Exact linear-term kernel norm ||v - v^2/2 - 1/3||_2^2 = 1/45 certified
   [PASS] P16: Small-gamma exclusion certified: gamma^2 <= alpha^2/25 => Phi_real[u] <= 13589/28125 < P_2^R/2
@@ -22,9 +22,12 @@ Positive certificates: 22/22 PASS
   [PASS] P19: N = 3 exact quadratic parallelogram identity A_3(P1+P2)+A_3(P1-P2)=2(A_3(P1)+A_3(P2)) verified
   [PASS] P20: N = 2 one-sided Takagi symmetry certified: A_2(P_real, Q) is conjugate-quadratic in Q with real kernel
   [PASS] P21: All-N conjugation symmetry & real-imaginary Hessian decoupling verified at N = 2, 3, 4
-  [PASS] P22: Independent constant-phase invariance (2D zero-mode kernel) verified exactly at N = 2, 3, 4
+  [PASS] P22: Independent constant-phase invariance verified exactly at N = 2, 3, 4
+  [PASS] P23: Explicit normalized real pair at N = 2 has amplitude A_2 = 0
+  [PASS] P24: At A_2 = 0 imaginary Hessian has rank 1 and five independent kernel directions on the tested subspace
+  [PASS] P25: Mixed real-imaginary second derivatives vanish at N = 2, 3, 4; phase directions lie in the kernel at A_2 = 0
 ------------------------------------------------------------
-Adversarial negative controls: 14/14 CAUGHT
+Adversarial negative controls: 18/18 CAUGHT
   [CAUGHT] N01: Over-claimed Barta constant 1/6 (factor 6 vs 5) caught negative (-1) at v = 0
   [CAUGHT] N02: Truncated degree-2 Barta polynomial caught negative at v = 1/4
   [CAUGHT] N03: Over-claimed spectral constant C = 6/5 (< 1.2498) caught negative at v = 1/20
@@ -39,5 +42,9 @@ Adversarial negative controls: 14/14 CAUGHT
   [CAUGHT] N12: N = 4 caught failing quadratic homogeneity in P (cubic form; Takagi is specific to N <= 3)
   [CAUGHT] N13: Over-claimed small-gamma bound at gamma = 1/2 caught exceeding 1/2
   [CAUGHT] N14: Non-constant temporal phase perturbation caught strictly altering |A_2|^2
+  [CAUGHT] N15: Superseded Section 4.1 bound: combined estimates exceed the expression with coefficient 4/5 - P/2
+  [CAUGHT] N16: Former Theorem 3 part 3 and former Theorem 4 corner rejected: gamma^2 = alpha^2/5, beta^2 = 823/5000 not certified
+  [CAUGHT] N17: Claim of an exact 2-dimensional imaginary kernel at every real pair refuted at N = 2, A_2 = 0
+  [CAUGHT] N18: Phase direction at a noncritical real pair caught having a nonzero imaginary Hessian cross term
 ============================================================
-ALL 36/36 CHECKS PASSED (100% pure-rational int/Fraction, zero floats, 79.8 ms)
+ALL 43/43 CHECKS PASSED (100% pure-rational int/Fraction, zero floats)

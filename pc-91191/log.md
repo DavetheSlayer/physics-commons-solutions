@@ -24,3 +24,10 @@
 - Ran `python3 -I -B verify_certificate.py > check_output.txt`: `36/36` checks passed (`22/22` positive + `14/14` negative) in `79.8 ms`.
 - Verified `python3 -I -B -O verify_certificate.py` exits with code `2`.
 - Removed all scratch files and verified exact 6-file UTF-8 hygiene.
+
+## 2026-12-28 — Revision 2
+- Responded to the two points in Schuture's review of issue #11504; see [REVISIONS.md](REVISIONS.md).
+- Re-derived the first bound of Section 4.1. The coefficient of $-\beta^2$ is $\frac{1}{2}P_2^{\mathbb R} - \frac{1}{5}$, not $\frac{4}{5} - \frac{1}{2}P_2^{\mathbb R}$. Narrowed Theorem 3 part 3 and enlarged the remaining corner in Theorem 4 accordingly. The large-phase threshold $\beta^2 \ge \frac{49}{100}$ and the special case $\gamma^2 \le \frac{1}{5}\alpha^2$, $\beta^2 \ge \frac{1}{5}$ remain valid.
+- Restricted Theorem 5 part 3: real-imaginary decoupling holds at every real pair, but the constant-phase directions are shown to lie in the Hessian kernel at critical points, and the kernel is infinite-dimensional wherever $A_N = 0$. Added an explicit $N = 2$ example.
+- Removed timing and the `time` and `math` imports from the verifier, replacing `math.comb` by an integer helper.
+- Ran `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`: 43/43 checks passed (25/25 positive + 18/18 negative); a rerun gave identical output. `python3 -O verify_certificate.py` exits with code 2.

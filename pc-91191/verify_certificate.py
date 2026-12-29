@@ -3,15 +3,23 @@
 Standalone pure-Python exact rational verifier for PC-91191:
   "Can temporal phase modulation improve optimal single-mode stimulated photon addition?"
 
-Uses ONLY Python standard library (sys, time, math.comb, fractions.Fraction).
+Uses ONLY Python standard library (sys, fractions.Fraction).
 Zero floating-point arithmetic in any certificate or assertion.
 Fails closed under -O (python3 -I -B -O verify_certificate.py exits with code 2).
 """
 
 import sys
-import time
 from fractions import Fraction
-from math import comb
+
+
+def comb(n, k):
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    out = 1
+    for j in range(1, k + 1):
+        out = out * (n - k + j) // j
+    return out
 
 
 # =============================================================================
@@ -234,7 +242,251 @@ def eval_A_N_poly(P, Q, N):
 
 
 # =============================================================================
-# Positive Certificates (22 checks)
+# Revision 2: exact multivariate polynomials and second-order jets
+# =============================================================================
+
+class MP:
+    """Exact polynomial over Q(i), or a jet truncated above total degree 2."""
+
+    def __init__(self, c=None, n=3, truncate=False):
+        self.n = n
+        self.truncate = truncate
+        self.c = {k: val for k, val in (c or {}).items() if val != (0, 0)}
+
+    def coerce(self, other):
+        if isinstance(other, MP):
+            assert other.n == self.n and other.truncate == self.truncate
+            return other
+        return MP({(0,) * self.n: (Fraction(other), Fraction(0))}, self.n, self.truncate)
+
+    def __add__(self, other):
+        other = self.coerce(other)
+        out = dict(self.c)
+        for k, val in other.c.items():
+            prev = out.get(k, (Fraction(0), Fraction(0)))
+            out[k] = (prev[0] + val[0], prev[1] + val[1])
+        return MP(out, self.n, self.truncate)
+
+    __radd__ = __add__
+
+    def __neg__(self):
+        return MP({k: (-val[0], -val[1]) for k, val in self.c.items()}, self.n, self.truncate)
+
+    def __sub__(self, other):
+        return self + (-self.coerce(other))
+
+    def __rsub__(self, other):
+        return self.coerce(other) - self
+
+    def __mul__(self, other):
+        other = self.coerce(other)
+        out = {}
+        for k1, (a, b) in self.c.items():
+            for k2, (c, d) in other.c.items():
+                k = tuple(x + y for x, y in zip(k1, k2))
+                if self.truncate and sum(k) > 2:
+                    continue
+                prev = out.get(k, (Fraction(0), Fraction(0)))
+                out[k] = (prev[0] + a * c - b * d, prev[1] + a * d + b * c)
+        return MP(out, self.n, self.truncate)
+
+    __rmul__ = __mul__
+
+    def __eq__(self, other):
+        return self.c == self.coerce(other).c
+
+    def conj(self):
+        return MP({k: (a, -b) for k, (a, b) in self.c.items()}, self.n, self.truncate)
+
+    def const(self):
+        return self.c.get((0,) * self.n, (Fraction(0), Fraction(0)))
+
+    def coef(self, key):
+        return self.c.get(tuple(key), (Fraction(0), Fraction(0)))
+
+    def power(self, k):
+        out = self.coerce(1)
+        for _ in range(k):
+            out = out * self
+        return out
+
+
+def bound_identity(P, x, g, coeff):
+    """x * bracket in Section 4.1, with alpha^2 = 1 - x."""
+    return x * ((1 - P) * (1 - x) + Fraction(7, 25) * g - coeff * x)
+
+
+def jet_fidelity(p, q, N, directions):
+    """Second-order jet of normalized |A_N|^2 along two real/imaginary directions.
+
+    p, q are real polynomial coefficients. A direction is ((P_re, P_im), (Q_re, Q_im)).
+    """
+    zero = MP(n=2, truncate=True)
+
+    def const(c, imag=False):
+        val = (Fraction(0), Fraction(c)) if imag else (Fraction(c), Fraction(0))
+        return MP({(0, 0): val}, 2, True)
+
+    def perturb(base, which):
+        terms = [base]
+        for direction in directions:
+            terms.extend(direction[which])
+        length = max(len(t) for t in terms)
+        out = [const(base[k] if k < len(base) else 0) for k in range(length)]
+        for j, direction in enumerate(directions):
+            re, im = direction[which]
+            key = (1, 0) if j == 0 else (0, 1)
+            for k in range(length):
+                a = Fraction(re[k]) if k < len(re) else Fraction(0)
+                b = Fraction(im[k]) if k < len(im) else Fraction(0)
+                out[k] = out[k] + MP({key: (a, b)}, 2, True)
+        return out
+
+    P = perturb(p, 0)
+    Q = perturb(q, 1)
+
+    def pmul(A, B):
+        out = [zero for _ in range(len(A) + len(B) - 1)]
+        for i, a in enumerate(A):
+            for j, b in enumerate(B):
+                out[i + j] = out[i + j] + a * b
+        return out
+
+    def integ_total(A):
+        out = zero
+        for i, a in enumerate(A):
+            out = out + a * Fraction(1, i + 1)
+        return out
+
+    def integ_v_1(A):
+        out = [integ_total(A)]
+        for i, a in enumerate(A):
+            out.append(a * Fraction(-1, i + 1))
+        return out
+
+    Qc = [a.conj() for a in Q]
+    z = integ_total(pmul(Qc, P))
+    A = [const(1)]
+    total = zero
+    for k in range(N):
+        B = integ_v_1(pmul(Qc, A))
+        fac = Fraction(1)
+        for j in range(1, k + 1):
+            fac *= Fraction(N - j, N)
+        total = total + z.power(N - 1 - k) * B[0] * fac
+        if k < N - 1:
+            I = integ_v_1(pmul(P[1:] or [zero], B))
+            A = [-(a * N) for a in I]
+
+    normP = integ_total(pmul([a.conj() for a in P], P))
+    normQ = integ_total(pmul([a.conj() for a in Q], Q))
+    den = normP.power(N - 1) * normQ.power(N)
+    # Reciprocal of a jet: 1/(c + delta) = c^-1 (1 - delta/c + (delta/c)^2).
+    c0 = den.const()
+    assert c0[1] == 0 and c0[0] > 0
+    c = c0[0]
+    delta = (den - c) * (1 / c)
+    inv = (const(1) - delta + delta * delta) * (1 / c)
+    fid = total * total.conj() * inv * N
+    return total, fid
+
+
+def imag(dp=(), dq=()):
+    return (([], list(dp)), ([], list(dq)))
+
+
+def real(dp=(), dq=()):
+    return ((list(dp), []), (list(dq), []))
+
+
+def hess(H, i, j):
+    """Polarized bilinear form from the diagonal quadratic form H."""
+    combined = []
+    for which in range(2):
+        pair = []
+        for part in range(2):
+            a = i[which][part]
+            b = j[which][part]
+            s = []
+            for k in range(max(len(a), len(b))):
+                s.append((a[k] if k < len(a) else 0) + (b[k] if k < len(b) else 0))
+            pair.append(s)
+        combined.append(tuple(pair))
+    return (H(tuple(combined)) - H(i) - H(j)) / 2
+
+
+def matrix_rank(M):
+    M = [[Fraction(x) for x in row] for row in M]
+    rank = 0
+    if not M:
+        return 0
+    for col in range(len(M[0])):
+        pivot = next((r for r in range(rank, len(M)) if M[r][col] != 0), None)
+        if pivot is None:
+            continue
+        M[rank], M[pivot] = M[pivot], M[rank]
+        pv = M[rank][col]
+        for r in range(rank + 1, len(M)):
+            factor = M[r][col] / pv
+            M[r] = [a - factor * b for a, b in zip(M[r], M[rank])]
+        rank += 1
+        if rank == len(M):
+            break
+    return rank
+
+
+ZERO_P = [0, 3, -4]
+ZERO_Q = [1]
+
+
+def imaginary_hessian_at(p, q, N=2):
+    cache = {}
+
+    def H(d):
+        key = repr(d)
+        if key in cache:
+            return cache[key]
+        _, fid = jet_fidelity(p, q, N, [d, imag()])
+        c = fid.coef((2, 0))
+        assert c[1] == 0
+        cache[key] = 2 * c[0]
+        return cache[key]
+    return H
+
+
+def zero_amplitude_data():
+    H = imaginary_hessian_at(ZERO_P, ZERO_Q)
+    basis = [
+        imag(dp=ZERO_P),
+        imag(dq=ZERO_Q),
+        imag(dq=[0, 1]),
+        imag(dq=[0, 0, 1]),
+        imag(dp=[0, 1]),
+        imag(dp=[0, 0, 0, 1]),
+    ]
+    M = [[hess(H, a, b) if i != j else H(a) for j, b in enumerate(basis)] for i, a in enumerate(basis)]
+    ell = []
+    for d in basis:
+        total, _ = jet_fidelity(ZERO_P, ZERO_Q, 2, [d, imag()])
+        c = total.coef((1, 0))
+        assert c[0] == 0
+        ell.append(c[1])
+    extras = [
+        imag(dp=[0, 3], dq=[0, -20]),
+        imag(dp=[0, 0, 4, -5]),
+        imag(dp=[0, 0, 0, 5, -6]),
+    ]
+    return H, M, ell, extras
+
+
+def reviewer_point():
+    x = Fraction(823, 5000)
+    a = 1 - x
+    return x, a, a / 5
+
+
+# =============================================================================
+# Positive Certificates (25 checks)
 # =============================================================================
 
 def run_positive_checks():
@@ -379,13 +631,33 @@ def run_positive_checks():
     assert (C_sharp - P2_LB) * x_49 - (C_sharp - Fraction(1, 5) - P2_LB / 2) * x_49 * x_49 < 0
     ok("P12", "Unconditional large-phase exclusion: beta^2 >= 49/100 (< 1/2) implies J_2[Y] < P_2^R strictly")
 
-    # P13: Exact T-dependent / gamma-dependent large-phase exclusion:
-    # (4/5 - P2_LB/2)*beta^2 >= (1 - P2_LB)*alpha^2 + (7/25)*gamma^2 => J_2[Y] < P_2^R strictly
-    # Check at gamma^2 = (1/5)*alpha^2 (near real optimum): beta^2 >= 1/5 already suffices!
-    lhs_opt = (Fraction(4, 5) - P2_LB / 2) * Fraction(1, 5)
-    rhs_opt = (1 - P2_LB) * Fraction(4, 5) + (C_sharp - 1) * Fraction(1, 5) * Fraction(4, 5)
-    assert lhs_opt > rhs_opt
-    ok("P13", "Exact gamma-dependent exclusion certified (at gamma^2 <= alpha^2/5, beta^2 >= 1/5 suffices)")
+    # P13: Corrected gamma-dependent exclusion (Revision 2).
+    # (P2_LB/2 - 1/5)*beta^2 > (1 - P2_LB)*alpha^2 + (7/25)*gamma^2 => J_2[Y] < P_2^R strictly.
+    Pv = MP({(1, 0, 0): (Fraction(1), Fraction(0))})
+    xv = MP({(0, 1, 0): (Fraction(1), Fraction(0))})
+    gv = MP({(0, 0, 1): (Fraction(1), Fraction(0))})
+    av = 1 - xv
+    combined = (Pv * av.power(2)) * Fraction(1, 2) + (av - gv) * xv + C_sharp * gv * xv + xv.power(2) * Fraction(1, 5) - Pv * Fraction(1, 2)
+    assert combined == bound_identity(Pv, xv, gv, Pv * Fraction(1, 2) - Fraction(1, 5))
+
+    def bracket(P, x, g):
+        return (1 - P) * (1 - x) + Fraction(7, 25) * g - (P / 2 - Fraction(1, 5)) * x
+
+    assert (1 - P2_LB) * av + gv * Fraction(7, 25) - (P2_LB / 2 - Fraction(1, 5)) * xv == (
+        (1 - Pv) * av + gv * Fraction(7, 25) - (Pv * Fraction(1, 2) - Fraction(1, 5)) * xv
+        + (Pv - P2_LB) * (1 - xv * Fraction(1, 2))
+    )
+    # If gamma^2 <= alpha^2/5, the bracket is bounded by a decreasing affine function of beta^2.
+    slope_a = (1 - P2_LB) + Fraction(7, 25) * Fraction(1, 5)
+    slope_b = P2_LB / 2 - Fraction(1, 5)
+    assert slope_a > 0 and slope_b > 0
+    assert slope_a * (1 - Fraction(1, 5)) - slope_b * Fraction(1, 5) < 0
+    assert slope_a / (slope_a + slope_b) == Fraction(11886, 71543)
+    # The second displayed bound of Section 4.1 (large phase) follows unchanged.
+    assert (1 - Pv) * av + av * Fraction(7, 25) - (Pv * Fraction(1, 2) - Fraction(1, 5)) * xv == (
+        (C_sharp - Pv) - (C_sharp - Fraction(1, 5) - Pv * Fraction(1, 2)) * xv
+    )
+    ok("P13", "Corrected gamma-dependent exclusion certified (at gamma^2 <= alpha^2/5, beta^2 >= 1/5 still suffices)")
 
     # P14: Exact polynomial expansion of Phi_real[u] in eta = u - T*v verified on u_t
     # (T*v + eta)^4 - (4/3)*T*(T*v + eta)^3
@@ -507,13 +779,68 @@ def run_positive_checks():
         _, f1, _, _ = eval_A_N_poly(P1_c, Q1_c, N_test)
         _, f2, _, _ = eval_A_N_poly(P_rot, Q_rot, N_test)
         assert f1 == f2
-    ok("P22", "Independent constant-phase invariance (2D zero-mode kernel) verified exactly at N = 2, 3, 4")
+    ok("P22", "Independent constant-phase invariance verified exactly at N = 2, 3, 4")
+
+    # P23: Direct integration for the explicit N = 2 real pair with zero amplitude (Section 29 recurrence)
+    zp = [Fraction(c) for c in ZERO_P]
+    z0 = poly_int01(zp)
+    A1 = poly_scale(poly_int0(poly_mul(zp[1:], [Fraction(1), Fraction(-1)])), Fraction(2))
+    A1[0] -= poly_eval(A1, Fraction(1))
+    B1_0 = poly_int01(A1)
+    assert z0 == Fraction(1, 6) and B1_0 == Fraction(-1, 3)
+    assert z0 + Fraction(1, 2) * B1_0 == 0
+    amp0, fid0, d0, e0 = eval_A_N_poly(
+        [(c, Fraction(0)) for c in zp], [(Fraction(1), Fraction(0))], 2
+    )
+    assert amp0 == (0, 0) and fid0 == 0 and d0 == Fraction(1, 5) and e0 == 1
+    ok("P23", "Explicit normalized real pair at N = 2 has amplitude A_2 = 0")
+
+    # P24: At this pair the imaginary Hessian is 20 * ell(d) * ell(d), hence rank at most 1
+    H, M, ell, extras = zero_amplitude_data()
+    assert ell == [Fraction(0), Fraction(0), Fraction(1, 20), Fraction(7, 90), Fraction(1, 3), Fraction(1, 5)]
+    assert all(M[i][j] == 20 * ell[i] * ell[j] for i in range(len(M)) for j in range(len(M)))
+    assert matrix_rank(M) == 1
+    phases = [imag(dp=ZERO_P), imag(dp=(), dq=ZERO_Q)]
+    kernel_vectors = phases + extras
+    # Coordinate rows: P coefficients 1..4 and Q coefficients 0..2.
+    def coords(d):
+        pp = d[0][1]
+        qq = d[1][1]
+        return (
+            [pp[k] if k < len(pp) else 0 for k in range(1, 5)]
+            + [qq[k] if k < len(qq) else 0 for k in range(3)]
+        )
+    assert matrix_rank([coords(d) for d in kernel_vectors]) == 5
+    for d in kernel_vectors:
+        assert all(hess(H, d, b) == 0 for b in [
+            imag(dp=ZERO_P), imag(dq=ZERO_Q), imag(dq=[0, 1]), imag(dq=[0, 0, 1]),
+            imag(dp=[0, 1]), imag(dp=[0, 0, 0, 1])
+        ])
+        assert H(d) == 0
+    ok("P24", "At A_2 = 0 imaginary Hessian has rank 1 and five independent kernel directions on the tested subspace")
+
+    # P25: Full mixed real-imaginary Hessian entries vanish; at critical zero, phase directions are in the kernel
+    rr = real(dp=[0, 1, 2], dq=[1, -2])
+    ii = imag(dp=[0, -1, 1], dq=[2, 1])
+    for N_test, pp, qq in [(2, ZERO_P, ZERO_Q), (2, [0, 1, 2], [1, -1, 2]), (3, [0, 1, 2], [1, -1, 2]), (4, [0, 1, 2], [1, -1, 2])]:
+        _, fid = jet_fidelity(pp, qq, N_test, [rr, ii])
+        assert fid.coef((1, 1)) == (0, 0)
+        assert fid.coef((0, 1)) == (0, 0)
+        a, ref, _, _ = eval_A_N_poly(
+            [(Fraction(c), Fraction(0)) for c in pp],
+            [(Fraction(c), Fraction(0)) for c in qq], N_test
+        )
+        assert fid.const() == (ref, 0)
+    for ph in phases:
+        _, fid = jet_fidelity(ZERO_P, ZERO_Q, 2, [ph, ii])
+        assert fid.coef((1, 1)) == (0, 0) and fid.coef((2, 0)) == (0, 0)
+    ok("P25", "Mixed real-imaginary second derivatives vanish at N = 2, 3, 4; phase directions lie in the kernel at A_2 = 0")
 
     return results
 
 
 # =============================================================================
-# Adversarial Negative Controls (14 checks)
+# Adversarial Negative Controls (18 checks)
 # =============================================================================
 
 def run_negative_controls():
@@ -637,6 +964,58 @@ def run_negative_controls():
     assert f_r0 != f_ph
     caught("N14", "Non-constant temporal phase perturbation caught strictly altering |A_2|^2")
 
+    # N15: The superseded displayed bound is not an upper bound for the estimates of Section 4.1
+    x, a, g = reviewer_point()
+    T2 = a - g
+    assert T2 > 0 and x + a == 1
+    estimates = P2_LB / 2 * a * a + T2 * x + C_sharp * g * x + Fraction(1, 5) * x * x - P2_LB / 2
+    old_bound = x * ((1 - P2_LB) * a + (C_sharp - 1) * g - (Fraction(4, 5) - P2_LB / 2) * x)
+    new_bound = x * ((1 - P2_LB) * a + (C_sharp - 1) * g - (P2_LB / 2 - Fraction(1, 5)) * x)
+    assert estimates == new_bound
+    assert estimates - old_bound == (1 - P2_LB) * x * x > 0
+    assert old_bound < 0 < estimates == Fraction(452741353, 5000000000000)
+    caught("N15", "Superseded Section 4.1 bound: combined estimates exceed the expression with coefficient 4/5 - P/2")
+
+    # N16: Superseded Theorem 3 part 3 and Theorem 4 corner at the reviewer's point
+    rhs = (1 - P2_LB) * a + Fraction(7, 25) * g
+    old_lhs = (Fraction(4, 5) - P2_LB / 2) * x
+    new_lhs = (P2_LB / 2 - Fraction(1, 5)) * x
+    assert old_lhs > rhs and new_lhs < rhs
+    assert 0 < x < Fraction(49, 100) and g > a / 25
+    old_corner = old_lhs <= rhs
+    new_corner = new_lhs <= rhs
+    assert not old_corner and new_corner
+    # The old Theorem 4 corner used the exact P = P_2^R.
+    # old_lhs(P) - rhs(P) is affine in P with positive slope (a - x/2),
+    # so this point is outside the old corner for every P > P2_LB.
+    Pv = MP({(1,): (Fraction(1), Fraction(0))}, n=1)
+    old_diff = (Fraction(4, 5) - Pv * Fraction(1, 2)) * x - ((1 - Pv) * a + Fraction(7, 25) * g)
+    assert old_diff == (old_lhs - rhs) + (Pv - P2_LB) * (a - x / 2)
+    assert a - x / 2 > 0
+    caught("N16", "Former Theorem 3 part 3 and former Theorem 4 corner rejected: gamma^2 = alpha^2/5, beta^2 = 823/5000 not certified")
+
+    # N17: The imaginary kernel is not exactly 2-dimensional at every real pair
+    H, M, ell, extras = zero_amplitude_data()
+    vecs = [imag(dp=ZERO_P), imag(dq=ZERO_Q)] + extras[:1]
+    rows = []
+    for d in vecs:
+        pp, qq = d[0][1], d[1][1]
+        rows.append(
+            [pp[k] if k < len(pp) else 0 for k in range(1, 5)]
+            + [qq[k] if k < len(qq) else 0 for k in range(3)]
+        )
+    assert matrix_rank(rows) == 3
+    assert all(H(d) == 0 for d in vecs)
+    assert matrix_rank(M) < 4
+    caught("N17", "Claim of an exact 2-dimensional imaginary kernel at every real pair refuted at N = 2, A_2 = 0")
+
+    # N18: Away from critical points, constant-phase directions need not be Hessian kernel vectors
+    pp, qq = [0, 1, 2], [1, -1, 2]
+    _, fid = jet_fidelity(pp, qq, 2, [imag(dp=pp), imag(dp=[0, 0, 1])])
+    cross = fid.coef((1, 1))
+    assert cross == (Fraction(29336845, 4662755328), Fraction(0))
+    caught("N18", "Phase direction at a noncritical real pair caught having a nonzero imaginary Hessian cross term")
+
     return results
 
 
@@ -645,11 +1024,8 @@ def main():
         sys.stderr.write("ERROR: verify_certificate.py must not run with -O (assertions disabled).\n")
         sys.exit(2)
 
-    t0 = time.perf_counter()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-
     print("PC-91191 Exact Rational Verification Certificate")
     print("=" * 60)
     print(f"Positive certificates: {len(pos)}/{len(pos)} PASS")
@@ -660,7 +1036,7 @@ def main():
     for cid, desc in neg:
         print(f"  [CAUGHT] {cid}: {desc}")
     print("=" * 60)
-    print(f"ALL {len(pos) + len(neg)}/{len(pos) + len(neg)} CHECKS PASSED (100% pure-rational int/Fraction, zero floats, {elapsed_ms:.1f} ms)")
+    print(f"ALL {len(pos) + len(neg)}/{len(pos) + len(neg)} CHECKS PASSED (100% pure-rational int/Fraction, zero floats)")
 
 
 if __name__ == "__main__":

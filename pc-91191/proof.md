@@ -28,7 +28,7 @@ u(v) = T v + \eta(v), \qquad \eta \in H_0^1(0, 1),
 $$
 and set $\gamma^2 := \|\eta'\|_2^2$, $\alpha^2 := \|u'\|_2^2 = T^2 + \gamma^2$, and $\beta^2 := \|w'\|_2^2$, so that $\alpha^2 + \beta^2 = T^2 + \gamma^2 + \beta^2 = 1$.
 
-We prove five unconditional theorems and an Exact Conditional Reduction Theorem:
+Within the proposers' model, we give proofs of five restricted results and a sufficient reduction theorem:
 
 - **Theorem 1 (Exact Elimination of $w'$ and Barta Quartic Bound at $N = 2$).**
   For every $u = T v + \eta$ ($\eta \in H_0^1(0,1)$) and $w \in H_0^1(0,1)$,
@@ -53,20 +53,20 @@ We prove five unconditional theorems and an Exact Conditional Reduction Theorem:
   $$
   where $Q_0(\eta) := \int_0^1 \left[\frac{2(1-v)}{2-v}(\eta')^2 + \left(-\frac{2}{(2-v)^2} + \frac{2(1-v)}{2-v} + \frac{2(1-v)}{v}\right)\eta^2\right] dv$. An elementary 2-line bound already gives $Q_0(\eta) \le \frac{47}{30}\gamma^2$; an explicit degree-7 rational Picone polynomial certified via 1D Bernstein coefficients sharpens this to $C = \frac{32}{25} = 1.28$ (within $2.4\%$ of the numerical top eigenvalue $\approx 1.2498$).
 
-- **Theorem 3 (Unconditional Large-Phase and Small-Deviation Exclusions at $N = 2$).**
+- **Theorem 3 (Large-Phase and Small-Deviation Exclusions at $N = 2$).**
   Every complex pulse $Y = u + i w$ with $\beta > 0$ satisfies $J_2[Y] < P_2^{\mathbb R}$ strictly in each of the following regimes:
   1. **Zero endpoint:** $T = 0$ ($J_2[Y] \le \frac{2}{5} < P_2^{\mathbb R}$).
   2. **Large phase (unconditional):** $\beta^2 \ge \frac{49}{100}$ (in particular every pulse with at least half its $L^2$ energy in the imaginary component, $\beta^2 \ge \frac{1}{2}$).
-  3. **$\gamma$-dependent phase exclusion:** $\left(\frac{4}{5} - \frac{1}{2} P_2^{\mathrm{lb}}\right)\beta^2 > (1 - P_2^{\mathrm{lb}})\alpha^2 + \frac{7}{25}\gamma^2$ (for example, whenever $\gamma^2 \le \frac{1}{5}\alpha^2$ and $\beta^2 \ge \frac{1}{5}$).
+  3. **$\gamma$-dependent phase exclusion:** $\left(\frac{1}{2} P_2^{\mathrm{lb}} - \frac{1}{5}\right)\beta^2 > (1 - P_2^{\mathrm{lb}})\alpha^2 + \frac{7}{25}\gamma^2$ (for example, whenever $\gamma^2 \le \frac{1}{5}\alpha^2$ and $\beta^2 \ge \frac{1}{5}$).
   4. **All-$\beta$ small-deviation exclusion:** $\gamma^2 \le \frac{1}{25}\alpha^2$ (i.e., $T \ge \frac{\sqrt{24}}{5}\alpha$), for **every** $\beta \in [0, 1]$, via an exact 5-term expansion proving $\Phi_{\mathrm{real}}[u] \le \frac{13589}{28125}\alpha^4 < \frac{97}{200}\alpha^4 < \frac{1}{2} P_2^{\mathrm{lb}}\alpha^4$.
 
-- **Theorem 4 (Obstruction to Pointwise Dominance at $N = 2$ and Exact Conditional Reduction).**
-  The naive pointwise comparison $\Phi[u + i w] \le \Phi_{\mathrm{real}}[u/\alpha]$ is **false** globally: at the linear real part $u(v) = \alpha v$ ($T = \alpha, \eta = 0$), adding the oscillatory imaginary mode $w(v) = \epsilon v^2(1-v)^2(1-2v)$ strictly increases $J_2[u + i w]$ above $J_2[u/\alpha] = \frac{2}{3}$. Consequently, resolving $P_2^{\mathbb C} = P_2^{\mathbb R}$ reduces unconditionally to ruling out the compact interior corner
+- **Theorem 4 (Obstruction to Pointwise Dominance at $N = 2$ and Conditional Reduction).**
+  The naive pointwise comparison $\Phi[u + i w] \le \Phi_{\mathrm{real}}[u/\alpha]$ is **false** globally: at the linear real part $u(v) = \alpha v$ ($T = \alpha, \eta = 0$), adding the oscillatory imaginary mode $w(v) = \epsilon v^2(1-v)^2(1-2v)$ strictly increases $J_2[u + i w]$ above $J_2[u/\alpha] = \frac{2}{3}$. Consequently, proving $P_2^{\mathbb C} = P_2^{\mathbb R}$ reduces to showing $J_2[Y] \le P_2^{\mathbb R}$ on the remaining interior corner
   $$
-  0 < \beta^2 < \frac{49}{100}, \qquad \gamma^2 > \frac{1}{25}\alpha^2, \qquad \left(\frac{4}{5} - \frac{1}{2} P_2^{\mathbb R}\right)\beta^2 \le (1 - P_2^{\mathbb R})\alpha^2 + \frac{7}{25}\gamma^2.
+  0 < \beta^2 < \frac{49}{100}, \qquad \gamma^2 > \frac{1}{25}\alpha^2, \qquad \left(\frac{1}{2} P_2^{\mathbb R} - \frac{1}{5}\right)\beta^2 \le (1 - P_2^{\mathbb R})\alpha^2 + \frac{7}{25}\gamma^2.
   $$
 
-- **Theorem 5 (Exact One-Sided Phase Rigidity at $N = 2, 3$ via Takagi Factorization and All-$N$ Hessian Decoupling).**
+- **Theorem 5 (One-Sided Phase Rigidity at $N = 2, 3$ via Takagi Factorization and All-$N$ Hessian Decoupling).**
   1. **At $N = 3$ for any fixed real target mode $h \in L^2(0, \infty; \mathbb R)$:** $A_3(f, h) = \langle \bar f, K_h f \rangle$ is a complex-symmetric quadratic form with real-symmetric Hilbert-Schmidt kernel $K_h$. By the spectral/Takagi theorem,
      $$
      \sup_{\|f\|_2 = 1,\; f \in \mathbb C} |A_3(f, h)|^2 = \sup_{\|f\|_2 = 1,\; f \in \mathbb R} |A_3(f, h)|^2.
@@ -76,7 +76,9 @@ We prove five unconditional theorems and an Exact Conditional Reduction Theorem:
      $$
      \sup_{\|h\|_2 = 1,\; h \in \mathbb C} |A_2(f, h)|^2 = \sup_{\|h\|_2 = 1,\; h \in \mathbb R} |A_2(f, h)|^2.
      $$
-  3. **For all $N \ge 2$:** By conjugation symmetry $A_N(\bar f, \bar h) = \overline{A_N(f, h)}$, the fidelity $|A_N(f_* + i\epsilon\delta f, h_* + i\epsilon\delta h)|^2$ is even in $\epsilon$ at every real pair $(f_*, h_*)$, so the second variation decouples orthogonally into real and imaginary blocks with zero cross-term and an exact 2-dimensional constant-phase kernel.
+  3. **For all $N \ge 2$:** By conjugation symmetry $A_N(\bar f, \bar h) = \overline{A_N(f, h)}$, the fidelity $|A_N(f_* + i\epsilon\delta f, h_* + i\epsilon\delta h)|^2$ is even in $\epsilon$ at every real unit pair $(f_*, h_*)$, so the second variation decouples orthogonally into real and imaginary blocks with zero cross-term.
+     Independent constant phases leave the fidelity invariant. If the real unit pair is a **critical point** of the fidelity on the product of unit spheres, the two constant-phase directions $(i f_*, 0)$ and $(0, i h_*)$ are linearly independent and lie in the kernel of the imaginary Hessian block. This kernel is exactly their span if, in addition, the imaginary Hessian is negative definite on the orthogonal complement of these two directions in the imaginary tangent space.
+     In general the kernel can be larger. If $A_N(f_*, h_*) = 0$, the imaginary Hessian block is positive semidefinite of rank at most $1$, and its kernel is infinite-dimensional. Such a pair exists at $N = 2$ (Section 5.2).
 
 ---
 
@@ -187,11 +189,23 @@ $$
 ## 4. Proof of Theorems 3 and 4 (Sub-Regime Exclusions & Obstruction)
 
 ### 4.1 Large-Phase and $\gamma$-Dependent Exclusions
-Combining Theorems 1 and 2 with $C = \frac{32}{25}$, $\alpha^2 = 1 - \beta^2 = T^2 + \gamma^2$, and $\Phi_{\mathrm{real}}[u] \le \frac{1}{2} P_2^{\mathbb R} \alpha^4$:
+Combining Theorems 1 and 2 with $C = \frac{32}{25}$, $\alpha^2 = 1 - \beta^2 = T^2 + \gamma^2$, and $\Phi_{\mathrm{real}}[u] \le \frac{1}{2} P_2^{\mathbb R} \alpha^4$, and writing $P = P_2^{\mathbb R}$ and $x = \beta^2$:
 $$
-\Phi[u + i w] - \frac{1}{2} P_2^{\mathbb R} \le \beta^2\left[(1 - P_2^{\mathbb R})\alpha^2 + (C - 1)\gamma^2 - \left(\frac{4}{5} - \frac{1}{2} P_2^{\mathbb R}\right)\beta^2\right].
+\Phi[u + i w] - \frac{1}{2}P \le \frac{1}{2}P(1-x)^2 + (1-x-\gamma^2)x + C\gamma^2 x + \frac{1}{5}x^2 - \frac{1}{2}P.
 $$
-Since $P_2^{\mathbb R} > P_2^{\mathrm{lb}} = \frac{99657}{100000}$, this immediately yields Part 3 of Theorem 3. Using $\gamma^2 \le \alpha^2 = 1 - \beta^2$ gives
+Since $\frac{1}{2}P(1-x)^2 - \frac{1}{2}P = -Px + \frac{1}{2}Px^2$ and $1 - x - P = (1-P)(1-x) - Px$, collecting terms gives (Certificate `P13`)
+$$
+\Phi[u + i w] - \frac{1}{2} P_2^{\mathbb R} \le \beta^2\left[(1 - P_2^{\mathbb R})\alpha^2 + (C - 1)\gamma^2 - \left(\frac{1}{2} P_2^{\mathbb R} - \frac{1}{5}\right)\beta^2\right].
+$$
+For a real number $S$, denote the bracket with $P_2^{\mathbb R}$ replaced by $S$ as $\mathcal K(S)$. Then
+$$
+\mathcal K(P_2^{\mathrm{lb}}) - \mathcal K(P_2^{\mathbb R}) = (P_2^{\mathbb R} - P_2^{\mathrm{lb}})\left(1 - \frac{1}{2}\beta^2\right).
+$$
+Since $P_2^{\mathbb R} > P_2^{\mathrm{lb}} = \frac{99657}{100000}$, we have $\mathcal K(P_2^{\mathbb R}) < \mathcal K(P_2^{\mathrm{lb}})$. Thus $\mathcal K(P_2^{\mathrm{lb}}) < 0$ implies $\mathcal K(P_2^{\mathbb R}) < 0$, which yields Part 3 of Theorem 3 for $\beta > 0$. In particular, if $\gamma^2 \le \frac{1}{5}\alpha^2$, then
+$$
+\mathcal K(P_2^{\mathrm{lb}}) \le (1-\beta^2)\left(1 - P_2^{\mathrm{lb}} + \frac{7}{125}\right) - \beta^2\left(\frac{1}{2}P_2^{\mathrm{lb}} - \frac{1}{5}\right),
+$$
+whose right-hand side decreases with $\beta^2$ and is negative at $\beta^2 = \frac{1}{5}$; hence $\beta^2 \ge \frac{1}{5}$ suffices in this case (Certificate `P13`). Using $\gamma^2 \le \alpha^2 = 1 - \beta^2$ in the same corrected bound gives
 $$
 \Phi[u + i w] - \frac{1}{2} P_2^{\mathbb R} \le \beta^2\left[(C - P_2^{\mathrm{lb}}) - \left(C - \frac{1}{5} - \frac{1}{2} P_2^{\mathrm{lb}}\right)\beta^2\right],
 $$
@@ -220,7 +234,9 @@ At $u(v) = \alpha v$ ($T = \alpha, \eta = 0$), $\Phi_{\mathrm{real}}[v] = \frac{
 $$
 \Phi[\alpha v + i w] = \frac{1}{3} + \epsilon^2\left(1 + \frac{\mathcal B(1, 0, w_0)}{\|w_0'\|_2^2} - \frac{2}{3}\right) + O(\epsilon^4) > \frac{1}{3} = \Phi_{\mathrm{real}}[v]
 $$
-for all sufficiently small $\epsilon > 0$. Thus any complete proof of $P_2^{\mathbb C} = P_2^{\mathbb R}$ must distinguish the global real optimum from generic real shapes such as $u(v) = \alpha v$. $\square$
+for all sufficiently small $\epsilon > 0$. For the reduction in Theorem 4, use the corrected first bound of Section 4.1 with $P_2^{\mathbb R}$ itself: it excludes every remaining pulse with $\beta > 0$ unless $\left(\frac{1}{2} P_2^{\mathbb R} - \frac{1}{5}\right)\beta^2 \le (1 - P_2^{\mathbb R})\alpha^2 + \frac{7}{25}\gamma^2$. (The pulse with $\alpha = 0$ has $\beta^2 = 1$ and is already excluded.) Real pulses always satisfy $J_2[Y] \le P_2^{\mathbb R}$. The resulting corner is larger than the one stated in the original submission; it is a sufficient set to check and may contain pulses that are themselves not competitive.
+
+Thus a proof of $P_2^{\mathbb C} = P_2^{\mathbb R}$ cannot rely on pointwise comparison with the normalized real part of the same pulse; it must use the global real optimum. $\square$
 
 ---
 
@@ -248,4 +264,47 @@ Because the defining ODE $a' = -\frac{q}{2} a - x f b$, $b' = \bar h a$ has real
 $$
 |A_N(f_* + i\epsilon\delta f, h_* + i\epsilon\delta h)|^2 = |A_N(f_* - i\epsilon\delta f, h_* - i\epsilon\delta h)|^2
 $$
-is an even function of $\epsilon$ (Certificate `P21`). Differentiating with respect to real and imaginary perturbation parameters at $\epsilon = 0$ shows that the mixed real-imaginary block of the Hessian of $|A_N|^2$ vanishes identically at every real pair $(f_*, h_*)$, while independent constant phases $(e^{i\theta_1} f_*, e^{i\theta_2} h_*)$ generate the exact 2-dimensional zero-mode kernel (Certificate `P22`). $\square$
+is an even function of $\epsilon$ (Certificate `P21`).
+
+To define the second variation, fix a real unit pair $z_* = (f_*, h_*)$ and extend the fidelity to nonzero pairs by normalization:
+$$
+\mathcal F_N(f, h) := \frac{|A_N(f, h)|^2}{\|f\|_2^{2(N-1)}\,\|h\|_2^{2N}},
+$$
+where $A_N$ on non-unit pairs is given by the same formula (1) of the proposers' Section 1. This agrees with $|A_N|^2$ on unit pairs, is invariant under separate nonzero complex scalings of $f$ and $h$, and is smooth because (1) is a sum of continuous multilinear terms. For real $\rho_f, \rho_h, \mu_f, \mu_h$, conjugation gives
+$$
+\mathcal F_N(f_* + \rho_f + i\mu_f, h_* + \rho_h + i\mu_h) = \mathcal F_N(f_* + \rho_f - i\mu_f, h_* + \rho_h - i\mu_h).
+$$
+Thus the mixed real-imaginary second derivatives at $\mu_f = \mu_h = 0$ vanish, and $D\mathcal F_N(z_*)$ vanishes on every purely imaginary direction (Certificate `P25`). The same decoupling holds for the Riemannian Hessian on the product of unit spheres: conjugation is an isometry of this product, fixes $z_*$, and preserves the restricted fidelity, so the Riemannian Hessian is invariant under changing the sign of the imaginary tangent directions.
+
+Independent constant phases $(e^{i\theta_1} f_*, e^{i\theta_2} h_*)$ leave $\mathcal F_N$ unchanged (Certificate `P22`). Their tangent directions $X_1 = (i f_*, 0)$ and $X_2 = (0, i h_*)$ are linearly independent over $\mathbb R$. For the linear vector field $X(f, h) = (i f, 0)$, scaling invariance gives $D\mathcal F_N(z)[X(z)] = 0$ for all $z$. Differentiating in a direction $w$ at $z_*$ yields
+$$
+D^2\mathcal F_N(z_*)[w, X(z_*)] = -D\mathcal F_N(z_*)[X(w)],
+$$
+and likewise for $(f, h) \mapsto (0, i h)$. The derivative $D\mathcal F_N(z_*)$ also vanishes on the radial directions $(f_*, 0)$ and $(0, h_*)$ by scaling invariance. Hence, if $z_*$ is a critical point on the product of unit spheres, then $D\mathcal F_N(z_*) = 0$, both phase directions lie in the kernel, and the Riemannian Hessian equals the restriction of $D^2\mathcal F_N(z_*)$. If, in addition, the imaginary Hessian is negative definite on the orthogonal complement of $\mathrm{span}\{X_1, X_2\}$ in the imaginary tangent space, then any kernel vector has zero components outside this span: pairing it with its own complementary component gives zero, and negative definiteness forces that component to vanish. At a noncritical real pair the phase directions need not lie in the kernel (Control `N18`).
+
+Now suppose $A_N(f_*, h_*) = 0$. For a purely imaginary direction $d = (i\delta f, i\delta h)$, parity under $\epsilon \mapsto -\epsilon$ gives
+$$
+A_N(f_* + i\epsilon\delta f, h_* + i\epsilon\delta h) = i\epsilon\,\ell(d) + \epsilon^2 m(d) + O(\epsilon^3),
+$$
+with $\ell(d), m(d)$ real and $\ell$ real-linear. The denominator of $\mathcal F_N$ is $1 + O(\epsilon^2)$, so
+$$
+\mathcal F_N(f_* + i\epsilon\delta f, h_* + i\epsilon\delta h) = \epsilon^2\ell(d)^2 + O(\epsilon^4),
+\qquad
+D^2\mathcal F_N(z_*)[d, d] = 2\ell(d)^2.
+$$
+Since $\mathcal F_N \ge 0$, $z_*$ is a minimum, and the same formula holds on the product of unit spheres. The imaginary Hessian is therefore positive semidefinite of rank at most $1$. Its kernel is the intersection of $\ker\ell$ with the imaginary tangent space, which has codimension at most $1$ in an infinite-dimensional space.
+
+An explicit example at $N = 2$ is given in the proposers' Section 29 notation by $P(v) = 3v - 4v^2$ and $Q(v) = 1$ ($v = e^{-r}$):
+$$
+f_*(r) = \sqrt{5}\,e^{-r/2}\left(3e^{-r} - 4e^{-2r}\right), \qquad h_*(r) = e^{-r/2}.
+$$
+Here $\int_0^1 P^2\,dv = \frac{1}{5}$, $z = \int_0^1 P\,dv = \frac{1}{6}$, and $B_0(v) = 1 - v$. Then
+$$
+A_1(v) = 2\int_1^v \frac{P(w)}{w}(1-w)\,dw = -\frac{5}{3} + 6v - 7v^2 + \frac{8}{3}v^3,
+\qquad B_1(0) = \int_0^1 A_1(v)\,dv = -\frac{1}{3},
+$$
+so $z B_0(0) + \frac{1}{2}B_1(0) = 0$ and $A_2(f_*, h_*) = 0$ (Certificate `P23`). In the unnormalized polynomial coordinates $(P, Q)$, consider the imaginary perturbations
+$$
+(3v - 4v^2,\; 0), \qquad (0,\; 1), \qquad (3v,\; -20v).
+$$
+The first two are constant-phase directions up to positive normalization factors. The third is obtained by combining the exact first-order coefficients computed in Certificate `P24`: the first-order coefficient of the unnormalized amplitude is $\frac{1}{3}i$ for $(v, 0)$ and $\frac{1}{20}i$ for $(0, v)$, and these cancel for $(3v, -20v)$. These three directions are linearly independent and all lie in the imaginary Hessian kernel. On a six-dimensional test subspace containing five independent kernel directions, the imaginary Hessian has rank exactly $1$ (Certificate `P24`, Control `N17`). Here the kernel is that of the full imaginary Hessian, because at $A_2 = 0$ its bilinear form is $2\ell(d)\ell(d')$ and the first-order coefficient $\ell$ vanishes on each of these directions (Certificate `P24`). $\square$
