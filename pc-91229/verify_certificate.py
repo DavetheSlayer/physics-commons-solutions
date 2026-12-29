@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standalone zero-float exact certificate verifier for PC-91229 (Issue #10981).
 
-Verifies all five unconditional theorems on single-center chiral SO(3) ACE/MACE
+Checks finite instances and identities for all five theorems on single-center chiral SO(3) ACE/MACE
 spherical-harmonic cutoffs l_max^crit(M) at correlation order nu_max = M using
 exact integer, Fraction, and Q(sqrt(5)) arithmetic only (zero floats, zero
 third-party imports).
@@ -467,7 +467,7 @@ def verify_theorem_3():
 
 
 # ---------------------------------------------------------------------------
-# THEOREM 4: Sharp r=2 chiral-frame quadratic upper bound l_max^crit(M) <= floor((8M^2 - 19M + 10)/2)
+# THEOREM 4: r=2 chiral-frame quadratic upper bound l_max^crit(M) <= floor((8M^2 - 19M + 10)/2)
 # ---------------------------------------------------------------------------
 def verify_theorem_4():
     for M in range(3, 101):
@@ -590,12 +590,175 @@ def verify_theorem_5():
     neg_control(deg2_a != deg2_b, "NC5: degree-2-per-variable D_5-invariant sum x_i^2 x_{i+1}^2 strictly separates a and b")
 
 
+# ---------------------------------------------------------------------------
+# REVISION 2: Comparison with the earlier 17M bound and simultaneous rotation
+# ---------------------------------------------------------------------------
+def _gcd(a, b):
+    a, b = abs(a), abs(b)
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def _centred(h, a, chain):
+    # Represent h, a multiple of the final gcd of the given chain prefix, modulo a.
+    y = [0] * len(chain)
+    for i in range(len(chain) - 1, -1, -1):
+        b, gprev, g, d = chain[i]
+        target = (h // g) % d
+        found = None
+        for cand in range(-((d - 1) // 2), d // 2 + 1):
+            if (cand * (b // g) - target) % d == 0:
+                found = cand
+                break
+        if found is None:
+            raise ValueError("no centred representative")
+        y[i] = found
+        h -= found * b
+        if h % gprev != 0:
+            raise ValueError("centred reduction failed")
+    return y
+
+
+def _relation(a, M, chain, j):
+    # d_j b_j - sum_{i<j} z_i b_i - x a = 0, with j counted from 1.
+    b, gprev, g, d = chain[j - 1]
+    z = _centred(d * b, a, chain[:j - 1])
+    num = d * b - sum(z[i] * chain[i][0] for i in range(j - 1))
+    if num % a != 0:
+        raise ValueError("relation not divisible by a")
+    weights = {a: -(num // a), b: d}
+    for i in range(j - 1):
+        weights[chain[i][0]] = -z[i]
+    degree = abs(num // a) + d + sum(abs(v) for v in z)
+    return z, num // a, weights, degree
+
+
+def _chain(a, bs):
+    chain = []
+    gprev = a
+    for b in bs:
+        g = _gcd(gprev, b)
+        chain.append((b, gprev, g, gprev // g))
+        gprev = g
+    return chain
+
+
+def verify_revision_2():
+    def Q(M):
+        return (8 * M * M - 19 * M + 10) // 2
+
+    expected = {4: (31, 68), 5: (57, 85), 6: (92, 102), 7: (134, 119), 8: (185, 136)}
+    for M, pair in expected.items():
+        check((Q(M), 17 * M) == pair, f"R2: comparison of Theorem 4 with 17M at M={M}")
+    check(4 < Q(3) and 4 < 17 * 3, "R2: M=3 is already settled exactly by Theorem 1")
+    # For M = 7 + n, 8M^2 - 53M + 10 = 8n^2 + 59n + 31 > 0, and this equals
+    # 2 * ((8M^2 - 19M + 10)/2 - 17M). Compare polynomial coefficients using exact values.
+    for n in range(0, 4):
+        M = 7 + n
+        check(8 * M * M - 19 * M + 10 - 34 * M == 8 * n * n + 59 * n + 31 > 0,
+              f"R2: shifted difference identity at M={M}")
+    for M in range(7, 101):
+        check(Q(M) > 17 * M, f"R2: Theorem 4 weaker than 17M at M={M}")
+    neg_control(not all(Q(M) < 17 * M for M in range(3, 101)),
+                "NC-R2: reject that Theorem 4 is the best general upper bound for all M")
+    neg_control(not (Q(7) <= 17 * 7), "NC-R2: reject Theorem 4 as no worse than 17M at M=7")
+    neg_control(not (Q(40) <= 17 * 40), "NC-R2: reject Theorem 4 as no worse than 17M at M=40")
+    neg_control(not (Fraction(Q(100), 100) <= 17), "NC-R2: reject that Theorem 4 has linear slope at most 17")
+
+    # Enumerate divisor chains with gcd(a, b_1, ..., b_r) = 1.
+    samples = []
+    for a in range(4, 37):
+        prefixes = [b1 for b1 in range(a + 1, 2 * a + 1) if 1 < _gcd(a, b1) < a][:4]
+        for b1 in prefixes:
+            g1 = _gcd(a, b1)
+            added = 0
+            for b2 in range(a + 1, 3 * a + 1):
+                g2 = _gcd(g1, b2)
+                if g2 < g1:
+                    if g2 == 1:
+                        samples.append((a, [b1, b2]))
+                        added += 1
+                    else:
+                        for b3 in range(a + 1, 3 * a + 1):
+                            if _gcd(g2, b3) == 1:
+                                samples.append((a, [b1, b2, b3]))
+                                added += 1
+                                break
+                if added >= 3:
+                    break
+    # Longer chains, including nonmonotone frequency sequences.
+    for a, bs in [
+        (8, [12, 10, 9]), (12, [18, 16, 21]), (16, [24, 20, 18, 17]),
+        (24, [36, 32, 28, 25]), (30, [45, 40, 36]), (36, [60, 54, 52, 37]),
+        (48, [72, 64, 52, 49]), (60, [90, 100, 84, 65]),
+    ]:
+        ch = _chain(a, bs)
+        if all(step[3] >= 2 for step in ch) and ch[-1][2] == 1:
+            samples.append((a, bs))
+
+    long_chains = 0
+    for a, bs in samples:
+        ch = _chain(a, bs)
+        r = len(ch)
+        M = max(bs) + a
+        rels = []
+        ok = ch[-1][2] == 1 and all(step[3] >= 2 for step in ch)
+        for j in range(1, r + 1):
+            z, x, weights, degree = _relation(a, M, ch, j)
+            ok = ok and degree <= M
+            ok = ok and sum(m * u for m, u in weights.items()) == 0
+            ok = ok and all(abs(z[i]) <= ch[i][3] // 2 for i in range(j - 1))
+            ok = ok and all(a < m <= M - a or m == a for m in weights)
+            rels.append(weights)
+        check(ok, f"R2: chain relations and degree <= M for a={a}, chain={bs}, M={M}")
+
+        # Every compatible phase tuple must admit exactly one common k.
+        # Generate compatible tuples by testing the new relations recursively.
+        def enumerate_phases(ts):
+            j = len(ts) + 1
+            if j > r:
+                yield list(ts)
+                return
+            for t in range(a):
+                vals = dict(zip(bs, ts + [t]))
+                vals[a] = 0
+                w = rels[j - 1]
+                if sum(w[m] * vals[m] for m in w) % a == 0:
+                    yield from enumerate_phases(ts + [t])
+
+        if a <= 12:
+            compatible = list(enumerate_phases([]))
+            ok = len(compatible) == a
+            for ts in compatible:
+                ks = [k for k in range(a) if all((ts[i] - k * bs[i]) % a == 0 for i in range(r))]
+                ok = ok and len(ks) == 1
+            check(ok, f"R2: every compatible phase tuple has a unique common k, a={a}, chain={bs}")
+        if r >= 3:
+            long_chains += 1
+    check(long_chains > 0, "R2: chains with at least three steps were checked")
+
+    # Counterexample: individually solvable phase congruences need not have one common k.
+    # a = 4, b = (6, 5), M = 10, t = (0, 1).
+    a, bs, ts, M = 4, [6, 5], [0, 1], 10
+    ch = _chain(a, bs)
+    one = [k for k in range(a) if (k * bs[0] - ts[0]) % a == 0]
+    two = [k for k in range(a) if (k * bs[1] - ts[1]) % a == 0]
+    neg_control(bool(one) and bool(two) and not any(k in two for k in one),
+                "NC-R2: separately solvable phase congruences need not have one common k")
+    z, x, weights, degree = _relation(a, M, ch, 2)
+    vals = {a: 0, bs[0]: ts[0], bs[1]: ts[1]}
+    neg_control(sum(weights[m] * vals[m] for m in weights) % a != 0 and degree <= M,
+                "NC-R2: the chain-relation invariant rejects the incompatible phase tuple")
+
+
 def main():
     verify_theorem_1()
     verify_theorem_2()
     verify_theorem_3()
     verify_theorem_4()
     verify_theorem_5()
+    verify_revision_2()
     print("PC-91229 EXACT CERTIFICATE VERIFIER (ZERO FLOATS, PURE STDLIB)")
     print(f"THEOREM_CHECKS_PASSED: {CHECKS_PASSED}")
     print(f"ADVERSARIAL_NEGATIVE_CONTROLS_PASSED: {NEG_CONTROLS_PASSED}")

@@ -1,8 +1,18 @@
-# PC-91229: Unconditional Structural Theorems, Exact Small-M Classification, Linear S^1 Completeness, and Improved Chiral-Frame Upper Bounds for SO(3) ACE/MACE
+# PC-91229: Exact M = 1, 2, 3 Thresholds, Single-Shell Lower Bound, Linear S^1 Completeness, and Small-M Chiral-Frame Upper Bounds for SO(3) ACE/MACE
 
 **Problem:** Physics Commons **PC-91229** (Issue #10981): *Does linear spherical-harmonic cutoff $\ell_{\max} = O(M)$ suffice for complete chiral $\mathrm{SO}(3)$ ACE/MACE separation of $M$-neighbor environments at correlation order $\nu_{\max} = M$?*
 
-**Result status:** Certified **Partial progress** (five unconditional theorems verified by the standalone zero-float exact verifier `verify_certificate.py`, 15,340 theorem checks + 30 adversarial negative controls = 15,370 exact checks passing in < 0.5 s). The asymptotic linear-versus-superlinear question $\ell_{\max}^{\mathrm{crit}}(M) = O(M)$ vs. $\omega(M)$ on general rank-3 three-dimensional environments remains open; the theorems below sharpen both sides of the bracket, resolve $M \le 3$ exactly and $M = 4$ to $\mathrm{O}(3)$-completeness at separate degree 6, prove unconditional linear cutoff $\ell_{\max} = M$ on $S^1$ / dipole-nonzero coplanar environments, cut the universal quadratic upper bound by more than $2.25\times$ for all $M \ge 3$, and isolate the exact algebraic obstruction to naive multilinear graph-polynomial separation.
+**Result status:** **Partial progress** (Revision 2). The general problem PC-91229 is settled at the level of asymptotic order by earlier submissions: the accepted submission [Nataliya Polikarpova, #12096](https://github.com/OpenRSI-Foundation/physics-commons/issues/12096) proves $M - 1 \le \ell_{\max}^{\mathrm{crit}}(M) \le 17M$ for every $M \ge 1$ at correlation order $M$, and the earlier submission [Qingyun Qian, #12075](https://github.com/OpenRSI-Foundation/physics-commons/issues/12075) reports the upper bound $36M$. Thus $\ell_{\max}^{\mathrm{crit}}(M) = \Theta(M)$.
+
+This package gives the following additional results, which do not appear in the [proof of #12096](https://github.com/polioyster-ux/PC-91229/tree/06648b3bfe97317a2b248b20a32429dfbbdc14cd):
+
+- **Theorem 3:** cutoff $\ell_{\max} = M$ suffices on $S^1$ under $\mathrm{SO}(2) \times S_M$ and on single-shell coplanar environments with nonzero dipole moment under $\mathrm{SO}(3) \times S_M$.
+- **Theorem 1:** the exact values for $M = 1, 2, 3$, in particular $\ell_{\max}^{\mathrm{crit}}(3) = 4$, and the upper bound $6$ for $\mathrm{O}(3)$ separation on a single shell at $M = 4$. The exact value of $\ell_{\max}^{\mathrm{crit}}(4)$ is not determined here.
+- **Theorem 2:** the lower bound $\ell_{\max}^{\mathrm{crit}}(M) \ge M - 1$ already on a single shell, and a multi-degree constraint on the monomials of the invariants.
+- **Theorem 5:** an exact counterexample to naive multilinear separation for general permutation groups.
+- **Theorem 4:** a two-vector chiral-frame bound $\lfloor (8M^2 - 19M + 10)/2 \rfloor$, which is smaller than $17M$ at $M = 4, 5, 6$ ($31$, $57$, $92$ versus $68$, $85$, $102$) and weaker for every $M \ge 7$. At $M = 3$, Theorem 1 already gives the exact value $4$.
+
+The collision-annihilating factor used in Theorem 2(2) is the same as the factor $D(x)$ used in #12096, which is credited for the general linear bound. The standalone zero-float exact verifier `verify_certificate.py` checks finite instances and algebraic identities: 15,772 theorem checks + 36 adversarial negative controls = 15,808 exact checks. The verifier does not replace the written proofs.
 
 ---
 
@@ -29,7 +39,7 @@ where each $\Psi_{a_1, \dots, a_\nu} : (S^2)^\nu \to \mathbb{R}$ is an $\mathrm{
    where $T^{(\ell)}_{\mathrm{tf}} = \sum_{r=1}^3 (\hat{u}_r^{\otimes \ell})_{\mathrm{tf}}$ is the summed traceless symmetric $\ell$-tensor, satisfies the exact polynomial identity
    $$I_{234}(\hat{u}_1, \hat{u}_2, \hat{u}_3) = -\det(\hat{u}_1, \hat{u}_2, \hat{u}_3)\,(d_{12} - d_{13})(d_{12} - d_{23})(d_{13} - d_{23}).$$
    Hence $I_{234}(U) \neq 0$ if and only if $U$ is chiral under $\mathrm{SO}(3) \times S_3$.
-3. For $M = 4$, the 10 simple-graph multilinear $S_4$-invariant polynomials $P_H(A) := \sum_{\sigma \in S_4} \prod_{\{i, j\} \in E(H)} A_{\sigma(i), \sigma(j)}$ ($\emptyset \neq H \subseteq K_4$) unconditionally separate all $S_4$-orbits of $4 \times 4$ real symmetric zero-diagonal matrices. Consequently, via Theorem 2(2) below, $\mathcal{A}_{\rho, 4}(4, 6)$ separates all $\mathrm{O}(3) \times S_4$-orbits of single-shell 4-neighbor environments (with separate degree $\le 3$ from $D_{\mathrm{shells}}$ plus $\le 3$ from $P_H$).
+3. For $M = 4$, the 10 simple-graph multilinear $S_4$-invariant polynomials $P_H(A) := \sum_{\sigma \in S_4} \prod_{\{i, j\} \in E(H)} A_{\sigma(i), \sigma(j)}$ ($\emptyset \neq H \subseteq K_4$) unconditionally separate all $S_4$-orbits of $4 \times 4$ real symmetric zero-diagonal matrices. Consequently, via Theorem 2(2) below, $\mathcal{A}_{\rho, 4}(4, 6)$ separates all $\mathrm{O}(3) \times S_4$-orbits of single-shell 4-neighbor environments (with separate degree $\le 3$ from $D_{\mathrm{shells}}$ plus $\le 3$ from $P_H$). This is only an upper bound for single-shell $\mathrm{O}(3)$ separation; it does not determine the chiral threshold $\ell_{\max}^{\mathrm{crit}}(4)$.
 
 **Proof.**
 *Part 1.* For $M = 1$, $\mathrm{SO}(3)$ acts transitively on each sphere, so $\|u_1\|$ separates all orbits at $\ell_{\max} = 0$. For $M = 2$, the $\mathrm{SO}(3)$-orbit is determined by the radii and $\hat{u}_1 \cdot \hat{u}_2$, recovered from $\mu_{1,1} \cdot \mu_{2,1}$ (two shells) or $\|\mu_{1,1}\|^2 = 2 + 2 \hat{u}_1 \cdot \hat{u}_2$ (single shell) at $\ell_{\max} = 1$; since antipodal vs. non-antipodal pairs have identical $\ell = 0$ multipoles, $\ell_{\max}^{\mathrm{crit}}(2) = 1$.
@@ -50,7 +60,7 @@ If $a = f$ or $b = e$ or $c = d$, the two assignments are $S_4$-isomorphic; othe
 ## 3. Theorem 2: Single-Shell Linear Lower Bound, Bijection-Isolation Reduction, and Multi-Degree Constraint
 
 **Theorem 2.**
-1. *(Single-shell lower bound.)* For every integer $M \ge 2$ and every $\rho > 0$, there exist two non-$\mathrm{O}(3) \times S_M$-equivalent **single-shell** environments $U(0), U(\pi/(M-1)) \in \mathcal{E}_{\rho, M}$ (all $M$ points on the same sphere of radius $\frac{1}{2}\rho$) such that $E(U(0)) = E(U(\pi/(M-1)))$ for every $E \in \mathcal{A}_{\rho, M}(\nu_{\max}, M - 2)$ and every $\nu_{\max} \ge 1$ (even $\nu_{\max} = \infty$). In particular, $\ell_{\max}^{\mathrm{crit}}(M) \ge M - 1$ already on a single shell $s = 1$.
+1. *(Single-shell lower bound.)* For every integer $M \ge 2$ and every $\rho > 0$, there exist two non-$\mathrm{O}(3) \times S_M$-equivalent **single-shell** environments $U(0), U(\pi/(M-1)) \in \mathcal{E}_{\rho, M}$ (all $M$ points on the same sphere of radius $\frac{1}{2}\rho$) such that $E(U(0)) = E(U(\pi/(M-1)))$ for every $E \in \mathcal{A}_{\rho, M}(\nu_{\max}, M - 2)$ and every $\nu_{\max} \ge 1$ (even $\nu_{\max} = \infty$). In particular, $\ell_{\max}^{\mathrm{crit}}(M) \ge M - 1$ already on a single shell $s = 1$. The numerical lower bound $M - 1$ is the one from the proposal #10981, whose example, also used in #12096, places the points on two different radii.
 2. *(Bijection-isolation reduction.)* For any shell decomposition $M = M_1 + \dots + M_s$ and any $\mathrm{SO}(3)$-invariant polynomial $\Phi(x_1, \dots, x_M)$ of separate degree at most $d$ in each $x_i$, define the shell collision-annihilating factor
    $$D_{\mathrm{shells}}(x_1, \dots, x_M) := \prod_{a=1}^s \prod_{\substack{i < j \\ i, j \in \mathrm{shell}\,a}} (1 - x_i \cdot x_j),$$
    which is $\mathrm{SO}(3)$-invariant of separate degree $M_a - 1 \le M - 1$ in each $x_i$. Then $F_\Phi(\widehat{W}) := \sum_{\hat{w}_1 \in \widehat{W}_{a_1}, \dots, \hat{w}_M \in \widehat{W}_{a_M}} D_{\mathrm{shells}}(\hat{w}_1, \dots, \hat{w}_M) \Phi(\hat{w}_1, \dots, \hat{w}_M)$ belongs to $\mathcal{A}_{\rho, M}(M, (M - 1) + d)$ and satisfies
@@ -65,13 +75,13 @@ If $a = f$ or $b = e$ or $c = d$, the two assignments are $S_4$-isomorphic; othe
 $$\hat{u}_{j+1}(\beta) := \left(\frac{4}{5}\cos\left(\frac{2\pi j}{q} + \beta\right),\; \frac{4}{5}\sin\left(\frac{2\pi j}{q} + \beta\right),\; \frac{3}{5}\right) \qquad (j = 0, \dots, q - 1).$$
 Since $z_1 = \frac{4}{5} \neq \frac{3}{5} = z_0$, all $M$ unit vectors are pairwise distinct for every $\beta$. Comparing $\beta = 0$ and $\beta = \pi/q$, the minimum squared distance from $\hat{u}_1$ to the ring is $2 - 2(\frac{12}{25} + \frac{12}{25}\max_j \cos(\frac{2\pi j}{q} + \beta))$, which rises strictly from $\frac{2}{25}$ at $\beta = 0$ to $\frac{2}{25} + \frac{24}{25}(1 - \cos(\pi/q)) > \frac{2}{25}$ at $\beta = \pi/q$, while all ring-ring pairwise distances are invariant under $\beta$; thus $U(0) \not\cong_{\mathrm{O}(3)} U(\pi/q)$. Yet for every $0 \le \ell \le q - 1 = M - 2$ and every $m \in \{-\ell, \dots, \ell\}$ with $m \neq 0$, the ring character sum $\sum_{j=0}^{q-1} e^{i m (2\pi j / q + \beta)} = 0$, while the $m = 0$ term and $\hat{u}_1$ are independent of $\beta$. Thus $\mu_{\ell, m}(U(0)) = \mu_{\ell, m}(U(\pi/q))$ for all $\ell \le M - 2$.
 
-*Part 2.* Since $D_{\mathrm{shells}}(\hat{w}_1, \dots, \hat{w}_M) = 0$ whenever $\hat{w}_i = \hat{w}_j$ for two slots $i \neq j$ in the same shell, only bijections $(\hat{w}_1, \dots, \hat{w}_M) = \sigma \cdot \widehat{W}$ ($\sigma \in S_{\mathbf{M}}$) survive in the sum, and $D_{\mathrm{shells}}(\sigma \cdot \widehat{W}) = c(\widehat{W}) > 0$ is independent of $\sigma$. Taking $\Phi \equiv 1$ already recovers $c(\widehat{W}) |S_{\mathbf{M}}|$ at $\ell_{\max} = M - 1$, so any separating $S_{\mathbf{M}}$-invariant $\sum_\sigma \Phi(\sigma \cdot \widehat{W})$ of separate degree $d$ separates $\widehat{U}, \widehat{V}$ at $\ell_{\max} = (M - 1) + d$.
+*Part 2.* (The same collision factor is used in the earlier submission [Nataliya Polikarpova, #12096](https://github.com/OpenRSI-Foundation/physics-commons/issues/12096).) Since $D_{\mathrm{shells}}(\hat{w}_1, \dots, \hat{w}_M) = 0$ whenever $\hat{w}_i = \hat{w}_j$ for two slots $i \neq j$ in the same shell, only bijections $(\hat{w}_1, \dots, \hat{w}_M) = \sigma \cdot \widehat{W}$ ($\sigma \in S_{\mathbf{M}}$) survive in the sum, and $D_{\mathrm{shells}}(\sigma \cdot \widehat{W}) = c(\widehat{W}) > 0$ is independent of $\sigma$. Taking $\Phi \equiv 1$ already recovers $c(\widehat{W}) |S_{\mathbf{M}}|$ at $\ell_{\max} = M - 1$, so any separating $S_{\mathbf{M}}$-invariant $\sum_\sigma \Phi(\sigma \cdot \widehat{W})$ of separate degree $d$ separates $\widehat{U}, \widehat{V}$ at $\ell_{\max} = (M - 1) + d$.
 
 *Part 3.* Every term in $\prod_{\xi=1}^\nu (\sum_{j} Y_{\ell_\xi}^{m_\xi}(\hat{w}_j))$ with $\nu \le M$ and $\ell_\xi \le L$ picks each point $\hat{w}_j$ some multiplicity $k_j \ge 0$ with $\sum_{j=1}^M k_j = \nu \le M$, yielding degree $d_j \le k_j L$, whence $\lceil d_j / L \rceil \le k_j$ and $\sum_{j=1}^M \lceil d_j / L \rceil \le M$. $\square$
 
 ---
 
-## 4. Theorem 3: Unconditional Linear-Cutoff Completeness ($\ell_{\max} = M$) on $S^1$ and Dipole-Nonzero Coplanar Environments
+## 4. Theorem 3: Linear-Cutoff Completeness ($\ell_{\max} = M$) on $S^1$ and Dipole-Nonzero Coplanar Environments
 
 **Theorem 3.**
 1. *(Rank-2 vs. rank-3 separation.)* Any coplanar environment ($\mathrm{rank}(U) \le 2$) is separated from every non-coplanar environment ($\mathrm{rank}(V) = 3$) already in $\mathcal{A}_{\rho, M}(3, 2)$ via $\det(\sum_{j=1}^M \hat{u}_j \hat{u}_j^T) = \frac{1}{6} \sum_{i,j,k} \det(\hat{u}_i, \hat{u}_j, \hat{u}_k)^2$.
@@ -89,17 +99,64 @@ We claim that $T := S_M \cap \{a, a+1, \dots, M - a\}$ satisfies $\gcd(T) = 1$. 
 
 Now rotate $W$ by $\mathrm{SO}(2)$ so that $p_a(W) = p_a(Z)$ ($\theta_a = 0$). For every $b \in T \setminus \{a\}$, we have $a + b \le M$, so the degree-$(a+b) \le M$ invariant $p_a^b p_{-b}^a$ agrees on $Z$ and $W$, forcing $a \theta_b \equiv 0 \pmod{2\pi}$, i.e. $\theta_b \in \frac{2\pi}{a}\mathbb{Z}$. Choose a minimal divisor chain $a = g_0 > g_1 > \dots > g_r = 1$ with $g_j = \gcd(g_{j-1}, b_j)$ ($b_j \in T$) and quotients $d_j := g_{j-1}/g_j \ge 2$ ($\prod_{j=1}^r d_j = a$). Every $c \in T$ satisfies $c + \sum_{j=1}^r y_j b_j \equiv 0 \pmod{a}$ for some integers $|y_j| \le \lfloor d_j / 2 \rfloor$. Because $d_j \ge 2$ implies $\sum_{j=1}^r d_j \le \prod_{j=1}^r d_j = a$ by induction, we have $\sum_{j=1}^r |y_j| \le \frac{a}{2}$. Setting $x := -(c + \sum_{j=1}^r y_j b_j)/a$ gives $x a + \sum_{j=1}^r y_j b_j + c = 0$ with $\ell_1$-norm
 $$|x| + \sum_{j=1}^r |y_j| + 1 \le \frac{(a/2)(M - a) + (M - a)}{a} + \frac{a}{2} + 1 = \frac{M}{2} + \frac{M}{a} \le M$$
-(for $a \ge 2$; for $a = 1$, $\theta_b \in 2\pi\mathbb{Z}$ already). Thus the degree-$\le M$ monomial $p_a^x (\prod_{j=1}^r p_{b_j}^{y_j}) p_c$ agrees on $Z$ and $W$. Rotating $W$ by $e^{2\pi i k / a}$ for the unique $k \in \mathbb{Z}/a\mathbb{Z}$ matching $\theta_{b_1}, \dots, \theta_{b_r}$ forces $\theta_c \equiv 0 \pmod{2\pi}$ for all $c \in T$, hence $p_m(W) = p_m(Z)$ for all $m \le M - a$. Finally, for $M - a < m < M$, $e_m = 0$ expresses $p_m$ via Newton's identity purely in terms of $\{p_r : r \le M - a\}$; and $e_M = e_{M-a} / \overline{e_a}$ determines $e_M$ and hence $p_M$. Thus $p_m(W) = p_m(Z)$ for all $1 \le m \le M$, so $W = Z$.
+(for $a \ge 2$; for $a = 1$, $\theta_b \in 2\pi\mathbb{Z}$ already). Thus the degree-$\le M$ monomial $p_a^x (\prod_{j=1}^r p_{b_j}^{y_j}) p_c$ agrees on $Z$ and $W$.
+
+**Lemma 3.1 (common rotation).** Let $a \ge 2$ and let $a = g_0 > g_1 > \dots > g_r = 1$ be a chain as above. After the normalization $\theta_a \equiv 0 \pmod{2\pi}$, there exists a unique $k \in \mathbb{Z}/a\mathbb{Z}$ such that
+$$\theta_{b_j} \equiv \frac{2\pi k b_j}{a} \pmod{2\pi} \qquad \text{for all } j = 1, \dots, r.$$
+
+*Proof of Lemma 3.1.* Write $\theta_m \equiv 2\pi t_m/a \pmod{2\pi}$ with $t_m \in \mathbb{Z}/a\mathbb{Z}$ for $m \in T$, so $t_a = 0$. For integers $u_m$, $m \in T$, satisfying $\sum_m m u_m = 0$ and $\sum_m |u_m| \le M$, the monomial
+$$\Phi_u := \prod_{m \in T,\, u_m > 0} p_m^{u_m} \prod_{m \in T,\, u_m < 0} p_{-m}^{-u_m}$$
+is $\mathrm{SO}(2)$-invariant. Since $p_{-m} = \overline{p_m}$ and all $p_m$, $m \in T$, are nonzero,
+$$\frac{\Phi_u(W)}{\Phi_u(Z)} = \exp\Bigl(i \sum_m u_m \theta_m\Bigr) = 1, \qquad\text{hence}\qquad \sum_m u_m t_m \equiv 0 \pmod a.$$
+Combining factors with the same index can only lower the degree, so it is enough to bound the sum of absolute values before combining them.
+
+First, induction gives $g_n = \gcd(a, b_1, \dots, b_n)$. We show that every integer $h$ divisible by $g_n$, for $0 \le n \le r$, can be written
+$$h \equiv \sum_{i=1}^n y_i b_i \pmod a, \qquad y_i \in \mathbb{Z}, \quad |y_i| \le \left\lfloor \frac{d_i}{2} \right\rfloor.$$
+For $n = 0$ this says that $a$ divides $h$. Assume it for $n - 1$. Since $g_n = \gcd(g_{n-1}, b_n)$, the integers $b_n/g_n$ and $d_n = g_{n-1}/g_n$ are coprime. Hence $y_n (b_n/g_n) \equiv h/g_n \pmod{d_n}$ has a solution, and the $d_n$ consecutive integers
+$$-\left\lfloor\frac{d_n - 1}{2}\right\rfloor, \dots, \left\lfloor\frac{d_n}{2}\right\rfloor$$
+contain a representative with $|y_n| \le \lfloor d_n/2 \rfloor$. Then $g_{n-1}$ divides $h - y_n b_n$, and the inductive hypothesis applies to this difference. Taking $n = r$ and $h = -c$ also supplies the coefficients $y_j$ used above for every $c \in T$.
+
+Now fix $1 \le j \le r$. Since $d_j b_j = g_{j-1}(b_j/g_j)$, the integer $d_j b_j$ is divisible by $g_{j-1}$. Applying the representation with $n = j - 1$ gives integers $z_{j,i}$ and $x_j$ with
+$$d_j b_j = \sum_{i=1}^{j-1} z_{j,i} b_i + x_j a, \qquad |z_{j,i}| \le \left\lfloor \frac{d_i}{2} \right\rfloor.$$
+Let $S_j := d_j + \sum_{i<j} |z_{j,i}|$. For any integers $d_1, \dots, d_q \ge 2$, $\sum_{i=1}^q d_i \le \prod_{i=1}^q d_i$: this holds for $q = 1$, and if $P \ge 2$ is the preceding product and $d \ge 2$, then $Pd - (P+d) = (P-1)(d-1) - 1 \ge 0$. Therefore
+$$S_j \le \sum_{i=1}^j d_i \le \prod_{i=1}^j d_i = \frac{a}{g_j} \le a.$$
+Each $b_i$ lies in $T$, so $0 < b_i \le M - a$. Thus $a|x_j| \le S_j(M-a)$, and the degree of the corresponding monomial
+$$\Phi^{(j)} := p_{b_j}^{d_j} \prod_{i<j} p_{b_i}^{-z_{j,i}}\, p_a^{-x_j},$$
+where negative powers denote positive powers of the conjugate frequency, satisfies
+$$S_j + |x_j| \le S_j + \frac{S_j(M-a)}{a} = \frac{S_j M}{a} \le M.$$
+Consequently, for every $j = 1, \dots, r$,
+$$d_j t_{b_j} \equiv \sum_{i<j} z_{j,i} t_{b_i} \pmod a.$$
+
+We now construct $k$ by induction along the chain. For $j = 1$, $d_1 t_{b_1} = a q$ for some integer $q$. Since $a = d_1 g_1$, $t_{b_1} = g_1 q$. As $g_1 = \gcd(a, b_1)$, there is $k_1$ with $k_1 b_1 \equiv t_{b_1} \pmod a$.
+
+Suppose $j \ge 2$ and $k_{j-1} b_i \equiv t_{b_i} \pmod a$ for all $i < j$, and set $\Delta_j := t_{b_j} - k_{j-1} b_j$. The relation for $j$ gives
+$$d_j \Delta_j \equiv \sum_{i<j} z_{j,i} t_{b_i} - k_{j-1} d_j b_j \equiv k_{j-1}\Bigl(\sum_{i<j} z_{j,i} b_i - d_j b_j\Bigr) \equiv 0 \pmod a.$$
+Put $q_j := a/g_{j-1}$. For every integer $s$, changing $k_{j-1}$ to $k_{j-1} + q_j s$ preserves all earlier congruences, because $g_{j-1}$ divides $b_i$ for $i < j$. It remains to solve $q_j b_j s \equiv \Delta_j \pmod a$. This linear congruence is solvable if and only if $\gcd(q_j b_j, a)$ divides $\Delta_j$. Since $a = q_j g_{j-1}$,
+$$\gcd(q_j b_j, a) = q_j \gcd(b_j, g_{j-1}) = q_j g_j = \frac{a}{d_j},$$
+and $d_j \Delta_j \equiv 0 \pmod a$ means precisely that $a/d_j$ divides $\Delta_j$. Thus such an $s$ exists. After $r$ steps we obtain the required $k$.
+
+For uniqueness, if $k$ and $k'$ both work, then $k - k'$ multiplied by every $b_j$ is $0$ modulo $a$. Since $\gcd(a, b_1, \dots, b_r) = 1$, a linear combination gives $k \equiv k' \pmod a$. $\square$
+
+Continue with the proof of Theorem 3(2). For $a \ge 2$, apply Lemma 3.1 and multiply every point of $W$ by $e^{-2\pi i k/a}$. This multiplies $p_m(W)$ by $e^{-2\pi i km/a}$. Since $a k \equiv 0 \pmod a$, it preserves $\theta_a \equiv 0$, and it makes $\theta_{b_j} \equiv 0 \pmod{2\pi}$ simultaneously for all $j$. The relation $xa + \sum_j y_j b_j + c = 0$ and the corresponding invariant monomial above then give $\theta_c \equiv 0 \pmod{2\pi}$ for every $c \in T$. For $a = 1$ the same conclusion already follows from $\theta_c \in 2\pi\mathbb{Z}$. Hence $p_m(W) = p_m(Z)$ for all $m \le M - a$. Finally, for $M - a < m < M$, $e_m = 0$ expresses $p_m$ via Newton's identity purely in terms of $\{p_r : r \le M - a\}$; and $e_M = e_{M-a} / \overline{e_a}$ determines $e_M$ and hence $p_M$. Thus $p_m(W) = p_m(Z)$ for all $1 \le m \le M$, so $W = Z$.
 
 *Part 3.* On a single coplanar shell $S^1 \subset S^2$, $\mathrm{SO}(3)$ induces $\mathrm{O}(2)$ on $S^1$, whose degree-$\le M$ invariants are generated by $\operatorname{Re}(f)$ over $\mathrm{SO}(2)$-invariant monomials $f$ of degree $\le M$. When $\mu_1(\widehat{U}) \neq 0$, we have $a = 1$, so $T = S_M \cap \{1, \dots, M - 1\}$. Rotating so $p_1(Z) = p_1(W) > 0$, for every $b \in T \setminus \{1\}$ the monomial $p_1^b p_{-b}$ has degree $b + 1 \le M$, forcing $\theta_b(W) \equiv \pm \theta_b(Z) \pmod{2\pi}$. For any two $1 < b < c \le M - 1$, the monomial $p_1^{c-b} p_b p_{-c}$ has degree $(c - b) + 2 \le M - 1 < M$, so $\cos(\theta_b(W) - \theta_c(W)) = \cos(\theta_b(Z) - \theta_c(Z))$ locks all signs simultaneously to a single global $\varepsilon \in \{+1, -1\}$. Conjugating $W$ if $\varepsilon = -1$ gives $p_m(W) = p_m(Z)$ for all $m \le M - 1$; since $e_1 = p_1 \neq 0$, self-inversiveness $e_M = e_{M-1} / \overline{e_1}$ determines $e_M$ and hence $p_M(W) = p_M(Z)$, so $W \in \mathrm{O}(2) \cdot Z$. $\square$
 
 ---
 
-## 5. Theorem 4: Sharp $r = 2$ Chiral-Frame Quadratic Upper Bound for All $M \ge 3$
+## 5. Theorem 4: $r = 2$ Chiral-Frame Quadratic Upper Bound, Smaller than $17M$ at $M = 4, 5, 6$
 
 **Theorem 4.** For every integer $M \ge 3$ and every $\rho > 0$,
-$$\ell_{\max}^{\mathrm{crit}}(M) \le \left\lfloor \frac{8 M^2 - 19 M + 10}{2} \right\rfloor = 4 M^2 - \left\lceil \frac{19 M}{2} \right\rceil + 5,$$
-strictly improving Hordan, Derksen, Petrache, and Dym (2026, Corollary 9 & Proposition 25: $\ell_{\max} \le 9 M^2 - 9 M + 4$) for every $M \ge 3$ by more than a factor of $2.25\times$ asymptotically (e.g. $1{,}415$ vs. $3{,}424$ at $M = 20$; $6{,}025$ vs. $14{,}044$ at $M = 40$; $24{,}845$ vs. $56{,}884$ at $M = 80$).
+$$\ell_{\max}^{\mathrm{crit}}(M) \le \left\lfloor \frac{8 M^2 - 19 M + 10}{2} \right\rfloor = 4 M^2 - \left\lceil \frac{19 M}{2} \right\rceil + 5.$$
+Let $Q(M) := \lfloor (8 M^2 - 19 M + 10)/2 \rfloor$ denote this upper bound. Compared with the bound $17M$ of the earlier accepted submission [Nataliya Polikarpova, #12096](https://github.com/OpenRSI-Foundation/physics-commons/issues/12096), the values are
+
+| $M$ | 4 | 5 | 6 | 7 | 8 |
+|---|---:|---:|---:|---:|---:|
+| $Q(M)$ | 31 | 57 | 92 | 134 | 185 |
+| $17M$ | 68 | 85 | 102 | 119 | 136 |
+
+Thus Theorem 4 gives a smaller upper bound only at $M = 4, 5, 6$ among $M \ge 4$. For $M = 3$, $Q(3) = 12$ is not needed, since Theorem 1 gives $\ell_{\max}^{\mathrm{crit}}(3) = 4$ exactly. For every $M \ge 7$, Theorem 4 is weaker than #12096: writing $M = 7 + n$ with $n \ge 0$,
+$$8M^2 - 19M + 10 - 34M = 8n^2 + 59n + 31 > 0,$$
+and dividing by $2$ and using that $17M$ is an integer gives $Q(M) > 17M$. The earlier submission [Qingyun Qian, #12075](https://github.com/OpenRSI-Foundation/physics-commons/issues/12075) also reports a linear bound, $36M$. No claim is made that $Q(M)$ is attained by $\ell_{\max}^{\mathrm{crit}}(M)$. Credit for establishing the linear order of the general threshold belongs to these earlier submissions.
 
 **Proof.** Fix a shell decomposition $M = M_1 + \dots + M_s$ and two configurations $\widehat{U}, \widehat{V} \in \prod_{a=1}^s (S^2)^{M_a}_{\mathrm{dist}}$ with $\widehat{U} \not\cong_{\mathrm{SO}(3)} \widehat{V}$, and let $A = \widehat{U}^T \widehat{U}$ and $B = \widehat{V}^T \widehat{V}$ be their $M \times M$ unit-diagonal Gram matrices ($A_{ii} = B_{ii} = 1$).
 1. *Rank reduction.* If $\mathrm{rank}(A) \neq \mathrm{rank}(B)$, $\operatorname{tr}(C^k)$ for $k \le 3$ separates them at total degree $\le 6$ in $X$ ($\ell_{\max} \le 3$). If $\mathrm{rank}(A) = \mathrm{rank}(B) = 1$, all points are $\pm \hat{n}$ and each shell has size $\le 2$; $\ell_{\max} = 1$ suffices. So assume $\mathrm{rank}(A) = \mathrm{rank}(B) = r \in \{2, 3\}$.
@@ -133,7 +190,8 @@ Therefore $P_S(a) = P_S(b)$ for all 32 subsets $S \subseteq \{0, 1, 2, 3, 4\}$. 
 | Theorem 1 ($M=3$ exact $\ell_{\max}^{\mathrm{crit}}(3)=4$, $I_{234}$ identity, $M=4$ multilinear separation) | 5 odd-sum triples $\le 3$, unique $(2,3,4)$, exact $I_{234} = -\det \cdot \mathrm{Vand}(d)$ on 4 Pythagorean triples + $\mathrm{SO}(3)$ & $S_3$ invariance, exact $P_{2K_2}, P_{C_4}, P_{K_4}, P_{K_3}-P_{K_{1,3}}$ identities, exhaustive 66 $S_4$-orbits over $\{-1,0,1\}^6$ | 61 |
 | Theorem 2 (Single-shell $\ell_{\max}^{\mathrm{crit}}(M) \ge M-1$, multi-degree constraint) | Exact cyclotomic vanishing in $\mathbb{Z}[x]/(x^q-1)$ for $M=2..20, 1\le m<q$, exact rational single-shell witness on $S^2$ | 174 |
 | Theorem 3 (Linear $\ell_{\max} = M$ on $S^1$ / coplanar environments) | Divisor-chain Bezout $\ell_1$-norm bound $\le M$ ($M=4..30$), $\mathrm{O}(2)$ sign-locking bound $\le M-1$ ($M=4..30$), exact rational rank-2 vs. rank-3 $\det G$ test | 14,864 |
-| Theorem 4 (Sharp $r=2$ chiral-frame bound $\lfloor(8M^2-19M+10)/2\rfloor$) | Exact degree identity & strict improvement over $9M^2-9M+4$ for $M=3..100$, benchmarks $M=20,40,80$, exact rational $\det^2 = \det\mathrm{Gram}$ and $\kappa_j$ checks | 206 |
+| Theorem 4 ($r=2$ chiral-frame bound $\lfloor(8M^2-19M+10)/2\rfloor$) | Exact degree identity & numerical comparison with the earlier quadratic expression $9M^2-9M+4$ for $M=3..100$, benchmarks $M=20,40,80$, exact rational $\det^2 = \det\mathrm{Gram}$ and $\kappa_j$ checks | 206 |
 | Theorem 5 (Exact $\mathbb{Q}(\sqrt{5})$ $D_5$ multilinear counterexample) | Exact $\mathbb{Q}(\sqrt{5})$ verification of distinctness, distinct $D_5$-orbits, and $P_S(a) = P_S(b)$ for all 32 subsets | 35 |
-| Adversarial Negative Controls (NC1-NC8) | Isosceles $I_{234}=0$, chiral inversion $I_{234}(-U)=-I_{234}(U)$, $m=q$ non-vanishing ($q=1..19$), $a=f$ vanishing of $P_{K_3}-P_{K_{1,3}}$, degree-2 separation of $D_5$ pair, $S^1$ sharpness at $\nu=M$, mirror $\kappa_j(-U)=0$, multi-degree rejection | 30 |
-| **Total** | **`python3 -I -B verify_certificate.py` (exit 0; `-O` exit 2)** | **15,370** |
+| Revision 2 (Lemma 3.1 and comparison of Theorem 4 with $17M$) | Centred chain relations and degree $\le M$, unique common $k$ for compatible phases, comparison of $\lfloor(8M^2-19M+10)/2\rfloor$ with $17M$ | 432 |
+| Adversarial Negative Controls (NC1-NC8 and Revision 2) | Isosceles $I_{234}=0$, chiral inversion $I_{234}(-U)=-I_{234}(U)$, $m=q$ non-vanishing ($q=1..19$), $a=f$ vanishing of $P_{K_3}-P_{K_{1,3}}$, degree-2 separation of $D_5$ pair, $S^1$ sharpness at $\nu=M$, mirror $\kappa_j(-U)=0$, multi-degree rejection, Theorem 4 not better than $17M$ for all $M$, separately solvable phases without a common rotation | 36 |
+| **Total** | **`python3 -I -B verify_certificate.py` (exit 0; `-O` exit 2)** | **15,808** |
