@@ -28,3 +28,11 @@
 5. **Exact Pure-Python Verification & Final Hygiene Audit:**
    - Authored standalone stdlib-only `verify_certificate.py` implementing exact arithmetic in $K = \mathbb{Q}(\sqrt{2}, \sqrt{3}, \sqrt{5})$ and exact $\mathrm{LDL}^\top$.
    - Verified `python3 -I -B verify_certificate.py` exits `0` (104/104 checks passed, including 5 adversarial negative controls and AST zero-float self-audit) and `python3 -I -B -O verify_certificate.py` exits `2`.
+
+## 2026-12-29 — Revision 2
+
+- Reviewed the three points in the maintainer's review of issue #12179. Earlier log entries above are retained as history; where they conflict with this entry, this revision supersedes them.
+- Rechecked the one-preparation-call branch. Constructed an explicit circuit in which Call 1 receives half of a maximally entangled pair and Call 2 processes the output together with the stored data. It realizes the equality comb and gives $a_2=2/3$. Withdrew the branch-specific claims $a_2\ge 7/8$ and $a_3+\dots+a_6\le 1/8$. The earlier step $Q_k^{(1)}=\alpha_k I_3$ describes the data entering Call 1 directly.
+- Opened arXiv:2109.08202v3 (Quintino and Ebler), arXiv:2408.11902v3 (Yoshida et al.), and arXiv:1707.08456v1 (Mozrzymas et al.). Rewrote Theorem 3 as a consequence of these results. Verified that the box-removal and box-addition conventions give identical Gram matrices.
+- Opened the earlier accepted Physics Commons submission #11824 and its pinned proof. Credited it with the impossibility of exact six-call fixed-order transposition and separated the complementary results of this package.
+- Updated the verifier: removed the check supporting the withdrawn claim, added 12 checks for the correction and the two parallel conventions, and replaced integer square roots from `math` with an exact integer routine. Result: 115/115 checks passed, including 8 negative controls; `python3 -O` exits 2.

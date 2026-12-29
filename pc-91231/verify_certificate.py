@@ -2,11 +2,12 @@
 
 Verifies all proved theorems and exact algebraic/rational certificates:
   - Theorem 1: Sharp second-call antisymmetric differential response bound
-    a_2 >= 2/3 (general) and a_2 >= 7/8 (1-preparation-call branch).
+    a_2 >= 2/3, attained by a circuit whose first call prepares an entangled
+    state independently of the data.
   - Theorem 2: Exact sequential qutrit transposition optima F*_{1,3} = 2/9
     and F*_{2,3} = 11/27 (exact Q(sqrt(2)) dual), plus exact algebraic dual
     upper bound F*_{3,3} < 628/1000 < 1 over Q(sqrt(2), sqrt(3), sqrt(5)).
-  - Theorem 3: Exact parallel transposition spectral formula
+  - Theorem 3: Known parallel transposition spectral formula (attributed in proof.md)
     F*_par(n, 3) = (1/9) lambda_max(M_n^T M_n), exact characteristic polynomial
     and Perron-Frobenius dual certifying F*_par(6, 3) = (4 + sqrt(3))/9 < 64/100 < 1,
     and strict impossibility F*_par(n, 3) < 1 for all finite n >= 1.
@@ -16,13 +17,27 @@ Verifies all proved theorems and exact algebraic/rational certificates:
 import ast
 import collections
 import fractions
-import math
+import itertools
 import pathlib
 import sys
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (fail-closed)\n")
     sys.exit(2)
+
+def isqrt(n):
+    # Exact integer square root by Newton iteration.
+    if n < 0:
+        raise ValueError("isqrt of a negative integer")
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
 
 F = fractions.Fraction
 ZERO = F(0)
@@ -73,7 +88,7 @@ for _r in BASIS_RAD:
     if _r == 1:
         SQRT_BOUNDS.append((ONE, ONE))
     else:
-        _p = math.isqrt(_r * SQRT_DEN * SQRT_DEN)
+        _p = isqrt(_r * SQRT_DEN * SQRT_DEN)
         if not (_p * _p < _r * SQRT_DEN * SQRT_DEN < (_p + 1) * (_p + 1)):
             raise RuntimeError("Exact isqrt enclosure failed")
         SQRT_BOUNDS.append((F(_p, SQRT_DEN), F(_p + 1, SQRT_DEN)))
@@ -311,9 +326,7 @@ def verify_theorem_1():
     primal_tr = F(1) * coeffs[("0", "sym")] + F(0) * coeffs[("0", "anti")] + F(0) * coeffs[("adj", "sym")] + F(8) * coeffs[("adj", "anti")]
     check(F(1, 2) * (F(3) - primal_tr) == F(2, 3), "T1: Primal 2-slot comb attains a_2 = 2/3")
 
-    # 1-preparation-call branch: Q^(1)_k = alpha_k I_3 => termB = 3, termC <= 3 => a_2 >= 1 - (-1 + 3)/16 = 7/8
-    a2_prep1 = ONE - (F(-1, 3) * F(3) + F(3)) / F(2 * (3 * 3 - 1))
-    check(a2_prep1 == F(7, 8), "T1: 1-prep-call branch sharp bound a_2 >= 7/8 (remaining budget <= 1/8)")
+    # The former 1-preparation-call claim is superseded; its counterexample is checked below.
     # Adversarial negative control: claiming a_2 = 3/5 < 2/3 violates LP dual!
     check(F(3, 5) < min_a2, "T1 [NEG]: Claimed a_2 = 3/5 < 2/3 rejected by LP dual")
 
@@ -410,7 +423,7 @@ def k_sqrt_rat(q):
             sq *= p
             rem //= (p * p)
     # Check remaining square factor
-    r_other = math.isqrt(rem)
+    r_other = isqrt(rem)
     if r_other * r_other == rem:
         sq *= r_other
         rem = 1
@@ -423,7 +436,7 @@ def k_sqrt_rat(q):
         for mask, rad in enumerate(BASIS_RAD):
             if rem % rad == 0:
                 t = rem // rad
-                rt = math.isqrt(t)
+                rt = isqrt(t)
                 if rt * rt == t:
                     return KNum.sqrt_term(mask, F(sq * rt, den))
         raise RuntimeError("sqrt outside Q(sqrt(2), sqrt(3), sqrt(5)): " + str(q))
@@ -1081,6 +1094,203 @@ def verify_theorem_3():
 
 
 # ---------------------------------------------------------------------------
+# Revision 2 checks: preparation-call counterexample and parallel attribution
+# ---------------------------------------------------------------------------
+
+def _dl(a, b):
+    return 1 if a == b else 0
+
+
+def _haar2(u1, u2, c1, c2):
+    # E[U[u1] U[u2] conj(U[c1]) conj(U[c2])], each entry is (row, column)
+    us = (u1, u2)
+    cs = (c1, c2)
+    total = ZERO
+    for s in ((0, 1), (1, 0)):
+        for t in ((0, 1), (1, 0)):
+            if all(us[r][0] == cs[s[r]][0] and us[r][1] == cs[t[r]][1] for r in (0, 1)):
+                total += F(1, 8) if s == t else F(-1, 24)
+    return total
+
+
+def _averaged_response(weighted_vectors):
+    # Each item: (weight, { (p, i1, o1, i2): amplitude }).
+    # After both calls, X_m[q, p] = sum U[q, i2] U[o1, i1] psi_m[p, i1, o1, i2].
+    # The total Gram matrix sums weight * outer products over orthogonal memory sectors.
+    norm = ZERO
+    corr = ZERO
+    C = collections.defaultdict(lambda: ZERO)
+    for weight, vec in weighted_vectors:
+        items = [(x, a) for x, a in vec.items() if a != 0]
+        for x, a in items:
+            p, i1, o1, i2 = x
+            for y, b in items:
+                p2, i1b, o1b, i2b = y
+                val = weight * a * b
+                C[(x, y)] += val
+                c2 = (o1b, i1b)
+                # Tr(X_m X_m^*): q = p2, conjugate amplitude X_m[p, q]
+                corr += val * _haar2((p2, i2), (o1, i1), (p, i2b), c2)
+                if p2 == p:
+                    for q in range(3):
+                        norm += val * _haar2((q, i2), (o1, i1), (q, i2b), c2)
+    return C, norm, corr
+
+
+def verify_revision_2():
+    print("\n--- Revision 2: Preparation Calls, Known Parallel Formula, and Earlier Result ---")
+    R = range(3)
+
+    vectors = []
+
+    # Symmetric sector. Memory labels (+, u, v).
+    # psi = (1/sqrt(18)) delta(p, o1) * (1/2)
+    #       * (delta(i1,u) delta(i2,v) + delta(i1,v) delta(i2,u)).
+    for u, v in itertools.product(R, R):
+        vec = {}
+        for p, i1, i2 in itertools.product(R, R, R):
+            amp = F(1, 2) * (_dl(i1, u) * _dl(i2, v) + _dl(i1, v) * _dl(i2, u))
+            if amp:
+                vec[(p, i1, p, i2)] = amp
+        vectors.append((F(1, 18), vec))
+
+    # Antisymmetric sector. Memory labels (-, a, b, u, v).
+    # psi = (1/sqrt(3)) * (F_adj |a,b>)_{(p,o1)} * (1/2)
+    #       * (delta(i1,u) delta(i2,v) - delta(i1,v) delta(i2,u)).
+    for a, b in itertools.product(R, R):
+        left = {}
+        for p, o1 in itertools.product(R, R):
+            amp = F(_dl(p, a) * _dl(o1, b)) - F(1, 3) * _dl(p, o1) * _dl(a, b)
+            if amp:
+                left[(p, o1)] = amp
+        for u, v in itertools.product(R, R):
+            if u == v:
+                continue
+            vec = {}
+            for (p, o1), amp in left.items():
+                vec[(p, u, o1, v)] = amp * F(1, 2)
+                vec[(p, v, o1, u)] = -amp * F(1, 2)
+            vectors.append((F(1, 3), vec))
+
+    C, norm, corr = _averaged_response(vectors)
+
+    # Initial map: sqrt(3) G_0 |p> = sum_k |p>_D |k>_A |k>_{I1}.
+    # Store coefficients without the common factor 1/sqrt(3).
+    def initial(p):
+        return {(p, k, k): ONE for k in R}  # (D, A, I1)
+
+    # Slice of the initial map from data p to query q, for fixed memory (D=d, A=k).
+    prep_slices_ok = True
+    for dmem, k in itertools.product(R, R):
+        Q = [[initial(p).get((dmem, k, q), ZERO) for p in R] for q in R]
+        is_scalar = all(Q[i][j] == (Q[0][0] if i == j else 0) for i in R for j in R)
+        prep_slices_ok = prep_slices_ok and not is_scalar
+
+    # Choi marginal on P and I1 of the initial preparation.
+    # initial amplitudes divided by sqrt(3).
+    marginal1_ok = True
+    for p, pb, q, qb in itertools.product(R, R, R, R):
+        val = ZERO
+        for dmem, k in itertools.product(R, R):
+            val += F(1, 3) * initial(p).get((dmem, k, q), ZERO) * initial(pb).get((dmem, k, qb), ZERO)
+        expected = F(1, 3) * _dl(p, pb) * _dl(q, qb)
+        marginal1_ok = marginal1_ok and val == expected
+    check(prep_slices_ok and marginal1_ok,
+          "R2: Call 1 preparation is independent of the data (C^(1) = I/3); its slices are not scalar")
+
+    def optimal(x, y):
+        p, i1, o1, i2 = x
+        pb, i1b, o1b, i2b = y
+        f0 = F(1, 3) * _dl(p, o1) * _dl(pb, o1b)
+        fa = F(_dl(p, pb) * _dl(o1, o1b)) - f0
+        ident = _dl(i1, i1b) * _dl(i2, i2b)
+        swap = _dl(i1, i2b) * _dl(i2, i1b)
+        es = F(ident + swap, 2)
+        ea = F(ident - swap, 2)
+        return f0 * es / 6 + fa * ea / 3
+
+    states = list(itertools.product(R, R, R, R))
+
+    # Verify causality by tracing I2. The circuit realization stores each vector as
+    # an unnormalized amplitude; C is positive semidefinite as a sum of Gram terms.
+    marginal = collections.defaultdict(lambda: ZERO)
+    for (x, y), val in C.items():
+        if x[3] == y[3]:
+            marginal[(x[:3], y[:3])] += val
+    triples = list(itertools.product(R, R, R))
+    causal = all(
+        marginal.get((x, y), ZERO) == (F(1, 3) if x == y else ZERO)
+        for x in triples for y in triples
+    )
+    check(causal, "R2: explicit preparation circuit is deterministic, Tr_{I2} C^(2) = I/3")
+
+    equal = all(C.get((x, y), ZERO) == optimal(x, y) for x in states for y in states)
+    check(equal, "R2: explicit preparation circuit realizes the a_2 = 2/3 equality comb")
+
+    a2 = F(1, 2) * (norm - corr)
+    check(norm == 3 and corr == F(5, 3) and a2 == F(2, 3),
+          "R2: direct Haar average of the preparation circuit gives a_2 = 2/3")
+    check(a2 >= F(2, 3) and (6 - 4) - 1 - a2 == F(1, 3),
+          "R2: preparation branch attains the general bound 2/3; conditional six-call budget <= 1/3")
+
+    # Direct insertion of the data into Call 1, followed by Call 2 on the same qutrit.
+    # Here the first slice is Q^(1) = I_3.
+    direct = {(p, p, o, o): ONE for p in R for o in R}
+    Cd, nd, cd = _averaged_response([(ONE, direct)])
+    ad = F(1, 2) * (nd - cd)
+    direct_marginal = collections.defaultdict(lambda: ZERO)
+    for (x, y), val in Cd.items():
+        if x[3] == y[3]:
+            direct_marginal[(x[:3], y[:3])] += val
+    direct_dependent = direct_marginal.get(((0, 0, 0), (0, 0, 0)), ZERO) != direct_marginal.get(((0, 1, 0), (0, 1, 0)), ZERO)
+    check(nd == 3 and ad == F(7, 8) and direct_dependent,
+          "R2: scalar slice Q^(1) = I_3 sends the data directly into Call 1; two successive direct calls give a_2 = 7/8")
+
+    check(not (a2 >= F(7, 8)),
+          "R2 [NEG]: superseded preparation-call bound a_2 >= 7/8 rejected by explicit counterexample")
+    hypothetical_remaining = (6 - 4) - 1 - a2
+    check(not (hypothetical_remaining <= F(1, 8)),
+          "R2 [NEG]: superseded budget a_3+...+a_6 <= 1/8 does not follow for this preparation prefix under the six-call sum rule")
+    # Alter one amplitude and recompute the trace of the resulting comb.
+    # The altered comb has a different total trace, so it is not deterministic.
+    weight0, vec0 = vectors[0]
+    key0 = next(iter(vec0))
+    altered_diag = C[(key0, key0)] + weight0 * ((vec0[key0] + ONE) ** 2 - vec0[key0] ** 2)
+    altered_trace = sum(C.get((x, x), ZERO) for x in states) - C[(key0, key0)] + altered_diag
+    check(sum(C.get((x, x), ZERO) for x in states) == 9 and altered_trace != 9,
+          "R2 [NEG]: altering a preparation-circuit amplitude violates deterministic normalization")
+
+    # Compare removal of a box (this package) with addition of a box
+    # (Yoshida et al., Eq. (10), Appendix D) for n = 1..7.
+    all_same = True
+    six_add = None
+    for n in range(1, 8):
+        BL, _ = build_sorted_bratteli(n)
+        nus = sorted(BL[n].keys())
+        rem = [set(sub_box_moves(nu)) for nu in nus]
+        add = [set(add_box_moves(nu)) for nu in nus]
+        Gr = [[len(rem[i] & rem[j]) for j in range(len(nus))] for i in range(len(nus))]
+        Ga = [[len(add[i] & add[j]) for j in range(len(nus))] for i in range(len(nus))]
+        all_same = all_same and Gr == Ga
+        if n == 6:
+            six_add = (nus, Ga)
+    check(all_same, "R2: box-removal and box-addition Gram matrices agree for n=1..7")
+
+    nus6, Ga6 = six_add
+    k6 = len(nus6)
+    same_poly = all(
+        det_frac([[F(x if i == j else 0) - F(Ga6[i][j]) for j in range(k6)] for i in range(k6)])
+        == F((x - 2) * ((x - 1) ** 2) * (x * x - 8 * x + 13) * (x * x - 4 * x + 1))
+        for x in range(8)
+    )
+    check(same_poly, "R2: known estimation-matrix convention gives the same n=6 characteristic polynomial")
+
+    # A seven-call exact extension would have a_3 + ... + a_7 = 4/3.
+    check(F(7 - 4) - 1 - a2 == F(4, 3),
+          "R2: sum rule for an exact seven-call extension of this prefix leaves 4/3")
+
+
+# ---------------------------------------------------------------------------
 # AST Self-Audit: Zero floats in this file
 # ---------------------------------------------------------------------------
 
@@ -1101,6 +1311,7 @@ def main():
     verify_theorem_1()
     verify_theorem_2()
     verify_theorem_3()
+    verify_revision_2()
     print(f"\nALL {PASS_COUNT} EXACT CHECKS PASSED.")
 
 
