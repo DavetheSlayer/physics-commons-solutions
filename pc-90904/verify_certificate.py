@@ -14,6 +14,14 @@ chi_L(Q; beta, 0) = (1/(4V)) sum_p tanh(beta eps/2)/eps (P13, P23, N09, N15);
 Corollary 6.2(2) (strong-coupling closure at A = U/8 under -e_kin <= 3/U)
 withdrawn; new certified strong-coupling kinetic-energy lower bound via a
 2x2x2-cube variational state (P24) refuting the hypothesis -e_kin <= 3/U (N16).
+
+Revision 3 (2026-12-29): no new result on the open part. Corollary 6.2(1) is
+kept only as conditional arithmetic (P21); the claim that A(U) <= 9/100
+resolves PC-90904 is withdrawn, and P25/N17 certify that at U = 0 the k = Q
+mode alone forces A > 1/10 for every beta >= 3 (rigorous lower bound on the
+3D density of states near eps = 0). Corollary 6.2(3) is limited to the
+computed case (Lambda_4, U = 0, beta = 2; P19), and N18 shows that this
+number is not stable in L or beta, so it is not a large-L/low-T statement.
 """
 
 import sys
@@ -158,6 +166,173 @@ def rat_fermi_bounds(beta_eps: Fraction, terms: int = 36) -> tuple[Fraction, Fra
         e_lo, e_hi = rat_exp_bounds(beta_eps, terms=terms)
         # f(y) = 1 / (1 + e^y), decreasing in e^y
         return (Fraction(1) / (1 + e_hi), Fraction(1) / (1 + e_lo))
+
+
+# ---------------------------------------------------------------------------
+# Revision 3 helpers: pi and cosine enclosures, 3D density of states near
+# eps = 0, and a grouped Falk-Bruch sum for small periodic lattices
+# ---------------------------------------------------------------------------
+
+def rat_pi_bounds() -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure of pi from Machin's formula pi = 16 atan(1/5) - 4 atan(1/239)."""
+    def atan_bounds(x: Fraction, n: int) -> tuple[Fraction, Fraction]:
+        # alternating series with strictly decreasing terms for 0 < x < 1:
+        # the value lies between consecutive partial sums
+        assert 0 < x < 1
+        s = Fraction(0)
+        for k in range(n):
+            s += (-1) ** k * x ** (2 * k + 1) / (2 * k + 1)
+        s_next = s + (-1) ** n * x ** (2 * n + 1) / (2 * n + 1)
+        return (min(s, s_next), max(s, s_next))
+    a_lo, a_hi = atan_bounds(Fraction(1, 5), 30)
+    b_lo, b_hi = atan_bounds(Fraction(1, 239), 12)
+    lo = 16 * a_lo - 4 * b_hi
+    hi = 16 * a_hi - 4 * b_lo
+    scale = 10 ** 40
+    lo_r = Fraction((lo.numerator * scale) // lo.denominator, scale)
+    hi_r = Fraction(-((-hi.numerator * scale) // hi.denominator), scale)
+    assert lo_r <= lo <= hi <= hi_r
+    assert hi_r - lo_r < Fraction(1, 10 ** 35)
+    assert Fraction(333, 106) < lo_r and hi_r < Fraction(355, 113)
+    return lo_r, hi_r
+
+
+def rat_cos_point_bounds(y: Fraction, n: int = 40) -> tuple[Fraction, Fraction]:
+    """Exact rational enclosure of cos(y) for rational 0 <= y <= 4 (alternating Taylor series)."""
+    assert 0 <= y <= 4
+    # |t_{k+1}/t_k| = y^2/((2k+1)(2k+2)) < 1 for all k >= n, so cos(y) lies between S_n and S_{n+1}
+    assert y * y < (2 * n + 1) * (2 * n + 2)
+    s = Fraction(0)
+    term = Fraction(1)
+    for k in range(n + 1):
+        if k > 0:
+            term = term * (-y * y) / ((2 * k - 1) * (2 * k))
+        s += term
+    s_next = s + term * (-y * y) / ((2 * n + 1) * (2 * n + 2))
+    return (min(s, s_next), max(s, s_next))
+
+
+def cos_grid_int(N: int, D: int, pi_lo: Fraction, pi_hi: Fraction) -> list[tuple[int, int]]:
+    """Integer enclosures [lo/D, hi/D] of cos(j pi / N), j = 0..N (cos is 1-Lipschitz)."""
+    out: list[tuple[int, int]] = []
+    for j in range(N + 1):
+        y = j * pi_lo / N
+        lip = j * (pi_hi - pi_lo) / N
+        c_lo, c_hi = rat_cos_point_bounds(y)
+        lo = max(Fraction(-1), c_lo - lip)
+        hi = min(Fraction(1), c_hi + lip)
+        lo_i = (lo.numerator * D) // lo.denominator
+        hi_i = -((-hi.numerator * D) // hi.denominator)
+        assert lo_i <= hi_i
+        out.append((lo_i, hi_i))
+    assert out[0][1] == D and out[N][0] == -D
+    assert out[N // 2][0] <= 0 <= out[N // 2][1]
+    assert all(out[j + 1][0] <= out[j][1] for j in range(N))
+    return out
+
+
+def dos_center_lower_bound(N: int, delta: Fraction, K: int) -> Fraction:
+    """Certified lower bound rho_lo with rho_3(eps) >= rho_lo for all |eps| <= delta.
+
+    Exact co-area formula of the simple cubic band eps(p) = -2(cos p1 + cos p2 + cos p3)
+    (integrate out p3; two roots of cos p3 = c with |d eps/d p3| = 2 sqrt(1 - c^2)):
+        rho_3(eps) = (1/(2 pi^3)) int_{[0,pi]^2} 1{|c| < 1} (1 - c^2)^{-1/2} dp1 dp2,
+        c = -eps/2 - cos p1 - cos p2.
+    On each grid box (side pi/N) c ranges in [c_lo, c_hi] for every |eps| <= delta; boxes with
+    [c_lo, c_hi] inside (-1, 1) contribute at least (pi/N)^2 / sqrt(1 - m^2), m = min |c| on the box;
+    all other boxes contribute >= 0.
+    """
+    D = 2 ** 64
+    pi_lo, pi_hi = rat_pi_bounds()
+    cg = cos_grid_int(N, D, pi_lo, pi_hi)
+    dh_f = delta * D / 2
+    assert dh_f.denominator == 1
+    dh = dh_f.numerator
+    counts = [0] * K
+    for i in range(N):
+        a_hi = cg[i][1]
+        a_lo = cg[i + 1][0]
+        for j in range(N):
+            c_lo = -(a_hi + cg[j][1]) - dh
+            c_hi = -(a_lo + cg[j + 1][0]) + dh
+            if c_lo <= -D or c_hi >= D:
+                continue
+            if c_lo <= 0 <= c_hi:
+                m = 0
+            else:
+                m = min(abs(c_lo), abs(c_hi))
+            counts[(m * K) // D] += 1
+    total = Fraction(0)
+    for k in range(K):
+        if counts[k]:
+            # m/D >= k/K, and (1 - x^2)^{-1/2} is increasing in x, so each box gives >= 1/sqrt(1 - (k/K)^2)
+            _, q_hi = rat_sqrt_bounds(1 - Fraction(k * k, K * K))
+            total += counts[k] / q_hi
+    # (1/(2 pi^3)) * (pi/N)^2 * total = total / (2 pi N^2) >= total / (2 pi_hi N^2)
+    return total / (2 * pi_hi * N * N)
+
+
+def fb_sum_bounds(L: int, cos_tab: list[Fraction], beta: Fraction, round_den: int = 0) -> tuple[Fraction, Fraction]:
+    """Rational enclosure of (1/V) sum_{k != 0} [chi_0(Q+k)/beta + (1/2) sqrt(chi_0(Q+k) C_0(Q+k))] at U = 0
+    on Lambda_L, with exactly the formulas of P18 (grouped by pairs of band energies).
+    If round_den > 0, every elementary enclosure is rounded outward to the grid 1/round_den."""
+    def rnd(lo: Fraction, hi: Fraction) -> tuple[Fraction, Fraction]:
+        if round_den <= 0:
+            return lo, hi
+        lo_r = Fraction((lo.numerator * round_den) // lo.denominator, round_den)
+        hi_r = Fraction(-((-hi.numerator * round_den) // hi.denominator), round_den)
+        return lo_r, hi_r
+    V = L ** 3
+    pts = [(a, b, c) for a in range(L) for b in range(L) for c in range(L)]
+    eps = {p: Fraction(-2 * (cos_tab[p[0]] + cos_tab[p[1]] + cos_tab[p[2]])) for p in pts}
+    vals = sorted(set(eps.values()))
+    fer = {e: rnd(*rat_fermi_bounds(beta * e)) for e in vals}
+    sech = {e: rnd(*rat_sech2_bounds(beta * e / 2)) for e in vals}
+    mult: dict[Fraction, int] = {}
+    for p in pts:
+        mult[eps[p]] = mult.get(eps[p], 0) + 1
+    neg_ekin_lo = Fraction(0)
+    neg_ekin_hi = Fraction(0)
+    for e in vals:
+        ae = abs(e)
+        if ae > 0:
+            tl, th = rnd(*rat_tanh_bounds(beta * ae / 2))
+            neg_ekin_lo += mult[e] * ae * tl / V
+            neg_ekin_hi += mult[e] * ae * th / V
+    tot_lo = Fraction(0)
+    tot_hi = Fraction(0)
+    for k in pts:
+        if k == (0, 0, 0):
+            continue
+        Ek = Fraction(3) - cos_tab[k[0]] - cos_tab[k[1]] - cos_tab[k[2]]
+        Ck_lo = neg_ekin_lo * (6 - Ek) / 6
+        Ck_hi = neg_ekin_hi * (6 - Ek) / 6
+        pairs: dict[tuple[Fraction, Fraction], int] = {}
+        for p in pts:
+            pk = ((p[0] + k[0]) % L, (p[1] + k[1]) % L, (p[2] + k[2]) % L)
+            key = (eps[p], eps[pk])
+            pairs[key] = pairs.get(key, 0) + 1
+        chi_lo = Fraction(0)
+        chi_hi = Fraction(0)
+        for (e1, e2), cnt in sorted(pairs.items()):
+            fl1, fh1 = fer[e1]
+            fl2, fh2 = fer[e2]
+            denom = e1 + e2
+            if denom == 0:
+                sl, sh = sech[e1]
+                chi_lo += cnt * beta * sl / (8 * V)
+                chi_hi += cnt * beta * sh / (8 * V)
+            elif denom > 0:
+                chi_lo += cnt * max(Fraction(0), 1 - fh1 - fh2) / (2 * V * denom)
+                chi_hi += cnt * (1 - fl1 - fl2) / (2 * V * denom)
+            else:
+                chi_lo += cnt * max(Fraction(0), fl1 + fl2 - 1) / (2 * V * (-denom))
+                chi_hi += cnt * (fh1 + fh2 - 1) / (2 * V * (-denom))
+        q_lo, _ = rat_sqrt_bounds(chi_lo * Ck_lo)
+        _, q_hi = rat_sqrt_bounds(chi_hi * Ck_hi)
+        tot_lo += (chi_lo / beta + q_lo / 2) / V
+        tot_hi += (chi_hi / beta + q_hi / 2) / V
+    return tot_lo, tot_hi
 
 
 # ---------------------------------------------------------------------------
@@ -950,7 +1125,7 @@ def main() -> None:
 
     # P19: Exact Weak-Coupling Falk-Bruch Obstruction Certificate on Lambda_4
     assert fb_sum_lo > Fraction(18, 100) > Fraction(1, 8)
-    record_pos("P19", "Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2")
+    record_pos("P19", "Corollary 6.2(3), limited in Revision 3 to the computed case: at U=0 on Lambda_4 and beta=2 only, (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} (no statement about large L, low T or U>0)")
 
     # P20 (Revision 2): Theorem 6 conditional arithmetic only. Corollary 6.2(2) (A(U) = U/8 with
     # -e_kin <= 3/U at strong coupling) is WITHDRAWN; see P24/N16. Here we only check that the
@@ -964,7 +1139,8 @@ def main() -> None:
     assert margin_lo - (A_test * W3_hi) / beta_0 > 0
     record_pos("P20", "Theorem 6 conditional arithmetic: hypothetical inputs Gamma=63/80, d_*=1/10, A=2 give explicit finite beta_0 and positive bound (no strong-coupling claim; Corollary 6.2(2) withdrawn)")
 
-    # P21: Exact Intermediate-Coupling (U=4) Universal Threshold Certificate
+    # P21: conditional arithmetic only (Revision 3). Corollary 6.2(1) no longer claims that A(U) <= 9/100
+    # resolves PC-90904: no U > 0 is known where such an infrared bound holds, and P25/N17 show it fails at U = 0.
     # Using unconditional -e_kin <= 49/20, 1 - 2 d_L >= 1/2, I_3 < 63/50:
     # Gamma < 1 holds whenever A < 3 / (8 * (49/20) * (63/50)^2)
     A_crit_lo = Fraction(3) / (8 * Fraction(49, 20) * Fraction(63, 50) ** 2)
@@ -972,7 +1148,7 @@ def main() -> None:
     # Verify that at A = 9/100, Gamma < 1 unconditionally for EVERY U > 0
     g_u4_sq = Fraction(4) * (Fraction(1, 6) * Fraction(9, 100) * Fraction(49, 20)) * (Fraction(63, 50) ** 2) / (Fraction(1, 2) ** 2)
     assert g_u4_sq < 1
-    record_pos("P21", "Exact Universal & U=4 Threshold Certificate: any infrared bound with A(U) <= 9/100 unconditionally satisfies Gamma(U) < 1")
+    record_pos("P21", "Conditional arithmetic only (Revision 3): an infrared bound with A(U) <= 9/100 would give Gamma(U) < 1 from -e_kin <= 49/20, 1-2d_L >= 1/2, I_3 < 63/50; no U > 0 is known where such a bound holds")
 
     # P22: Exact Charge/Spin Interaction Decomposition Identities on 256-dim 2x2 Plaquette
     # Verify H_U = (U/2) sum_x (delta n_x)^2 - (U V / 4) = -2 U sum_x (S_x^3)^2 + (U V / 4)
@@ -1138,8 +1314,28 @@ def main() -> None:
     assert gain_cube[Fraction(50)] - Fraction(7, 5) / 200 > Fraction(3, 50)
     record_pos("P24", "Strong-coupling kinetic-energy lower bound: 2x2x2-cube trial state (Heisenberg energy < -481/100, n = <T^2> = 4(3 - e_H)) gives -e_kin(beta,U) >= g(U) - ln(4)/beta with U g(U) > 3 for all U >= 11 (exact Rayleigh quotients at U=11,20,50)")
 
+    # P25 (Revision 3, review point 2): the k = Q mode of the Theorem 6 hypothesis at U = 0.
+    # Since M_0 = S^3_tot commutes with H, chi_L(Q+Q; beta, 0) = chi_L(0; beta, 0) = (beta/(8V)) sum_p sech^2(beta eps(p)/2)
+    # (Wick), whose L -> infinity limit is chi_inf(0; beta, 0) = (1/2) int rho_3(eps) (beta/4) sech^2(beta eps/2) d eps
+    # >= (rho_lo/2) tanh(beta delta/2) when rho_3 >= rho_lo on |eps| <= delta. With E(Q) = 3 - 3 cos(pi) = 6, any
+    # infrared bound chi_L(Q+k) <= A/E(k) valid for all large L at this beta needs A >= E(Q) chi_inf(0; beta, 0).
+    delta_dos = Fraction(1, 4)
+    rho_lo_c = dos_center_lower_bound(256, delta_dos, 1024)
+    assert rho_lo_c > Fraction(97, 1000)
+    E_Q = Fraction(3) - 3 * Fraction(-1)
+    assert E_Q == 6
+    t3_lo, _ = rat_tanh_bounds(Fraction(3) * delta_dos / 2)
+    t16_lo, _ = rat_tanh_bounds(Fraction(16) * delta_dos / 2)
+    # tanh is increasing, so the beta = 3 and beta = 16 values bound every larger beta
+    kQ_b3 = E_Q * rho_lo_c / 2 * t3_lo
+    kQ_b16 = E_Q * rho_lo_c / 2 * t16_lo
+    assert kQ_b3 > Fraction(1, 10) > Fraction(9, 100)
+    assert kQ_b16 > Fraction(28, 100)
+    assert E_Q * rho_lo_c / 2 > Fraction(29, 100)
+    record_pos("P25", "Review point 2 (Revision 3): certified 3D DOS bound rho_3(eps) > 97/1000 on |eps| <= 1/4 (exact co-area formula, Machin pi, 256^2 boxes) gives E(Q) chi_inf(0; beta, 0) > 1/10 for every beta >= 3 and > 28/100 for every beta >= 16, so at U=0 the k=Q mode alone forces A > 1/10")
+
     # -----------------------------------------------------------------------
-    # 16 Adversarial Negative Controls (N01 - N16)
+    # 18 Adversarial Negative Controls (N01 - N18)
     # -----------------------------------------------------------------------
 
     # N01: Nonzero chemical potential mu = 1 breaks SU(2)_eta pseudospin symmetry
@@ -1248,9 +1444,28 @@ def main() -> None:
     assert gamma_sq_with_g > Fraction(63, 80) ** 2
     record_neg("N16", "Withdrawn Corollary 6.2(2) hypothesis -e_kin <= 3/U is falsified at U=20, beta>=50 (cube bound gives -e_kin > 3/20), and the old Gamma <= 63/80 estimate fails with that kinetic energy")
 
+    # N17 (Revision 3): withdrawn resolution claim of Corollary 6.2(1). The condition A(U) <= 9/100 is not known to
+    # hold at any U > 0, and at U = 0 it is false for every beta >= 3: the k = Q mode alone needs A > 1/10 (P25).
+    assert not (kQ_b3 <= Fraction(9, 100))
+    assert not (kQ_b16 <= Fraction(9, 100))
+    record_neg("N17", "Withdrawn Corollary 6.2(1) resolution claim: the condition A <= 9/100 fails at U=0 for every beta >= 3, since the k=Q mode alone needs A >= E(Q) chi_inf(0; beta, 0) > 1/10 (no U > 0 with A(U) <= 9/100 is known)")
+
+    # N18 (Revision 3): superseded extrapolation of Corollary 6.2(3) from (Lambda_4, U = 0, beta = 2) to large L and
+    # low temperature. The grouped evaluation first reproduces P19 exactly; then at beta = 32 the same U = 0 sum is
+    # > 28/100 on Lambda_4 but < 18/100 on Lambda_6, and the Lambda_4 value moves by > 9/100 between beta = 2 and 32.
+    c4_tab = [Fraction(1), Fraction(0), Fraction(-1), Fraction(0)]
+    c6_tab = [Fraction(1), Fraction(1, 2), Fraction(-1, 2), Fraction(-1), Fraction(-1, 2), Fraction(1, 2)]
+    r4_lo, r4_hi = fb_sum_bounds(4, c4_tab, Fraction(2))
+    assert r4_lo == fb_sum_lo and r4_hi == fb_sum_hi
+    a4_lo, a4_hi = fb_sum_bounds(4, c4_tab, Fraction(32), round_den=10 ** 30)
+    a6_lo, a6_hi = fb_sum_bounds(6, c6_tab, Fraction(32), round_den=10 ** 30)
+    assert a4_lo > Fraction(28, 100) and a6_hi < Fraction(18, 100)
+    assert a4_lo - fb_sum_hi > Fraction(9, 100)
+    record_neg("N18", "Superseded extrapolation of Corollary 6.2(3) rejected: the U=0 Falk-Bruch sum is not stable in L or beta (beta=32: > 28/100 on Lambda_4 but < 18/100 on Lambda_6; Lambda_4 moves by > 9/100 from beta=2), so the Lambda_4, beta=2 value says nothing about large L and low T")
+
     total = pos_passed + neg_passed
-    print(f"=== SUMMARY: {pos_passed}/24 positive + {neg_passed}/16 negative = {total}/40 PASSED (zero floats) ===")
-    assert pos_passed == 24 and neg_passed == 16
+    print(f"=== SUMMARY: {pos_passed}/25 positive + {neg_passed}/18 negative = {total}/43 PASSED (zero floats) ===")
+    assert pos_passed == 25 and neg_passed == 18
 
 
 if __name__ == "__main__":

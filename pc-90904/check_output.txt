@@ -17,12 +17,13 @@
 [PASS P16] Certified exact rational 3D Watson integral enclosure 49/100 < W3_lo < W_3 < W3_hi < 53/100 (M=110)
 [PASS P17] Certified exact rational Falk-Bruch integral bound I_3 <= sqrt(3 W_3) < 63/50 = 1.26
 [PASS P18] Exact Falk-Bruch bound x coth(x) <= 1+x and mode-by-mode S_0(Q+k) <= chi_0/beta + (1/2)sqrt(chi_0 C_0) verified for all 63 nonzero modes on Lambda_4
-[PASS P19] Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2
+[PASS P19] Corollary 6.2(3), limited in Revision 3 to the computed case: at U=0 on Lambda_4 and beta=2 only, (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} (no statement about large L, low T or U>0)
 [PASS P20] Theorem 6 conditional arithmetic: hypothetical inputs Gamma=63/80, d_*=1/10, A=2 give explicit finite beta_0 and positive bound (no strong-coupling claim; Corollary 6.2(2) withdrawn)
-[PASS P21] Exact Universal & U=4 Threshold Certificate: any infrared bound with A(U) <= 9/100 unconditionally satisfies Gamma(U) < 1
+[PASS P21] Conditional arithmetic only (Revision 3): an infrared bound with A(U) <= 9/100 would give Gamma(U) < 1 from -e_kin <= 49/20, 1-2d_L >= 1/2, I_3 < 63/50; no U > 0 is known where such a bound holds
 [PASS P22] Exact charge/spin interaction decompositions H_U = (U/2)sum(delta n_x)^2 - UV/4 = -2U sum(S_x^3)^2 + UV/4 verified on 256-dim plaquette
 [PASS P23] Corrected U=0 normalization chi_L(Q; beta, 0) = (1/(4V)) sum_p tanh(beta eps/2)/eps: Wick time-integral identity, Duhamel bound chi <= beta S(Q) at beta=1/10,1,2,5 and high-T limit chi/beta -> 1/8 certified on Lambda_4
 [PASS P24] Strong-coupling kinetic-energy lower bound: 2x2x2-cube trial state (Heisenberg energy < -481/100, n = <T^2> = 4(3 - e_H)) gives -e_kin(beta,U) >= g(U) - ln(4)/beta with U g(U) > 3 for all U >= 11 (exact Rayleigh quotients at U=11,20,50)
+[PASS P25] Review point 2 (Revision 3): certified 3D DOS bound rho_3(eps) > 97/1000 on |eps| <= 1/4 (exact co-area formula, Machin pi, 256^2 boxes) gives E(Q) chi_inf(0; beta, 0) > 1/10 for every beta >= 3 and > 28/100 for every beta >= 16, so at U=0 the k=Q mode alone forces A > 1/10
 [PASS N01] (adversarial control) Nonzero chemical potential mu=1 breaks [eta_+, H]=0 as expected
 [PASS N02] (adversarial control) Next-nearest-neighbor hopping t'=1 on 2x2 plaquette breaks Shiba duality H(U) <-> H(-U)
 [PASS N03] (adversarial control) Attractive Hubbard U=-4 violates repulsive bounds: d_2 > 1/4, local moment <(S_0^3)^2> < 1/8, and m_2^2 < 1/8
@@ -39,4 +40,6 @@
 [PASS N14] (adversarial control) Odd periodic torus L=3 is non-bipartite and Q=(pi,pi,pi) is not in Lambda_3^* (nesting fails)
 [PASS N15] (adversarial control) Superseded normalization chi_L(Q; beta, 0) = (1/(2V)) sum tanh(beta eps/2)/eps violates the Duhamel bound chi <= beta S(Q) at beta=1/10 on Lambda_4
 [PASS N16] (adversarial control) Withdrawn Corollary 6.2(2) hypothesis -e_kin <= 3/U is falsified at U=20, beta>=50 (cube bound gives -e_kin > 3/20), and the old Gamma <= 63/80 estimate fails with that kinetic energy
-=== SUMMARY: 24/24 positive + 16/16 negative = 40/40 PASSED (zero floats) ===
+[PASS N17] (adversarial control) Withdrawn Corollary 6.2(1) resolution claim: the condition A <= 9/100 fails at U=0 for every beta >= 3, since the k=Q mode alone needs A >= E(Q) chi_inf(0; beta, 0) > 1/10 (no U > 0 with A(U) <= 9/100 is known)
+[PASS N18] (adversarial control) Superseded extrapolation of Corollary 6.2(3) rejected: the U=0 Falk-Bruch sum is not stable in L or beta (beta=32: > 28/100 on Lambda_4 but < 18/100 on Lambda_6; Lambda_4 moves by > 9/100 from beta=2), so the Lambda_4, beta=2 value says nothing about large L and low T
+=== SUMMARY: 25/25 positive + 18/18 negative = 43/43 PASSED (zero floats) ===

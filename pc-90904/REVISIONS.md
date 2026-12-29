@@ -31,3 +31,33 @@ Response to the maintainer's needs-changes review on issue #11320 (Schuture, 202
 
 - Verifier hygiene: removed the `time` import and the timing output (`check_output.txt` is now reproducible byte for byte); replaced `math.isqrt` with an exact integer Newton square root; counts are now 24/24 positive and 16/16 negative.
 - Softened "five completely unconditional theorems" to "five unconditional theorems" and "every algebraic identity ... is machine-checked" to the finite-system checks actually performed.
+
+## Revision 3 (2026-12-29)
+
+Response to the maintainer's third review on issue #11320 (Schuture, 2026-12-29).
+
+### Point 1: no Neel order at any $U > 0$; a new result advancing the open part is needed to be listed as partial progress. Verdict: accepted; no new result obtained.
+
+- **Agreed.** The unconditional statements are known or elementary, and Theorem 6 is the standard infrared-bound argument with its hypothesis unverified. We tried for a new result (for example the hypothesis of Theorem 6 with $\Gamma < 1$ for some range of $U > 0$) and did not get one. The routes and why they fall short are in Remark 6.6 of `proof.md`:
+  - Weak coupling: no spin-channel Gaussian domination, so no route to any $A(U)$; and because the hypothesis includes $k = Q$, $A \ge 6\chi_L(0)$, about $0.43$ near $U = 0$, which heuristically gives $\Gamma \approx 1.75 > 1$ with free-fermion values.
+  - Strong coupling: even at $U = \infty$ (3D spin-1/2 Heisenberg) the infrared-bound method covers positive temperature only for spin $\ge 1$ (DLS) and the ground state for spin 1/2 (Kennedy-Lieb-Shastry); Remark 6.4 gives $\Gamma \gtrsim I_3 > 1$ at $A = U/8$; we found no remainder control that gives $\Gamma < 1$.
+  - Recent preprints by others (Mishra-Senthilkumar, arXiv:2612.23527v3; D. Goel, Hexagon preprint https://hexagonmath.org/2612.04547v2, not an arXiv number) address strong coupling by methods different from Theorem 6; we have not checked them and add nothing to them.
+  - Finite-volume certificates cannot reach $L \to \infty$ without Gaussian domination.
+- **Changes.** The classification in `proof.md`, `RESULTS.md` and the issue body is changed from partial progress to a correction/record with no new result on the open part; the decision is left to the maintainer. Theorem 6 is described as the standard argument. The proposed title removes the "Exact Conditional Infrared Reduction" wording and states that no Neel order is proved.
+
+### Point 2: remove the statement that $A(U) \le 9/100$ resolves PC-90904. Verdict: weakened (claim withdrawn; maintainer's value confirmed).
+
+- **Check.** At $U = 0$, $\chi_L(0; \beta, 0) = \frac{\beta}{8V}\sum_p \operatorname{sech}^2(\beta\varepsilon_p/2)$ and $E(Q) = 6$. In the limit, $E(Q)\chi_\infty(0; \beta, 0) \to 3\rho_3(0) \approx 0.429$ (non-certified midpoint estimate $\rho_3(0) \approx 0.1429$), matching the maintainer's $\approx 0.43$.
+- **New rigorous statement (Proposition 6.5).** An exact co-area formula and a certified box sum give $\rho_3(\varepsilon) > 97/1000$ for $|\varepsilon| \le 1/4$, hence $E(Q)\chi_\infty(0; \beta, 0) \ge 3\rho_{\mathrm{lo}}\tanh(\beta/8) > 1/10$ for all $\beta \ge 3$ and $> 28/100$ for all $\beta \ge 16$. So at $U = 0$ the $k = Q$ mode alone forces $A > 1/10$.
+- **Withdrawn.** Corollary 6.2(1) and the issue claim no longer say that $A(U) \le 9/100$ resolves PC-90904. The arithmetic ($A \le 9/100 \Rightarrow \Gamma < 1$) is kept as conditional only, with the statement that no $U > 0$ with such a bound is known. We could not show a $U > 0$ where the condition holds, and we did not make the maintainer's Goldstone estimate rigorous.
+- **Verifier.** `P21` is relabelled as conditional arithmetic; new `P25` (Proposition 6.5) and `N17` (rejects the condition at $U = 0$ for every $\beta \ge 3$).
+
+### Point 3: limit Corollary 6.2(3) to what was computed. Verdict: weakened (limited; conclusion withdrawn).
+
+- **Changes.** Corollary 6.2(3) now states only the $\Lambda_4$, $U = 0$, $\beta = 2$ inequality (`P19`). The conclusion that weak coupling therefore requires non-perturbative gap control is removed from `proof.md`, `RESULTS.md` and the issue body.
+- **Verifier.** New `N18`: a grouped re-evaluation reproduces `P19` exactly, and at $\beta = 32$ the same $U = 0$ sum is $> 28/100$ on $\Lambda_4$ but $< 18/100$ on $\Lambda_6$, so the single computed case is not a large-$L$, low-$T$ statement.
+
+### Other changes
+
+- Verifier: 25/25 positive and 18/18 negative checks (was 24/16); still stdlib only (`sys`, `fractions`), no floats; `python3 -O` exits 2; `check_output.txt` regenerated and reproduced byte for byte.
+- Sources added: Kennedy-Lieb-Shastry (1988) and the Goel Hexagon preprint (marked as not checked).
