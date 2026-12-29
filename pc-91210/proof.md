@@ -1,4 +1,4 @@
-# Partial Progress on PC-91210: Unconditional Infinite-Strip Binding, Expanded Antidiagonal Stability, and Self-Contained Non-Binding Bounds for Four Unit Coulomb Charges
+# Partial Progress on PC-91210: Infinite-Strip Binding, Certified Antidiagonal Stability, and Gridnev-Greiner Non-Binding Bounds for Four Unit Coulomb Charges
 
 ## 1. Problem Setup and Notation
 
@@ -18,22 +18,22 @@ E(t, s_2) < T(t, s_2) \quad \Longrightarrow \quad E(t, s_1) < T(t, s_1) \tag{1.1
 $$
 hold for all $1 \le t \le s_1 < s_2 < \infty$?
 
-### Summary of New Rigorous Results
+### Summary of Results
 
 Prior work (Zhang and Cui, 2026) established: (i) the One-Cut Theorem at fixed $b = t + s$; (ii) an asymptotic edge law $t_*(\mu) = t_c + D \mu^{3/2} + o(\mu^{3/2})$ as $\mu = (t+s)^{-1} \to 0$ (without explicit $\mu_0$ or derivative control); and (iii) a finite certified binding region $t + s \le 14/5 = 2.80$ using a fully symmetric ($S_2 \times S_2 \times \mathbb{Z}_2$) trial function (which is fundamentally capped at $t + s \approx 2.855$ even with the exact $\mathrm{Ps}_2$ ground state).
 
-We prove four new theorems that resolve (1.1) unconditionally on both unbounded ends of the half-plane $\{1 \le t \le s < \infty\}$, expand the certified antidiagonal binding domain well past the full-symmetry barrier, and establish the exact differential/transport criterion for the remaining intermediate window:
+Together with the cited prior results, the following four theorems give (1.1) on both unbounded ends of the half-plane $\{1 \le t \le s < \infty\}$, certify binding on an antidiagonal triangle beyond the range accessible to the proposers' fully symmetric trial functions, and give a differential/transport criterion for the remaining intermediate window:
 
-1. **Theorem 1 (Self-Contained Non-Binding Region):** For all $(t, s)$ with $1 \le t \le s$ whose inter-pair Jacobi reduced mass $\mu_R(t, s) = \frac{2(t+s)}{t+s+2ts}$ satisfies $432 \mu_R^2 - 104 \mu_R + 3 \ge 0$ and $\mu_R < 1/12$ (equivalently $\mu_R \le \frac{13 - \sqrt{88}}{108} \approx 0.0335108$; in particular whenever $2ts \ge 59(t+s)$, including **all $t \ge 59$ and all $s \ge t$**), we have the global form-domain lower bound $H(t, s) \ge T(t, s)$, hence $E(t, s) = T(t, s)$ (no bound state). The proof is completely self-contained and avoids Lieb-Simon monotonicity by using exact $P_0 W P_0 = 0$ oddness for equal heavy masses, an elementary bound $g(u) \le \frac{3}{4u^2}$, and kinetic-energy splitting.
-2. **Theorem 2 (Expanded Antidiagonal Binding Region):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le s$ with $t + s \le 18/5 = 3.60$**, certified by two charge-conjugation-symmetric ($\mathbb{Z}_2$) correlated Gaussian witnesses via an exact convex quadratic $b$-interval criterion. This breaks the full-symmetry ceiling ($\approx 2.855$) and proves $t_{\mathrm{diag}} \ge 9/5 = 1.80$.
-3. **Theorem 3 (Unconditional Infinite-Strip Binding Theorem):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le 6/5 = 1.20$ and all $s \in [t, \infty)$**. The proof combines: (a) a certified 3-body trimer witness at $t_0 = 6/5$ ($E_3(6/5) < -63/250 < -1/4$ and second moment $M_2 < 92$); (b) an exact elementary product-state monopole-tail bound proving binding for all $s \in [32, \infty)$ at $t_0 = 6/5$; (c) a 7-witness overlapping 1D chain of 4-body rational Gaussian witnesses covering $s \in [12/5, 32]$ at $t_0 = 6/5$; and (d) the One-Cut Theorem at fixed $t + s$ together with Theorem 2.
-4. **Theorem 4 (Exact Feynman-Hellmann Kinetic Criterion, Global Transport Lemma, and Reduction):** For every bound state, the one-sided derivatives of $\Delta(t, s) = E(t, s) - T(t, s)$ in $s$ are governed by $\frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$. Any trial state at $(t, s_2)$ with $\langle H(t, s_2) \rangle < T(t, s_2)$ and $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)}$ transports strict binding directly to $(t, s_1)$. Together, Theorems 1-3 prove (1.1) unconditionally on $\{1 \le t \le 6/5,\, s \ge t\} \cup \{t + s \le 18/5\} \cup \{2ts \ge 59(t+s)\}$, reducing the open problem to the residual window $6/5 < t < 59$ with $t + s > 18/5$ and $2ts < 59(t+s)$.
+1. **Theorem 1 (Known Non-Binding Region, Gridnev and Greiner 2005):** For all $(t, s)$ with $1 \le t \le s$ whose inter-pair Jacobi reduced mass $\mu_R(t, s) = \frac{2(t+s)}{t+s+2ts}$ satisfies $432 \mu_R^2 - 104 \mu_R + 3 \ge 0$ and $\mu_R < 1/12$ (equivalently $\mu_R \le \frac{13 - \sqrt{88}}{108} \approx 0.0335108$; in particular whenever $2ts \ge 59(t+s)$, including **all $t \ge 59$ and all $s \ge t$**), we have the global form-domain lower bound $H(t, s) \ge T(t, s)$, hence $E(t, s) = T(t, s)$ (no bound state). This theorem is the previously known result of Gridnev and Greiner (2005), specialized to $\mu_x = \frac{1}{2}$; the non-binding region is not new. Our contribution is a variant proof that avoids Lieb-Simon monotonicity by using exact $P_0 W P_0 = 0$ oddness for equal heavy masses, an elementary bound $g(u) \le \frac{3}{4u^2}$, and kinetic-energy splitting.
+2. **Theorem 2 (Certified Antidiagonal Binding Region):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le s$ with $t + s \le 18/5 = 3.60$**, certified by two charge-conjugation-symmetric ($\mathbb{Z}_2$) correlated Gaussian witnesses via an exact convex quadratic $b$-interval criterion. This goes beyond the range ($\approx 2.855$) of the proposers' full-symmetry argument and certifies $t_{\mathrm{diag}} \ge 9/5 = 1.80$. Published numerical studies already report binding for the symmetric systems $(M^+, m^+, M^-, m^-)$ up to about $M/m = 2.2$ (Bressanini, Mella and Morosi (1997), Phys. Rev. A 55, 200; Armour, Richard and Varga, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95)). By the one-cut argument of Zhang and Cui (2026), this corresponds to $t + s$ up to about $4.4$, so the new content of Theorem 2 is an exact certificate for the part $t + s \le \frac{18}{5}$, rather than a newly found binding region.
+3. **Theorem 3 (Infinite-Strip Binding Theorem):** Strict binding $E(t, s) < T(t, s)$ holds for **all $1 \le t \le 6/5 = 1.20$ and all $s \in [t, \infty)$**. The proof combines: (a) a certified 3-body trimer witness at $t_0 = 6/5$ ($E_3(6/5) < -63/250 < -1/4$ and second moment $M_2 < 92$); (b) an exact elementary product-state monopole-tail bound proving binding for all $s \in [32, \infty)$ at $t_0 = 6/5$; (c) a 7-witness overlapping 1D chain of 4-body rational Gaussian witnesses covering $s \in [12/5, 32]$ at $t_0 = 6/5$; and (d) the One-Cut Theorem at fixed $t + s$ together with Theorem 2.
+4. **Theorem 4 (Exact Feynman-Hellmann Kinetic Criterion, Global Transport Lemma, and Reduction):** For every bound state, the one-sided derivatives of $\Delta(t, s) = E(t, s) - T(t, s)$ in $s$ are governed by $\frac{1}{2}(\langle p_4^2 \rangle - (t+s)^{-2})$. Any trial state at $(t, s_2)$ with $\langle H(t, s_2) \rangle < T(t, s_2)$ and $\langle p_4^2 \rangle \ge \frac{1}{(t+s_1)(t+s_2)}$ transports strict binding directly to $(t, s_1)$. Together, Theorems 1-3 give (1.1), using the cited One-Cut Theorem and threshold reduction, on $\{1 \le t \le 6/5,\, s \ge t\} \cup \{t + s \le 18/5\} \cup \{2ts \ge 59(t+s)\}$, reducing the open problem to the residual window $6/5 < t < 59$ with $t + s > 18/5$ and $2ts < 59(t+s)$.
 
-All numerical and algebraic inequalities in Theorems 1-4 are verified in pure Python standard library (`int`, `Fraction`, `math.isqrt`, zero floats) by `verify_certificate.py`.
+All numerical and algebraic inequalities in Theorems 1-4 are verified in pure Python standard library (`int`, `Fraction`, exact integer square roots, zero floats) by `verify_certificate.py`.
 
 ---
 
-## 2. Theorem 1: Self-Contained Non-Binding Lower Bound
+## 2. Theorem 1: Known Non-Binding Lower Bound (Gridnev and Greiner, 2005)
 
 ### Statement
 
@@ -51,7 +51,11 @@ $$
 $$
 so $E(t, s) = T(t, s)$ and $H(t, s)$ has no bound state below $T(t, s)$. In particular, since $\mu_R(t, s) \le \frac{1}{30}$ is equivalent to $2ts \ge 59(t + s)$ and satisfies $432(1/30)^2 - 104(1/30) + 3 = 1/75 > 0$, non-binding holds for all $(t, s)$ with $2ts \ge 59(t + s)$, and hence for **all $t \ge 59$ and all $s \ge t$**.
 
+**Attribution.** Theorem 1 is a known result. Gridnev and Greiner (2005, [arXiv:math-ph/0502029](https://arxiv.org/abs/math-ph/0502029)) proved, for four unit charges with general finite masses, that there is no bound state below the dissociation thresholds whenever $\mu_R \le \frac{(13 - 2\sqrt{22})\mu_x}{54}$ (arXiv v1, p. 5, the criterion following Eq. (15)). Here $\mu_x = \frac{1}{2}$, and $2\sqrt{22} = \sqrt{88}$, so this is exactly $\mu_R \le \frac{13 - \sqrt{88}}{108}$. The contribution here is a variant proof that avoids Lieb-Simon, specialized to $m_1 = m_2 = 1$; the non-binding region itself, including the subregion $2ts \ge 59(t+s)$, is not a new result.
+
 ### Proof
+
+This argument follows the screening projection approach of Gridnev and Greiner (2005). They obtain their bound for the excited component using Lieb-Simon monotonicity (their Eq. (8)); Step 3 below instead splits the kinetic energy. The variant also keeps both the positive and negative parts of $W$, using the inversion symmetry of $\phi_0$.
 
 With particle masses $m_1 = m_2 = 1$, $m_3 = 1/t$, $m_4 = 1/s$, introduce the neutral-pair Jacobi coordinates
 $$
@@ -146,11 +150,15 @@ The smaller root of $432\mu^2 - 104\mu + 3 = 0$ is $\mu_* = \frac{13 - \sqrt{88}
 
 ---
 
-## 3. Theorem 2: Expanded Antidiagonal Binding Region $t + s \le 18/5$
+## 3. Theorem 2: Certified Antidiagonal Binding Region $t + s \le 18/5$
 
 ### Statement
 
 **Theorem 2.** For every $(t, s)$ satisfying $1 \le t \le s$ and $t + s \le \frac{18}{5} = 3.60$, we have strict binding $E(t, s) < T(t, s)$. In particular, the diagonal critical inverse mass satisfies $t_{\mathrm{diag}} \ge \frac{9}{5} = 1.80$.
+
+Published numerical studies already report binding for the symmetric systems $(M^+, m^+, M^-, m^-)$ up to about $M/m = 2.2$ (Bressanini, Mella and Morosi (1997), Phys. Rev. A 55, 200; Armour, Richard and Varga, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95)). By the one-cut argument of Zhang and Cui (2026), this corresponds to $t + s$ up to about $4.4$, so the new content of Theorem 2 is an exact certificate for the part $t + s \le \frac{18}{5}$, rather than a newly found binding region.
+
+**Correspondence with the earlier numerical results.** Set the heavy masses to $M = m_1 = m_2 = 1$ and give particles 3 and 4 the same mass $m$. Then $t = s = M/m$. For $M/m$ from 1 to about 2.2, the diagonal values are $b = t + s = 2M/m$, from 2 to about 4.4. For fixed $b$, $f_b(\tau) = E(\tau, b - \tau)$ on $[1, b-1]$ is concave, as an infimum of affine functions, and is symmetric about $b/2$. Hence it is nondecreasing on $[1, b/2]$, while $T$ depends only on $b$. Thus reported binding at $(b/2, b/2)$ carries to every $1 \le t \le s$ with $t + s = b$. Since $\frac{18}{5} = 3.60 < 4.4$, the whole region of Theorem 2 lies within the range indicated by those numerical studies; its diagonal bound $t_{\mathrm{diag}} \ge 1.80$ is likewise below the reported value of about 2.2. Armour, Richard and Varga describe these Monte Carlo results as accurate but not rigorous, and Bressanini, Mella and Morosi themselves place the transition near 2.1 to 2.2, so the endpoint 4.4 is only approximate. None of the proofs below uses these numerical values.
 
 ### Proof
 
@@ -191,11 +199,11 @@ Every seed matrix is verified strictly positive definite by exact integer Sylves
 
 ---
 
-## 4. Theorem 3: Unconditional Infinite-Strip Binding ($1 \le t \le 6/5$, All $s \ge t$)
+## 4. Theorem 3: Infinite-Strip Binding ($1 \le t \le 6/5$, All $s \ge t$)
 
 ### Statement
 
-**Theorem 3.** For every $t \in [1, \frac{6}{5}]$ and every $s \in [t, \infty)$, we have strict binding $E(t, s) < T(t, s)$. Consequently, the PC-91210 monotonicity implication (1.1) holds unconditionally for all $1 \le t \le \frac{6}{5}$ and all $t \le s_1 < s_2 < \infty$.
+**Theorem 3.** For every $t \in [1, \frac{6}{5}]$ and every $s \in [t, \infty)$, we have strict binding $E(t, s) < T(t, s)$. Consequently, within this model and using the One-Cut Theorem, the PC-91210 monotonicity implication (1.1) holds for all $1 \le t \le \frac{6}{5}$ and all $t \le s_1 < s_2 < \infty$.
 
 ### Proof
 
@@ -300,7 +308,7 @@ $$
 \langle \psi, p_4^2 \psi \rangle \ge \frac{1}{(t + s_1)(t + s_2)},
 $$
 then $E(t, s_1) < T(t, s_1)$.
-3. *(Reduction of PC-91210)* Combining Theorems 1, 2, and 3, the implication (1.1) holds unconditionally unless $t \in (\frac{6}{5}, 59)$ and $(t, s_1), (t, s_2)$ lie in the residual region $\{t + s > \frac{18}{5},\, 2ts < 59(t+s)\}$ (in particular, $s_1 > \frac{18}{5} - t$, and for $t > \frac{59}{2}$ also $s_2 < \frac{59t}{2t - 59}$).
+3. *(Reduction of PC-91210)* Combining Theorems 1, 2, and 3, the implication (1.1) holds unless $t \in (\frac{6}{5}, 59)$ and $(t, s_1), (t, s_2)$ lie in the residual region $\{t + s > \frac{18}{5},\, 2ts < 59(t+s)\}$ (in particular, $s_1 > \frac{18}{5} - t$, and for $t > \frac{59}{2}$ also $s_2 < \frac{59t}{2t - 59}$).
 
 ### Proof
 
@@ -310,10 +318,18 @@ $$
 E(t, s_1) \le \langle \psi, H(t, s_2)\psi \rangle - \frac{s_2 - s_1}{2}\langle \psi, p_4^2 \psi \rangle < T(t, s_2) - \frac{s_2 - s_1}{2(t + s_1)(t + s_2)} = T(t, s_1),
 $$
 using the identity $T(t, s_2) - T(t, s_1) = \frac{1}{2(t+s_1)} - \frac{1}{2(t+s_2)} = \frac{s_2 - s_1}{2(t+s_1)(t+s_2)}$.
-3. Immediate from Theorems 1, 2, and 3: for $t \le \frac{6}{5}$ (or $t + s_1 \le \frac{18}{5}$), the conclusion $E(t, s_1) < T(t, s_1)$ holds unconditionally; for $t \ge 59$ (or $2 t s_2 \ge 59(t + s_2)$), the hypothesis $E(t, s_2) < T(t, s_2)$ is vacuous. $\square$
+3. Immediate from Theorems 1, 2, and 3: for $t \le \frac{6}{5}$ (or $t + s_1 \le \frac{18}{5}$), the conclusion $E(t, s_1) < T(t, s_1)$ holds directly; for $t \ge 59$ (or $2 t s_2 \ge 59(t + s_2)$), the hypothesis $E(t, s_2) < T(t, s_2)$ is vacuous. $\square$
 
 ---
 
 ## 6. What Remains Open
 
 The full PC-91210 conjecture (1.1) remains open in the intermediate window $t \in (\frac{6}{5}, 59)$ outside the certified binding triangle $t + s \le \frac{18}{5}$ and outside the certified non-binding hyperbola $2ts \ge 59(t+s)$ (physically, the transition window $t_c < t < t_{\mathrm{diag}}$, where $t_c \approx 1.38$ and $t_{\mathrm{diag}} \approx 2.20$). By Theorem 4(1), proving the global kinetic lower bound $\langle \psi, p_4^2 \psi \rangle \ge (t + s)^{-2}$ for every ground state $\psi \in \mathcal{G}(t, s)$ in this window would immediately prove (1.1) in full.
+
+---
+
+## 7. References Added or Clarified in Revision 2
+
+- D. K. Gridnev and C. Greiner, *Proof that the Hydrogen-antihydrogen Molecule is Unstable*, [arXiv:math-ph/0502029v1](https://arxiv.org/abs/math-ph/0502029) (2005), p. 5.
+- D. Bressanini, M. Mella and G. Morosi, *Stability of four-unit-charge systems: A quantum Monte Carlo study*, Phys. Rev. A 55, 200 (1997), [doi:10.1103/PhysRevA.55.200](https://doi.org/10.1103/PhysRevA.55.200).
+- E. A. G. Armour, J.-M. Richard and K. Varga, *Stability of few-charge systems in quantum mechanics*, Physics Reports 413 (2005) 1-90, [arXiv:physics/0411204](https://arxiv.org/abs/physics/0411204), Eq. (95) in the arXiv HTML version; the same relation is Eq. (6.27) in the arXiv PDF.

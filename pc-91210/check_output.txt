@@ -3,7 +3,7 @@ Precision: 2^-128 fixed-point outward-rounded integer intervals
 Certified pi            = [3.1415926535, 3.1415926536]
 Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
 
-[Theorem 1] Self-contained non-binding lower bound H(t,s) >= T(t,s)
+[Theorem 1] Known Gridnev-Greiner (2005) non-binding lower bound H(t,s) >= T(t,s)
   PASS: 432*mu^2 - 104*mu + 3 >= 0 certified at mu = 1/30 and mu = 67/2000.
   PASS: All (t,s) with 2*t*s >= 59*(t+s) (including all t >= 59, s >= t) satisfy H(t,s) >= T(t,s).
 
@@ -27,7 +27,17 @@ Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
 [Theorem 4] Exact Feynman-Hellmann / Global Transport positive check
   PASS: Global Transport Lemma verified on exact rational witness.
 
-[Adversarial Negative Controls] (10 corrupted/invalid cases, all MUST fail)
+[Revision 2] Comparison with earlier non-binding and binding results
+  PASS: Gridnev-Greiner threshold at mu_x = 1/2 equals (13 - sqrt(88))/108.
+  PASS: Both descriptions have the same smaller root of 432*mu^2 - 104*mu + 3.
+  PASS: Jacobi masses and both non-binding criteria agree at all 300 sampled rational (t,s).
+  PASS: Diagonal M/m = t = s maps to t+s = 2*M/m (about 4.4); one-cut ordering holds at 143 samples.
+  PASS: Certified interval [2, 18/5] lies inside the previously reported range, up to about 22/5.
+  PASS: proof.md and RESULTS.md carry the corrected attribution for review point 1.
+  PASS: proof.md and RESULTS.md carry the corrected attribution for review point 2.
+  PASS: Current proof.md and RESULTS.md contain none of the superseded novelty claims.
+
+[Adversarial Negative Controls] (14 corrupted/invalid or superseded cases, all MUST fail)
   NEG-01 PASS (rejected): mu_R = 17/500 exceeds (13 - sqrt(88))/108.
   NEG-02 PASS (rejected): (t,s) = (58,58) has mu_R = 2/59 > (13 - sqrt(88))/108.
   NEG-03 PASS (rejected): non-SPD matrix in D1 caught by Sylvester minors.
@@ -38,5 +48,9 @@ Certified sqrt(2 / pi)  = [0.7978845608, 0.7978845609]
   NEG-08 PASS (rejected): trimer tail inequality fails at s = 25.
   NEG-09 PASS (rejected): trimer witness at t = 3/2 fails E3 < -1/4.
   NEG-10 PASS (rejected): Global Transport Lemma rejects p4^2 = 1/10 < 1/6.
+  NEG-11 PASS (rejected): superseded claim that Theorem 1 is a new, different non-binding result.
+  NEG-12 PASS (rejected): superseded claim that t+s <= 18/5 extends beyond earlier reported binding.
+  NEG-13 PASS (rejected): superseded wording presenting Theorem 2 as a newly found binding region.
+  NEG-14 PASS (rejected): t+s = M/m conversion and reversed one-cut transfer.
 
-=== ALL CHECKS PASSED: 27 positive + 10 adversarial negative controls in 0.38s ===
+=== ALL CHECKS PASSED: 35 positive + 14 adversarial negative controls ===

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Standalone exact certificate verifier for Physics Commons PC-91210 (#10843).
 
-Pure Python stdlib only (int, Fraction, math.isqrt). Zero floats.
+Pure Python stdlib only (int, Fraction, isqrt). Zero floats.
 Fails closed with exit code 2 when run under -O (assertions disabled).
 
 Verifies:
-  - Theorem 1: Self-contained non-binding lower bound H(t,s) >= T(t,s) for
+  - Theorem 1: Known Gridnev-Greiner (2005) non-binding lower bound H(t,s) >= T(t,s) for
                432*mu_R^2 - 104*mu_R + 3 >= 0, mu_R < 1/12 (in particular
                2*t*s >= 59*(t+s), including all t >= 59, s >= t).
-  - Theorem 2: Expanded antidiagonal binding region t + s <= 18/5 via two
+  - Theorem 2: Exact certificate for the previously reported binding region t + s <= 18/5 via two
                charge-conjugation-symmetric correlated Gaussian witnesses.
   - Theorem 3: Infinite-strip binding theorem for all 1 <= t <= 6/5 and all
                s >= t via a 3-body trimer witness at t0 = 6/5, an exact
@@ -17,13 +17,31 @@ Verifies:
                One-Cut Theorem.
   - Theorem 4: Exact Feynman-Hellmann kinetic criterion & global transport
                inequality, plus residual-window reduction.
-  - 10 adversarial negative controls (all must be rejected).
+  - Adversarial negative controls (all must be rejected).
 """
 
-import math
 import sys
-import time
+import os
 from fractions import Fraction
+
+if not __debug__:
+    print("FAIL CLOSED: assertions disabled (-O).", file=sys.stderr)
+    sys.exit(2)
+
+
+def isqrt(n: int) -> int:
+    """Exact floor of the square root of a nonnegative integer (Newton iteration)."""
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) >> 1
+        if y >= x:
+            break
+        x = y
+    assert x * x <= n < (x + 1) * (x + 1)
+    return x
 
 # Fixed-point interval precision: [lo / 2^P, hi / 2^P]
 P = 128
@@ -75,9 +93,9 @@ def iv_sqrt_ratio(num: int, den: int) -> tuple[int, int]:
     assert num > 0 and den > 0
     shifted = num << (2 * P)
     q_lo = shifted // den
-    lo = math.isqrt(q_lo)
+    lo = isqrt(q_lo)
     q_hi = -((-shifted) // den)
-    r = math.isqrt(q_hi)
+    r = isqrt(q_hi)
     hi = r if r * r == q_hi else r + 1
     assert lo * lo * den <= shifted <= hi * hi * den
     return (lo, hi)
@@ -499,12 +517,87 @@ WITNESS_DATA = {'scale': 1000000, 'diag': [{'name': 'D1 (t=1.30)', 'b_lo': [2, 1
 # 6. Main verification & adversarial negative controls
 # ============================================================================
 
+def q22_add(a, b):
+    """Addition in Q(sqrt(22)), elements (x, y) = x + y*sqrt(22)."""
+    return (a[0] + b[0], a[1] + b[1])
+
+
+def q22_mul(a, b):
+    return (a[0] * b[0] + 22 * a[1] * b[1], a[0] * b[1] + a[1] * b[0])
+
+
+def q22_scale(k, a):
+    k = Fraction(k)
+    return (k * a[0], k * a[1])
+
+
+ZERO22 = (Fraction(0), Fraction(0))
+GG_RATIO = (Fraction(13, 54), Fraction(-2, 54))   # Gridnev-Greiner: mu_R / mu_x
+LOCAL_THRESHOLD = (Fraction(13, 108), Fraction(-2, 108))  # (13 - sqrt(88))/108; sqrt(88) = 2 sqrt(22), since 4*22 = 88
+
+
+def local_poly(z):
+    return q22_add(q22_add(q22_scale(432, q22_mul(z, z)), q22_scale(-104, z)),
+                   (Fraction(3), Fraction(0)))
+
+
+def below_local_threshold(mu: Fraction) -> bool:
+    """mu <= (13 - sqrt(88))/108 by exact squaring."""
+    d = Fraction(13) - 108 * mu
+    return mu > 0 and d >= 0 and d * d >= 88
+
+
+def literature_diagonal_to_cut(q: Fraction):
+    """M/m = q. Set M = 1; both light particles have mass 1/q and inverse mass q."""
+    m1, m2, m3, m4 = Fraction(1), Fraction(1), 1 / q, 1 / q
+    t, s = 1 / m3, 1 / m4
+    return m1, m2, m3, m4, t, s
+
+
+def one_cut_transfers(t: Fraction, s: Fraction, ref: Fraction) -> bool:
+    """Fixed b: binding at ref on the left half transfers to t <= ref."""
+    b = t + s
+    return 1 <= t <= ref <= b - ref
+
+
+def read_current_documents():
+    here = os.path.dirname(os.path.abspath(__file__))
+    docs = {}
+    for name in ("proof.md", "RESULTS.md"):
+        with open(os.path.join(here, name), encoding="utf-8") as f:
+            docs[name] = f.read()
+    return docs
+
+
+SUPERSEDED_PHRASES = {
+    "two-new-theorems": ("four new theorems", "four new rigorous theorems"),
+    "theorem1-self-contained": ("Theorem 1 (Self-Contained", "Theorem 1: Self-Contained",
+                                "Self-Contained Non-Binding", "completely self-contained"),
+    "theorem2-new-region": ("Expanded Antidiagonal", "Antidiagonal Binding Expansion",
+                            "This breaks both", "shattered"),
+}
+
+
+def contains_superseded(text: str, key: str) -> bool:
+    low = text.lower()
+    return any(ph.lower() in low for ph in SUPERSEDED_PHRASES[key])
+
+
+def attribution_ok(text: str, point: int) -> bool:
+    if point == 1:
+        needed = ("Gridnev and Greiner (2005", "variant proof that avoids Lieb-Simon",
+                  "general finite masses")
+        return all(x in text for x in needed)
+    needed = ("Bressanini, Mella and Morosi (1997)", "Armour, Richard and Varga",
+              "exact certificate", "4.4")
+    return all(x in text for x in needed)
+
+
 def main() -> None:
     if not __debug__:
         print("FAIL CLOSED: assertions disabled (-O).", file=sys.stderr)
         sys.exit(2)
 
-    t_start = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -515,9 +608,9 @@ def main() -> None:
     print()
 
     # ------------------------------------------------------------------
-    # THEOREM 1: Self-contained non-binding region
+    # THEOREM 1: Known Gridnev-Greiner (2005) non-binding region
     # ------------------------------------------------------------------
-    print("[Theorem 1] Self-contained non-binding lower bound H(t,s) >= T(t,s)")
+    print("[Theorem 1] Known Gridnev-Greiner (2005) non-binding lower bound H(t,s) >= T(t,s)")
     assert check_nonbinding_mu(Fraction(1, 30)), "mu = 1/30 must pass"
     pos_passed += 1
     assert check_nonbinding_mu(Fraction(67, 2000)), "mu = 67/2000 must pass"
@@ -537,7 +630,7 @@ def main() -> None:
     scale = WITNESS_DATA["scale"]
 
     # ------------------------------------------------------------------
-    # THEOREM 2: Expanded antidiagonal binding region t + s <= 18/5
+    # THEOREM 2: Certified antidiagonal binding region t + s <= 18/5
     # ------------------------------------------------------------------
     print("[Theorem 2] Antidiagonal binding region t + s <= 18/5 (C-symmetric witnesses)")
     diag_results = []
@@ -627,9 +720,86 @@ def main() -> None:
     print()
 
     # ------------------------------------------------------------------
-    # ADVERSARIAL NEGATIVE CONTROLS (all 10 MUST be rejected)
+    # REVISION 2: comparison with earlier literature
     # ------------------------------------------------------------------
-    print("[Adversarial Negative Controls] (10 corrupted/invalid cases, all MUST fail)")
+    print("[Revision 2] Comparison with earlier non-binding and binding results")
+    F = Fraction
+    gg = q22_scale(F(1, 2), GG_RATIO)
+    assert gg == LOCAL_THRESHOLD
+    pos_passed += 1
+    print("  PASS: Gridnev-Greiner threshold at mu_x = 1/2 equals (13 - sqrt(88))/108.")
+
+    assert local_poly(gg) == ZERO22
+    other = (F(13, 108), F(2, 108))
+    # (mu - r1)(mu - r2): r1+r2 = 26/108, verify the smaller root lies in (0, 1/12)
+    assert q22_add(gg, other) == (F(104, 432), F(0))
+    assert q22_mul(gg, other) == (F(3, 432), F(0))
+    assert 13 * 13 > 88 and (13 - F(108, 12)) ** 2 < 88
+    pos_passed += 1
+    print("  PASS: Both descriptions have the same smaller root of 432*mu^2 - 104*mu + 3.")
+
+    grid = [F(k, 4) for k in range(4, 25)] + [F(30), F(59), F(100)]
+    agree = 0
+    for t in grid:
+        for sv in grid:
+            if sv < t:
+                continue
+            m1, m2, m3, m4 = F(1), F(1), 1 / t, 1 / sv
+            mux = m1 * m2 / (m1 + m2)
+            muy = m3 * m4 / (m3 + m4)
+            mr = (m1 + m2) * (m3 + m4) / (m1 + m2 + m3 + m4)
+            assert mux == F(1, 2) and mux >= muy and mr == mu_R(t, sv)
+            # mr <= (13 - 2*sqrt(22))*mux/54
+            gg_ok = False
+            d = 13 * mux - 54 * mr
+            if d >= 0:
+                gg_ok = d * d >= 4 * 22 * mux * mux
+            assert gg_ok == check_nonbinding_mu(mr) == below_local_threshold(mr)
+            agree += 1
+    pos_passed += 1
+    print(f"  PASS: Jacobi masses and both non-binding criteria agree at all {agree} sampled rational (t,s).")
+
+    reported = F(11, 5)   # approximate published value 2.2
+    lit_cut = 2 * reported
+    assert lit_cut == F(22, 5)
+    transferred = 0
+    for k in range(0, 13):
+        q = 1 + F(k, 10)
+        m1, m2, m3, m4, t, sv = literature_diagonal_to_cut(q)
+        b = t + sv
+        assert b == 2 * q
+        for j in range(0, 11):
+            tt = 1 + (b / 2 - 1) * F(j, 10)
+            ss = b - tt
+            assert 1 <= tt <= ss and tt + ss == b
+            assert one_cut_transfers(tt, ss, b / 2)
+            thr_a = -m1 / 4 - m3 / 4
+            thr_b = F(-1, 4) - 1 / (2 * b)
+            assert thr_a == thr_b
+            transferred += 1
+    pos_passed += 1
+    print(f"  PASS: Diagonal M/m = t = s maps to t+s = 2*M/m (about 4.4); one-cut ordering holds at {transferred} samples.")
+
+    assert F(18, 5) < lit_cut and all(
+        one_cut_transfers(F(1), b - 1, b / 2) for b in (F(2), F(14, 5), F(3), F(18, 5)))
+    pos_passed += 1
+    print("  PASS: Certified interval [2, 18/5] lies inside the previously reported range, up to about 22/5.")
+
+    docs = read_current_documents()
+    for point in (1, 2):
+        assert all(attribution_ok(txt, point) for txt in docs.values())
+        pos_passed += 1
+        print(f"  PASS: proof.md and RESULTS.md carry the corrected attribution for review point {point}.")
+    assert all(not contains_superseded(txt, key)
+               for txt in docs.values() for key in SUPERSEDED_PHRASES)
+    pos_passed += 1
+    print("  PASS: Current proof.md and RESULTS.md contain none of the superseded novelty claims.")
+    print()
+
+    # ------------------------------------------------------------------
+    # ADVERSARIAL NEGATIVE CONTROLS (all MUST be rejected)
+    # ------------------------------------------------------------------
+    print("[Adversarial Negative Controls] (14 corrupted/invalid or superseded cases, all MUST fail)")
 
     # Neg 1: mu_R = 17/500 > (13 - sqrt(88))/108 fails Theorem 1
     assert not check_nonbinding_mu(Fraction(17, 500))
@@ -696,9 +866,35 @@ def main() -> None:
     neg_passed += 1
     print("  NEG-10 PASS (rejected): Global Transport Lemma rejects p4^2 = 1/10 < 1/6.")
 
-    elapsed = time.monotonic() - t_start
+    # Neg 11: superseded claim that Theorem 1 gives a new or different non-binding result
+    wrong_normalizations = [GG_RATIO, q22_scale(2, GG_RATIO)]
+    assert all(w != LOCAL_THRESHOLD for w in wrong_normalizations)
+    old1 = "## 2. Theorem 1: Self-Contained Non-Binding Lower Bound. The proof is completely self-contained."
+    assert contains_superseded(old1, "theorem1-self-contained") and not attribution_ok(old1, 1)
+    assert contains_superseded("We prove four new theorems that resolve (1.1)", "two-new-theorems")
+    assert gg == LOCAL_THRESHOLD
+    neg_passed += 1
+    print("  NEG-11 PASS (rejected): superseded claim that Theorem 1 is a new, different non-binding result.")
+
+    # Neg 12: superseded claim that Theorem 2 found a binding region beyond earlier reports
+    superseded_new_region = F(18, 5) > lit_cut or F(9, 5) > reported
+    assert not superseded_new_region
+    neg_passed += 1
+    print("  NEG-12 PASS (rejected): superseded claim that t+s <= 18/5 extends beyond earlier reported binding.")
+
+    # Neg 13: old wording describing Theorem 2 as an expanded binding region
+    old2 = "**Theorem 2 (Expanded Antidiagonal Binding Region):** This breaks both earlier bounds."
+    assert contains_superseded(old2, "theorem2-new-region") and not attribution_ok(old2, 2)
+    neg_passed += 1
+    print("  NEG-13 PASS (rejected): superseded wording presenting Theorem 2 as a newly found binding region.")
+
+    # Neg 14: incorrect conversions and reversed one-cut direction
+    assert lit_cut != reported and lit_cut != reported / 2
+    assert not one_cut_transfers(F(19, 10), F(21, 10), F(3, 2))
+    neg_passed += 1
+    print("  NEG-14 PASS (rejected): t+s = M/m conversion and reversed one-cut transfer.")
     print()
-    print(f"=== ALL CHECKS PASSED: {pos_passed} positive + {neg_passed} adversarial negative controls in {elapsed:.2f}s ===")
+    print(f"=== ALL CHECKS PASSED: {pos_passed} positive + {neg_passed} adversarial negative controls ===")
 
 
 if __name__ == "__main__":

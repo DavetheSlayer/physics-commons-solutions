@@ -25,3 +25,10 @@
 - Implemented $2^{-128}$ outward-rounded integer interval arithmetic using only Python stdlib (`int`, `Fraction`, `math.isqrt`, zero floats), certifying $\pi$ internally via Machin's formula.
 - Verified: `python3 -I -B verify_certificate.py` passed 27 positive checks + 10 adversarial negative controls in 0.38s; `python3 -I -B -O verify_certificate.py` failed closed with exit code 2.
 - Ran an independent 50-digit `mpmath` cross-check on `D2` ($b = 18/5$) and `T_120` ($t_0 = 6/5$), confirming exact agreement.
+
+## 6. 2026-12-28 Revision 2
+- Entries 1-5 above are retained as the historical record of the original submission. Their descriptions of the results as new or self-contained, and the wording that expanded the binding region, are superseded by this revision.
+- Responding to the maintainer review: presented Theorem 1 as the known Gridnev-Greiner (2005) criterion for general finite masses, specialized to mu_x = 1/2. Described the contribution as a variant proof that avoids Lieb-Simon and stopped counting the non-binding region as a new result.
+- Added next to Theorem 2 the earlier numerical reports of Bressanini, Mella and Morosi (1997) and Armour, Richard and Varga (arXiv:physics/0411204, Eq. (95)): binding up to about M/m = 2.2, corresponding by one-cut to t+s up to about 4.4. Described Theorem 2 as an exact certificate for t+s <= 18/5.
+- Softened overclaiming language and proposed a correspondingly narrower title.
+- Added 8 positive checks and 4 negative controls; removed the time module and timing output, and replaced math.isqrt with an exact integer implementation. Result: 35 positive checks + 14 adversarial negative controls passed; -O exits 2.
