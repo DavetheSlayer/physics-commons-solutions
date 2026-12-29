@@ -3,14 +3,17 @@
 Standalone Pure-Python-3-Stdlib Exact Verification Certificate for PC-90858
 (3D Noncompact Staggered Lattice QED_3 Chiral Condensate).
 
-- Uses ONLY Python 3 standard library (fractions.Fraction, sys, time).
+- Uses ONLY Python 3 standard library (fractions.Fraction, sys).
 - Exact rational (Fraction) and Gaussian-rational Q(i) arithmetic throughout.
 - Refuses python3 -O with exit code 2; never relies on assert statements.
-- Includes 5 exact verification suites (Theorems 1-5) + 10 negative controls (NC1-NC10).
+- Includes 5 exact verification suites (Theorems 1-5) + 13 negative controls (NC1-NC13).
+- Revision 2 (answering review on physics-commons#7961): covariance identity of Theorem 3(3)
+  without the factor N, slice-flux selection rule of Theorem 4(1), and a certified rational
+  enclosure of the Watson closed form with prefactor sqrt(6)/(32 pi^3) in Theorem 5(2).
+- Output is deterministic (no wall-clock timing is printed).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # Refuse -O optimization mode explicitly
@@ -717,12 +720,76 @@ def run_suite_3():
     check(d_det_dt == det0 * tr_inv_J, f"Jacobi derivative mismatch: {d_det_dt} vs {det0 * tr_inv_J}")
     n_checks += 1
 
+    # 3.5 (Revision 2) Theorem 3(3): d Sigma / d beta = -Cov(O, S_G) for EVERY N >= 0 (no factor N).
+    for N in (0, 1, 2):
+        for q in (Fraction(1, 2), Fraction(2, 3)):
+            lhs, cov = toy_beta_derivative(N, q)
+            check(lhs == -cov, f"Theorem 3(3) covariance identity fails at N={N}, q={q}")
+            check(cov != 0, f"toy covariance unexpectedly zero at N={N}, q={q}")
+            n_checks += 2
+
     return n_checks
+
+
+# Toy finite ensemble for Theorem 3(3): states i with integer action S_i, positive rational
+# weight w_i (playing det(m+D)), observable O_i (playing V^-1 Tr(m+D)^-1). With q = e^{-beta},
+# <O> = A(q)/B(q), A = sum O_i w_i^N q^S_i, B = sum w_i^N q^S_i, and d/d beta = -q d/dq.
+TOY_S = (0, 1, 2, 3)
+TOY_W = (Fraction(3, 2), Fraction(1, 3), Fraction(5, 4), Fraction(2, 7))
+TOY_O = (Fraction(1, 5), Fraction(4, 3), Fraction(1, 2), Fraction(7, 3))
+
+
+def toy_beta_derivative(N, q):
+    A = sum(o * w ** N * q ** s for o, w, s in zip(TOY_O, TOY_W, TOY_S))
+    B = sum(w ** N * q ** s for w, s in zip(TOY_W, TOY_S))
+    dA = sum(o * w ** N * s * q ** (s - 1) for o, w, s in zip(TOY_O, TOY_W, TOY_S) if s > 0)
+    dB = sum(w ** N * s * q ** (s - 1) for w, s in zip(TOY_W, TOY_S) if s > 0)
+    d_sigma_d_beta = -q * (dA * B - A * dB) / (B * B)
+    mO = A / B
+    mS = sum(w ** N * s * q ** s for w, s in zip(TOY_W, TOY_S)) / B
+    mOS = sum(o * w ** N * s * q ** s for o, w, s in zip(TOY_O, TOY_W, TOY_S)) / B
+    return d_sigma_d_beta, mOS - mO * mS
 
 
 # ---------------------------------------------------------------------------
 # Suite 4: Theorem 4 (Strong-coupling character decay & monomer-dimer gas)
 # ---------------------------------------------------------------------------
+def divergence_free(n, L):
+    div = {}
+    for (x, y, z, mu), v in n.items():
+        p = (x, y, z)
+        q = list(p)
+        q[mu] = (q[mu] + 1) % L
+        q = tuple(q)
+        div[p] = div.get(p, 0) - v
+        div[q] = div.get(q, 0) + v
+    return all(v == 0 for v in div.values())
+
+
+def slice_fluxes(n, L):
+    out = []
+    for mu in range(3):
+        per_t = []
+        for t in range(L):
+            per_t.append(sum(v for (x, y, z, nu), v in n.items() if nu == mu and (x, y, z)[mu] == t))
+        if len(set(per_t)) != 1:
+            raise RuntimeError("slice flux depends on t")
+        out.append(per_t[0])
+    return tuple(out)
+
+
+I_POW = (QC(1, 0), QC(0, 1), QC(-1, 0), QC(0, -1))
+
+
+def holonomy_average(phi):
+    tot = ZERO
+    for k1 in range(4):
+        for k2 in range(4):
+            for k3 in range(4):
+                tot = tot + I_POW[(k1 * phi[0] + k2 * phi[1] + k3 * phi[2]) % 4]
+    return tot / QC(64, 0)
+
+
 def run_suite_4():
     n_checks = 0
     L = 4
@@ -742,6 +809,32 @@ def run_suite_4():
     check(norm2_plaq >= Fraction(15, 4), "Plaquette norm2 < 15/4")
     check(norm2_plaq / 12 == Fraction(1, 3), "Plaquette lower bound != 1/3")
     n_checks += 2
+
+    # 4.1b (Revision 2) Theorem 4(1) slice-flux selection rule on L = 4.
+    plaq = {(0, 0, 0, 0): 1, (1, 0, 0, 1): 1, (0, 1, 0, 0): -1, (0, 0, 0, 1): -1}
+    for name, n in (("winding", n_wind), ("plaquette", plaq)):
+        check(divergence_free(n, L), f"{name} chain is not divergence-free")
+        n_checks += 1
+    phi_w = slice_fluxes(n_wind, L)
+    phi_p = slice_fluxes(plaq, L)
+    check(phi_w == (1, 0, 0), f"winding loop slice flux != (1,0,0): {phi_w}")
+    check(phi_p == (0, 0, 0), f"plaquette slice flux != 0: {phi_p}")
+    n_checks += 2
+    # <n, h/L> = sum_mu (h_mu/L) sum_x n_mu(x) = Phi . h, since sum_x n_mu(x) = L Phi_mu
+    for n, phi in ((n_wind, phi_w), (plaq, phi_p)):
+        for mu in range(3):
+            tot = sum(v for (x, y, z, nu), v in n.items() if nu == mu)
+            check(tot == L * phi[mu], "sum_x n_mu(x) != L * Phi_mu")
+            n_checks += 1
+    # Holonomy average of exp(i Phi.h): exact on the 4-point grid h_mu in (pi/2) Z / 2 pi Z, which
+    # integrates every trigonometric monomial exp(i k h) with |k| < 4 exactly.
+    check(holonomy_average(phi_w) == ZERO, "winding loop holonomy average != 0")
+    check(holonomy_average(phi_p) == ONE, "plaquette holonomy average != 1")
+    n_checks += 2
+    # Remark: nonzero characters have Phi = 0, hence bar n = 0 and ||P_perp n||^2 = ||n||^2 >= 4
+    # (attained by the plaquette, also on L = 4), so the decay constant 1/6 holds for every even L >= 4.
+    check(sum(v * v for v in plaq.values()) == 4 and Fraction(4, 12) / 2 == Fraction(1, 6), "flux-zero constant 1/6")
+    n_checks += 1
 
     # 4.2 Verify exact monomer-dimer polynomial on open 2x2x2 cube (V = 8, 12 edges)!
     # Matches problem statement check (pc-90858_problem.md line 88):
@@ -786,8 +879,8 @@ def run_suite_4():
     p_01 = P_MD_cube(Fraction(1, 10))
     p_05 = P_MD_cube(Fraction(1, 2))
     # Verify exact match to problem statement values 0.04230 and 0.4219!
-    check(abs(p_01 - Fraction(4230, 100000)) < Fraction(1, 100000), f"P_MD(0.1) mismatch: {float(p_01)}")
-    check(abs(p_05 - Fraction(4219, 10000)) < Fraction(1, 10000), f"P_MD(0.5) mismatch: {float(p_05)}")
+    check(abs(p_01 - Fraction(4230, 100000)) < Fraction(1, 100000), f"P_MD(0.1) mismatch: {p_01}")
+    check(abs(p_05 - Fraction(4219, 10000)) < Fraction(1, 10000), f"P_MD(0.5) mismatch: {p_05}")
     n_checks += 2
 
     # 4.3 Exact Leibniz / Haar-average check on open 2x2x2 cube:
@@ -894,7 +987,113 @@ def run_suite_5():
     check(Fraction(8, 4) == Fraction(2, 1), "Dirac cone multiplicity identity")
     n_checks += 3
 
+    # 5.3 (Revision 2) Certified enclosure of the Glasser-Zucker closed form.
+    lo, hi = watson_closed_form(32)
+    check(hi - lo < Fraction(1, 10 ** 9), "Watson enclosure too wide")
+    check(Fraction(1516385, 10 ** 6) < lo and hi < Fraction(1516387, 10 ** 6),
+          "sqrt(6)/(32 pi^3) Gamma(1/24)Gamma(5/24)Gamma(7/24)Gamma(11/24) not = 1.516386 to 6 decimals")
+    lo3, hi3 = watson_closed_form(96)
+    check(Fraction(505461, 10 ** 6) < lo3 and hi3 < Fraction(505463, 10 ** 6),
+          "sqrt(6)/(96 pi^3) Gamma-product (= W_SC = I_SC / 3) not = 0.505462 to 6 decimals")
+    check(lo3 * 3 <= hi and lo <= hi3 * 3, "I_SC = 3 W_SC consistency")
+    n_checks += 4
+
     return n_checks
+
+
+# Certified rational interval arithmetic (outward rounding to the grid 2^-160).
+_G = 2 ** 160
+
+
+def _dn(x):
+    return Fraction((x.numerator * _G) // x.denominator, _G)
+
+
+def _up(x):
+    return Fraction(-((-x.numerator * _G) // x.denominator), _G)
+
+
+def _two_atanh(y):
+    # 2 atanh(y) for rational 0 <= y <= 1/3: positive series, tail <= 2 y^(2n+1) / ((2n+1)(1-y^2))
+    n = 60
+    s = sum(Fraction(2, 2 * j + 1) * y ** (2 * j + 1) for j in range(n))
+    tail = Fraction(2, 2 * n + 1) * y ** (2 * n + 1) / (1 - y * y)
+    return _dn(s), _up(s + tail)
+
+
+_LN2 = _two_atanh(Fraction(1, 3))
+
+
+def ln_iv(a):
+    # enclosure of ln(a) for rational a > 0
+    if a < 1:
+        lo, hi = ln_iv(1 / a)
+        return -hi, -lo
+    k = 0
+    while a >= 2:
+        a = a / 2
+        k += 1
+    slo, shi = _two_atanh((a - 1) / (a + 1))
+    return k * _LN2[0] + slo, k * _LN2[1] + shi
+
+
+def _atan_inv(k):
+    # atan(1/k), alternating series: consecutive partial sums bracket the value
+    n = 80
+    s = sum(Fraction((-1) ** j, (2 * j + 1) * k ** (2 * j + 1)) for j in range(n))
+    nxt = s + Fraction((-1) ** n, (2 * n + 1) * k ** (2 * n + 1))
+    return min(s, nxt), max(s, nxt)
+
+
+def pi_iv():
+    a = _atan_inv(5)
+    b = _atan_inv(239)
+    return _dn(16 * a[0] - 4 * b[1]), _up(16 * a[1] - 4 * b[0])
+
+
+def exp_iv(lo, hi):
+    # exp on [lo, hi] with |lo|, |hi| <= 1; Taylor tail <= 2 |x|^(n+1) / (n+1)!
+    def bounds(x):
+        n = 60
+        s, term = Fraction(0), Fraction(1)
+        for j in range(n + 1):
+            s += term
+            term = term * x / (j + 1)
+        tail = 2 * abs(term)
+        return s - tail, s + tail
+    if not (-1 <= lo <= hi <= 1):
+        raise RuntimeError("exp_iv argument out of range")
+    return _dn(bounds(lo)[0]), _up(bounds(hi)[1])
+
+
+def lngamma_iv(x, N=24):
+    # Stirling for real z = x + N > 0, truncated after the z^-5 term; the remainder has the sign of,
+    # and is bounded by, the first omitted term B_8 / (8*7 z^7) = -1 / (1680 z^7).
+    z = x + N
+    lz = ln_iv(z)
+    pi_lo, pi_hi = pi_iv()
+    l2pi_lo = _LN2[0] + ln_iv(pi_lo)[0]
+    l2pi_hi = _LN2[1] + ln_iv(pi_hi)[1]
+    corr = Fraction(1, 12) / z - Fraction(1, 360) / z ** 3 + Fraction(1, 1260) / z ** 5
+    lo = (z - Fraction(1, 2)) * lz[0] - z + l2pi_lo / 2 + corr - Fraction(1, 1680) / z ** 7
+    hi = (z - Fraction(1, 2)) * lz[1] - z + l2pi_hi / 2 + corr
+    for j in range(N):
+        a, b = ln_iv(x + j)
+        lo, hi = lo - b, hi - a
+    return _dn(lo), _up(hi)
+
+
+def watson_closed_form(den):
+    # enclosure of sqrt(6)/(den pi^3) * Gamma(1/24) Gamma(5/24) Gamma(7/24) Gamma(11/24)
+    pi_lo, pi_hi = pi_iv()
+    l6 = ln_iv(Fraction(6))
+    ld = ln_iv(Fraction(den))
+    lo = l6[0] / 2 - ld[1] - 3 * ln_iv(pi_hi)[1]
+    hi = l6[1] / 2 - ld[0] - 3 * ln_iv(pi_lo)[0]
+    for a in (Fraction(1, 24), Fraction(5, 24), Fraction(7, 24), Fraction(11, 24)):
+        g = lngamma_iv(a)
+        lo, hi = lo + g[0], hi + g[1]
+    return exp_iv(lo, hi)
 
 
 # ---------------------------------------------------------------------------
@@ -980,11 +1179,31 @@ def run_negative_controls():
     check(p0 > 0 and p0_prime == 0, "NC10 failed to trigger")
     caught.append("NC10: Finite-volume m->0+ limit vanishes (P'_MD(0)/P_MD(0) = 0), confirming non-commuting limits")
 
+    # NC11 (Revision 2): the superseded form N * dSigma/dbeta = -Cov fails at N = 0 and N = 2.
+    bad = 0
+    for N in (0, 2):
+        lhs, cov = toy_beta_derivative(N, Fraction(1, 2))
+        if N * lhs != -cov:
+            bad += 1
+    check(bad == 2, "NC11 failed to trigger")
+    caught.append("NC11: Superseded identity N*dSigma/dbeta = -Cov(O,S_G) fails at N=0 and N=2")
+
+    # NC12 (Revision 2): the superseded Theorem 4(1) assigned the L=4 straight winding loop
+    # (P_perp n != 0, ||P_perp n||^2 = 15/4) the positive Gaussian value; its exact average is 0.
+    n_w = {(x, 0, 0, 0): 1 for x in range(4)}
+    phi = slice_fluxes(n_w, 4)
+    check(phi != (0, 0, 0) and holonomy_average(phi) == ZERO, "NC12 failed to trigger")
+    caught.append("NC12: Superseded Gaussian value for the flux-carrying L=4 winding loop contradicts exact average 0")
+
+    # NC13 (Revision 2): the superseded prefactor sqrt(6)/(96 pi^3) does not give 1.516386.
+    lo3, hi3 = watson_closed_form(96)
+    check(hi3 < Fraction(1516385, 10 ** 6), "NC13 failed to trigger")
+    caught.append("NC13: Superseded prefactor sqrt(6)/(96 pi^3) gives 0.505462..., not I_SC = 1.516386")
+
     return caught
 
 
 def main():
-    t0 = time.perf_counter()
     print("=== PC-90858 3D Noncompact Staggered QED_3 Verification Certificate ===")
     print("Model: Exact PC-90858 lattice staggered Dirac operator D_theta & noncompact Gaussian + holonomy measure")
     c1 = run_suite_1()
@@ -1001,9 +1220,8 @@ def main():
     for line in caught:
         print(f"[CAUGHT] {line}")
     print(f"[PASS] Negative controls: {len(caught)}/{len(caught)} caught")
-    dt = time.perf_counter() - t0
     total = c1 + c2 + c3 + c4 + c5
-    print(f"Summary: {total} exact positive checks + {len(caught)} negative controls passed in {dt:.4f}s")
+    print(f"Summary: {total} exact positive checks + {len(caught)} negative controls passed")
     print("ALL_CHECKS_PASSED")
 
 

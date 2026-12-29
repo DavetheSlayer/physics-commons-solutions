@@ -27,3 +27,12 @@
    - Built pure-Python-3-stdlib exact `Fraction`/`Q(i)` verifier (refuses `-O` with exit code `2`).
    - Verified 72 exact positive checks + 10/10 negative controls in `3.5624s` (`ALL_CHECKS_PASSED`, saved in `check_output.txt`).
    - Removed all temporary exploratory scripts and recorded `proof.md` in `rmpr4-alpha`.
+
+## 2026-12-28 Revision 2 (maintainer review, physics-commons #7961)
+
+- Independently checked the three points raised by @Schuture; all three are correct.
+- Theorem 3(3): removed the factor $N$ from $N\,\partial_\beta\Sigma_{N,L}$; added the one-line derivation from the normalised expectation. Verifier: exact toy-ensemble check of $\partial_\beta\langle O\rangle = -\operatorname{Cov}(O,S_G)$ at $N = 0, 1, 2$ and negative control NC11 for the superseded form.
+- Theorem 4(1): restricted the Gaussian value to zero winding flux and added the $\Phi(n) \neq 0$ case (expectation $0$). Verifier: slice fluxes, $\sum_x n_\mu = L\Phi_\mu$, exact holonomy averages for the $L = 4$ winding loop ($0$) and the plaquette ($1$), negative control NC12.
+- Theorem 5(2): corrected the prefactor to $\sqrt{6}/(32\pi^3)$. Verifier: certified rational enclosures (Machin $\pi$, atanh logarithms, Stirling with signed remainder, Taylor exponential, outward rounding) of both Gamma-product closed forms, negative control NC13.
+- Removed wall-clock timing and float conversions from the verifier output; regenerated `check_output.txt` (byte-identical on rerun; `python3 -O` exits 2): 101 exact positive checks + 13/13 negative controls.
+

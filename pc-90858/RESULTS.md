@@ -26,10 +26,17 @@ This package establishes five self-contained, 100% rigorous theorems advancing P
 ## Verification Certificate
 
 `verify_certificate.py` (pure Python 3 stdlib, exact `fractions.Fraction` and $\mathbb{Q}(i)$ arithmetic, refuses `-O` with exit code `2`):
-- **72 exact positive checks + 10/10 negative controls (`NC1`–`NC10`) passed in `3.5624s`** (`ALL_CHECKS_PASSED`).
+- **101 exact positive checks + 13/13 negative controls (`NC1`–`NC13`) passed** (`ALL_CHECKS_PASSED`; deterministic output, no timing).
 - Verbatim output saved in `check_output.txt`.
 
 ## Open Caveats Preserved
 
 - The main Task of **PC-90858** ($\lim_{\beta\to\infty}\beta^2\Sigma_1^+(\beta) = 0$ or its disproof) and **Milestones 1–3** (uniform $\beta^{-2}$ scaling bound at $N=1$, large-$N$ vanishing, and quenched $N=0$ breaking) remain open.
 - No truncation of Dyson–Schwinger equations, unrigorous $1/N$ expansion, or assumption of conformal invariance is used anywhere.
+
+## Revision 2 (answering maintainer review on physics-commons #7961)
+
+- Theorem 3(3): the covariance identity is $\partial_\beta\Sigma_{N,L} = -\operatorname{Cov}(V^{-1}\operatorname{Tr}(m+D_\theta)^{-1}, S_G)$ for every $N \ge 0$; the factor $N$ on the left was an error (correct only at $N = 1$).
+- Theorem 4(1): the exact Gaussian value holds only for chains with zero winding flux $\Phi(n)$; for $\Phi(n) \neq 0$ (including the straight $L = 4$ winding loop) the expectation is $0$. The bound $e^{-c_L/\beta}$ and part (2) are unchanged; a remark notes that flux-zero characters decay at rate $1/6$ for every even $L \ge 4$.
+- Theorem 5(2): $I_{\mathrm{SC}} = \frac{\sqrt{6}}{32\pi^3}\Gamma(\tfrac{1}{24})\Gamma(\tfrac{5}{24})\Gamma(\tfrac{7}{24})\Gamma(\tfrac{11}{24}) \approx 1.516386$ (prefactor corrected from $\sqrt{6}/(96\pi^3)$, which gives $W_{\mathrm{SC}} = I_{\mathrm{SC}}/3 \approx 0.505462$); both values are now certified by rational interval arithmetic in the verifier.
+- See `REVISIONS.md` for details.
