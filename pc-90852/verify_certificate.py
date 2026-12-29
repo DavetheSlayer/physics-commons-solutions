@@ -4,11 +4,12 @@ Exact pure-rational verification certificate for PC-90852:
 Massive real scalar field coupled to Einstein gravity near subextremal Kerr.
 
 Zero floats, zero math imports, zero external dependencies.
-Uses only Python's standard library (fractions.Fraction, sys, time).
+Uses only Python's standard library (fractions.Fraction, sys).
+Revision 2 (2026-12-28): timing output removed; checks P17-P18 and negative
+controls N13-N16 added; P16 relabelled (Theorem 6 is withdrawn).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # Explicit -O guard: assertions must never be stripped.
@@ -310,7 +311,45 @@ def run_positive_checks():
         # If A_f >= A_0 and a_f = 0, then M_f^2 >= M_irr^2 = 1/(1+x^2) > 1/2.
         # Verify (M_irr - 1/2)^2 > (1/5)^2 <=> M_irr > 7/10 <=> M_irr^2 > 49/100.
         assert k["M_irr_sq"] > Fraction(1, 2) > Fraction(49, 100)
-    passed.append("P16: Exact conditional reduction margin M_f > 7/10 M > M/2 for all subextremal spins")
+    passed.append("P16: Exact mass-floor margin M_irr > 7/10 M > M/2 (Theorem 1(3); no reduction claimed)")
+
+    # P17: Explicit barrier threshold at r = 3M (Theorem 3(3), Revision 2):
+    # V_eff(3M) - mu^2 = 3M^2 m^2/(9M^2+a^2)^2 + m(3M^2+a^2+12M^2 a mu)/(9M^2+a^2)^2
+    #                    - 6M^2 mu^2/(9M^2+a^2) + V_geom(3M),  with V_geom(3M) > 0,
+    # so m^2 > 2 mu^2 (9M^2+a^2) suffices, and m^2 > 20 M^2 mu^2 implies it since a^2 < M^2.
+    for M, x, mu in regimes:
+        k = kerr_from_x(M, x)
+        a = k["a"]
+        r = 3 * M
+        r2a2 = r * r + a * a
+        Delta = r * r - 2 * M * r + a * a
+        Vgeom = Delta * (2 * M * (r ** 3) + a * a * r * r - 4 * M * a * a * r + (a ** 4)) / (r2a2 ** 4)
+        assert Vgeom > 0
+        assert 3 * M * M + a * a + 12 * M * M * a * mu > 0
+        m0 = 1
+        while Fraction(m0 * m0) <= 20 * M * M * mu * mu:
+            m0 += 1
+        for m in range(m0, m0 + 41):
+            Lam = Fraction(m * (m + 1))
+            decomp = (Fraction(3) * M * M * m * m / (r2a2 * r2a2)
+                      + m * (3 * M * M + a * a + 12 * M * M * a * mu) / (r2a2 * r2a2)
+                      - 6 * M * M * mu * mu / r2a2 + Vgeom)
+            assert V_eff_exact(M, a, mu, mu, m, Lam, r) - mu * mu == decomp
+            assert Fraction(m * m) > 2 * mu * mu * (9 * M * M + a * a)
+            assert 3 * M * M * m * m / (r2a2 * r2a2) > 6 * M * M * mu * mu / r2a2
+            assert decomp > 0
+    passed.append("P17: Explicit barrier threshold: m^2 > 20 M^2 mu^2 gives V_eff(3M) > mu^2 at omega = mu (6 regimes, 41 m each)")
+
+    # P18: Corrected Baire criterion (Theorem 4(4)(c)) in a toy Baire space X = R, D = 0:
+    # F = union over k >= 1 of the open intervals (1/(2k+1), 1/(2k)) has 0 in the closure of its interior,
+    # so every neighbourhood (-eps, eps) of 0 contains a non-empty open interval of F.
+    for eps in [Fraction(1, 3), Fraction(1, 10), Fraction(1, 1000), Fraction(1, 10 ** 6)]:
+        kk = 1
+        while not (Fraction(1, 2 * kk) < eps):
+            kk += 1
+        lo, hi = Fraction(1, 2 * kk + 1), Fraction(1, 2 * kk)
+        assert -eps < lo < hi < eps
+    passed.append("P18: Corrected Baire criterion: D in closure of int(F) gives an open failing set in every neighbourhood (toy model)")
 
     return passed
 
@@ -389,16 +428,49 @@ def run_negative_controls():
     p_r2 = 2
     wkb_exp = -2 * p_r2
     assert not (wkb_exp == -2) and wkb_exp == -4
-    controls.append("N12: Rejected wrong WKB opacity exponent -2 (exact transmission exponent is -4)")
+    controls.append("N12: Rejected wrong barrier-integral exponent -2 (-2 I_m / (m ln m) -> -4; not a growth rate)")
+
+    # N13: Reject the Revision-1 converse of Theorem 4(4): an open failing set V inside one open U
+    # does not disprove the Task. Toy model X = R, D = 0, F = V = (1/2, 1), U = (-1, 1):
+    # V is a non-empty open subset of U (old criterion satisfied), but the smaller
+    # neighbourhood U' = (-1/4, 1/4) of D meets F in the empty set, which is meagre.
+    U_lo, U_hi = Fraction(-1), Fraction(1)
+    V_lo, V_hi = Fraction(1, 2), Fraction(1)
+    old_criterion = (U_lo <= V_lo < V_hi <= U_hi)
+    Up_lo, Up_hi = Fraction(-1, 4), Fraction(1, 4)
+    F_meets_Up = max(V_lo, Up_lo) < min(V_hi, Up_hi)
+    assert old_criterion and not F_meets_Up
+    controls.append("N13: Rejected Revision-1 converse of Theorem 4(4) (open failing set in one U is not a disproof)")
+
+    # N14: Reject withdrawn Theorem 6(1) as a reduction: (H2) assumed Omega_H(M_f, a_f) = 0, which by
+    # Theorem 1(2) is equivalent to a_f = 0 (Schwarzschild), i.e. the hypothesis already is the conclusion.
+    xs = [Fraction(0)] + [Fraction(s, 100) for s in (-99, -50, -1, 1, 50, 99)]
+    hyp = set(x for x in xs if kerr_from_x(Fraction(1), x)["Omega_H"] == 0)
+    concl = set(x for x in xs if kerr_from_x(Fraction(1), x)["a"] == 0)
+    assert hyp == concl == {Fraction(0)}
+    assert not (hyp != concl)
+    controls.append("N14: Rejected Theorem 6(1) as a reduction ((H2) Omega_H = 0 is the Schwarzschild conclusion itself)")
+
+    # N15: Reject reading Theorem 3 at omega = mu as a mode: the decay rate at infinity is
+    # kappa_inf^2 = mu^2 - omega^2 = 0, so omega = mu gives no finite-energy bound state and no growth rate.
+    mu_n15 = Fraction(1, 2)
+    omega_n15 = mu_n15
+    assert not (mu_n15 * mu_n15 - omega_n15 * omega_n15 > 0)
+    controls.append("N15: Rejected Theorem 3 (omega = mu) as a mode or growth rate (mu^2 - omega^2 = 0, no decay)")
+
+    # N16: Reject a barrier at r = 3M for every m: for (M, x, mu) = (1, 1/10, 5) and m = 18,
+    # V_eff(3M) <= mu^2 at omega = mu, so a threshold in m is necessary.
+    k16 = kerr_from_x(Fraction(1), Fraction(1, 10))
+    mu16 = Fraction(5)
+    assert not (V_eff_exact(Fraction(1), k16["a"], mu16, mu16, 18, Fraction(18 * 19), Fraction(3)) > mu16 * mu16)
+    controls.append("N16: Rejected barrier V_eff(3M) > mu^2 for all m (fails at M=1, x=1/10, mu=5, m=18)")
 
     return controls
 
 
 def main():
-    t0 = time.perf_counter()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    elapsed = time.perf_counter() - t0
 
     print("=== PC-90852 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===")
     print(f"Positive checks passed: {len(pos)}/{len(pos)}")
@@ -407,7 +479,6 @@ def main():
     print(f"Negative controls passed: {len(neg)}/{len(neg)}")
     for line in neg:
         print(f"  [PASS] {line}")
-    print(f"Elapsed time: {elapsed:.4f}s")
     print("ALL_CHECKS_PASSED")
 
 

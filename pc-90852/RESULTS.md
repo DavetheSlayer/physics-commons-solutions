@@ -1,16 +1,19 @@
-# PC-90852 Results Summary
+# PC-90852 Results Summary (Revision 2, 2026-12-28)
+
+Revision 2 follows review on issue #8180: the converse in Theorem 4(4) is corrected, Theorem 6 is withdrawn, known results are credited (problem statement #7057; Eperon–Ganchev–Santos, arXiv:1906.11257), and no new result on an open part is claimed (see `REVISIONS.md` and Remark 3.6 of `proof.md`).
 
 | Result | Status | Scope & Key Content |
 |---|---|---|
-| **Theorem 1** | Unconditional (Proved) | Exact Einstein–Klein–Gordon DEC/NEC identities, stereographic rational Kerr parametrization $x = 2M\Omega_H \in (-1,1)$, Christodoulou–Ruffini & Smarr laws, and sharp spin-down ceiling $M_f \ge M_{\mathrm{irr}} > M/\sqrt{2} > M/2$. |
-| **Theorem 2** | Unconditional (Proved) | Exact Killing currents $(J^T, J^\Phi, J^K)$, horizon fluxes $\langle \mathcal{F}^T_{\mathcal{H}^+}\rangle = \frac{1}{2}\omega(\omega - m\Omega_H) I_0$, zero flux to $\mathcal{I}^+$ for $|\omega|<\mu$, axisymmetric stationary no-hair on Kerr, and real-vs.-complex $2\omega$-harmonic obstruction $|A_{2\omega}|^2 = \frac{1}{4}\mu^4|u|^4 > 0$. |
-| **Theorem 3** | Unconditional (Proved) | Exact Boyer–Lindquist separation & tortoise effective potential $V_{\mathrm{eff}}(r)$, universal threshold $m_{\mathrm{crit}} = \lfloor \mu/|\Omega_H|\rfloor + 1$, unconditional two-turning-point superradiant trapping wells for all $(M,a,\mu)$ and large $m = \ell$, and exact WKB barrier opacity limit $\lim_{m\to\infty} \frac{-2I_m}{m\ln m} = -4$. |
-| **Theorem 4** | Unconditional (Proved) | Closedness of $\mathcal{X}_{\mathrm{vac}}$ and $\mathcal{X}_{\mathrm{axi}}$ in $\mathcal{X}$, axisymmetric Komar angular-momentum conservation forbidding spin-down to Schwarzschild on $\mathcal{X}_{\mathrm{axi}} \cap \{a'\ne 0\}$, linearized constraint decoupling at $D_{M,a}$, and Baire-category criterion. |
-| **Theorem 5** | Unconditional (Proved) | Exact multi-mode cascade threshold inversion $\chi_m = \frac{4M\mu m}{m^2+4M^2\mu^2}$, finite-$m$ truncation obstruction, and rigorous asymptotic envelope $\chi(t_m) = 16\,M\mu\,\frac{\ln\ln(t_m/M)}{\ln(t_m/M)}(1+o(1))$. |
-| **Theorem 6** | Exact Conditional Reduction | Reduces the full PC-90852 Task and Milestone 2 cleanly to **(H1)** (spectral realization of $-4m\ln m$ modes) and **(H2)** (nonlinear global regularity and horizon-area exhaustion $\Omega_H(t) \to 0$). |
+| **Theorem 1** | Proved | DEC/NEC identities, rational parametrization $x = 2M\Omega_H \in (-1,1)$, Christodoulou–Ruffini & Smarr laws, mass floor $M_f \ge M_{\mathrm{irr}} > M/\sqrt{2} > M/2$. The floor is the exact form of the "about $0.7M$" remark in #7057. |
+| **Theorem 2** | Proved | Killing currents $(J^T, J^\Phi, J^K)$, horizon fluxes $\langle \mathcal{F}^T_{\mathcal{H}^+}\rangle = \frac{1}{2}\omega(\omega - m\Omega_H) I_0$, zero flux to $\mathcal{I}^+$ for $|\omega|<\mu$, axisymmetric stationary no-hair on Kerr, and the real-field $2\omega$-harmonic $|A_{2\omega}|^2 = \frac{1}{4}\mu^4|u|^4 > 0$ (the non-stationary stress tensor noted in #7057, written out). |
+| **Theorem 3** | Proved (part 4 at the level of standard asymptotic estimates) | Separation and effective potential $V_{\mathrm{eff}}(r)$; threshold $m_{\mathrm{crit}} = \lfloor \mu/|\Omega_H|\rfloor + 1$ (the threshold $\ell_\star$ of arXiv:1906.11257); at $\omega = \mu$ a barrier ($V_{\mathrm{eff}}(3M) > \mu^2$, explicit for $m^2 > 20M^2\mu^2$) and a Coulombic well for all $(M,a,\mu)$ and large $m = \ell$; barrier integral $I_m = 2m\ln m + O(m)$. **Gives no mode and no growth rate**; the $e^{-4\ell\log\ell}$ rate is a formal result of arXiv:1906.11257, Eq. (6b). |
+| **Theorem 4** | Proved | Closedness of $\mathcal{X}_{\mathrm{vac}}$, $\mathcal{X}_{\mathrm{axi}}$ and the axisymmetric Komar obstruction (remarks of #7057, proofs written out); linearized constraint decoupling at $D_{M,a}$; **corrected** Baire criterion: a disproof needs non-meagre failure in every neighbourhood of $D_{M,a}$ (sufficient: $D_{M,a} \in \overline{\operatorname{int}\mathcal{F}}$). The Revision-1 converse is withdrawn. |
+| **Theorem 5** | Proved (algebra and an inversion lemma only) | Threshold spin $\chi_m = \frac{4M\mu m}{m^2+4M^2\mu^2}$, residual spin of a finite-$m$ truncation, and an inversion lemma recovering $16\,M\mu\,\frac{\ln\ln(t_m/M)}{\ln(t_m/M)}$ from an assumed cascade. The heuristic, the truncation remark and the law are stated in #7057. |
+| ~~Theorem 6~~ | **Withdrawn** | The "conditional reduction" assumed the Task in (H2) ($\Omega_H = 0$ means Schwarzschild) and Milestone 2 in Part 2. |
+| New result on an open part (Milestone 1) | **Not achieved** | Attempt reported in Remark 3.6 of `proof.md`; no claim made. |
 
 ## Verification Verdict
-- Script: `verify_certificate.py` (pure `fractions.Fraction`, zero floats, zero `math` imports, explicit `-O` guard).
-- Command: `python3 -I -B verify_certificate.py > check_output.txt`
-- Result: **16/16 positive checks**, **12/12 negative controls**, elapsed `0.0144s`, verdict `ALL_CHECKS_PASSED`.
-- `-O` guard: `python3 -O -I -B verify_certificate.py` exits with code `2`.
+- Script: `verify_certificate.py` (exact `fractions.Fraction` arithmetic, no floats, no `math`/`time`/`random` imports, explicit `-O` guard).
+- Command: `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt` (a rerun is byte-identical).
+- Result: **18/18 positive checks**, **16/16 negative controls**, verdict `ALL_CHECKS_PASSED`.
+- `-O` guard: `python3 -O verify_certificate.py` exits with code `2`.

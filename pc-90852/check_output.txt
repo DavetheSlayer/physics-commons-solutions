@@ -1,5 +1,5 @@
 === PC-90852 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE ===
-Positive checks passed: 16/16
+Positive checks passed: 18/18
   [PASS] P1: Exact Einstein-Klein-Gordon DEC identity g(J,J) <= 0 and NEC T(L,L) = (L phi)^2 >= 0
   [PASS] P2: Exact stereographic rational Kerr parametrization across 10 spins x in [1/100, 99/100]
   [PASS] P3: Exact Christodoulou-Ruffini mass formula and Smarr identity across 10 rational Kerr holes
@@ -15,8 +15,10 @@ Positive checks passed: 16/16
   [PASS] P13: Exact quadratic scaling of scalar constraint sources (zero linearization at D_{M,a})
   [PASS] P14: Exact axisymmetric zero angular-momentum flux T(Phi, n) = 0
   [PASS] P15: Exact multi-mode cascade threshold inversion chi_m = 4 M mu m / (m^2 + 4 M^2 mu^2)
-  [PASS] P16: Exact conditional reduction margin M_f > 7/10 M > M/2 for all subextremal spins
-Negative controls passed: 12/12
+  [PASS] P16: Exact mass-floor margin M_irr > 7/10 M > M/2 (Theorem 1(3); no reduction claimed)
+  [PASS] P17: Explicit barrier threshold: m^2 > 20 M^2 mu^2 gives V_eff(3M) > mu^2 at omega = mu (6 regimes, 41 m each)
+  [PASS] P18: Corrected Baire criterion: D in closure of int(F) gives an open failing set in every neighbourhood (toy model)
+Negative controls passed: 16/16
   [PASS] N1: Rejected M_f = 0.7 M < M_irr (violates Hawking area law A_f >= A_0)
   [PASS] N2: Rejected superradiant extraction from Schwarzschild (F_T = omega^2/2 > 0)
   [PASS] N3: Rejected superradiance for omega > m Omega_H (strictly absorptive)
@@ -28,6 +30,9 @@ Negative controls passed: 12/12
   [PASS] N9: Rejected DEC violation in ergoregion (pointwise g(J, J) <= 0 everywhere)
   [PASS] N10: Rejected angular-momentum extraction by axisymmetric real scalar field
   [PASS] N11: Rejected subextremal horizon formula for superextremal |a| > M (discriminant < 0)
-  [PASS] N12: Rejected wrong WKB opacity exponent -2 (exact transmission exponent is -4)
-Elapsed time: 0.0144s
+  [PASS] N12: Rejected wrong barrier-integral exponent -2 (-2 I_m / (m ln m) -> -4; not a growth rate)
+  [PASS] N13: Rejected Revision-1 converse of Theorem 4(4) (open failing set in one U is not a disproof)
+  [PASS] N14: Rejected Theorem 6(1) as a reduction ((H2) Omega_H = 0 is the Schwarzschild conclusion itself)
+  [PASS] N15: Rejected Theorem 3 (omega = mu) as a mode or growth rate (mu^2 - omega^2 = 0, no decay)
+  [PASS] N16: Rejected barrier V_eff(3M) > mu^2 for all m (fails at M=1, x=1/10, mu=5, m=18)
 ALL_CHECKS_PASSED
