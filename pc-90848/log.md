@@ -30,3 +30,12 @@
 5. **Exact Conditional Reduction & Certification (Theorem 6):**
    - Proved equivalence of the full `PC-90848` Task with **(A1)** + **(A2)** and reduced the Milestone to **(M1)** given Theorems 2–4.
    - Built and ran `verify_certificate.py` in pure rational arithmetic: `16/16` positive checks, `12/12` negative controls, `0.3207s`, `ALL_CHECKS_PASSED`, `-O` guard exit code `2`.
+
+## Revision 2 (2026-12-28)
+
+Review by @Schuture on issue #8270 (two points). Workflow: rmpr4-alpha runtime 4.0.0-alpha.5 (manifest daafd06f...), hostile verification pass on the existing package.
+
+1. **Point 1 (Theorem 6(2), corrected).** Re-derived from the spectrum of $M$ (Theorem 2): $\sum_n n(\operatorname{Tr}M^n - 1)/(2B^2) = D(V)$ in closed form, $D(V) \to 1/16$, carried by the $V(V-3)/2$-fold eigenvalue $1 - 4/v$ at $n$ of order $V$. Added Theorem 4(4) with proof and explicit error bounds for test functions. The old (M1) is replaced by (M1') (full form factor, speed stability, test-function extension), its off-diagonal form carries $-\hat{h}(0)/16$, and the short-time condition is derived from positivity of $K_V$. Theorem 6(2) is restated with (M1'); the old statement is withdrawn.
+2. **Point 2 (Remark after Theorem 4, withdrawn and corrected).** Read the problem statement #6891 through the API. Prefactor corrected to $2/\pi^2$. Float scratch script `_revision/scratch_numvar.py` reproduces the single-bond values 1.27 (V=32), 0.71, 0.37, 0.19 (V=256) for L=10 against table excesses 1.56, 1.22, 0.86, 0.51; the "quantitative explanation" claim is withdrawn in proof.md, RESULTS.md, the issue body and issue_draft.md.
+3. **Credit.** The spectrum of $M$, the gap scaling and the failure of the Gnutzmann–Altland / Pluhař–Weidenmüller conditions are stated in the problem statement; this is now credited next to Theorem 2.
+4. **Verifier.** Added P17–P19 and N13–N15; removed the `time` import and the timing line. Result: 19/19 positive, 15/15 negative, `ALL_CHECKS_PASSED`; `python3 -O` exits 2; rerun byte-identical.

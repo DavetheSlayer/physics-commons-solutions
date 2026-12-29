@@ -2,7 +2,9 @@
 
 **Problem:** Physics Commons `PC-90848` (Issue `#6891`) — *Quantum chaos on the complete graph: prove or disprove that the spectrum of a single large graph with Kirchhoff vertex conditions has GOE level statistics.*
 
-**Outcome:** Rigorous partial progress consisting of **5 unconditional theorems** directly on the exact Kirchhoff quantum graph $H_{V,\ell}$ on $K_V$ ($V \ge 4$, $B = V(V-1)/2$, admissible $\ell \in [1, 2]^B$), plus **1 Exact Conditional Reduction Theorem** isolating the exact remaining open analytic bridges to both the full Task and the two-level Milestone.
+**Outcome:** Partial progress: **5 unconditional theorems** on the Kirchhoff quantum graph $H_{V,\ell}$ on $K_V$ ($V \ge 4$, $B = V(V-1)/2$, admissible $\ell \in [1, 2]^B$), plus a **conditional reduction (Theorem 6)** stating the remaining analytic hypotheses for the full Task and the two-level Milestone.
+
+**Revision 2 (2026-12-28).** After review by @Schuture: Theorem 6(2) is corrected (the old hypothesis (M1) missed a short-time term $\hat{h}(0)/16$ of the diagonal approximation, now Theorem 4(4); it is replaced by (M1')); the claim that single-bond bounces quantitatively explain the finite-size number-variance excess is withdrawn and the number-variance prefactor is corrected to $2/\pi^2$; the problem statement is credited for the spectrum of $M$. Details in `REVISIONS.md`.
 
 ## Summary of Theorems (`proof.md`)
 
@@ -13,6 +15,7 @@
      giving $\det(I_{2B} - D(\theta) S) = (i/v)^V \bigl(\prod_e (1 - e^{2i\theta_e})\bigr) \det \Lambda(\theta)$ for $\theta_e \notin \pi\mathbb{Z}$ and establishing exact bond-form/vertex-form equivalence with multiplicity.
 
 2. **Theorem 2 (Unconditional — Complete Spectrum of the Classical Markov Operator $M$, Sharp Two-Sided Gap Bounds, and Critical Slow-Mode Scaling):**
+   - *Credit:* the eigenvalues and multiplicities of $M$, the gap $\Delta \approx 2/V$ and the failure of the Gnutzmann–Altland and Pluhař–Weidenmüller conditions are stated in the problem statement (#6891, "Best known result"); Theorem 2 proves the factorization and adds the $V = 4, 5$ cases and the two-sided rational gap bounds.
    - Proves $M = (1 - \frac{4}{v})J + \frac{4}{v^2} E_{\mathrm{out}} E_{\mathrm{in}}^T$ and factors $\det(\lambda I_{2B} - M)$ completely across all $2B$ dimensions for every $V \ge 4$, yielding an exact rational formula for $\operatorname{Tr}(M^n)$ ($n \ge 0$).
    - Identifies the exact low-$V$ anomalies: at $V = 4$ ($v = 3$), the quadratic block has complex-conjugate roots $\lambda_{\pm}^{(2)} = -\frac{2}{9} \pm i\frac{\sqrt{23}}{9}$ with $|\lambda_{\pm}^{(2)}| = 1/\sqrt{3}$ and $\Delta(4) = 1 - 1/\sqrt{3} \in (2/5, 3/7)$; at $V = 5$ ($v = 4$), $M$ is uniform-scattering of rank $5$ with eigenvalues $1^{(1)}, (-1/4)^{(4)}, 0^{(15)}$ and $\Delta(5) = 3/4$.
    - Proves the sharp two-sided rational gap inequality for **all** $V \ge 5$:
@@ -27,20 +30,22 @@
    - Proves exact closed-form rational formulas for $K_V(1) = 0$, $K_V(2) = 2(1 - 2/v)^4$, $K_V(3) = 384(V-2)/v^6$, and the 3-class decomposition of $K_V(4)$ (verified by direct walk enumeration on $K_4, K_5$: $K_4(4) = 4354/6561$, $K_5(4) = 37/128$).
    - Proves $K_V^{\mathrm{1\text{-}bond}}(2m) = 2(1 - 2/v)^{4m} \to 2$ for every fixed $m \ge 1$, while its total unfolded spectral weight is the exact rational sum
      $$W_{\mathrm{1\text{-}bond}}(V) = \frac{(v-2)^4}{4 V v (v-1)(v^2 - 2v + 2)} = \frac{1}{4V} + O(V^{-2}) \xrightarrow{V \to \infty} 0,$$
-     quantitatively explaining the $O(L^2/V)$ finite-size excess in $\Sigma^2(L)$.
-   - Proves exponential convergence $|K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau| \le \frac{1}{B} + \frac{2\lfloor 2B\tau \rfloor}{B}(2B-1)(1 - 2/v)^{\lfloor 2B\tau \rfloor} = O(V^2 \tau e^{-2V\tau}) \to 0$ for every $\tau > 0$.
+     (Revision 2: the claim that this quantitatively explains the finite-size excess in $\Sigma^2(L)$ is withdrawn. With the correct prefactor $2/\pi^2$, the single-bond orbits give about $1.27$ and $0.19$ at $V = 32, 256$ for $L = 10$, against table excesses of about $1.56$ and $0.51$ in the problem statement.)
+   - Proves exponential convergence $|K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau| \le \frac{1}{B} + \frac{2\lfloor 2B\tau \rfloor}{B}(2B-1)(1 - 2/v)^{\lfloor 2B\tau \rfloor} = O(V^2 \tau e^{-2V\tau}) \to 0$ for every $\tau > 0$ (pointwise, not uniform as $\tau \downarrow 0$).
+   - *(Revision 2, Theorem 4(4))* Proves the exact short-time mass of the diagonal approximation, $D(V) = \frac{1}{2B^2}\sum_n n(\operatorname{Tr}M^n - 1) = \frac{v^7 + v^6 - 59v^5 + 195v^4 - 178v^3 + 80v^2 - 104v + 32}{16v(v-2)^2(v+1)^4}$ with $|D(V) - \frac{1}{16}| < \frac{4}{v}$ ($V \ge 6$), so $\frac{1}{2B}\sum_n \hat{h}(\frac{n}{2B})K_V^{\mathrm{diag}}(n) \to \int_0^\infty 2\tau\hat{h} + \frac{\hat{h}(0)}{16}$. The excess comes from the eigenvalue $1 - 4/v$ at $n$ of order $V$, not from single-bond bounces.
 
 5. **Theorem 5 (Unconditional — Vertex-Form Strict Spectral Flow $\Lambda'(k) \prec 0$ and Coupled Heavy-Tailed Distribution):**
    - Proves $\langle c, -\Lambda'(k) c \rangle = \sum_{i < j} \frac{\ell_{ij}}{\sin^2(k\ell_{ij})} |c_i - c_j e^{ik\ell_{ij}}|^2 > 0$ on pole-free intervals, giving strict monotonicity of all $V$ eigenvalues of $\Lambda(k)$.
    - Proves exact Haar-measure laws: $\mathbb{P}(|\Lambda_{ij}| > t) = \frac{2}{\pi}\arcsin(1/t)$ with rational bracket $\frac{2}{\pi t} < \mathbb{P}(|\Lambda_{ij}| > t) < \frac{2}{\pi t}(1 + \frac{1}{2(t^2-1)})$, exact Cauchy diagonals $\Lambda_{ii} \sim \operatorname{Cauchy}(0, v)$, and exact edge hyperbolic coupling $\Lambda_{ij}^2 - \cot^2\theta_{ij} = 1$.
 
-6. **Theorem 6 (Exact Conditional Reduction):**
-   - Proves the full `PC-90848` Task is equivalent to **(A1)** equal-length unitary-ensemble convergence $\Phi_{V,\mathbf{1}}(f) \to \Phi_{\mathrm{GOE}}(f)$ plus **(A2)** uniform speed-perturbation stability on $[1,2]^B$ (and refuting **(A1)** for one $f$ immediately disproves the Task).
-   - Reduces the two-level Milestone, given Theorems 2–4, to off-diagonal form-factor convergence and multi-bond microscopic tail control **(M1)**.
+6. **Theorem 6 (Conditional Reduction; Part 2 corrected in Revision 2):**
+   - Proves the full `PC-90848` Task is equivalent to **(A1)** equal-length unitary-ensemble convergence $\Phi_{V,\mathbf{1}}(f) \to \Phi_{\mathrm{GOE}}(f)$ plus **(A2)** uniform speed-perturbation stability on $[1,2]^B$ (and refuting **(A1)** for one $f$ disproves the Task).
+   - Revision 1's reduction of the Milestone to **(M1)** is withdrawn as stated: with Theorem 4(4), (M1) would give a pair correlation off from GOE by $\hat{h}(0)/8$ in the tested integral. It is replaced by **(M1')**: (a) the integrated form factor $\frac{1}{2B}\sum_n \hat{h}(\frac{n}{2B})K_V(n) \to \int_0^\infty \hat{h}K_{\mathrm{GOE}}$ (equivalently, the off-diagonal sum tends to $\int_0^\infty \hat{h}(K_{\mathrm{GOE}} - 2\tau) - \hat{h}(0)/16$), (b) speed-perturbation stability, (c) extension from band-limited to compactly supported test functions. (a) implies a consistent short-time condition: the full short-time mass of $K_V$ vanishes, so the off-diagonal short-time mass tends to $-1/16$. (M1') implies the Milestone.
 
 ## Exact Rational Verification (`verify_certificate.py`)
 
-- **Command:** `python3 -I -B verify_certificate.py > check_output.txt`
+- **Command:** `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
 - **Arithmetic:** Pure Python 3 standard library (`fractions.Fraction` and exact integers; zero floats, zero `math` imports, zero external packages).
-- **Result:** `16/16` positive checks passed, `12/12` negative controls passed, elapsed time `0.3207s`, final line `ALL_CHECKS_PASSED`.
-- **`-O` guard:** `python3 -O -I -B verify_certificate.py` exits with code `2`.
+- **Result:** `19/19` positive checks passed, `12/12` original and `3` new negative controls (`15/15` in total) passed, final line `ALL_CHECKS_PASSED`; output is deterministic (timing line removed in Revision 2) and a rerun is byte-identical.
+- **Revision 2 checks:** `P17` (Theorem 4(4) short-time mass), `P18` (number-variance prefactor $2/\pi^2$), `P19` (single-bond number-variance bound); `N13` (old (M1)), `N14` (old single-bond explanation), `N15` (old prefactor $1/\pi^2$).
+- **`-O` guard:** `python3 -O verify_certificate.py` exits with code `2`.

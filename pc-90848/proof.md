@@ -2,7 +2,9 @@
 
 **Problem.** Physics Commons `PC-90848` (Issue `#6891`): *Quantum chaos on the complete graph: prove or disprove that the spectrum of a single large graph with Kirchhoff vertex conditions has GOE level statistics.*
 
-**Status.** Rigorous partial progress: five unconditional theorems (Theorems 1–5) proved directly on the exact Kirchhoff quantum graph $H_{V,\ell}$ on $K_V$ ($V \ge 4$, $B = V(V-1)/2$, admissible $\ell \in [1,2]^B$), together with an Exact Conditional Reduction Theorem (Theorem 6) isolating the exact remaining analytic bridges to the full Task and Milestone. Every finite-dimensional algebraic, spectral, combinatorial, and rational-inequality step is independently certified in pure rational arithmetic (`fractions.Fraction`, zero floating-point operations) in `verify_certificate.py` (16/16 positive checks, 12/12 negative controls, `ALL_CHECKS_PASSED`).
+**Status.** Partial progress: five unconditional theorems (Theorems 1–5) proved directly on the Kirchhoff quantum graph $H_{V,\ell}$ on $K_V$ ($V \ge 4$, $B = V(V-1)/2$, admissible $\ell \in [1,2]^B$), together with a conditional reduction (Theorem 6) that states the remaining analytic hypotheses for the full Task and the Milestone. The finite-dimensional algebraic, spectral, combinatorial and rational-inequality steps are checked in exact rational arithmetic (`fractions.Fraction`, no floating-point operations) in `verify_certificate.py` (19/19 positive checks, 15/15 negative controls, `ALL_CHECKS_PASSED`). Analytic steps (limits, the Fourier identity in Section 7, the classical series used in the Remark after Theorem 4) are proved or cited in the text and are not machine-checked.
+
+**Revision 2 (2026-12-28), after review by @Schuture.** (1) Theorem 6(2) of Revision 1 is withdrawn as stated: its hypothesis (M1) omitted a short-time term. With the spectrum of $M$ from Theorem 2, the diagonal approximation carries a short-time mass $D(V) \to 1/16$ at $n$ of order $V$, coming from the eigenvalue $1 - 4/v$ and not from single-bond bounces (new Theorem 4(4)). Hypothesis (M1) is replaced by (M1'), which accounts for this term and has a consistent short-time condition, and Theorem 6(2) is restated with (M1'). (2) The statement that single-bond bounces quantitatively explain the finite-size number-variance excess is withdrawn; the Remark after Theorem 4 now gives the correct prefactor $2/\pi^2$ and compares the single-bond contribution with the problem statement's table. (3) Credit: the eigenvalues and multiplicities of $M$, the gap scaling, and the fact that $K_V$ lies outside the conditions of Gnutzmann–Altland and Pluhař–Weidenmüller are already stated in the problem statement (#6891, "Best known result"); Theorem 2 supplies proofs and adds the low-$V$ cases and the two-sided rational gap bounds. See `REVISIONS.md`.
 
 ---
 
@@ -162,6 +164,8 @@ while $B \Delta(V) > \frac{Vv}{2} \cdot \frac{2}{v} = V \to \infty$ and $|\sigma
 
 *(Certified over $\mathbb{Q}$ in `verify_certificate.py`: `P04`–`P08`; negative controls `N05`–`N08`.)*
 
+*Credit (Revision 2).* The eigenvalues $1 - 4/v$, $-(1 - 4/v)$ with multiplicities $V(V-3)/2$, $(V-1)(V-2)/2$, the quadratic $\lambda^2 + (4/v^2)\lambda - (1 - 4/v) = 0$ with multiplicity $V - 1$, the gap $\Delta \approx 2/V$, the boundedness of $B^2\Delta^2/r$ and the bounce product $(1 - 2/v)^2 \to 1$ are stated in the problem statement (#6891, "Best known result"). What Theorem 2 adds is a proof of the full factorization, the $V = 4$ and $V = 5$ cases, and the two-sided rational bounds of Part 4.
+
 ---
 
 ## 4. Theorem 3 (Uniform Weyl Counting Law, Eigenphase Speed Bounds, and Barra–Gaspard Torus Equidistribution for $\Phi_{V,\ell}(f)$)
@@ -226,7 +230,14 @@ $$K_V^{\mathrm{diag}}(n) := \frac{n}{B} \operatorname{Tr}(M^n).$$
    $$W_{\mathrm{1\text{-}bond}}(V) := \frac{1}{2B} \sum_{m=1}^{\infty} K_V^{\mathrm{1\text{-}bond}}(2m) = \frac{(v - 2)^4}{4 V v (v - 1)(v^2 - 2v + 2)} = \frac{1}{4V} + O(V^{-2}) \xrightarrow{V \to \infty} 0.$$
 3. *(Exponential convergence of the diagonal approximation to the GOE linear ramp)* For every $V \ge 5$ and every fixed macroscopic scaled time $\tau > 0$ with $n = \lfloor 2B\tau \rfloor$,
    $$\left| K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) - 2\tau \right| \le \frac{1}{B} + \frac{2\lfloor 2B\tau \rfloor}{B}(2B - 1)\left(1 - \frac{2}{v}\right)^{\lfloor 2B\tau \rfloor} \xrightarrow{V \to \infty} 0,$$
-   with exponential rate $O(V^2 \tau e^{-2V\tau})$.
+   with exponential rate $O(V^2 \tau e^{-2V\tau})$. This convergence is pointwise in $\tau > 0$ and is not uniform as $\tau \downarrow 0$; see Part 4.
+4. *(Short-time mass of the diagonal approximation; added in Revision 2)* For every $V \ge 4$ the series $G(V) := \sum_{n \ge 1} n\bigl(\operatorname{Tr}(M^n) - 1\bigr)$ converges absolutely, and
+   $D(V) := \frac{1}{2B}\sum_{n \ge 1}\Bigl(K_V^{\mathrm{diag}}(n) - \frac{n}{B}\Bigr) = \frac{G(V)}{2B^2} = \frac{v^7 + v^6 - 59v^5 + 195v^4 - 178v^3 + 80v^2 - 104v + 32}{16\,v\,(v-2)^2(v+1)^4}.$
+   The eigenvalue $\lambda_+ = 1 - \frac{4}{v}$ contributes $\frac{(V-3)(v-4)}{16Vv}$, the eigenvalue $\lambda_- = -(1 - \frac{4}{v})$ contributes $-\frac{(v-1)(v-4)}{4V^2(v-2)^2}$, and the quadratic block contributes $\frac{v^3 - 4v^2 - 4}{2V^4}$. For every $V \ge 6$, $|D(V) - \frac{1}{16}| < \frac{4}{v}$, so $D(V) \to \frac{1}{16}$. Consequently, for every real even $\hat{h} \in C^1_c(\mathbb{R})$ with support in $[-R, R]$ and every $V \ge 5$, writing $f(\tau) := 2\tau\hat{h}(\tau)$,
+   $\left|\frac{1}{2B}\sum_{n \ge 1}\hat{h}\Bigl(\frac{n}{2B}\Bigr) K_V^{\mathrm{diag}}(n) - \int_0^\infty 2\tau\hat{h}(\tau)\, d\tau - \hat{h}(0)\, D(V)\right| \le \frac{(R+1)\|f'\|_\infty}{2B} + \frac{\|\hat{h}'\|_\infty}{2V},$
+   and therefore
+   $\lim_{V \to \infty}\frac{1}{2B}\sum_{n \ge 1}\hat{h}\Bigl(\frac{n}{2B}\Bigr) K_V^{\mathrm{diag}}(n) = \int_0^\infty 2\tau\hat{h}(\tau)\, d\tau + \frac{\hat{h}(0)}{16}.$
+   The extra $\hat{h}(0)/16$ comes from $n$ of order $V$ (scaled time $\tau$ of order $1/V$), where the $\frac{V(V-3)}{2}$-fold eigenvalue $1 - \frac{4}{v}$ dominates $\operatorname{Tr}(M^n) - 1$. It is not produced by the single-bond bounces, whose total weight is $W_{\mathrm{1\text{-}bond}}(V) = O(1/V)$ by Part 2.
 
 ### Proof of Theorem 4
 
@@ -257,11 +268,25 @@ $$W_{\mathrm{1\text{-}bond}}(V) = \frac{(v-2)^4}{4 V v (v-1)(v^2 - 2v + 2)} = \f
 $$|\operatorname{Tr}(M^n) - 1| \le (2B - 1)\left(1 - \frac{2}{v}\right)^n.$$
 Using $|\frac{n}{B} - 2\tau| = \frac{2B\tau - \lfloor 2B\tau \rfloor}{B} < \frac{1}{B}$ and $\frac{n}{B} \le 2\tau$, we obtain
 $$\left|K_V^{\mathrm{diag}}(n) - 2\tau\right| \le \left|\frac{n}{B} - 2\tau\right| + \frac{n}{B}|\operatorname{Tr}(M^n) - 1| \le \frac{1}{B} + \frac{2n}{B}(2B - 1)\left(1 - \frac{2}{v}\right)^n.$$
-Since $n = \lfloor V(V-1)\tau \rfloor$ and $(1 - \frac{2}{V-1})^n \le \exp(-\frac{2n}{V-1}) = O(e^{-2V\tau})$, the error decays as $O(V^2 \tau e^{-2V\tau})$. $\square$
+Since $n = \lfloor V(V-1)\tau \rfloor$ and $(1 - \frac{2}{V-1})^n \le \exp(-\frac{2n}{V-1}) = O(e^{-2V\tau})$, the error decays as $O(V^2 \tau e^{-2V\tau})$.
 
-*Remark (Quantitative explanation of finite-size number-variance excess).* In the number variance $\Sigma^2(L) = \frac{1}{\pi^2} \int_0^\infty \frac{\sin^2(\pi L \tau)}{\tau^2} K(\tau)\, d\tau$, the microscopic single-bond bounce orbits at $\tau = m/B \ll 1/L$ carry kernel weight $\approx L^2$ and integrated spectral weight $W_{\mathrm{1\text{-}bond}}(V) \sim \frac{1}{4V}$, contributing an $O(L^2 / V)$ positive excess above $\Sigma^2_{\mathrm{GOE}}(L)$ that decays slowly as $1/V$ — matching both the single-bond deviations observed in microwave experiments on $K_6$ (Dietz et al., 2017) and the slow decay of $\Sigma^2(10) - \Sigma^2_{\mathrm{GOE}}(10)$ across $V = 32, 64, 128, 256$ reported in `PC-90848`.
+**Part 4 (Revision 2).** By Theorem 2(3), $\operatorname{Tr}(M^n) - 1 = \sum_{\lambda \ne 1} m_\lambda \lambda^n$, summed over the nontrivial eigenvalues with multiplicity. All of them satisfy $|\lambda| < 1$: for $V = 4$ the largest modulus is $1/\sqrt{3}$, and for $V \ge 5$ it is $1 - \Delta(V) < 1 - \frac{2}{v}$ (Theorem 2(4)). Hence $\sum_n n|\operatorname{Tr}(M^n) - 1| < \infty$, and $\sum_{n \ge 1} n\lambda^n = \lambda/(1 - \lambda)^2$ gives, with $\mu := 1 - \frac{4}{v}$, $a := \frac{V(V-3)}{2}$, $b := \frac{(V-1)(V-2)}{2}$,
+$G(V) = \frac{a\mu}{(1-\mu)^2} - \frac{b\mu}{(1+\mu)^2} + (V-1)\sum_{i=1,2}\frac{\lambda_i}{(1-\lambda_i)^2},$
+where $\lambda_{1,2}$ are the roots of $\lambda^2 + \frac{4}{v^2}\lambda - \mu$. With $s = \lambda_1 + \lambda_2 = -\frac{4}{v^2}$ and $p = \lambda_1\lambda_2 = -\mu$, the last sum equals $\frac{s - 4p + ps}{(1 - s + p)^2} = \frac{\mu v^4 - 4v}{4V^2}$, using $1 - s + p = \frac{4V}{v^2}$; this is a symmetric function of the roots, so it also holds for the complex pair at $V = 4$. Since $1 - \mu = \frac{4}{v}$, $1 + \mu = \frac{2(v-2)}{v}$ and $2B^2 = \frac{V^2v^2}{2}$, dividing the three terms by $2B^2$ gives the three block contributions stated in Part 4, and adding them gives the closed form of $D(V)$. (This is an identity between rational functions of $v$. The verifier checks it exactly at $V = 4, \dots, 120$, which is more points than the degree requires, and checks $G(V) = \operatorname{Tr}[(M - P)(I - M + P)^{-2}]$ with $P = \frac{1}{2B}\mathbf{1}\mathbf{1}^T$ directly on the matrices for $V = 4, 5, 6$.)
 
-*(Certified over $\mathbb{Q}$ in `verify_certificate.py`: `P10`–`P13`; negative controls `N09`, `N10`.)*
+For the bound: $D(V) - \frac{1}{16} = \frac{N(v)}{16v(v-2)^2(v+1)^4}$ with $N(v) = v^6 - 53v^5 + 199v^4 - 187v^3 + 68v^2 - 108v + 32$. For $v \ge 5$, $|N(v)| \le v^6\sum_k |c_k| 5^{k-6} \le 22v^6$, where the $c_k$ are the coefficients of $N$. Also $(v-2) \ge \frac{3v}{5}$ and $(v+1)^4 \ge v^4$, so the denominator is at least $\frac{144}{25}v^7$. Hence $|D(V) - \frac{1}{16}| \le \frac{550}{144\,v} < \frac{4}{v}$.
+
+For the test-function statement, split $K_V^{\mathrm{diag}}(n) = \frac{n}{B} + \frac{n}{B}(\operatorname{Tr}(M^n) - 1)$. The first part gives the Riemann sum $\sum_n \frac{1}{2B}f(\frac{n}{2B})$ of $f(\tau) = 2\tau\hat{h}(\tau)$. Since $f(0) = 0$ and $f$ is $C^1$ with support in $[0, R]$, this sum differs from $\int_0^\infty f$ by at most $\frac{(R+1)\|f'\|_\infty}{2B}$. In the second part write $\hat{h}(\frac{n}{2B}) = \hat{h}(0) + (\hat{h}(\frac{n}{2B}) - \hat{h}(0))$. The $\hat{h}(0)$ term is exactly $\hat{h}(0)D(V)$. Because $|\hat{h}(\frac{n}{2B}) - \hat{h}(0)| \le \|\hat{h}'\|_\infty\frac{n}{2B}$ and $|\operatorname{Tr}(M^n) - 1| \le (2B-1)\rho^n$ with $\rho := 1 - \Delta(V) < 1 - \frac{2}{v}$ ($V \ge 5$), the remainder is at most
+$\frac{\|\hat{h}'\|_\infty}{4B^3}(2B-1)\sum_{n \ge 1} n^2\rho^n \le \frac{\|\hat{h}'\|_\infty}{2B^2}\cdot\frac{\rho(1+\rho)}{(1-\rho)^3} < \frac{\|\hat{h}'\|_\infty}{2B^2}\cdot\frac{v^3}{4} = \frac{\|\hat{h}'\|_\infty\, v}{2V^2} < \frac{\|\hat{h}'\|_\infty}{2V}.$
+Letting $V \to \infty$ and using $D(V) \to \frac{1}{16}$ gives the limit. $\square$
+
+*Remark (Single-bond bounces and the finite-size number variance; corrected in Revision 2).* Revision 1 claimed here that the single-bond bounce orbits quantitatively explain the finite-size excess of the number variance, and it used the prefactor $1/\pi^2$. Both are withdrawn. For the equal-length ensemble, with $N = 2B$ eigenphases and $\tau_n = n/(2B)$, the number variance of an arc of $L$ mean spacings is
+$$\Sigma_V^2(L) = \frac{2}{\pi^2}\sum_{n \ge 1}\frac{1}{2B}\,K_V(n)\,\frac{\sin^2(\pi L\tau_n)}{\tau_n^2},$$
+the discrete form of $\Sigma^2(L) = \frac{2}{\pi^2}\int_0^\infty \frac{\sin^2(\pi L\tau)}{\tau^2}K(\tau)\, d\tau$. The prefactor is $2/\pi^2$: with $K \equiv 1$ (independent uniform phases) the classical identity $\sum_{n \ge 1}\sin^2(nx)/n^2 = x(\pi - x)/2$ ($0 \le x \le \pi$) turns the formula into $L(N - L)/N$, which is the exact binomial variance, while $1/\pi^2$ would give half of it. Keeping only the single-bond terms $n = 2m$ of Theorem 4(2) gives
+$$\Sigma^2_{\mathrm{1\text{-}bond}}(L, V) = \frac{2}{\pi^2}\sum_{m \ge 1}\frac{1}{2B}\cdot 2q^m\,\frac{\sin^2(\pi L m/B)}{(m/B)^2} \le 2L^2\, W_{\mathrm{1\text{-}bond}}(V) < \frac{L^2}{2V}, \qquad q = \Bigl(1 - \frac{2}{v}\Bigr)^4,$$
+using $\sin^2 x \le x^2$. For $L = 10$, a floating-point evaluation of the sum (`_revision/scratch_numvar.py`, kept as evidence; it is not part of the exact certificate) gives $1.27$, $0.71$, $0.37$ and $0.19$ at $V = 32, 64, 128, 256$. The excess $\Sigma^2(10) - 0.909$ in the problem statement's table (#6891) is $1.56$, $1.22$, $0.86$ and $0.51$. The single-bond orbits therefore account for about $81\%$, $58\%$, $43\%$ and $37\%$ of the excess, a share that falls with $V$, and the rest is not explained here. The table was computed with random edge speeds in $[1, 2]$, not with the equal-length ensemble, so the comparison is only indicative. For comparison, inserting the non-ramp part of the diagonal approximation, $\frac{n}{B}(\operatorname{Tr}(M^n) - 1)$, into the same formula gives an excess of about $L^2/8 = 12.5$ that hardly changes with $V$ (scratch values $10.7$, $12.1$, $12.5$, $12.5$). That is far above the table, which is numerical evidence that the off-diagonal terms cancel the short-time mass of Theorem 4(4), as the corrected hypothesis (M1') in Section 7 requires. It is not a proof.
+
+*(Certified over $\mathbb{Q}$ in `verify_certificate.py`: `P10`–`P13`, `P17`–`P19`; negative controls `N09`, `N10`, `N13`–`N15`.)*
 
 ---
 
@@ -294,22 +319,29 @@ Next, for $\theta \sim \mathrm{Unif}(0, 2\pi)$, $X = \cot\theta$ has CDF $\mathb
 
 ---
 
-## 7. Theorem 6 (Exact Conditional Reduction to the Full PC-90848 Task and Milestone)
+## 7. Theorem 6 (Conditional Reduction to the Full PC-90848 Task and Milestone; Part 2 corrected in Revision 2)
 
-We now isolate the exact remaining open analytic hypotheses separating Theorems 1–5 from the full `PC-90848` Task and Milestone.
+We state the analytic hypotheses that separate Theorems 1–5 from the full `PC-90848` Task and Milestone.
 
-**Definitions of Remaining Open Hypotheses.**
+**Remaining open hypotheses.**
 - **(A1) [Equal-length unitary-ensemble GOE universality]:** For the equal-length unitary ensemble $U(\phi) = D(\phi) S$ with $\phi \sim \mathrm{Unif}(\mathbb{T}^B)$, for every $f \in C_c(\mathbb{R}; [0, \infty))$,
   $$\lim_{V \to \infty} \Phi_{V, \mathbf{1}}(f) = \Phi_{\mathrm{GOE}}(f).$$
 - **(A2) [Uniform speed-perturbation stability on $[1,2]^B$]:** For every $f \in C_c(\mathbb{R}; [0, \infty))$,
   $$\lim_{V \to \infty} \sup_{\ell \in [1, 2]^B} \bigl|\Phi_{V, \ell}(f) - \Phi_{V, \mathbf{1}}(f)\bigr| = 0.$$
-- **(M1) [Off-diagonal form-factor convergence and multi-bond microscopic tail control]:** For every smooth even test function $h \in \mathcal{S}(\mathbb{R})$ with compactly supported Fourier transform $\hat{h} \in C_c^\infty(\mathbb{R})$,
-  $$\lim_{V \to \infty} \frac{1}{2B} \sum_{n=1}^{\infty} \hat{h}\!\left(\frac{n}{2B}\right) \bigl(K_V(n) - K_V^{\mathrm{diag}}(n)\bigr) = \int_0^\infty \hat{h}(\tau)\bigl(K_{\mathrm{GOE}}(\tau) - 2\tau\bigr)\, d\tau,$$
-  where $K_{\mathrm{GOE}}(\tau) = 2\tau - \tau\ln(1 + 2\tau)$ for $0 \le \tau \le 1$ and $K_{\mathrm{GOE}}(\tau) = 2 - \tau\ln\frac{2\tau + 1}{2\tau - 1}$ for $\tau > 1$, together with uniform $L^1$-control of the multi-bond microscopic tail on $1 \le n \le \varepsilon B$ and speed-perturbation stability of the two-point correlation on $[1,2]^B$.
+- **(M1') [Integrated form factor, speed stability and test-function extension; replaces (M1) of Revision 1]:** For every real even $h \in \mathcal{S}(\mathbb{R})$ with $\hat{h} \in C_c^\infty(\mathbb{R})$:
+  - **(a)** $\displaystyle \lim_{V \to \infty}\frac{1}{2B}\sum_{n=1}^{\infty}\hat{h}\Bigl(\frac{n}{2B}\Bigr) K_V(n) = \int_0^\infty \hat{h}(\tau) K_{\mathrm{GOE}}(\tau)\, d\tau$, where $K_{\mathrm{GOE}}(\tau) = 2\tau - \tau\ln(1 + 2\tau)$ for $0 \le \tau \le 1$ and $K_{\mathrm{GOE}}(\tau) = 2 - \tau\ln\frac{2\tau + 1}{2\tau - 1}$ for $\tau > 1$;
+  - **(b)** speed-perturbation stability of the energy-averaged two-level correlation on $[1,2]^B$ (for each such $h$, the tested two-level correlation of $H_{V,\ell}$ differs from that of the equal-length ensemble by $o(1)$ uniformly in $\ell \in [1,2]^B$), as in Revision 1;
+  - **(c)** the passage from such band-limited $h$ to the Milestone's continuous compactly supported test functions $g(x, y)$, for example through uniform local bounds on the two-level correlation measures. Revision 1 used this step without listing it; it is now stated as a hypothesis.
 
-**Theorem 6 (Exact Conditional Reduction).**
+*Relation to the diagonal approximation and the short-time condition.* By Theorem 4(4), (a) is equivalent to the off-diagonal statement
+$$\lim_{V \to \infty}\frac{1}{2B}\sum_{n=1}^{\infty}\hat{h}\Bigl(\frac{n}{2B}\Bigr)\bigl(K_V(n) - K_V^{\mathrm{diag}}(n)\bigr) = \int_0^\infty \hat{h}(\tau)\bigl(K_{\mathrm{GOE}}(\tau) - 2\tau\bigr)\, d\tau - \frac{\hat{h}(0)}{16}.$$
+Revision 1's (M1) had this statement without the $-\hat{h}(0)/16$ term. Together with Theorem 4(4) it would give $\frac{1}{2B}\sum_n \hat{h}(\frac{n}{2B})K_V(n) \to \int_0^\infty \hat{h}K_{\mathrm{GOE}} + \frac{\hat{h}(0)}{16}$. That is a pair correlation whose tested integral differs from the GOE value by $\hat{h}(0)/8$, so the old (M1) could not imply the Milestone. Because $K_V(n) = \frac{1}{2B}\mathbb{E}|\operatorname{Tr}U^n|^2 \ge 0$, (a) also implies the short-time condition
+$$\lim_{\varepsilon \downarrow 0}\limsup_{V \to \infty}\frac{1}{2B}\sum_{1 \le n \le \varepsilon B} K_V(n) = 0.$$
+To see this, take an even $\hat{h} \in C_c^\infty$ with $0 \le \hat{h} \le 1$, $\hat{h} = 1$ on $[0, \varepsilon/2]$ and support in $[-\varepsilon, \varepsilon]$. Then the sum is at most $\frac{1}{2B}\sum_n \hat{h}(\frac{n}{2B})K_V(n) \to \int_0^\varepsilon \hat{h}K_{\mathrm{GOE}} \le \int_0^\varepsilon 2\tau\, d\tau = \varepsilon^2$, using $K_{\mathrm{GOE}}(\tau) \le 2\tau$ on $[0, 1]$. The diagonal part of the same sum tends to $\frac{1}{16} + O(\varepsilon^2)$, because the part of $G(V)$ with $n > \varepsilon B$ is at most $\sum_{n > \varepsilon B} n(2B)\rho^n/(2B^2)$, which tends to $0$ since $\rho^{\varepsilon B} \le e^{-\varepsilon V}$. So under (a) the off-diagonal short-time mass satisfies $\lim_{\varepsilon \downarrow 0}\limsup_{V}\bigl|\frac{1}{2B}\sum_{n \le \varepsilon B}(K_V(n) - K_V^{\mathrm{diag}}(n)) + \frac{1}{16}\bigr| = 0$. A correct short-time condition must therefore require the off-diagonal terms to cancel the diagonal short-time mass $\frac{1}{16}$, not to be negligible. Revision 1's "uniform $L^1$-control of the multi-bond microscopic tail on $1 \le n \le \varepsilon B$" is replaced by this.
+
+**Theorem 6 (Conditional reduction).**
 1. *(Equivalence for the full Task)* The full `PC-90848` Task holds **if and only if** both **(A1)** and **(A2)** hold. Conversely, if **(A1)** fails for a single $f \in C_c(\mathbb{R}; [0, \infty))$, then there exists a sequence of admissible length vectors $(\ell^{(V)})_{V \ge 4}$ in $[1, 2]^B$ refuting the `PC-90848` Task for the same $f$.
-2. *(Reduction of the Milestone)* Combining Theorem 2 (exact gap $\Delta(V) > 2/v$), Theorem 3 (torus reduction), and Theorem 4 (exponential convergence $K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) \to 2\tau$ and vanishing $O(1/V)$ single-bond weight $W_{\mathrm{1\text{-}bond}}(V)$), Hypothesis **(M1)** implies the `PC-90848` Milestone (convergence of the energy-averaged two-level correlation function to $R_2(x - y)$).
+2. *(Reduction of the Milestone; corrected in Revision 2)* Hypothesis **(M1')(a)** implies, for the equal-length ensemble $U(\phi) = D(\phi)S$, that $\int_{\mathbb{R}} h(r)(R_{2,V}(r) - 1)\, dr \to \int_{\mathbb{R}} h(r)(R_2(r) - 1)\, dr$ for every real even $h$ with $\hat{h} \in C_c^\infty(\mathbb{R})$. Together with **(M1')(b)** and **(M1')(c)**, it implies the `PC-90848` Milestone. Theorem 6(2) of Revision 1, stated with the old (M1), is withdrawn.
 
 ### Proof of Theorem 6
 
@@ -320,18 +352,18 @@ Conversely, suppose the full Task holds for every admissible sequence $(\ell^{(V
 - Choosing admissible $\tilde{\ell}^{(V)} \in [1, 2]^B$ within $1/V$ of $\sup_{\ell \in [1,2]^B} |\Phi_{V,\ell}(f) - \Phi_{V,\mathbf{1}}(f)|$ gives $|\Phi_{V,\tilde{\ell}^{(V)}}(f) - \Phi_{V,\mathbf{1}}(f)| \le |\Phi_{V,\tilde{\ell}^{(V)}}(f) - \Phi_{\mathrm{GOE}}(f)| + |\Phi_{V,\mathbf{1}}(f) - \Phi_{\mathrm{GOE}}(f)| \to 0$, proving **(A2)**.
 The contrapositive for refuting **(A1)** follows identically by picking admissible $\ell^{(V)}$ with $|\Phi_{V,\ell^{(V)}}(f) - \Phi_{V,\mathbf{1}}(f)| < 1/V$.
 
-**Part 2.** For the equal-length ensemble $U(\phi)$, the unfolded two-level cluster correlation function $R_{2,V}(r) - 1$ has discrete Fourier representation in terms of $K_V(n) - 1$ sampled at $\tau_n = n/(2B)$ with step $\Delta\tau = 1/(2B)$: for any $h$ with $\hat{h} \in C_c^\infty(\mathbb{R})$,
+**Part 2.** For the equal-length ensemble $U(\phi)$, which by Theorem 3 represents the energy average at equal speeds, the unfolded two-level cluster function $R_{2,V}(r) - 1$ has the standard discrete Fourier representation in terms of $K_V(n)$ at $\tau_n = n/(2B)$ with step $1/(2B)$. For any real even $h$ with $\hat{h} \in C_c^\infty(\mathbb{R})$,
 $$\int_{\mathbb{R}} h(r) (R_{2,V}(r) - 1)\, dr = \frac{1}{B} \sum_{n=1}^{\infty} \hat{h}\!\left(\frac{n}{2B}\right) \bigl(K_V(n) - 1\bigr) + o(1).$$
-Writing $K_V(n) = K_V^{\mathrm{diag}}(n) + (K_V(n) - K_V^{\mathrm{diag}}(n))$, Theorem 4(3) shows that on every compact interval $[\varepsilon, T] \subset (0, \infty)$, $K_V^{\mathrm{diag}}(\lfloor 2B\tau \rfloor) \to 2\tau$ uniformly with error $O(V^2 T e^{-2V\varepsilon})$, while on $1 \le n \le \varepsilon B$ the single-bond contribution has total weight $W_{\mathrm{1\text{-}bond}}(V) = O(1/V) \to 0$ by Theorem 4(2). Adding Hypothesis **(M1)** yields convergence of the integrated form factor to $\int_0^\infty \hat{h}(\tau)(K_{\mathrm{GOE}}(\tau) - 1)\, d\tau$, which is the exact Fourier transform of $R_2(r) - 1$ for the GOE sine kernel, and speed-perturbation stability extends the limit to all admissible sequences $(\ell^{(V)}) \subset [1, 2]^B$. $\square$
+This identity is used as in Revision 1 and is not machine-checked. Since $\frac{1}{B}\sum_n \hat{h}(\frac{n}{2B}) \to 2\int_0^\infty \hat{h} = \int_{\mathbb{R}}\hat{h}$ (a Riemann sum), (M1')(a) gives the limit $2\int_0^\infty \hat{h}(\tau)(K_{\mathrm{GOE}}(\tau) - 1)\, d\tau = \int_{\mathbb{R}} \hat{h}(\tau)(K_{\mathrm{GOE}}(|\tau|) - 1)\, d\tau$, which equals $\int h(r)(R_2(r) - 1)\, dr$ because $K_{\mathrm{GOE}} - 1$ is the Fourier transform of the GOE cluster function $R_2 - 1$. Hypothesis (M1')(b) carries this to every admissible sequence $(\ell^{(V)}) \subset [1,2]^B$, and (M1')(c) carries it to the Milestone's test functions. The diagonal/off-diagonal split is not used in this implication. Theorem 4(3)–(4) instead show what (a) demands of the off-diagonal terms (see the relation above). $\square$
 
-### Why (A1) and (M1) Remain Open
-Theorem 2 proves rigorously that $K_V$ sits at the exact critical scaling boundary $B^2 \Delta(V)^2 / r(V) \to 1$ with $r(V) = 2B - 1$ slow modes and bounce probability $(1 - 2/v)^2 \to 1$. Consequently, neither the perturbative quadratic-massive-mode integration of Gnutzmann–Altland (2004, 2005) nor the finite-gap / bounded-bounce supersymmetric proof of Pluhař–Weidenmüller (2014, 2015) applies to $K_V$. Closing **(A1)** or **(M1)** requires a genuinely non-perturbative control of the $2B - 1$ massive modes (or an exact loop-equation / Bourgade–Huang-type local-law proof for the coupled heavy-tailed vertex matrix $\Lambda(\theta)$ characterized in Theorem 5).
+### Why (A1) and (M1') remain open
+Theorem 2 shows that $K_V$ sits at the critical scaling boundary $B^2 \Delta(V)^2 / r(V) \to 1$ with $r(V) = 2B - 1$ slow modes and bounce probability $(1 - 2/v)^2 \to 1$; as the problem statement already notes, neither the quadratic massive-mode treatment of Gnutzmann–Altland (2004, 2005) nor the finite-gap, bounded-bounce supersymmetric derivation of Pluhař–Weidenmüller (2014, 2015) applies to $K_V$. Theorem 4(4) adds a concrete requirement: the off-diagonal pairs must cancel the diagonal short-time mass $\frac{1}{16}$, which is carried by the $\frac{V(V-3)}{2}$-fold eigenvalue $1 - \frac{4}{v}$ at $n$ of order $V$. Closing **(A1)** or **(M1')** would need non-perturbative control of the $2B - 1$ slow modes, or a loop-equation or local-law argument for the vertex matrix $\Lambda(\theta)$ of Theorem 5. We do not supply either.
 
 ---
 
 ## 8. Summary of Certified Checks (`verify_certificate.py`)
 
-| Check ID | Type | Statement Verified (100% Exact Rational Arithmetic over $\mathbb{Q}$) |
+| Check ID | Type | Statement verified (exact rational arithmetic over $\mathbb{Q}$) |
 |---|---|---|
 | `P01` | Positive | $S = \frac{2}{v} E_{\mathrm{out}} E_{\mathrm{in}}^T - J$ and $S^T S = S S^T = I_{2B}$ for $V = 4, 5, 6$ |
 | `P02` | Positive | $J^2 = I$, $J^T = J$, $(JS)^T = JS$, $J S J = S^T$ for $V = 4, 5, 6$ |
@@ -349,4 +381,10 @@ Theorem 2 proves rigorously that $K_V$ sits at the exact critical scaling bounda
 | `P14` | Positive | Strict negative-definiteness $-\Lambda'(k) \succ 0$ via Sylvester minors and quadratic identity |
 | `P15` | Positive | Hyperbolic coupling $\Lambda_{ij}^2 - \cot^2\theta_{ij} = 1$ and $\arcsin(1/t)$ rational tail bracket |
 | `P16` | Positive | Speed-simplex bounds $\frac{1}{2B} \le \frac{\ell_e}{\mathcal{L}} \le \frac{2}{B}$ for conditional reduction |
+| `P17` | Positive | Theorem 4(4): $G(V) = \operatorname{Tr}[(M-P)(I-M+P)^{-2}]$ for $V = 4,5,6$; block contributions and closed form of $D(V)$ for $V = 4..120$; $|D(V) - \frac{1}{16}| < \frac{4}{v}$ for $V = 6..3000$ |
+| `P18` | Positive | Number-variance prefactor $2/\pi^2$: with $K \equiv 1$ it reproduces the exact binomial variance $L(N-L)/N$ ($N = 2..12$) |
+| `P19` | Positive | $\Sigma^2_{\mathrm{1\text{-}bond}} \le 2L^2 W_{\mathrm{1\text{-}bond}}(V) < L^2/(2V)$ for $V = 5..512$; at $L = 10$ the bound is $< 1.33$ ($V = 32$) and $< 0.2$ ($V = 256$) |
 | `N01`–`N12` | Negative | 12 sharp negative controls refuting perturbed $S$, wrong sign, missing $J$, missing $v^{-V}$, real roots at $V=4$, $\Delta \le 2/v$, Gnutzmann–Altland divergence, bounce $< 0.99$, missing walk classes in $K_4(4)$, $K_V(2) \to 0$, $+\Lambda' \succ 0$, and independent hyperbolic violation |
+| `N13` | Negative | Old (M1) / Theorem 6(2) of Revision 1: the diagonal short-time mass is not negligible ($D(V) > 1/17$ and $> 50\,W_{\mathrm{1\text{-}bond}}(V)$ for $V = 256, 1000, 3000$) |
+| `N14` | Negative | Old Remark: the single-bond bound $2L^2 W_{\mathrm{1\text{-}bond}}$ is below half of the $V = 256$ table excess minus one standard error |
+| `N15` | Negative | Old prefactor $1/\pi^2$ gives half the binomial variance |

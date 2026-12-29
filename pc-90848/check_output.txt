@@ -16,6 +16,9 @@ PC-90848 Exact Rational Verification Certificate
 [PASS P14] Strict negative-definiteness -Lambda'(k) > 0 verified via Sylvester minors & quadratic identity
 [PASS P15] Exact hyperbolic coupling Lambda_ij^2 - cot^2 = 1 and arcsin(1/t) rational tail bracket verified
 [PASS P16] Conditional reduction speed-simplex bounds 1/(2B) <= l_e/L <= 2/B verified
+[PASS P17] Theorem 4(4): exact diagonal short-time mass D(V) (matrix check V=4,5,6; closed form; |D-1/16|<4/v, V=6..3000)
+[PASS P18] Number-variance prefactor 2/pi^2 reproduces the exact binomial variance L(N-L)/N (N=2..12)
+[PASS P19] Single-bond number-variance bound Sigma2_1bond <= 2L^2 W_1bond < L^2/(2V) (V=5..512; L=10: <1.33 at V=32, <0.2 at V=256)
 [PASS N01] Perturbed S correctly fails orthogonality S^T S = I
 [PASS N02] Wrong-sign J in S correctly fails orthogonality
 [PASS N03] S != S^T confirms bond-reversal involution J is essential for time-reversal symmetry
@@ -28,8 +31,10 @@ PC-90848 Exact Rational Verification Certificate
 [PASS N10] Naive claim K_V(2) -> 0 correctly refuted (K_V(2) > 1 for all V >= 14, -> 2)
 [PASS N11] Wrong-sign +Lambda'(k) > 0 correctly refuted (diagonal entry strictly negative)
 [PASS N12] Independent entry pair (2, 2) correctly violates exact edge hyperbolic coupling
+[PASS N13] Old (M1) refuted: diagonal short-time mass D(V) > 1/17 and > 50 W_1bond(V) (V=256,1000,3000); shift 2D -> 1/8
+[PASS N14] Old Remark refuted: single-bond bound 2L^2 W_1bond is < 1/2 of the V=256 table excess (minus 1 s.e.)
+[PASS N15] Prefactor 1/pi^2 correctly refuted (gives L(N-L)/(2N), half the binomial variance)
 ============================================================
-Positive checks passed: 16/16
-Negative controls passed: 12/12
-Elapsed time: 0.3207s
+Positive checks passed: 19/19
+Negative controls passed: 15/15
 ALL_CHECKS_PASSED

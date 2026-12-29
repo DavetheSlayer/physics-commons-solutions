@@ -5,10 +5,11 @@ Quantum chaos on the complete graph K_V with Kirchhoff vertex conditions.
 
 Pure Python 3 standard library; exact integer and fractions.Fraction arithmetic only.
 Zero floating-point operations, zero external dependencies, zero math imports.
+Revision 2 (2026-12-28): added P17-P19 and N13-N15 (diagonal short-time mass,
+number-variance prefactor, single-bond number-variance bound); timing output removed.
 """
 
 import sys
-import time
 from collections import defaultdict
 from fractions import Fraction
 
@@ -111,6 +112,60 @@ def mat_det(A):
             for c in range(i + 1, n):
                 M[r][c] -= fac * M[i][c]
     return det
+
+
+def mat_inv(A):
+    """Exact Gauss-Jordan inverse over Q."""
+    n = len(A)
+    W = [list(row) + [Fraction(1) if i == j else Fraction(0) for j in range(n)] for i, row in enumerate(A)]
+    for c in range(n):
+        piv = next(r for r in range(c, n) if W[r][c] != 0)
+        W[c], W[piv] = W[piv], W[c]
+        pv = W[c][c]
+        W[c] = [x / pv for x in W[c]]
+        for r in range(n):
+            if r != c and W[r][c] != 0:
+                f = W[r][c]
+                W[r] = [x - f * y for x, y in zip(W[r], W[c])]
+    return [row[n:] for row in W]
+
+
+def binom(n, k):
+    r = 1
+    for i in range(k):
+        r = r * (n - i) // (i + 1)
+    return r
+
+
+def W1bond(V):
+    v = V - 1
+    return Fraction((v - 2) ** 4, 4 * V * v * (v - 1) * (v * v - 2 * v + 2))
+
+
+def diag_short_time_pieces(V):
+    """Sum_{n>=1} n (Tr M^n - 1), split by eigenvalue block of Theorem 2 (exact rational).
+
+    Uses sum_n n lam^n = lam/(1-lam)^2 for |lam| < 1; the quadratic block enters through
+    the symmetric function (s - 4p + ps)/(1 - s + p)^2 of its two roots (s = sum, p = product).
+    """
+    v = V - 1
+    mu = Fraction(v - 4, v)
+    a = Fraction(V * (V - 3), 2)
+    b = Fraction((V - 1) * (V - 2), 2)
+    s = Fraction(-4, v * v)
+    p = -mu
+    plus = a * mu / (1 - mu) ** 2
+    minus = b * (-mu) / (1 + mu) ** 2
+    quad = Fraction(V - 1) * (s - 4 * p + p * s) / (1 - s + p) ** 2
+    return plus, minus, quad
+
+
+def D_closed(V):
+    """Theorem 4(4): D(V) = (1/(2B^2)) sum_n n (Tr M^n - 1) in closed form."""
+    v = V - 1
+    num = v ** 7 + v ** 6 - 59 * v ** 5 + 195 * v ** 4 - 178 * v ** 3 + 80 * v ** 2 - 104 * v + 32
+    den = 16 * v * (v - 2) ** 2 * (v + 1) ** 4
+    return Fraction(num, den)
 
 
 def mat_vec(A, x):
@@ -506,8 +561,72 @@ def p16_conditional_reduction_consistency():
     return "Conditional reduction speed-simplex bounds 1/(2B) <= l_e/L <= 2/B verified"
 
 
+def p17_diagonal_short_time_mass():
+    """Theorem 4(4) (Revision 2): exact short-time mass D(V) of the diagonal approximation."""
+    # (i) eigenvalue-block formula equals Tr[(M-P)(I-(M-P))^{-2}] with P = (1/2B) 11^T, exactly
+    for V in (4, 5, 6):
+        bonds, idx, S, M, J, E_out, E_in = build_complete_graph_operators(V)
+        N = len(bonds)
+        A = [[M[i][j] - Fraction(1, N) for j in range(N)] for i in range(N)]
+        IA = [[(Fraction(1) if i == j else Fraction(0)) - A[i][j] for j in range(N)] for i in range(N)]
+        X = mat_inv(IA)
+        G_mat = mat_trace(mat_mul(A, mat_mul(X, X)))
+        assert G_mat == sum(diag_short_time_pieces(V))
+    # (ii) block contributions and closed form (identity of rational functions, checked at 117 points)
+    for V in range(4, 121):
+        v = V - 1
+        B = Fraction(V * v, 2)
+        plus, minus, quad = diag_short_time_pieces(V)
+        assert plus / (2 * B * B) == Fraction((V - 3) * (v - 4), 16 * V * v)
+        assert minus / (2 * B * B) == Fraction(-(v - 1) * (v - 4), 4 * V * V * (v - 2) ** 2)
+        assert quad / (2 * B * B) == Fraction(v ** 3 - 4 * v * v - 4, 2 * V ** 4)
+        assert (plus + minus + quad) / (2 * B * B) == D_closed(V)
+        Nv = v ** 6 - 53 * v ** 5 + 199 * v ** 4 - 187 * v ** 3 + 68 * v ** 2 - 108 * v + 32
+        assert D_closed(V) - Fraction(1, 16) == Fraction(Nv, 16 * v * (v - 2) ** 2 * (v + 1) ** 4)
+    assert D_closed(5) == Fraction(-2, 625)  # V=5: sum_n n*4*(-1/4)^n = -16/25, 2B^2 = 200
+    # (iii) |D(V) - 1/16| < 4/v for V >= 6: coefficient bound |N(v)| <= 22 v^6 (v >= 5) and
+    #       16 v (v-2)^2 (v+1)^4 >= (144/25) v^7, so |D - 1/16| <= (22*25/144)/v < 4/v
+    coeffs = {6: 1, 5: -53, 4: 199, 3: -187, 2: 68, 1: -108, 0: 32}
+    assert sum(Fraction(abs(c), 5 ** (6 - k)) for k, c in coeffs.items()) <= 22
+    assert Fraction(22 * 25, 144) < 4
+    for V in range(6, 3001):
+        v = V - 1
+        assert abs(D_closed(V) - Fraction(1, 16)) < Fraction(4, v)
+    assert Fraction(1, 16) < D_closed(3000) < Fraction(1, 16) + Fraction(1, 40000)
+    return "Theorem 4(4): exact diagonal short-time mass D(V) (matrix check V=4,5,6; closed form; |D-1/16|<4/v, V=6..3000)"
+
+
+def p18_number_variance_prefactor():
+    """Remark after Theorem 4 (Revision 2): prefactor 2/pi^2 in Sigma^2 = (2/pi^2) sum (1/N) K sin^2/tau^2."""
+    # With K == 1 (N iid uniform phases) and the classical identity sum sin^2(nx)/n^2 = x(pi-x)/2,
+    # the formula with prefactor c/pi^2 gives c * L(N-L)/(2N). The exact binomial variance is L(N-L)/N.
+    for N in range(2, 13):
+        for L in range(0, N + 1):
+            p = Fraction(L, N)
+            mean = N * p
+            var = sum(Fraction(binom(N, k)) * p ** k * (1 - p) ** (N - k) * (k - mean) ** 2 for k in range(N + 1))
+            assert var == Fraction(L * (N - L), N)
+            assert Fraction(2) * Fraction(L * (N - L), 2 * N) == var
+    return "Number-variance prefactor 2/pi^2 reproduces the exact binomial variance L(N-L)/N (N=2..12)"
+
+
+def p19_single_bond_number_variance_bound():
+    """Remark after Theorem 4 (Revision 2): Sigma^2_1bond(L,V) <= 2 L^2 W_1bond(V) < L^2/(2V)."""
+    for V in range(5, 513):
+        v = V - 1
+        B = Fraction(V * v, 2)
+        q = Fraction(v - 2, v) ** 4
+        # bound from sin^2 x <= x^2: (2/pi^2) sum_m (1/2B) 2 q^m (pi L)^2 = 2 L^2 (1/B) q/(1-q)
+        assert (Fraction(1) / B) * q / (1 - q) == W1bond(V)
+        assert 2 * W1bond(V) < Fraction(1, 2 * V)
+    L = 10
+    assert Fraction(13, 10) < 2 * L * L * W1bond(32) < Fraction(133, 100)
+    assert Fraction(19, 100) < 2 * L * L * W1bond(256) < Fraction(1, 5)
+    return "Single-bond number-variance bound Sigma2_1bond <= 2L^2 W_1bond < L^2/(2V) (V=5..512; L=10: <1.33 at V=32, <0.2 at V=256)"
+
+
 # ---------------------------------------------------------------------------
-# Negative Controls (N01 - N12)
+# Negative Controls (N01 - N15)
 # ---------------------------------------------------------------------------
 
 def n01_corrupted_S_breaks_orthogonality():
@@ -651,9 +770,40 @@ def n12_independent_entries_violate_hyperbolic_coupling():
 # Main runner
 # ---------------------------------------------------------------------------
 
-def main():
-    t0 = time.perf_counter()
+def n13_old_M1_short_time_mass_not_negligible():
+    """Old (M1)/Theorem 6(2): the small-n diagonal mass is not just the O(1/V) single-bond weight."""
+    for V in (256, 1000, 3000):
+        Dv = D_closed(V)
+        assert Dv > Fraction(1, 17)
+        assert Dv > 50 * W1bond(V)
+        # old (M1) + Theorem 4(4) would shift the tested pair-correlation integral by 2 D(V) -> 1/8
+        assert 2 * Dv > Fraction(1, 9)
+    return "Old (M1) refuted: diagonal short-time mass D(V) > 1/17 and > 50 W_1bond(V) (V=256,1000,3000); shift 2D -> 1/8"
 
+
+def n14_single_bond_does_not_explain_excess():
+    """Old Remark after Theorem 4: single-bond orbits do not account for the table excess."""
+    L = 10
+    goe = Fraction(909, 1000)
+    table = {64: Fraction(213, 100), 128: Fraction(177, 100), 256: Fraction(142, 100)}
+    err = {64: Fraction(5, 100), 128: Fraction(6, 100), 256: Fraction(4, 100)}
+    for V in (64, 128, 256):
+        ub = 2 * L * L * W1bond(V)          # rigorous upper bound on the single-bond contribution
+        low_excess = table[V] - goe - err[V]  # table excess minus one standard error
+        assert 2 * ub < low_excess + Fraction(1, 2) * low_excess  # share below 3/4
+    assert 2 * (2 * L * L * W1bond(256)) < table[256] - goe - err[256]  # below half at V=256
+    return "Old Remark refuted: single-bond bound 2L^2 W_1bond is < 1/2 of the V=256 table excess (minus 1 s.e.)"
+
+
+def n15_wrong_number_variance_prefactor():
+    """Old Remark after Theorem 4: prefactor 1/pi^2 gives half the binomial variance."""
+    for N in range(2, 13):
+        for L in range(1, N):
+            assert Fraction(1) * Fraction(L * (N - L), 2 * N) != Fraction(L * (N - L), N)
+    return "Prefactor 1/pi^2 correctly refuted (gives L(N-L)/(2N), half the binomial variance)"
+
+
+def main():
     positives = [
         ("P01", p01_orthogonality_and_decomposition),
         ("P02", p02_time_reversal_involution),
@@ -671,6 +821,9 @@ def main():
         ("P14", p14_vertex_form_strict_negative_definiteness),
         ("P15", p15_vertex_form_hyperbolic_coupling_and_tail_bracket),
         ("P16", p16_conditional_reduction_consistency),
+        ("P17", p17_diagonal_short_time_mass),
+        ("P18", p18_number_variance_prefactor),
+        ("P19", p19_single_bond_number_variance_bound),
     ]
 
     negatives = [
@@ -686,6 +839,9 @@ def main():
         ("N10", n10_K_V_2_does_not_vanish),
         ("N11", n11_wrong_sign_Lambda_prime_fails_positivity),
         ("N12", n12_independent_entries_violate_hyperbolic_coupling),
+        ("N13", n13_old_M1_short_time_mass_not_negligible),
+        ("N14", n14_single_bond_does_not_explain_excess),
+        ("N15", n15_wrong_number_variance_prefactor),
     ]
 
     print("PC-90848 Exact Rational Verification Certificate")
@@ -699,11 +855,9 @@ def main():
         msg = fn()
         print(f"[PASS {code}] {msg}")
 
-    elapsed = time.perf_counter() - t0
     print("=" * 60)
     print(f"Positive checks passed: {len(positives)}/{len(positives)}")
     print(f"Negative controls passed: {len(negatives)}/{len(negatives)}")
-    print(f"Elapsed time: {elapsed:.4f}s")
     print("ALL_CHECKS_PASSED")
 
 
