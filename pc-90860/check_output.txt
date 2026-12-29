@@ -17,6 +17,8 @@
 [PASS P17] Corrected (C3): regular weight = <K>/vol - D exactly (generic data; toy J=2: D=6/5>=0, weight 0; toy J=-10/9: weight 980/279 = 80/279 - (-100/31)). Bound by <K>/vol only when D >= 0.
 [PASS P18] Truncation is not exact: ||(1-P_7) H (sqrt6 u_+)||^2 = 30, 250/27, 120 at J = 2, -10/9, -4 (leakage into |n_x| = 2 states).
 [PASS P19] Untruncated 3-site rotor ring, J=-4: exact Rayleigh quotient of an integer trial vector (|n_x|<=4) is -8014589/2083670 < -3.846 < -3, so the true E_0 < -3 (min-max).
+[PASS P20] J0=0 (beta_N=0): Ising <s0 s1> = 0, E[O] = E[<s0 s1> O] = 0 exactly, while E[O^2] = 137/256 > 0 is left unconstrained by Theorem 3(3)-(4) (no Milestone 1 bound).
+[PASS P21] Gaussian gauge identity of the coupling density with beta_N = J0/Delta^2 (Gaussian case of Morita-Ozeki-Nishimori Eq. (9)) verified at 30 exact points; binary case exp(2K_p) = p/(1-p) = 3 as in P11.
 [PASS N1] Dropping <K> falsified: breaks Kubo conductivity and f-sum rule.
 [PASS N2] Equating Upsilon = D in general falsified in the truncated toy ring at J=-4 (D - Upsilon = 144/(11T) > 0).
 [PASS N3] Pointwise stiffness positivity falsified in the truncated toy ring at J=-10/9 (Upsilon = -100/31 < 0).
@@ -33,5 +35,8 @@
 [PASS N14] Superseded unconditional (C3) weight bound rejected: toy J=-10/9 has D<0 and weight 980/279 > <K>/vol = 80/279 and > |J| = 10/9.
 [PASS N15] Superseded Kubo display (no overall minus sign) rejected: it differs from the exact complex-rational evaluation at 4 eta values.
 [PASS N16] Superseded claim that V_3 is invariant under the rotor Hamiltonian rejected (nonzero leakage, P18).
-SUMMARY: 19/19 positive checks passed, 16/16 negative controls passed.
+[PASS N17] Superseded reading that half-flux periodicity bounds the stiffness rejected: two even (pi/L)-periodic F with F''(0)/L^2 = -4 and 4.
+[PASS N18] Superseded reading that Theorem 1(4) settles Milestone 2 rejected: its hypothesis D > 0 can fail (truncated toy ring J=-10/9: D = Upsilon = -100/31); it is not shown for any point of the model.
+[PASS N19] Wrong Nishimori temperature beta = J0/(2 Delta^2) rejected by the Gaussian gauge identity (both signs s = +-1).
+SUMMARY: 21/21 positive checks passed, 19/19 negative controls passed.
 ALL_CHECKS_PASSED

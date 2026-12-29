@@ -10,6 +10,13 @@ Revision 2 (2026-12-28): Theorem 5 checks (P13-P15, N2-N4) concern the TRUNCATED
 (|n_x| <= 1) toy ring only.  New checks P16-P19 and N13-N16 cover the corrected Kubo sign,
 the corrected (C3) sum-rule statement, the non-invariance of the truncated subspace under the
 rotor Hamiltonian, and an exact min-max certificate that the untruncated J=-4 ring has E_0 < -3.
+
+Revision 3 (2026-12-28): P20 shows that at J0 = 0 the Nishimori identity of Theorem 3(3)-(4)
+fixes only the unsquared correlator (it is 0) and leaves the squared correlator of Milestone 1
+unconstrained; P21 checks the Gaussian gauge identity of the coupling density, which is the
+Gaussian case of Morita-Ozeki-Nishimori, arXiv:cond-mat/0508511, Eq. (9) (their binary case,
+Eqs. (3) and (8), is the ensemble used in P11).  N17-N19 reject the superseded readings that
+half-flux periodicity or Theorem 1(4) bound Milestone 1 or 2, and a wrong Nishimori temperature.
 """
 import sys
 from fractions import Fraction
@@ -218,7 +225,7 @@ def run_all_checks():
         print(f"[PASS {tag}] {msg}")
 
     # =========================================================================
-    # POSITIVE CHECKS (P1 - P19)
+    # POSITIVE CHECKS (P1 - P21)
     # =========================================================================
 
     # P1: Exact Kubo-Lehmann-Matsubara decomposition (Theorem 1)
@@ -608,8 +615,48 @@ def run_all_checks():
     assert num2 == num
     ok_pos("P19", f"Untruncated 3-site rotor ring, J=-4: exact Rayleigh quotient of an integer trial vector (|n_x|<=4) is {rayleigh.numerator}/{rayleigh.denominator} < -3.846 < -3, so the true E_0 < -3 (min-max).")
 
+    # P20 (Revision 3, Point 1): at J0 = 0 the Nishimori identity gives no information on the
+    # squared correlator of Milestone 1.  Symmetric binary ensemble p = 1/2 (J0 = 0, beta_N = 0,
+    # exp(2 beta_N) = 1) on the 3-site ring, with the gauge-covariant observable O(J) of P11.
+    p_half = F(1, 2)
+    e_O_sym = F(0)
+    e_O2_sym = F(0)
+    e_sigO_sym = F(0)
+    for s1 in (1, -1):
+        for s2 in (1, -1):
+            for s3 in (1, -1):
+                prob = p_half ** 3
+                sig01_0 = ising_2pt_exact(edges_tri, [F(1), F(1), F(1)], 1)
+                assert sig01_0 == 0
+                H_q, _, _ = build_7state_3ring_rational(F(s1), F(s2), F(s3))
+                O_q = mat_trace(mat_mul(C01_mat, mat_pow(H_q, 3))) / mat_trace(mat_pow(H_q, 2))
+                e_O_sym += prob * O_q
+                e_O2_sym += prob * O_q * O_q
+                e_sigO_sym += prob * sig01_0 * O_q
+    assert e_O_sym == 0 and e_sigO_sym == 0
+    assert e_O2_sym > 0
+    # Right side of the Theorem 3(3) inequality at J0 = 0 is E[<s0 s1>] * E[O^2] = 0 * E[O^2] = 0
+    # whatever E[O^2] is, and r = 3 J0 sqrt(J0^2+Delta^2)/Delta^2 = 0: no lower bound on E[O^2] follows.
+    ok_pos("P20", f"J0=0 (beta_N=0): Ising <s0 s1> = 0, E[O] = E[<s0 s1> O] = 0 exactly, while E[O^2] = {e_O2_sym} > 0 is left unconstrained by Theorem 3(3)-(4) (no Milestone 1 bound).")
+
+    # P21 (Revision 3, Point 2): Gaussian gauge identity of the coupling density used in the proof of
+    # Theorem 3(3); it is the Gaussian case written by Morita-Ozeki-Nishimori (cond-mat/0508511, Eq. (9)):
+    # -(s J - J0)^2/(2 Delta^2) = -(J^2 + J0^2)/(2 Delta^2) + (J0/Delta^2) s J, for s = +-1.
+    # Their binary case (Eqs. (3), (8)) has exp(2 K_p) = p/(1-p); P11 uses p = 3/4, so exp(2 K_p) = 3.
+    n_gauge = 0
+    for J0g, Dg in ((F(1, 3), F(1)), (F(2, 5), F(3, 2)), (F(1), F(2))):
+        bN = J0g / (Dg * Dg)
+        for Jg in (F(-7, 3), F(-1, 2), F(0), F(5, 4), F(3)):
+            for sg in (1, -1):
+                lhs_g = -((sg * Jg - J0g) ** 2) / (2 * Dg * Dg)
+                rhs_g = -(Jg * Jg + J0g * J0g) / (2 * Dg * Dg) + bN * sg * Jg
+                assert lhs_g == rhs_g
+                n_gauge += 1
+    assert r_N == p_plus / p_minus == F(3)
+    ok_pos("P21", f"Gaussian gauge identity of the coupling density with beta_N = J0/Delta^2 (Gaussian case of Morita-Ozeki-Nishimori Eq. (9)) verified at {n_gauge} exact points; binary case exp(2K_p) = p/(1-p) = {r_N} as in P11.")
+
     # =========================================================================
-    # NEGATIVE CONTROLS (N1 - N16)
+    # NEGATIVE CONTROLS (N1 - N19)
     # =========================================================================
 
     # N1: Dropping diamagnetic term <K> violates Kubo-Lehmann identity & f-sum rule
@@ -738,8 +785,38 @@ def run_all_checks():
     assert not all(leak[j] == 0 for j in leak)
     ok_neg("N16", "Superseded claim that V_3 is invariant under the rotor Hamiltonian rejected (nonzero leakage, P18).")
 
-    assert pos_passed == 19 and neg_passed == 16
-    print(f"SUMMARY: {pos_passed}/19 positive checks passed, {neg_passed}/16 negative controls passed.")
+    # N17 (Revision 3, Point 1): superseded reading "half-flux periodicity of Theorem 3(2) bounds the
+    # stiffness (hence Milestone 2)" rejected.  An even trigonometric polynomial
+    # F(A) = sum_k a_k cos(k A) is (pi/L)-periodic iff a_k = 0 unless 2L | k.  With L = 3, the choices
+    # F_c(A) = c cos(2 L A), c = +1 and c = -1, are both even and half-flux periodic, and
+    # F_c''(0)/L^2 = -(2L)^2 c / L^2 = -4c has opposite signs.
+    L_n17 = 3
+    curv = {}
+    for c_n17 in (F(1), F(-1)):
+        coeff = {2 * L_n17: c_n17}
+        assert all(k % (2 * L_n17) == 0 for k in coeff)
+        curv[c_n17] = -sum(F(k * k) * a for k, a in coeff.items()) / (L_n17 * L_n17)
+    assert curv[F(1)] < 0 < curv[F(-1)]
+    ok_neg("N17", f"Superseded reading that half-flux periodicity bounds the stiffness rejected: two even (pi/L)-periodic F with F''(0)/L^2 = {curv[F(1)]} and {curv[F(-1)]}.")
+
+    # N18 (Revision 3, Point 1): superseded reading "Theorem 1(4) decides Milestone 2" rejected: its
+    # hypothesis E[D] > 0 is not automatic; in the truncated toy ring at J = -10/9, D = Upsilon < 0.
+    assert Ups_frust == F(-100, 31) and not (Ups_frust > 0)
+    ok_neg("N18", f"Superseded reading that Theorem 1(4) settles Milestone 2 rejected: its hypothesis D > 0 can fail (truncated toy ring J=-10/9: D = Upsilon = {Ups_frust}); it is not shown for any point of the model.")
+
+    # N19 (Revision 3, Point 2): a wrong Nishimori temperature beta = J0/(2 Delta^2) fails the gauge identity.
+    J0w, Dw, Jw = F(1, 3), F(1), F(5, 4)
+    bad = 0
+    for sg in (1, -1):
+        lhs_w = -((sg * Jw - J0w) ** 2) / (2 * Dw * Dw)
+        rhs_w = -(Jw * Jw + J0w * J0w) / (2 * Dw * Dw) + (J0w / (2 * Dw * Dw)) * sg * Jw
+        if lhs_w != rhs_w:
+            bad += 1
+    assert bad == 2
+    ok_neg("N19", "Wrong Nishimori temperature beta = J0/(2 Delta^2) rejected by the Gaussian gauge identity (both signs s = +-1).")
+
+    assert pos_passed == 21 and neg_passed == 19
+    print(f"SUMMARY: {pos_passed}/21 positive checks passed, {neg_passed}/19 negative controls passed.")
     print("ALL_CHECKS_PASSED")
 
 

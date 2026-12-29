@@ -30,3 +30,27 @@ Theorems 4 and 5 give no result for the full Gaussian model. Section 5 of `proof
 
 ## Verifier
 `verify_certificate.py`: standard library only, exact `Fraction` arithmetic, no floats, no `time` import and no timing output. Result: `19/19` positive checks, `16/16` negative controls. A rerun is byte-identical to `check_output.txt`, and `python3 -O` exits with code 2.
+
+# Revision 3 of PC-90860 (answer to the round-2 review on issue #8096)
+
+Date: 2026-12-28 (America/Chicago). Answers the review posted by @Schuture on 2026-12-29 04:52 UTC. Both points are correct. None is disputed. Revision 2 above is unchanged.
+
+## Point 1: no progress on Milestones 1--2; no parameter point classified (weakened: claim withdrawn)
+The maintainer is right. Milestone 1 asks for a positive lower bound on $\liminf_L L^{-2}\sum_x\mathbb{E}|\langle e^{i(\theta_0-\theta_x)}\rangle_L|^2$ at $J_0=0$; Milestone 2 asks whether $\lim_{T\downarrow 0}\sigma_-(T)=\infty$ at $J_0=0$ for large $\Delta$. We checked each result:
+- Theorem 1(4) gives $\sigma_-(T)=+\infty$ only if $\liminf_L\mathbb{E}[\Upsilon_L]>0$ or $\liminf_L\mathbb{E}[D_L]>0$. Neither is shown at any parameter point, and the hypothesis is not automatic (truncated toy ring, $J=-10/9$: $D=\Upsilon=-100/31<0$; negative control `N18`).
+- Theorem 3(2) (half-flux periodicity at $J_0=0$) is a symmetry of $\bar F_{L,T}$. It is compatible with averaged stiffness of either sign (negative control `N17`: two even $(\pi/L)$-periodic functions with $F''(0)/L^2=\mp4$), so it bounds neither the stiffness nor the conductivity.
+- Theorem 3(3)--(4) bound only the unsquared correlator $\mathbb{E}\langle e^{i(\theta_0-\theta_x)}\rangle$. At $J_0=0$ we have $\beta_N=0$ and $r=0$, so they only restate that it vanishes for $x\ne0$. They give no bound on the squared correlator (positive check `P20`: symmetric binary ensemble on a 3-site ring, $\mathbb{E}[O]=\mathbb{E}[\langle\sigma_0\sigma_1\rangle O]=0$ while $\mathbb{E}[O^2]=137/256$).
+- Theorems 2, 4, 5 and Corollary 6 do not touch either Milestone quantity.
+
+Changes: the statement "partial progress toward the main Task and Milestones 1--2" is withdrawn in the issue text; `proof.md` Section 0, `RESULTS.md` and `README.md` now say plainly that no parameter point is shown to be metallic or non-metallic and that no progress on Milestones 1--2 is claimed. Theorem 3(2) no longer calls $J_0=0$ "Milestones 1--2" without qualification. "Any long-range phase order in $\mathcal{R}_{\mathrm{Nish}}$ is unconditionally glassy" is replaced by a statement that only the unsquared correlator is bounded and that glass order in $\mathcal{R}_{\mathrm{Nish}}$ is not shown. "Unconditional" is dropped from the name of Theorem 1(4), with a note that its hypothesis is not shown. The remaining-gaps list of Corollary 6 no longer calls $\mathcal{R}_{\mathrm{Nish}}$ a phase-glass region. New Remark 3.2.
+
+## Point 2: credit to Morita--Ozeki--Nishimori (fixed)
+We opened S. Morita, Y. Ozeki and H. Nishimori, "Gauge theory for quantum spin glasses", arXiv:cond-mat/0508511 and checked the equations the maintainer cites:
+- Eq. (38): for the transverse-field Ising model, $[\langle\sigma^z_i\sigma^z_j\rangle_{K,h}]=[\langle\xi_i\xi_j\rangle^{\mathrm{cl}}_{K_p}\langle\sigma^z_i\sigma^z_j\rangle_{K,h}]$, the identity relating the quantum correlator to the classical Nishimori-line correlator; Eq. (39) is the resulting bound.
+- Eqs. (49)--(50): the same identity and bound for the spin-1/2 quantum gauge glass; Eqs. (53)--(55): $m(K,K_p)^2\le m^{\mathrm{cl}}(K_p,K_p)$, which restricts ferromagnetic order to $K_p>K^{\mathrm{cl}}_{p_c}$.
+- Not raised by the maintainer but relevant: Eqs. (56)--(58) give the 2D correlation-length bound $\xi_m\le2\xi^{\mathrm{cl}}_m$, the same square-root mechanism as our exponent $\|x\|_1/2$; and Eqs. (4), (9) already write the gauge transformation of the Gaussian distribution and say the method applies to it.
+
+Changes: new Remark 3.1 in `proof.md` presents Theorem 3(3)--(4) as a rotor adaptation of [MON]. We claim as specific only (i) the quantum rotor version with the $\mathbb{Z}_2$ gauge unitary on the rotor Hilbert space and i.i.d. Gaussian couplings, and (ii) the explicit cone $\mathcal{R}_{\mathrm{Nish}}=\{9J_0^2(J_0^2+\Delta^2)<\Delta^4\}$ with the bound $\sqrt{4/(3(1-r))}\,r^{\|x\|_1/2}$ (from Ginibre domination and the self-avoiding-walk count, in place of the classical critical point, which is not explicit). The Theorem 3 heading, parts (3)--(4), `RESULTS.md`, `README.md` and the issue text carry the citation, and [MON] is added to the sources. Positive check `P21` verifies the Gaussian gauge identity of the coupling density with $\beta_N=J_0/\Delta^2$ (the Gaussian case of [MON, Eq. (9)]); negative control `N19` rejects the wrong temperature $J_0/(2\Delta^2)$. `P11` already used the binary distribution of [MON, Eqs. (3), (8)].
+
+## Verifier
+`verify_certificate.py`: standard library only (`sys`, `fractions`), exact `Fraction` arithmetic, no floats, no timing output. Result: `21/21` positive checks, `19/19` negative controls. A rerun is byte-identical to `check_output.txt`, and `python3 -O` exits with code 2.
