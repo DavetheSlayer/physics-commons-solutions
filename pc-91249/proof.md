@@ -1,4 +1,4 @@
-# Rigorous Partial Resolution of PC-91249: Global Soft-Floor Lower Bound, Complex-Sector Soft-End Local Log-Convexity, and Pure-Python Certified Rigid-End Convexity
+# Partial Results on PC-91249: Global Soft-Floor Lower Bound, Complex-Sector Soft-End Local Log-Convexity, and Pure-Python Certified Rigid-End Convexity
 
 ## 0. Setup, Notation, and Summary of Results
 
@@ -28,7 +28,7 @@ g''(\log \mu) = \frac{\mu}{G(\mu)^2}\,\Phi(\mu), \qquad g'(\log \mu) = \frac{\mu
 \tag{3}
 $$
 
-We prove three main theorems that unconditionally resolve the soft-end arbitrarily-close-triples problem, establish the universal global soft-floor inequality, and certify continuous strict log-convexity on an explicit rigid-end interval $(0, 1/16]$ using standalone zero-float pure-Python exact arithmetic:
+We prove three main theorems, which show soft-end local log-convexity, including arbitrarily close triples (Corollary 2.2), establish the universal global soft-floor inequality, and certify continuous strict log-convexity on an explicit rigid-end interval $(0, 1/16]$ using standalone zero-float pure-Python exact arithmetic:
 
 - **Theorem 1 (Universal Global Soft-Floor and Rigid-End Analytic Lower Bounds).** For every $\mu > 0$,
   $$
@@ -43,13 +43,14 @@ We prove three main theorems that unconditionally resolve the soft-end arbitrari
   $$
   \frac{d^k}{d\mu^k}\Big(\frac{G(\mu)}{\sqrt{\mu}}\Big) = (-1)^k k!\,\frac{b_*}{\mu^{k+1}} + o(\mu^{-k-1}) \qquad (\mu \to +\infty),
   $$
-  whence $g'(t) = \frac{1}{2} - \frac{b_*}{F}e^{-t} + o(e^{-t})$ and $g''(t) = \frac{b_*}{F}e^{-t} + o(e^{-t})$ as $t \to +\infty$. Consequently, there exists $\mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < \frac{1}{2}$ for all $\mu = e^t \ge \mu_\infty$, resolving the soft-end arbitrarily-close-triples problem left open in [1].
+  whence $g'(t) = \frac{1}{2} - \frac{b_*}{F}e^{-t} + o(e^{-t})$ and $g''(t) = \frac{b_*}{F}e^{-t} + o(e^{-t})$ as $t \to +\infty$. Consequently, there exists $\mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < \frac{1}{2}$ for all $\mu = e^t \ge \mu_\infty$.
+- **Corollary 2.2 (Soft-End Geometric Midpoint Inequality).** For every $\mu \ge \mu_\infty$ and $r > 1$ with $\mu/r \ge \mu_\infty$, $G(\mu)^2 < G(\mu/r)G(r\mu)$. Moreover, there exists a finite $\mu_* \ge \mu_\infty$ such that the same inequality holds for every $\mu \ge \mu_*$ and every $r > 1$. Neither threshold is given numerically.
 - **Theorem 3 (Pure-Python Certified Continuous Rigid-End Strict Log-Convexity on $(0, 1/16]$ and Pointwise Crossover Curvature).** Using standalone exact fixed-scale integer interval arithmetic (zero floats, zero external dependencies, `verify_certificate.py`):
   1. $g''(t) > 0$ and $0 < g'(t) < \frac{1}{2}$ hold **continuously for every** $\mu = e^t \in (0, 1/16]$, certified over 6 contiguous interval boxes covering $[0, 1/16]$;
   2. At $\mu = 0$, $G(0) \in [0.643001, 0.643088]$, $G'(0) \in [0.024860, 0.025013] > 0$, $G''(0) \in [-0.005294, -0.004870] < 0$ (certifying strict concavity of $G$ at the rigid end), and $\Phi(0) \in [0.015985, 0.016086] > 0$;
   3. At $\mu = 1/8$ and $\mu = 1/4$, local strict log-convexity is certified pointwise: $g''(\log(1/8)) \in [0.004541, 0.004601] > 0$ (with $G''(1/8) \in [-0.005119, -0.004234] < 0$) and $g''(\log(1/4)) \in [0.007434, 0.009878] > 0$.
 
-**Exact scope of what remains open.** Theorems 2 and 3 together establish $g''(t) > 0$ on $(0, 1/16] \cup [\mu_\infty, \infty)$, reducing the full global conjecture of PC-91249 strictly to the compact intermediate interval $[1/16, \mu_\infty]$.
+**Exact scope of what remains open.** Theorems 2 and 3 together establish $g''(t) > 0$ on $(0, 1/16] \cup [\mu_\infty, \infty)$. To prove the full global conjecture of PC-91249, it would suffice to prove $g''(t) \ge 0$ for $\mu = e^t$ in the compact intermediate interval $[1/16, \mu_\infty]$.
 
 ---
 
@@ -315,7 +316,62 @@ $$
 $$
 g''(t) = \mu\frac{B_\infty'(\mu)}{B_\infty(\mu)} + \mu^2\left(\frac{B_\infty''(\mu)}{B_\infty(\mu)} - \frac{B_\infty'(\mu)^2}{B_\infty(\mu)^2}\right) = \frac{b_*}{F}\mu^{-1} + o(\mu^{-1}) \qquad (\mu = e^t \to +\infty).
 $$
-Because $b_*/F > 0$, there exists $\mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < 1/2$ for all $\mu = e^t \ge \mu_\infty$. By strict convexity of $g$ on $[\log\mu_\infty, \infty)$, $G(\mu)^2 < G(\mu/r)G(r\mu)$ holds for all $\mu \ge \mu_\infty$ and all $r > 1$. $\square$
+Because $b_*/F > 0$, there exists $0 < \mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < 1/2$ for all $\mu = e^t \ge \mu_\infty$.
+
+**Corollary 2.2.** For every $\mu \ge \mu_\infty$ and $r > 1$ with $\mu/r \ge \mu_\infty$, $G(\mu)^2 < G(\mu/r)G(r\mu)$. Moreover, there exists a finite $\mu_* \ge \mu_\infty$ such that the same inequality holds for every $\mu \ge \mu_*$ and every $r > 1$.
+
+*Proof.* **(a) Triples contained in the soft-end half-line.** If $\mu/r \ge \mu_\infty$ and $r > 1$, then $\mu_\infty \le \mu/r < \mu < r\mu$. A twice differentiable function with $g'' > 0$ on an interval is strictly convex there. Taking the midpoint of $\log\mu - \log r$ and $\log\mu + \log r$ gives
+$$
+2g(\log\mu) < g(\log\mu - \log r) + g(\log\mu + \log r).
+$$
+Exponentiating proves the inequality in this case. For every fixed $\mu > \mu_\infty$, this includes all $r > 1$ sufficiently close to $1$, so it covers arbitrarily close triples. This convexity argument says nothing when $\mu/r < \mu_\infty$.
+
+**(b) A larger threshold, uniform in $r$.** Following the reviewer's suggestion, define
+$$
+\beta(\mu) := \frac{G(\mu)}{\frac{4}{27}\sqrt{\mu}} = \frac{G(\mu)}{F\sqrt{\mu}} \qquad (\mu > 0).
+$$
+Since $\sqrt{\mu/r}\,\sqrt{r\mu} = \mu$, for every $\mu > 0$ and $r > 1$,
+$$
+\frac{G(\mu/r)\,G(r\mu)}{G(\mu)^2}
+= \frac{\beta(\mu/r)\,\beta(r\mu)}{\beta(\mu)^2}.
+$$
+The function $\beta$ is continuous on $(0,\infty)$. By Theorem 1, $\beta(\mu) > 1$ for every $\mu > 0$. As $\mu \downarrow 0$, $G(\mu) \to G(0) > 0$, so $\beta(\mu) \to +\infty$. By Theorem 2, $\beta(\mu) \to 1$ as $\mu \to +\infty$.
+
+Choose $\delta \in (0,\mu_\infty)$ such that $\beta(\nu) \ge 2$ for all $0 < \nu \le \delta$. On the compact interval $[\delta,\mu_\infty]$, $\beta$ attains a minimum $m_1$, and $m_1 > 1$ because the minimum is a value of $\beta$. Set $m := \min(2,m_1) > 1$. Then
+$$
+\beta(\nu) \ge m > 1 \qquad \text{for every } 0 < \nu \le \mu_\infty.
+$$
+Since $\beta(\mu)^2 \to 1 < m$ as $\mu \to +\infty$, there exists a finite $\mu_* \ge \mu_\infty$ such that $\beta(\mu)^2 < m$ for every $\mu \ge \mu_*$.
+
+Now fix $\mu \ge \mu_*$ and $r > 1$. If $\mu/r \ge \mu_\infty$, apply (a). If $\mu/r < \mu_\infty$, then $\beta(\mu/r) \ge m$ and $\beta(r\mu) > 1$, hence
+$$
+\beta(\mu/r)\,\beta(r\mu) > m > \beta(\mu)^2.
+$$
+This proves both parts. $\square$
+
+The proposers ([1, Section 2]; [2]) previously obtained the inequality at the soft end for each fixed $r > 1$. Part (a) adds arbitrarily close triples, and part (b) gives one threshold that works for all $r > 1$.
+
+Local convexity alone does not justify the unrestricted statement at the same threshold $\mu_\infty$. To illustrate this, consider the continuous abstract function
+$$
+\tilde\beta(\mu) =
+\begin{cases}
+\frac{1}{10}+\frac{1}{4\mu}, & 0 < \mu \le \frac14,\\
+\frac{11}{10}+\frac{8}{15}\left(\mu-\frac14\right), & \frac14 \le \mu \le 1,\\
+1+\frac{1}{2\mu}, & \mu \ge 1,
+\end{cases}
+\qquad \tilde G(\mu) = F\sqrt{\mu}\,\tilde\beta(\mu).
+$$
+Here $\tilde\beta > 1$, $\tilde\beta(\mu)\to+\infty$ as $\mu\downarrow 0$, and $\tilde\beta(\mu)\to 1$ as $\mu\to+\infty$. For $\tilde g(t)=\log\tilde G(e^t)$ and $z=e^{-t}$, when $\mu\ge 1$,
+$$
+\tilde g'(t)=\frac12-\frac{z}{2+z}\in(0,\tfrac12),\qquad
+\tilde g''(t)=\frac{2z}{(2+z)^2}>0.
+$$
+However, at $\mu=1$ and $r=4$,
+$$
+\tilde\beta(\tfrac14)\tilde\beta(4)=\frac{11}{10}\cdot\frac98=\frac{99}{80}
+< \frac94=\tilde\beta(1)^2.
+$$
+For this function the minimum on $(0,1]$ is $11/10$, and $\tilde\beta(\mu)^2 < 11/10$ for all $\mu\ge 11$ (since $\tilde\beta$ decreases there and $(23/22)^2=529/484<11/10$), so part (b) applies with threshold $11$. This example only shows that the original inference is invalid; it is not a counterexample for the physical function $G$. These identities and sample values are checked in `verify_certificate.py`, Sections E and F.
 
 *Remark (subleading soft-end structure).* A formal perturbation of the Riccati equation (18) by the cubic term $-c_3 \varepsilon Z^3$ of $F - f(1/2 + h) = \frac{16}{81}h^2 - \frac{256}{729}h^3 + O(h^4)$ predicts a pole shift $\delta y \sim \frac{c_3 F}{a^2}\varepsilon\log(1/\varepsilon) = \frac{4}{3}\varepsilon\log(1/\varepsilon)$, corresponding to a subleading term $+\frac{2}{3}\frac{\log\mu}{\mu^{3/2}}$ in $B_\infty(\mu)$ (exact rational identity $\frac{c_3 F}{2 a^2} = \frac{2}{3}$ checked in Section B1; not used in any theorem above).
 
@@ -385,7 +441,8 @@ At $u = U \ge 48$, we rigorously bound $G - q(U)$, $G' - \dot{q}(U)$, and $G'' -
 
 ### 3.4. Certified Outcomes (`verify_certificate.py`)
 
-Running `python3 -I -B verify_certificate.py` executes 183 exact positive checks plus 8/8 adversarial negative controls in `2.812 s` (zero floats), certifying:
+Running `python3 verify_certificate.py` executes 221 exact positive checks plus 10/10 adversarial negative controls (zero floats), certifying:
+- **Corollary 2.2 identities and an abstract countermodel:** 38 checks, including $\beta > 2$ throughout $(0, 1/16]$ for the actual $G$;
 - **6 contiguous boxes covering $[0, 1/16]$:** $\Phi(\mu) \ge 0.003707 > 0$ and $g'(\log\mu) \le 0.002511 < 1/2$ throughout $[0, 1/16]$, proving $g''(t) > 0$ and $0 < g'(t) < 1/2$ for every $\mu = e^t \in (0, 1/16]$;
 - **Pointwise enclosures:** at $\mu = 0$, $G(0) \in [0.643001, 0.643088]$, $G'(0) \in [0.024860, 0.025013]$, $G''(0) \in [-0.005294, -0.004870] < 0$, $\Phi(0) \in [0.015985, 0.016086]$; at $\mu = 1/8$, $g''(\log(1/8)) \in [0.004541, 0.004601] > 0$ with $G''(1/8) \in [-0.005119, -0.004234] < 0$; at $\mu = 1/4$, $g''(\log(1/4)) \in [0.007434, 0.009878] > 0$.
 

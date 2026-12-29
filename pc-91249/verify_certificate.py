@@ -3,19 +3,34 @@
 Standalone pure-Python exact rational/integer certificate verifier for PC-91249:
 "Does the coating exponent of a soft plate rise strictly from one half to two thirds?"
 
-Zero floats anywhere in verification logic (uses only int, fractions.Fraction, math.isqrt).
+Zero floats anywhere in verification logic (uses only int, fractions.Fraction, integer square root).
 Fails closed with exit code 2 under python3 -O.
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
     sys.exit(2)
 
 
+def isqrt(n: int) -> int:
+    # Exact floor square root of a nonnegative integer.
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    # Start from an upper estimate and use integer Newton iteration.
+    bits = n.bit_length()
+    x = 1 << ((bits + 1) // 2)
+    if bits > 32:
+        shift = ((bits - 16) // 2) * 2
+        small = isqrt(n >> shift) + 1
+        x = min(x, small << (shift // 2))
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
 # =============================================================================
 # 1. Exact fixed-scale integer interval arithmetic (BITS = 60, zero floats)
 # =============================================================================
@@ -138,7 +153,7 @@ def frac_sqrt_down(f: Fraction) -> Fraction:
     if f == 0:
         return Fraction(0)
     scale = 10 ** 12
-    return Fraction(math.isqrt((f.numerator * scale * scale) // f.denominator), scale)
+    return Fraction(isqrt((f.numerator * scale * scale) // f.denominator), scale)
 
 
 def frac_sqrt_up(f: Fraction) -> Fraction:
@@ -148,7 +163,7 @@ def frac_sqrt_up(f: Fraction) -> Fraction:
         return Fraction(0)
     scale = 10 ** 12
     q, r = divmod(f.numerator * scale * scale, f.denominator)
-    v = math.isqrt(q)
+    v = isqrt(q)
     if v * v < q or r > 0:
         v += 1
     return Fraction(v, scale)
@@ -626,7 +641,6 @@ def certify_mu(mu_lo: Fraction, mu_hi: Fraction, U: Fraction = Fraction(64), M: 
 # 3. Main verification suite
 # =============================================================================
 def main():
-    t0 = time.monotonic()
     checks = 0
     neg_controls = 0
 
@@ -668,7 +682,7 @@ def main():
         checks += 1
     assert IA_lo > 1
     checks += 1
-    print(f"  [PASS] I_A > {IA_lo.numerator // (IA_lo.denominator // 10000) / 10000 if False else str(IA_lo.numerator * 10000 // IA_lo.denominator)[:-4] + '.' + str(IA_lo.numerator * 10000 // IA_lo.denominator)[-4:]} > 1 (exact rational Riemann lower bound)")
+    print(f"  [PASS] I_A > {str(IA_lo.numerator * 10000 // IA_lo.denominator)[:-4] + '.' + str(IA_lo.numerator * 10000 // IA_lo.denominator)[-4:]} > 1 (exact rational Riemann lower bound)")
 
     # A3. Exact closed-form I_B = 1 - pi/4 > 4/27 using Archimedes' bound pi < 22/7
     pi_hi = Fraction(22, 7)
@@ -787,8 +801,91 @@ def main():
             f"Phi={Phi.dec_str(6)}, g''={g2.dec_str(6)}"
         )
 
-    # --- SECTION E: Adversarial Negative Controls (must all be rejected) ---
-    print("\n[Section E] Adversarial Negative Controls (8/8 must be rejected)")
+    # --- SECTION E: Revision 2, Corollary 2.2 ---
+    print("\n[Section E] Revision 2: Corollary 2.2 Soft-End Geometric Midpoint Inequality")
+
+    def model_beta(mu: Fraction) -> Fraction:
+        # Continuous abstract countermodel; not claimed to be the physical G.
+        assert mu > 0
+        if mu <= Fraction(1, 4):
+            return Fraction(1, 10) + Fraction(1, 4) / mu
+        if mu <= 1:
+            return Fraction(11, 10) + Fraction(8, 15) * (mu - Fraction(1, 4))
+        return 1 + Fraction(1, 2) / mu
+
+    def midpoint(beta, mu: Fraction, r: Fraction) -> bool:
+        return beta(mu) ** 2 < beta(mu / r) * beta(r * mu)
+
+    # Cancellation: G(mu) = F * sqrt(mu) * beta(mu). Take mu = s^2, r = q^2.
+    for s in [Fraction(1, 3), Fraction(1), Fraction(2), Fraction(7, 2)]:
+        for q in [Fraction(5, 4), Fraction(2), Fraction(3)]:
+            mu, r = s * s, q * q
+            root_lo, root_hi = s / q, s * q
+            assert root_lo ** 2 == mu / r and root_hi ** 2 == r * mu
+            assert root_lo * root_hi == s * s
+            gm = F * s * model_beta(mu)
+            gl = F * root_lo * model_beta(mu / r)
+            gh = F * root_hi * model_beta(r * mu)
+            assert gl * gh / gm ** 2 == model_beta(mu / r) * model_beta(r * mu) / model_beta(mu) ** 2
+            checks += 1
+    print("  [PASS] Leading square-root factors cancel in the midpoint ratio on 12 triples")
+
+    # Actual certified data: beta^2 = G^2 / (F^2 mu) > 4 on the rigid-end boxes.
+    for (a, b), (G, dG, d2G, Phi, g1) in box_results.items():
+        glo = Fraction(G.lo, ONE)
+        assert glo > 0 and glo ** 2 > 4 * F ** 2 * b
+        checks += 1
+    print("  [PASS] Actual beta > 2 throughout (0, 1/16] from the 6 certified rigid-end boxes")
+
+    for mu in [Fraction(1, 8), Fraction(1, 4)]:
+        glo = Fraction(pt_results[mu][0].lo, ONE)
+        assert glo ** 2 > F ** 2 * mu
+        checks += 1
+    print("  [PASS] Actual beta > 1 at mu = 1/8 and mu = 1/4 from certified enclosures")
+
+    # Soft-end part of the countermodel, beta = 1 + 1/(2 mu), mu >= 1:
+    # g' = 1/2 - z/(2+z), g'' = 2z/(2+z)^2 with z = 1/mu.
+    for mu in [Fraction(1), Fraction(3, 2), Fraction(2), Fraction(4), Fraction(11), Fraction(100)]:
+        z = 1 / mu
+        mu_deriv_beta = -Fraction(1, 2) / mu
+        g1 = Fraction(1, 2) + mu_deriv_beta / model_beta(mu)
+        g2 = 2 * z / (2 + z) ** 2
+        assert g1 == Fraction(1, 2) - z / (2 + z) and 0 < g1 < Fraction(1, 2) and g2 > 0
+        checks += 1
+    print("  [PASS] Countermodel has 0 < g' < 1/2 and g'' > 0 at 6 nodes on its soft-end half-line")
+
+    for mu, r in [(Fraction(2), Fraction(2)), (Fraction(2), Fraction(3, 2)),
+                  (Fraction(4), Fraction(4)), (Fraction(9, 2), Fraction(3)),
+                  (Fraction(11), Fraction(11))]:
+        assert mu / r >= 1 and midpoint(model_beta, mu, r)
+        checks += 1
+    print("  [PASS] Countermodel midpoint inequality holds on 5 triples contained in the soft-end half-line")
+
+    # Larger threshold for the countermodel: beta >= 11/10 on (0, 1].
+    m_model = Fraction(11, 10)
+    assert model_beta(Fraction(1, 4)) == m_model
+    assert model_beta(Fraction(1)) == Fraction(3, 2)
+    assert model_beta(1 / Fraction(4)) == Fraction(1, 10) + Fraction(1, 4) / Fraction(1, 4)
+    # The three pieces are monotone toward the minimum at 1/4, or above it.
+    assert Fraction(8, 15) > 0 and Fraction(11, 10) + Fraction(8, 15) * (1 - Fraction(1, 4)) == 1 + Fraction(1, 2)
+    checks += 1
+    for mu in [Fraction(11), Fraction(12), Fraction(20), Fraction(100), Fraction(1000)]:
+        assert model_beta(mu) ** 2 < m_model
+        checks += 1
+    crossing_ok = 0
+    for mu in [Fraction(11), Fraction(12), Fraction(20), Fraction(100), Fraction(1000)]:
+        for left in [Fraction(1, 10000), Fraction(1, 100), Fraction(1, 4), Fraction(1, 2), Fraction(9, 10)]:
+            r = mu / left
+            assert r > 1 and mu / r < 1
+            assert model_beta(left) >= m_model and model_beta(r * mu) > 1
+            assert midpoint(model_beta, mu, r)
+            crossing_ok += 1
+    assert crossing_ok == 25
+    checks += 1
+    print("  [PASS] Countermodel crossing triples: continuity, uniform lower bound 11/10 and threshold 11 (25 triples)")
+
+    # --- SECTION F: Adversarial Negative Controls (must all be rejected) ---
+    print("\n[Section F] Adversarial Negative Controls (10/10 must be rejected)")
 
     # NC1: Invalid interval lo > hi
     try:
@@ -839,10 +936,32 @@ def main():
     neg_controls += 1
     print("  [REJECTED] NC8: False concavity claim g''(log(1/8)) <= 0 rejected")
 
-    elapsed_ms = int((time.monotonic() - t0) * 1000)
+    # NC9: Superseded inference that soft-end local convexity covers every r > 1
+    # at the same threshold. Countermodel: mu = mu_inf = 1, r = 4.
+    assert Fraction(1, 4) < 1
+    assert model_beta(Fraction(1, 4)) == Fraction(11, 10)
+    assert model_beta(Fraction(4)) == Fraction(9, 8)
+    assert model_beta(Fraction(1, 4)) * model_beta(Fraction(4)) == Fraction(99, 80)
+    assert model_beta(Fraction(1)) ** 2 == Fraction(9, 4)
+    assert not midpoint(model_beta, Fraction(1), Fraction(4))
+    neg_controls += 1
+    print("  [REJECTED] NC9: Superseded unrestricted inference from local convexity at the same threshold")
+
+    # NC10: Superseded lack of distinction between thresholds: the bare bounds beta > 1
+    # do not suffice for crossing triples, and the larger countermodel threshold cannot be 10.
+    bare_lower = Fraction(1)
+    assert bare_lower < model_beta(Fraction(11)) ** 2
+    assert not (model_beta(Fraction(10)) ** 2 < m_model)
+    assert model_beta(Fraction(10)) ** 2 == Fraction(441, 400) > m_model
+    # Moreover the crossing condition of NC9 fails although both endpoint factors exceed 1.
+    assert model_beta(Fraction(1, 4)) > 1 and model_beta(Fraction(4)) > 1
+    assert not (model_beta(Fraction(1, 4)) * model_beta(Fraction(4)) > model_beta(Fraction(1)) ** 2)
+    neg_controls += 1
+    print("  [REJECTED] NC10: Bare lower bound beta > 1 does not certify crossing triples; threshold 10 fails")
+
     print("\n=======================================================================")
-    print(f"ALL CHECKS PASSED: {checks} positive checks + {neg_controls}/8 negative controls rejected")
-    print(f"Elapsed: {elapsed_ms // 1000}.{elapsed_ms % 1000:03d} s (zero floats in verification logic)")
+    print(f"ALL CHECKS PASSED: {checks} positive checks + {neg_controls}/10 negative controls rejected")
+    print("All verification arithmetic is exact (zero floats).")
 
 
 if __name__ == "__main__":

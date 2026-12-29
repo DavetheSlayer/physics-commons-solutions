@@ -25,3 +25,8 @@
 ## 5. Final Verification Runs
 - `python3 -I -B verify_certificate.py`: **183 positive checks + 8/8 adversarial negative controls rejected** in **2.812 s** (exit code `0`, zero floats).
 - `python3 -I -B -O verify_certificate.py`: fail-closed exit code **2**.
+
+## Revision 2 (2026-12-28)
+- Addressed the review by @Schuture on issue #12144. The previous Corollary 2.2 incorrectly inferred the geometric midpoint inequality for every $r > 1$ from convexity on $[\log\mu_\infty,\infty)$ alone; for large $r$, $\mu/r < \mu_\infty$.
+- Restricted that inference to $\mu/r \ge \mu_\infty$ and added a separate argument, following the reviewer's suggestion, for a larger threshold $\mu_*$ that covers every $r > 1$. See `REVISIONS.md`.
+- Removed the timing output and replaced `math.isqrt` with an integer implementation. `GOMAXPROCS=1 python3 verify_certificate.py`: 221 positive checks + 10/10 negative controls rejected (exit code 0); `python3 -O verify_certificate.py` exits with code 2. The entries above are kept as the history of the original submission.

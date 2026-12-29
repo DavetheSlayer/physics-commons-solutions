@@ -1,7 +1,7 @@
 # PC-91249 Results Summary
 
 **Problem:** Physics Commons PC-91249 (Issue #11184) — *Does the coating exponent of a soft plate rise strictly from one half to two thirds?*
-**Status:** **Partial** (rigorous resolution of the soft-end arbitrarily-close-triples problem, universal global soft-floor lower bound, and pure-Python certified continuous rigid-end strict log-convexity on $(0, 1/16]$; remaining open question localized strictly to a compact intermediate interval $[1/16, \mu_\infty]$).
+**Status:** **Partial** (soft-end local log-convexity, including arbitrarily close triples, universal global soft-floor lower bound, and pure-Python certified continuous rigid-end strict log-convexity on $(0, 1/16]$; remaining question reducible to proving $g'' \ge 0$ on the compact intermediate interval $[1/16, \mu_\infty]$).
 
 ## Proved Theorems
 
@@ -17,7 +17,7 @@
      \frac{d^k}{d\mu^k} B_\infty(\mu) = (-1)^k k!\,\frac{b_*}{\mu^{k+1}} + o(\mu^{-k-1}) \quad (\mu \to +\infty),
      $$
      so $g'(t) = \frac{1}{2} - \frac{b_*}{F}e^{-t} + o(e^{-t})$ and $g''(t) = \frac{b_*}{F}e^{-t} + o(e^{-t})$ as $t \to +\infty$.
-   - **Corollary 2.2 (Soft-End Local Strict Log-Convexity):** There exists $\mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < 1/2$ for all $\mu = e^t \ge \mu_\infty$, so $G(\mu)^2 < G(\mu/r)G(r\mu)$ holds for **all** $\mu \ge \mu_\infty$ and **all** $r > 1$ simultaneously (resolving the arbitrarily-close-triples gap left open by the proposers).
+   - **Corollary 2.2 (Soft-End Strict Log-Convexity):** There exists $\mu_\infty < \infty$ such that $g''(t) > 0$ and $0 < g'(t) < 1/2$ for all $\mu = e^t \ge \mu_\infty$. For every $\mu \ge \mu_\infty$ and $r > 1$ with $\mu/r \ge \mu_\infty$, $G(\mu)^2 < G(\mu/r)G(r\mu)$. Moreover, there exists a finite $\mu_* \ge \mu_\infty$ such that the same inequality holds for every $\mu \ge \mu_*$ and every $r > 1$. The first statement follows from strict convexity on $[\log\mu_\infty,\infty)$; the second treats $\mu/r < \mu_\infty$ separately using $\beta(\mu)=G(\mu)/((4/27)\sqrt\mu)$. Both thresholds are existential. The proposers' earlier soft-end result held for each fixed ratio; this adds arbitrarily close triples and a threshold independent of the ratio.
 
 3. **Theorem 3 (Pure-Python Certified Continuous Rigid-End Strict Log-Convexity & Pointwise Crossover Curvature):**
    - **Continuous strict log-convexity on $(0, 1/16]$:** $g''(t) > 0$ ($\Phi(\mu) \ge 0.003707 > 0$) and $0 < g'(t) \le 0.002511 < 1/2$ certified continuously across 6 contiguous interval boxes covering $[0, 1/16]$, upgrading the proposers' existential $m_0 > 0$ to an explicit $\mu_0 = 1/16$.
@@ -29,10 +29,10 @@
    - **Certified pointwise crossover curvature:**
      - $\mu = 1/8$: $G(1/8) \in [0.646073, 0.646166]$, $G'(1/8) \in [0.024236, 0.024418]$, $G''(1/8) \in [-0.005119, -0.004234] < 0$, $g''(\log(1/8)) \in [0.004541, 0.004601] > 0$.
      - $\mu = 1/4$: $G(1/4) \in [0.648904, 0.649340]$, $G'(1/4) \in [0.022841, 0.024691]$, $g''(\log(1/4)) \in [0.007434, 0.009878] > 0$.
-   - **Corollary 3.1:** The remaining open part of PC-91249 is localized strictly to the compact intermediate interval $[1/16, \mu_\infty]$.
+   - **Corollary 3.1:** To prove the global conjecture, it would suffice to prove $g''(\log\mu) \ge 0$ on the compact intermediate interval $[1/16, \mu_\infty]$.
 
 ## Verification Summary
 
-- Command: `python3 -I -B verify_certificate.py`
-- Outcome: **183/183 positive checks passed + 8/8 adversarial negative controls rejected** in **2.812 s** (pure Python stdlib, zero floats in verification logic).
-- Fail-closed check: `python3 -I -B -O verify_certificate.py` exits with code **2**.
+- Command: `python3 verify_certificate.py`
+- Outcome: **221/221 positive checks passed + 10/10 adversarial negative controls rejected** (pure Python stdlib, zero floats in verification logic).
+- Fail-closed check: `python3 -O verify_certificate.py` exits with code **2**.
