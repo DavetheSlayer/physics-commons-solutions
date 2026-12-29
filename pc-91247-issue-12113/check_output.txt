@@ -1,0 +1,40 @@
+=== PC-91247 Exact Rational Disproof Certificate Verifier ===
+Arithmetic: pure Python stdlib int / fractions.Fraction (zero floats)
+
+[PASS] Check 1 (Proposition 1 - Hexagon exact product formula): 16/16 exact rational (h, s) grid points verified (degree <= 3 polynomial identities)
+[PASS] Check 2 (Lemma 1 - Elementary energy bound constants): sum(k^-3, k>=2) < 1/4, C_upper=131/12 < 12, C_lower=5 < 6
+[PASS] Check 3 (Theorem 1 - Hexagon s=1249/1250, M=250):
+       I_partial(s) = 1.3836241316
+       tail_ub      = 0.0000040354
+       I_ub(s)      = 1.3836281671
+       Lambda(s)^2 >= 0.1603514688 > 0.1603500000 = 3207/20000
+[PASS] Check 4 (Theorem 1 & Case 2 - Rhombus identity & h -> -1^+ bound):
+       Partial fractions: Verified for all m = 0..200
+       Phi_64(0)    = 1.3860504286
+       Lambda_2^2  <= 0.1603276602 < 0.1603400000 = 8017/50000
+[PASS] Check 5a (Theorem 2 - Case 1 on t in [1/8, 1/sqrt(2)], u in [1/64, 1/2]):
+       Q_4 u^2 coeff = -4.2104417002 < 0 (strictly concave)
+       Q_4(1/64)     = 0.0260386755 > 0
+       Q_4(1/2)      = 1.4444444444 > 0
+[PASS] Check 5b (Theorem 2 - Case 1 on t in [0, 1/8], u in [0, 1/64]):
+       Exact degree-62 Bernstein certificate on single interval [0, 1/64]:
+       All 63/63 coefficients strictly positive; min = 0.0001066702 > 0.0001
+[PASS] Check 6 (Theorem 3 - Main Disproof Separation):
+       sup_{P in F} limsup Lambda(P)^2 < 0.1603400000
+       < 0.1603500000 < 0.1603514688 <= Lambda(H_{h,1249/1250})^2
+       Certified strict margin in Lambda^2: +0.0000114688 > 0.00001
+[PASS] Check 7 (Problem identity - bookkeeping): PC-91247 = proposal #11157, planar (dimension 2)
+
+=== Adversarial Negative Controls ===
+[PASS] NC1 (Rhombus s=1 rejected): Lambda(1)^2 lb = 0.1602994452 <= 0.1603500000
+[PASS] NC2 (Over-beveled s=995/1000 rejected): Lambda^2 lb = 0.1601034051 <= 0.1603500000
+[PASS] NC3 (Too-tight threshold 16030/100000 rejected): min Bernstein = -0.0002391672 <= 0
+[PASS] NC4 (Insufficient truncation N=20 rejected): min Bernstein = -0.0021279869 <= 0
+[PASS] NC5 (Corrupted gamma+1/100 rejected): Parameter bounds failed at h=1/5, s=1/4
+[PASS] NC6 (Phi_4 on full [0, 1/2] rejected): Q_4(0) = -0.0526104250 < 0
+[PASS] NC7 (Superseded filing PC-91040 (#11157) rejected): PC-91040 is proposal #9296, not #11157
+[PASS] NC8 (Superseded verdict on PC-91040 (#9296) rejected): PC-91040 concerns dimension 3, certificate is planar (dimension 2)
+
+ALL 7 MAIN CHECKS AND 8/8 ADVERSARIAL NEGATIVE CONTROLS PASSED.
+VERDICT: PC-91247 (#11157) answered No for all sufficiently high anisotropy; the exact
+rational inequalities used in proof.md hold (the analytic steps are argued in proof.md).
