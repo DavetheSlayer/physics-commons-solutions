@@ -21,3 +21,11 @@
 6. **Independent Exact Certification & Hygiene:**
    - Authored standalone pure-Python stdlib verifier `verify_certificate.py` (zero floats, 95 exact checks including adversarial negative controls, fail-closed exit code 2 under `-O`).
    - Verified `python3 -I -B verify_certificate.py` exits `0`, `python3 -I -B -O verify_certificate.py` exits `2`, and confirmed zero tabs, zero guillemets, and exact 6-file package cleanliness.
+
+## 2026-12-29 — Revision 2
+
+Reviewed both points in the review by @Schuture on issue #12163. Runtime: RMPR 4.0.0-alpha.5; existing package, no new project initialised.
+
+1. **Theorem 1:** Read Backus and Rieutord, arXiv:1606.02114v2, Sec. IV, Eqs. (35)--(41), and Ivers, Jackson and Winch (2015). Theorem 1 part 1 is credited to them as a known result. Also noted that Ivers, Jackson and Winch, Sec. 7, Eq. (7.3), already gives the third coupling inequality. The wording in entries 1 and 3 above is historical and does not claim priority.
+2. **Theorem 6:** Checked Eq. (6) of the pinned Zhang--Cui note. For even $n$ and $v_2(m) < v_2(n)$, $m'$ is odd and $n'$ is even, giving the factor $x+1$ modulo 2. The statements in entry 5 and elsewhere that this case had been missed are withdrawn; entry 5 is retained only as history.
+3. **Verification:** Ran `python3 verify_certificate.py`: 114/114 exact checks passed and 16/16 Revision 2 negative controls were rejected; `python3 -O verify_certificate.py` exited 2. Removed the `math` import by adding exact integer helpers.

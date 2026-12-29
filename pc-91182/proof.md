@@ -41,6 +41,8 @@ $$
 equipped with the Hermitian inner product $\langle U, V \rangle = \frac{1}{|B|} \int_B U \cdot \overline{V}\,dx$. Set $\mathcal{V}_{-1} = \{0\}$ and define the orthogonal degree increments $\mathcal{W}_d = \mathcal{V}_d \ominus \mathcal{V}_{d-1}$. Note that $\mathcal{V}_0 = \{0\}$ (a constant vector field tangent to $S^2$ vanishes identically), so $\mathcal{W}_0 = \{0\}$.
 
 ### Lemma 1.1 (Polynomial Helmholtz--Leray Projection)
+*Attribution.* The preservation of polynomial degree by the projection is known: Backus and Rieutord, arXiv:1606.02114v2, Sec. IV, Eq. (41); Ivers, Jackson and Winch, J. Fluid Mech. 766 (2015), doi:10.1017/jfm.2015.27, Theorem 6.2.
+
 For every polynomial vector field $F \in \mathbb{C}[x,y,z]^3$ with $\deg(F) \le d$, there exists a polynomial $\phi \in \mathbb{C}[x,y,z]$ with $\deg(\phi) \le d + 1$ such that $\mathbb{P}(F) := F - \nabla\phi \in \mathcal{V}_d$.
 
 **Proof.** We seek $\phi$ with $\deg(\phi) \le d + 1$ solving the Neumann problem $\Delta\phi = \nabla\cdot F$ in $B$ and $x\cdot\nabla\phi = x\cdot F$ on $|x| = 1$.
@@ -57,7 +59,9 @@ With $\phi = \phi_0 + \phi_1$, we have $\deg(\phi) \le d + 1$, $\nabla\cdot(F - 
 
 ### Theorem 1 (Orthogonal Decomposition and Strict Degree Triangle Inequality)
 Let $T(U) = \mathbb{P}(e_z \times U)$ be the Coriolis operator on $L^2_\sigma(B)$.
-1. For every $d \ge 1$, $T$ preserves both $\mathcal{V}_d$ and $\mathcal{W}_d = \mathcal{V}_d \ominus \mathcal{V}_{d-1}$, and commutes with azimuthal rotations and spatial inversion. Consequently, every polynomial inertial mode $(U, p, \lambda)$ decomposes uniquely as a finite orthogonal sum $U = \sum_{d \ge 1} U^{(d)}$ with $U^{(d)} \in \mathcal{W}_d$, where each nonzero $U^{(d)}$ is itself a polynomial inertial mode of the same frequency $\lambda$, exact velocity degree $d$, and exact pressure degree $\ell = d + 1$.
+1. **(Known result.)** For every $d \ge 1$, $T$ preserves both $\mathcal{V}_d$ and $\mathcal{W}_d = \mathcal{V}_d \ominus \mathcal{V}_{d-1}$, and commutes with azimuthal rotations and spatial inversion. Consequently, every polynomial inertial mode $(U, p, \lambda)$ decomposes uniquely as a finite orthogonal sum $U = \sum_{d \ge 1} U^{(d)}$ with $U^{(d)} \in \mathcal{W}_d$, where each nonzero $U^{(d)}$ is itself a polynomial inertial mode of the same frequency $\lambda$, exact velocity degree $d$, and exact pressure degree $\ell = d + 1$.
+
+   This part is a known result: the invariance of the polynomial degree spaces under the projected Coriolis operator, and of their orthogonal increments, is due to Backus and Rieutord (arXiv:1606.02114v2, Sec. IV, Eqs. (35)--(41)); the invariance in the sphere was also proved by Ivers, Jackson and Winch (J. Fluid Mech. 766 (2015), [doi:10.1017/jfm.2015.27](https://doi.org/10.1017/jfm.2015.27), Theorems 6.3 and 6.4). The proof of part 1 is retained only to make the argument readable in the present notation.
 2. For any three pure components $U_k \in \mathcal{W}_{\ell_k - 1}$ ($k = 1, 2, 3$), if $\mathcal{C}(U_1, U_2, U_3) \ne 0$ then the pressure degrees must satisfy the strict triangle inequalities
 $$
 \ell_1 \le \ell_2 + \ell_3 - 2, \qquad \ell_2 \le \ell_1 + \ell_3 - 2, \qquad \ell_3 \le \ell_1 + \ell_2 - 2. \tag{6}
@@ -92,6 +96,8 @@ $$
 Both $(\nabla U_2)^T U_3$ and $(U_2 \cdot \nabla) U_3$ are polynomial vector fields of degree at most $(\ell_2 - 2) + (\ell_3 - 1) = \ell_2 + \ell_3 - 3$. Thus if $\ell_1 \ge \ell_2 + \ell_3 - 1$, then (8) yields $\mathcal{C}(U_1, U_2, U_3) = 0$. By symmetry of $\mathcal{C}(U_1, U_2, U_3)$ in $(U_1, U_2)$, $\ell_2 \ge \ell_1 + \ell_3 - 1$ also forces $\mathcal{C}(U_1, U_2, U_3) = 0$.
 
 3. Substituting $\ell_k = m_k + n_k$ and $m_3 = m_1 + m_2$ into $\ell_3 \le \ell_1 + \ell_2 - 2$ cancels $m_1 + m_2$ and gives $n_3 \le n_1 + n_2 - 2$. For $m_1 = 0, m_2 = m_3 = m$, the inequalities $\ell_2 \le \ell_1 + \ell_3 - 2$ and $\ell_3 \le \ell_1 + \ell_2 - 2$ cancel $m$ and give $|n_2 - n_3| \le \ell_1 - 2$. $\square$
+
+**Attribution and scope.** Part 1 is the known decomposition cited above. The inequality $\ell_3 \le \ell_1 + \ell_2 - 2$ also follows from the vanishing of advective integrals stated by Ivers, Jackson and Winch (2015), Sec. 7, Eq. (7.3). Building on this known decomposition, the present package writes out the other two degree inequalities by integration by parts and rewrites the three inequalities in terms of meridional indices (Theorem 1, parts 2--3), for use in the triad exclusions. In that conversion, the velocity degree of $U_k$ is $\ell_k - 1$, and the spaces $\mathcal{W}_d$ are closed under complex conjugation, which relates the conjugated inner product of Ivers, Jackson and Winch to the bilinear coupling (2).
 
 **Remark.** Theorem 1 immediately shows that the proposer's unique low-degree frequency match $(\ell_1, \ell_2, \ell_3) = (6, 6, 15)$ ($1/6 + 1/6 = 1/3$) has $\mathcal{C} = 0$ *independently of inversion parity*, since $15 > 6 + 6 - 2 = 10$. Moreover, for any fixed pair of modes $(U_1, U_2)$, only finitely many third pressure degrees $\ell_3 \le \ell_1 + \ell_2 - 2$ can couple, without any arithmetic hypothesis.
 
@@ -250,13 +256,13 @@ and symmetrically $n_2 \ge n_3 + 2 \ge 3$. Thus $\min(n_1, n_2) \ge 3$, contradi
 
 ---
 
-## 7. Theorem 6: Complete 2-Adic Newton Polygon Classification and Sharpened Markov Bound
+## 7. Theorem 6: 2-Adic Newton Polygon Classification and Sharpened Markov Bound
 
 ### Theorem 6 (2-Adic Newton Polygon and Sharpened Markov Bound)
 Let $1 \le m < \ell$ with $n = \ell - m \ge 1$, and fix a place $\mathfrak{p} \mid 2$ in a finite Galois splitting field $K/\mathbb{Q}$ with valuation $v_2$ normalized by $v_2(2) = 1$.
 
-1. **(Complete 2-adic classification of $B_{\ell, m}$).** Every block $B_{\ell, m}(x)$ falls into exactly one of three disjoint classes:
-   - **Zero-exception class $\mathcal{Z}_0$:** either ($n$ odd and $m$ even) or ($n$ even and $v_2(m) < v_2(n)$). All $n$ roots are ordinary at $2$ ($v_2(\lambda) = 0$ and $\lambda \equiv 1 \pmod{\mathfrak{p}}$).
+1. **(2-adic classification of $B_{\ell, m}$, refining Zhang--Cui.)** The classification starts from the modulo-2 reduction in Zhang--Cui Eq. (6). Every block $B_{\ell, m}(x)$ falls into exactly one of three disjoint classes:
+   - **Zero-exception class $\mathcal{Z}_0$:** either ($n$ odd and $m$ even) or ($n$ even and $v_2(m) < v_2(n)$). All $n$ roots are ordinary at $2$ ($v_2(\lambda) = 0$ and $\lambda \equiv 1 \pmod{\mathfrak{p}}$). Both subcases are already contained in Zhang--Cui Eq. (6).
    - **Pole-type class $\mathcal{Z}_\infty$:** $v_2(m) = v_2(n)$. There are $n - 1$ ordinary roots and a unique 2-adic pole $\lambda_{\mathrm{exc}}$ with exact valuation
      $$
      v_2(\lambda_{\mathrm{exc}}) = v_2(n) - v_2(\ell) \le -1.
@@ -281,12 +287,12 @@ Let $1 \le m < \ell$ with $n = \ell - m \ge 1$, and fix a place $\mathfrak{p} \m
    - For $(2, 2, 2)$, either $E_\infty = \emptyset$ ($|E_0| \ge 2$) or $|E_\infty| = 2, |E_0| = 1$ with equality in (10) and equal pole valuations.
 
 **Proof.**
-1. By (5), $Q(x) \in \mathbb{Z}_{(2)}[x]$ is monic with $Q(x) \equiv x^{n \bmod 2} (x + 1)^{n - (n \bmod 2)} \pmod{2}$, and $Q'(x)/n \in \mathbb{Z}_{(2)}[x]$ is monic of degree $n - 1$. Put $g = \min(v_2(m), v_2(n))$, $m' = m/2^g$, $n' = n/2^g$. Reducing $2^{-g} B_{\ell, m}(x) = m' Q(x) + n'(x - 1)(Q'(x)/n)$ modulo $2$ gives
+1. By (5), $Q(x) \in \mathbb{Z}_{(2)}[x]$ is monic with $Q(x) \equiv x^{n \bmod 2} (x + 1)^{n - (n \bmod 2)} \pmod{2}$, and $Q'(x)/n \in \mathbb{Z}_{(2)}[x]$ is monic of degree $n - 1$. Put $g = \min(v_2(m), v_2(n))$, $m' = m/2^g$, $n' = n/2^g$. Reducing $2^{-g} B_{\ell, m}(x) = m' Q(x) + n'(x - 1)(Q'(x)/n)$ modulo $2$ gives the reduction of Zhang--Cui Eq. (6):
 $$
 2^{-g} B_{\ell, m}(x) \equiv (x + 1)^{n - 1} \begin{cases} (m' + n')x + 1, & n \text{ odd}, \\ (m' + n')x + m', & n \text{ even} \end{cases} \pmod{2}.
 $$
 - If $n$ is odd and $m$ is even ($g = 0$, $m'$ even, $n'$ odd), the linear factor is $x + 1$, giving $(x + 1)^n \pmod{2}$ (all $n$ roots ordinary).
-- If $n$ is even and $v_2(m) < v_2(n)$ ($m'$ odd, $n'$ even), the linear factor is again $x + 1$, giving $(x + 1)^n \pmod{2}$ (all $n$ roots ordinary; this class was not identified in Zhang--Cui Section 6).
+- If $n$ is even and $v_2(m) < v_2(n)$ ($m'$ odd, $n'$ even), the linear factor is again $x + 1$, giving $(x + 1)^n \pmod{2}$ (all $n$ roots ordinary; see Zhang--Cui Eq. (6): for even $n$, $(m' + n')x + m' \equiv x + 1 \pmod{2}$ in this case, so this class is already covered there).
 - If $v_2(m) = v_2(n)$ ($m', n'$ both odd), $m' + n'$ is even, so the reduction is $(x + 1)^{n-1} \pmod{2}$ of degree $n - 1$. In $B_{\ell, m}(x)$, the leading coefficient is $\ell = m + n$ with $v_2(\ell) > v_2(n)$, while $[x^{n-1}] B_{\ell, m} = -n$ has $v_2(-n) = v_2(n)$. Thus the final segment of the 2-adic Newton polygon has width $1$ and slope $v_2(\ell) - v_2(n) \ge 1$, giving a unique root with $v_2(\lambda_{\mathrm{exc}}) = v_2(n) - v_2(\ell) \le -1$.
 - If $n$ is even and $v_2(m) > v_2(n) \ge 1$ ($m'$ even, $n'$ odd), the reduction is $x(x + 1)^{n-1} \pmod{2}$. Since $Q$ is even, $Q(0)$ is a 2-adic unit (all factors in (5) for $j = n/2$ are odd), $Q'(0) = 0$, and $v_2(Q''(0)) = v_2(n)$. Hence $v_2(B_{\ell, m}(0)) = v_2(m Q(0)) = v_2(m)$ and $v_2([x^1] B_{\ell, m}) = v_2(-Q''(0)) = v_2(n) < v_2(m)$. The first segment of the 2-adic Newton polygon therefore has width $1$ and slope $v_2(n) - v_2(m) \le -1$, giving a unique root with $v_2(\lambda_{\mathrm{exc}}) = v_2(m) - v_2(n) \ge 1$.
 
@@ -307,8 +313,18 @@ $$
    - For $(2, 2, 4)$, any two poles give at most $\frac{1}{2}(1/2 + 1/2) + 1/4 = 3/4 < 1$ (if the $d=4$ is zero) or $\frac{1}{2}(1/2 + 1/4) + 1/2 = 7/8 < 1$ (if a $d=2$ is zero).
    - For $(2, 2, 2)$, three poles give $3/4 < 1$; two poles and one zero give $\frac{1}{2}(1/2 + 1/2) + 1/2 = 1$ (tight). $\square$
 
+**Comparison with Zhang--Cui.** Zhang--Cui Eq. (6) gives the four possible reductions above. Relative to that equation, Theorem 6 separates the exceptional roots into poles and zeros, computes their exact valuations from the Newton polygon, and uses this distinction to obtain the weighted bound (10) in place of Zhang--Cui Eq. (7).
+
 ---
 
 ## 8. Computational Certification
 
-Every algebraic identity, mode equation, Euler coupling integral, elliptic-curve point count, local 2-isogeny obstruction, Runge shifted-polynomial positivity certificate, finite $n = 3$ root check, 2-adic Newton polygon classification through $\ell \le 50$ ($1,225$ blocks), and Markov-bound case enumeration is independently verified in exact rational/integer arithmetic (zero floating-point operations) by `verify_certificate.py` (95 exact checks, 0 failures, fail-closed under `python3 -I -B -O` with exit code `2`).
+Every tested algebraic identity, mode equation, Euler coupling integral, elliptic-curve point count, local 2-isogeny obstruction, Runge shifted-polynomial positivity certificate, finite $n = 3$ root check, 2-adic Newton polygon classification through $\ell \le 50$ ($1,225$ blocks), and Markov-bound case enumeration is checked in exact rational/integer arithmetic (zero floating-point operations) by `verify_certificate.py` (114 exact checks, 0 failures, and 16/16 Revision 2 negative controls rejected, fail-closed under `python3 -I -B -O` with exit code `2`).
+
+The 114 checks are the previous 95 plus 19 Revision 2 checks: six check the attribution in the current text of `proof.md`, `RESULTS.md` and `issue_draft.md`, and thirteen are exact computations. See `REVISIONS.md`.
+
+## References
+
+- G. Backus and M. Rieutord, *Completeness of Inertial Modes of an Incompressible Inviscid Fluid in a Corotating Ellipsoid*, [arXiv:1606.02114v2](https://arxiv.org/abs/1606.02114v2), Sec. IV, Eqs. (35)--(41).
+- D. J. Ivers, A. Jackson and D. Winch, *Enumeration, orthogonality and completeness of the incompressible Coriolis modes in a sphere*, J. Fluid Mech. 766 (2015), 468--498, [doi:10.1017/jfm.2015.27](https://doi.org/10.1017/jfm.2015.27), Theorems 6.2--6.4 and Sec. 7, Eq. (7.3).
+- X. Zhang and Z. Cui, *Exact three-wave resonance in a rotating ball*, [pinned note](https://github.com/DelicateNorman/inertial-wave-triads/blob/edae42e97b676734a0289e169ffebf11de9b9e5d/proof.md), Secs. 6--7, Eqs. (6)--(7).

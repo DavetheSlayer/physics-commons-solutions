@@ -6,5 +6,7 @@ Theorem 3 (n=2 All-m Irreducibility via 2-Isogeny):     10 checks PASSED
 Theorem 4 (n=3 All-m Irreducibility via Runge):         11 checks PASSED
 Theorem 5 (Unconditional Low-n All-Order Exclusions):   15 checks PASSED
 Theorem 6 (2-adic Newton Polygon & Markov Bound):       6 checks PASSED
+Revision 2 (Attribution, Known Invariance & Zhang--Cui Eq. (6)): 19 checks PASSED
 ---------------------------------------------
-TOTAL EXACT CHECKS PASSED: 95 (0 floats, 0 failures)
+TOTAL EXACT CHECKS PASSED: 114 (0 floats, 0 failures)
+REVISION 2 NEGATIVE CONTROLS REJECTED: 16

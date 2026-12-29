@@ -4,13 +4,12 @@ Standalone exact certificate verifier for Physics Commons PC-91182:
 "Can three nonzero-frequency inertial modes of a rotating ball resonate
 exactly with nonzero Euler coupling?"
 
-Pure Python standard library only (int, fractions.Fraction, math).
+Pure Python standard library only (int, fractions.Fraction).
 Zero floating-point arithmetic. Fails closed under python3 -O (exit code 2).
 """
 
 import sys
 from fractions import Fraction
-from math import comb, gcd, isqrt
 
 if not __debug__:
     sys.stderr.write(
@@ -22,6 +21,38 @@ if not __debug__:
 # =============================================================================
 # Exact algebraic helpers over Q, Q(i), and Q(t, i) with minimal poly a*t^2+b*t+c=0
 # =============================================================================
+
+def comb(n: int, k: int) -> int:
+    """Exact binomial coefficient."""
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    out = 1
+    for i in range(1, k + 1):
+        out = out * (n - k + i) // i
+    return out
+
+
+def gcd(a: int, b: int) -> int:
+    a, b = abs(a), abs(b)
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def isqrt(n: int) -> int:
+    """Exact integer square root by Newton iteration."""
+    assert n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            assert x * x <= n < (x + 1) * (x + 1)
+            return x
+        x = y
+
 
 def dfact(n: int) -> int:
     if n <= 0:
@@ -942,6 +973,470 @@ def check_theorem_6() -> int:
     return checks
 
 
+# =============================================================================
+# Check Group 7: Revision 2 (attribution, known invariance, Zhang--Cui Eq. (6))
+# =============================================================================
+
+def check_revision_2():
+    checks = 0
+    negatives = 0
+
+    def positive(cond, msg):
+        nonlocal checks
+        assert cond, msg
+        checks += 1
+
+    def negative(cond, msg):
+        nonlocal negatives
+        assert not cond, "Negative control was not rejected: " + msg
+        negatives += 1
+
+    # ---- Documents: required attribution and removal of superseded wording ----
+    base = __file__.rsplit("/", 1)[0] if "/" in __file__ else "."
+
+    def load(name):
+        with open(base + "/" + name, encoding="utf-8") as fh:
+            return fh.read()
+
+    def section(text, start, end):
+        i = text.find(start)
+        if i < 0:
+            return ""
+        j = text.find(end, i + len(start))
+        return text[i:] if j < 0 else text[i:j]
+
+    def theorem1_credited(name, text):
+        if name == "proof.md":
+            t = section(text, "### Theorem 1 (", "2. For any three pure components")
+        elif name == "RESULTS.md":
+            t = section(text, "1. **Theorem 1 ", "2. **Theorem 2 ")
+        else:
+            c = section(text, "### Claim", "### Revision 2")
+            t = section(c, "1. **Theorem 1 ", "2. **Theorem 2 ")
+        return all(s in t for s in (
+            "known result", "Backus", "Rieutord", "1606.02114", "(35)--(41)",
+            "Ivers, Jackson and Winch", "10.1017/jfm.2015.27"))
+
+    superseded = (
+        "previously missed", "missed zero-exception", "was not identified",
+        "not previously identified", "previously unidentified", "overlooked",
+        "6 new unconditional", "lack of degree selection rules",
+    )
+
+    def attribution2_ok(name, text):
+        if name == "proof.md":
+            t = section(text, "## 7. Theorem 6", "## 8. Computational")
+        elif name == "RESULTS.md":
+            t = section(text, "6. **Theorem 6 ", "## Verifier Summary")
+        else:
+            t = section(text, "### Claim", "### Revision 2")
+        low = text.lower()
+        return ("Zhang--Cui" in t and "Eq. (6)" in t
+                and not any(s.lower() in low for s in superseded))
+
+    docs = {name: load(name) for name in ("proof.md", "RESULTS.md", "issue_draft.md")}
+    for name, text in docs.items():
+        positive(theorem1_credited(name, text), name + ": Theorem 1(1) attribution")
+        positive(attribution2_ok(name, text), name + ": Zhang--Cui attribution")
+
+    for name, text in docs.items():
+        stripped = text.replace("1606.02114", "REMOVED").replace("10.1017/jfm.2015.27", "REMOVED")
+        negative(theorem1_credited(name, stripped), name + ": Theorem 1(1) without its known-result citations")
+        negative(theorem1_credited(name, text.replace("known result", "new result")),
+                 name + ": Theorem 1(1) presented as new")
+        negative(attribution2_ok(name, text + "\nThis is the previously missed zero-exception class.\n"),
+                 name + ": previously missed class")
+    negative(attribution2_ok("proof.md", docs["proof.md"].replace(
+        "see Zhang--Cui Eq. (6)", "this class was not identified in Zhang--Cui Section 6")),
+        "old Section 7 wording")
+    negative(attribution2_ok("RESULTS.md", docs["RESULTS.md"].replace("Eq. (6)", "the note").replace(
+        "Zhang--Cui", "the proposer")), "Theorem 6 without Zhang--Cui credit")
+
+    # ---- Real polynomial vector fields and exact Helmholtz--Leray projection ----
+    def clean(a):
+        return {k: v for k, v in a.items() if v}
+
+    def add(a, b, s=1):
+        out = dict(a)
+        for k, v in b.items():
+            out[k] = out.get(k, 0) + s * v
+        return clean(out)
+
+    def mul(a, b):
+        out = {}
+        for k1, v1 in a.items():
+            for k2, v2 in b.items():
+                k = (k1[0] + k2[0], k1[1] + k2[1], k1[2] + k2[2])
+                out[k] = out.get(k, 0) + v1 * v2
+        return clean(out)
+
+    def scale(a, s):
+        return clean({k: v * s for k, v in a.items()})
+
+    def diff(a, ax):
+        out = {}
+        for k, v in a.items():
+            if k[ax]:
+                e = list(k)
+                e[ax] -= 1
+                out[tuple(e)] = out.get(tuple(e), 0) + v * k[ax]
+        return clean(out)
+
+    def mono(a=0, b=0, c=0):
+        return {(a, b, c): Fraction(1)}
+
+    X, Y, Z = mono(1, 0, 0), mono(0, 1, 0), mono(0, 0, 1)
+    one = mono()
+
+    def vadd(a, b, s=1):
+        return tuple(add(a[i], b[i], s) for i in range(3))
+
+    def zero_v(a):
+        return all(not c for c in a)
+
+    def deg(a):
+        return max([sum(k) for c in a for k in c] + [-1])
+
+    def div(a):
+        out = {}
+        for i in range(3):
+            out = add(out, diff(a[i], i))
+        return out
+
+    def normal(a):
+        """Reduce x*U_x + y*U_y + z*U_z modulo x^2+y^2+z^2-1."""
+        out = {}
+        for i, c in enumerate((X, Y, Z)):
+            out = add(out, mul(c, a[i]))
+        res = {}
+        stack = list(out.items())
+        while stack:
+            k, v = stack.pop()
+            if k[2] >= 2:
+                a, b, c = k
+                stack.extend([
+                    ((a, b, c - 2), v),
+                    ((a + 2, b, c - 2), -v),
+                    ((a, b + 2, c - 2), -v),
+                ])
+            else:
+                res[k] = res.get(k, 0) + v
+        return clean(res)
+
+    def admissible(a):
+        return not div(a) and not normal(a)
+
+    def avg(a):
+        tot = Fraction(0)
+        for (i, j, k), v in a.items():
+            if i % 2 == 0 and j % 2 == 0 and k % 2 == 0:
+                tot += v * Fraction(3 * dfact(i - 1) * dfact(j - 1) * dfact(k - 1),
+                                    dfact(i + j + k + 3))
+        return tot
+
+    def ip(a, b):
+        tot = Fraction(0)
+        for i in range(3):
+            tot += avg(mul(a[i], b[i]))
+        return tot
+
+    def solve(columns, target_keys_values):
+        """Solve sum_j x_j * columns[j] = target over Q; free variables set to 0."""
+        rhs = dict(target_keys_values)
+        pivots = {}
+        for j, col in enumerate(columns):
+            v = dict(col)
+            combvec = {j: Fraction(1)}
+            while v:
+                k = min(v)
+                if k in pivots:
+                    pv, pc = pivots[k]
+                    f = v[k]
+                    v = add(v, pv, -f)
+                    combvec = add(combvec, pc, -f)
+                else:
+                    f = v[k]
+                    pivots[k] = (scale(v, 1 / f), scale(combvec, 1 / f))
+                    break
+        sol = [Fraction(0)] * len(columns)
+        while rhs:
+            k = min(rhs)
+            assert k in pivots, "inconsistent linear system"
+            f = rhs[k]
+            pv, pc = pivots[k]
+            rhs = add(rhs, pv, -f)
+            for j, c in pc.items():
+                sol[j] += f * c
+        return sol
+
+    def monomials(d, lo=0):
+        return [(a, b, t - a - b)
+                for t in range(lo, d + 1)
+                for a in range(t + 1)
+                for b in range(t - a + 1)]
+
+    def project(F):
+        d = max(deg(F), 0)
+        mons = monomials(d + 1, 1)
+        grads = [tuple(diff({e: Fraction(1)}, i) for i in range(3)) for e in mons]
+
+        def cond(a):
+            out = {}
+            for k, v in div(a).items():
+                out[(0,) + k] = v
+            for k, v in normal(a).items():
+                out[(1,) + k] = v
+            return out
+
+        sol = solve([cond(g) for g in grads], cond(F))
+        U = tuple(dict(c) for c in F)
+        for c, g in zip(sol, grads):
+            if c:
+                U = vadd(U, g, -c)
+        assert admissible(U)
+        return U
+
+    def coriolis(U):
+        return project((scale(U[1], -1), dict(U[0]), {}))
+
+    cache = {}
+
+    def basis(d):
+        if d in cache:
+            return cache[d]
+        if d <= 0:
+            cache[d] = []
+            return []
+        # curl((1-r^2) f e_i) and rigid rotations generate admissible fields.
+        q = add(one, add(add(mul(X, X), mul(Y, Y)), mul(Z, Z)), -1)
+        cands = [
+            (scale(Y, -1), X, {}),
+            ({}, scale(Z, -1), Y),
+            (Z, {}, scale(X, -1)),
+        ]
+        for e in monomials(d - 1):
+            f = mul(q, {e: Fraction(1)})
+            cands.append(({}, diff(f, 2), scale(diff(f, 1), -1)))
+            cands.append((scale(diff(f, 2), -1), {}, diff(f, 0)))
+            cands.append((diff(f, 1), scale(diff(f, 0), -1), {}))
+        piv = {}
+        out = []
+        for c in cands:
+            if deg(c) > d or zero_v(c):
+                continue
+            assert admissible(c)
+            v = {(i,) + k: a for i in range(3) for k, a in c[i].items()}
+            while v:
+                k = max(v, key=lambda t: (sum(t[1:]), t))
+                if k in piv:
+                    v = add(v, piv[k], -v[k])
+                else:
+                    piv[k] = scale(v, 1 / v[k])
+                    out.append(c)
+                    break
+        cache[d] = out
+        return out
+
+    def remove_lower(U, d):
+        B = basis(d - 1)
+        if not B:
+            return U
+        cols = []
+        for j in range(len(B)):
+            cols.append({(i,): ip(B[i], B[j]) for i in range(len(B)) if ip(B[i], B[j])})
+        rhs = {(i,): ip(B[i], U) for i in range(len(B)) if ip(B[i], U)}
+        sol = solve(cols, rhs)
+        W = U
+        for c, b in zip(sol, B):
+            if c:
+                W = vadd(W, b, -c)
+        return W
+
+    # Independent spanning check: every projection of a monomial field of degree <= 2
+    # lies in the span of basis(2). For d = 3 use a deterministic sample.
+    for d in (1, 2, 3):
+        es = monomials(d)
+        if d == 3:
+            es = [(0, 0, 3), (1, 1, 1), (2, 0, 1), (0, 3, 0)]
+        B = basis(d)
+        cols = []
+        for b in B:
+            cols.append({(i,) + k: a for i in range(3) for k, a in b[i].items()})
+        for e in es:
+            for ax in range(3):
+                if d == 3 and ax != 0 and e != (1, 1, 1):
+                    continue
+                F = [ {}, {}, {} ]
+                F[ax] = {e: Fraction(1)}
+                P = project(tuple(F))
+                assert deg(P) <= d
+                vec = {(i,) + k: a for i in range(3) for k, a in P[i].items()}
+                solve(cols, vec)
+        assert B
+        positive(bool(B), "projected fields represented")
+
+    # Known invariance of each V_d and each orthogonal increment W_d.
+    pure = {}
+    for d in (1, 2, 3):
+        ws = []
+        for b in basis(d):
+            w = remove_lower(b, d)
+            if not zero_v(w):
+                ws.append(w)
+        if d == 3:
+            # Keep a deterministic subset, preferring different parities.
+            step = max(1, len(ws) // 5)
+            ws = ws[::step][:5]
+        assert ws
+        pure[d] = ws
+        for w in ws:
+            Tw = coriolis(w)
+            assert admissible(Tw) and deg(Tw) <= d
+            for b in basis(d - 1):
+                assert ip(w, b) == 0
+                assert ip(Tw, b) == 0
+        positive(True, "Coriolis preserves degree spaces and orthogonal increments")
+
+    # Skew-symmetry and commutation with central inversion on the same samples.
+    def invert(U):
+        return tuple(clean({k: -v if sum(k) % 2 == 0 else v for k, v in c.items()}) for c in U)
+
+    samples = [pure[1][0], pure[2][0], pure[2][-1], pure[3][0]]
+    for a in samples:
+        for b in samples:
+            assert ip(coriolis(a), b) == -ip(a, coriolis(b))
+        assert coriolis(invert(a)) == invert(coriolis(a))
+    positive(True, "skew-symmetry and inversion symmetry")
+
+    # Azimuthal rotations: the infinitesimal generator commutes with T.
+    def azimuth(U):
+        out = []
+        for i in range(3):
+            orbit = add(mul(Y, diff(U[i], 0)), mul(X, diff(U[i], 1)), -1)
+            out.append(orbit)
+        # Add the rotation acting on the vector components.
+        out[0] = add(out[0], U[1], -1)
+        out[1] = add(out[1], U[0])
+        return tuple(clean(c) for c in out)
+
+    for a in samples:
+        assert coriolis(azimuth(a)) == azimuth(coriolis(a))
+    positive(True, "azimuthal symmetry")
+
+    # ---- Coupling degree inequality and the conversion from Ivers et al. (7.3) ----
+    def coupling(A, B, C):
+        tot = Fraction(0)
+        for k in range(3):
+            f = {}
+            for j in range(3):
+                f = add(f, mul(A[j], diff(B[k], j)))
+                f = add(f, mul(B[j], diff(A[k], j)))
+            tot += avg(mul(C[k], f))
+        return tot
+
+    tested = 0
+    nonzero = 0
+    allpure = [(d, w) for d in (1, 2, 3) for w in pure[d][:3]]
+    for i1, (d1, a) in enumerate(allpure):
+        for d2, b in allpure[i1:]:
+            for d3, c in allpure:
+                val = coupling(a, b, c)
+                l1, l2, l3 = d1 + 1, d2 + 1, d3 + 1
+                ok = (l1 <= l2 + l3 - 2 and l2 <= l1 + l3 - 2 and l3 <= l1 + l2 - 2)
+                if not ok:
+                    assert val == 0
+                elif val != 0:
+                    nonzero += 1
+                tested += 1
+    positive(tested > 0 and nonzero > 0, "coupling degree inequalities")
+
+    # ---- Zhang--Cui Eq. (6) ----
+    def reduce2(f):
+        f = Fraction(f)
+        if f == 0:
+            return 0
+        if f.denominator % 2 == 0:
+            raise AssertionError("not 2-integral")
+        return (f.numerator * f.denominator) % 2
+
+    def pm(a, b):
+        out = [0] * (len(a) + len(b) - 1)
+        for i, x in enumerate(a):
+            for j, y in enumerate(b):
+                out[i + j] = (out[i + j] + x * y) % 2
+        return out
+
+    def power(n):
+        out = [1]
+        for _ in range(n):
+            out = pm(out, [1, 1])
+        return out
+
+    def normalized(l, m):
+        B = B_coeffs(l, m)
+        n = l - m
+        g = min(v2_int(m), v2_int(n))
+        return [reduce2(Fraction(c) / (1 << g)) for c in B], m >> g, n >> g
+
+    def zc6(n, mp, np_):
+        linear = [1, (mp + np_) % 2] if n % 2 else [mp % 2, (mp + np_) % 2]
+        return pm(power(n - 1), linear)
+
+    covered = 0
+    all_blocks = 0
+    other = {"pole": 0, "zero": 0}
+    classified = 0
+    for m in range(1, 25):
+        for n in range(1, 25):
+            red, mp, np_ = normalized(m + n, m)
+            assert red == zc6(n, mp, np_), (m, n)
+            all_blocks += 1
+            if n % 2 == 0 and v2_int(m) < v2_int(n):
+                assert mp % 2 == 1 and np_ % 2 == 0
+                assert [mp % 2, (mp + np_) % 2] == [1, 1]
+                assert red == power(n)
+                covered += 1
+            if mp % 2 == 1 and np_ % 2 == 1:
+                assert red == power(n - 1) + [0]
+                other["pole"] += 1
+            if n % 2 == 0 and v2_int(m) > v2_int(n):
+                assert red == [0] + power(n - 1)
+                other["zero"] += 1
+            if v2_int(m) != v2_int(n):
+                ordinary = (n % 2 == 1 and m % 2 == 0) or (n % 2 == 0 and v2_int(m) < v2_int(n))
+                assert (red == power(n)) == ordinary
+                classified += 1
+    positive(all_blocks == 24 * 24, "all sampled blocks agree with Zhang--Cui Eq. (6)")
+    positive(covered > 0, "even n with v2(m) < v2(n) is covered by Zhang--Cui Eq. (6)")
+    positive(other["pole"] > 0 and other["zero"] > 0 and classified > 0,
+             "exact valuations of the remaining exceptional classes")
+
+    # Smallest examples: (m,n) = (1,2), (2,4), (3,8).
+    examples = [(1, 2), (2, 4), (3, 8)]
+    for m, n in examples:
+        red, mp, np_ = normalized(m + n, m)
+        assert red == zc6(n, mp, np_) == power(n)
+    positive(True, "explicit examples covered by Eq. (6)")
+
+    # Negative controls: the case cannot be absent from Eq. (6), and it differs from
+    # the other two even-n classes.
+    def zc_for(m, n):
+        g = min(v2_int(m), v2_int(n))
+        return zc6(n, m >> g, n >> g)
+
+    negative(not any(zc_for(m, n) == normalized(m + n, m)[0] for m, n in examples),
+             "Zhang--Cui Eq. (6) does not cover the even case")
+    red, mp, np_ = normalized(3, 1)  # m=1, n=2
+    negative(red == [0] + power(1), "even case is zero-type")
+    negative(red != power(2), "even case has an exceptional root")
+    redz, _, _ = normalized(6, 4)  # m=4, n=2
+    negative(redz == power(2), "all even n blocks have only ordinary roots")
+    redp, _, _ = normalized(8, 4)  # m=4, n=4
+    negative(redp == power(4), "equal valuations give only ordinary roots")
+
+    return checks, negatives
+
+
 def main() -> None:
     c1 = check_theorem_1()
     c2 = check_theorem_2()
@@ -949,7 +1444,8 @@ def main() -> None:
     c4 = check_theorem_4()
     c5 = check_theorem_5()
     c6 = check_theorem_6()
-    total = c1 + c2 + c3 + c4 + c5 + c6
+    c7, neg = check_revision_2()
+    total = c1 + c2 + c3 + c4 + c5 + c6 + c7
     print("PC-91182 Exact Certificate Verification Summary")
     print("=============================================")
     print(f"Theorem 1 (Degree Triangle Inequality & Orthogonality): {c1} checks PASSED")
@@ -958,8 +1454,10 @@ def main() -> None:
     print(f"Theorem 4 (n=3 All-m Irreducibility via Runge):         {c4} checks PASSED")
     print(f"Theorem 5 (Unconditional Low-n All-Order Exclusions):   {c5} checks PASSED")
     print(f"Theorem 6 (2-adic Newton Polygon & Markov Bound):       {c6} checks PASSED")
+    print(f"Revision 2 (Attribution, Known Invariance & Zhang--Cui Eq. (6)): {c7} checks PASSED")
     print("---------------------------------------------")
     print(f"TOTAL EXACT CHECKS PASSED: {total} (0 floats, 0 failures)")
+    print(f"REVISION 2 NEGATIVE CONTROLS REJECTED: {neg}")
 
 
 if __name__ == "__main__":
