@@ -6,6 +6,14 @@ Standalone pure-Python exact rational verifier for PC-91258:
 Zero floating-point arithmetic: uses only int and fractions.Fraction.
 Zero third-party imports: stdlib only (fractions, sys).
 Fails closed with exit code 2 if invoked with -O (not __debug__).
+
+Revision 2 (2026-12-29): every theorem assumes central symmetry (CS). The former
+Theorem 2(b), Theorem 3 and the all-field Corollary are WITHDRAWN; the checks kept
+under "Sketch S2" and "Sketch S3" are auxiliary arithmetic only and prove nothing
+about those claims. New: exact checks of the angle-argument lemmas (proof.md
+Section 1), a coverage check for z near pi/2 in Theorem 4, and negative controls
+rejecting the withdrawn / unconditional versions. The verifier reads proof.md and
+RESULTS.md (same folder) for the hypothesis and withdrawal checks.
 """
 
 import sys
@@ -502,8 +510,75 @@ def verify_theorem_1() -> None:
 # SECTION 2: Theorem 2 — Exact Near-Threshold Collapse & Complete a -> 1^- Exclusion
 # =============================================================================
 
+def _pkg_text(fn: str) -> str:
+    p = __file__
+    base = p[: p.rfind("/") + 1] if "/" in p else ""
+    with open(base + fn, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def verify_angle_lemmas() -> None:
+    print("[Section 1] Angle-argument lemmas (Zhang-Cui ingredients; exact algebra of Lemmas 1.5-1.8)...")
+    samples = [
+        (Fraction(3, 5), Fraction(2, 5), Fraction(3, 5), Fraction(4, 5)),
+        (Fraction(19, 20), Fraction(3, 4), Fraction(5, 13), Fraction(12, 13)),
+        (Fraction(4, 5), Fraction(9, 20), Fraction(8, 17), Fraction(15, 17)),
+        (Fraction(1, 2), Fraction(7, 10), Fraction(0), Fraction(1)),
+        (Fraction(7, 10), Fraction(13, 20), Fraction(20, 29), Fraction(21, 29)),
+    ]
+    for (x, y, su, cu) in samples:
+        assert su * su + cu * cu == 1
+        s = x * x + y * y
+        w = 2 * x * y * su
+        D = x * y * cu
+        qp, qm = s + w, s - w
+        # four-step competitor identities: |A-B|^2 = s+w, |A+B|^2 = s-w, A x B = D for A=(x,0), B=y(-su,cu)
+        Ax, Ay, Bx, By = x, Fraction(0), -y * su, y * cu
+        check((Ax - Bx) ** 2 + (Ay - By) ** 2 == qp, f"|A-B|^2 = s+w at x={x}")
+        check((Ax + Bx) ** 2 + (Ay + By) ** 2 == qm, f"|A+B|^2 = s-w at x={x}")
+        check((-Ay) * Bx + Ax * By == D, f"A x B = xy cos z at x={x}")
+        # cross-term sums of the two closed competitors: -1/2*sum(cross) = -2D (minus) and +2D (plus)
+        def cr(P, Q):
+            return -P[1] * Q[0] + P[0] * Q[1]
+        A, B = (Ax, Ay), (Bx, By)
+        nA, nB = (-Ax, -Ay), (-Bx, -By)
+        check(-(cr(A, B) + cr(B, nA) + cr(nA, nB) + cr(nB, A)) / 2 == -2 * D, f"minus competitor cross terms = -2D at x={x}")
+        check(-(cr(A, nB) + cr(nB, nA) + cr(nA, B) + cr(B, A)) / 2 == 2 * D, f"plus competitor cross terms = +2D at x={x}")
+        # Lemma 1.7 algebra
+        check((4 - qm) * qp - (4 - qp) * qm == 4 * (qp - qm) == 8 * w, f"rationalization identity at x={x}")
+        check(qm * qp == (x * x - y * y) ** 2 + 4 * D * D, f"N^2 identity at x={x}")
+        check(4 - s * (4 - s) == (2 - s) ** 2, f"(2-s)^2 identity at x={x}")
+        al, be, ga, de = 4 - qm, qp, 4 - qp, qm
+        check((al + ga) * (be + de) - (al * be + ga * de) == al * de + ga * be, f"Cauchy-Schwarz expansion at x={x}")
+        check((al * de + ga * be) ** 2 - 4 * al * be * ga * de == (al * de - ga * be) ** 2, f"AM-GM identity at x={x}")
+        check((al + ga) * (be + de) == 4 * s * (4 - s), f"M^2 <= 4s(4-s) bound value at x={x}")
+        # Lemma 1.5: C_+ - C_- = 2ab and (S+D)-(S-D) = 2D
+        a_, b_ = max(x, y), min(x, y)
+        Hv = Fraction(7, 9) + x  # placeholder value of 2H(a^2+b^2); the difference does not depend on it
+        check((Hv + a_ * b_) - (Hv - a_ * b_) == 2 * a_ * b_ and (qp + D) - (qp - D) == 2 * D, f"C_+ - C_- = 2ab, F_+ - F_- = 2D at x={x}")
+        # Lemma 1.8: 4b^2 - (a^2+b^2)^2 = (2b - a^2 - b^2)(2b + a^2 + b^2)
+        u = a_ * a_ + b_ * b_
+        check(4 * b_ * b_ - u * u == (2 * b_ - u) * (2 * b_ + u), f"dC_-/db sign factorization at a={a_}")
+    # Admissibility (1.3): a^2 + (1-b)^2 < 1 <=> a^2 + b^2 < 2b, exact identity
+    for (a_, b_) in [(Fraction(3, 5), Fraction(1, 4)), (Fraction(19, 20), Fraction(3, 4)), (Fraction(4, 5), Fraction(9, 20))]:
+        check(a_ * a_ + (1 - b_) ** 2 - 1 == a_ * a_ + b_ * b_ - 2 * b_, f"admissibility identity at ({a_},{b_})")
+    # Hypothesis (CS) stated in every theorem statement of proof.md; withdrawal recorded in RESULTS.md
+    proof = _pkg_text("proof.md")
+    stmts = [ln for ln in proof.split(chr(10)) if ln.startswith("**Theorem")]
+    check(len(stmts) == 3, "proof.md has exactly three theorem statements (Theorem 1, 2(a), 4)")
+    for ln in stmts:
+        check("centrally symmetric" in ln and "(CS)" in ln, "hypothesis (CS) stated in: " + ln[:16])
+    check("Zhang and Cui" in proof and "62808fe" in proof, "Zhang-Cui analysis credited at pinned commit in proof.md")
+    for sec in ['"Two envelopes of the same shape"', '"Perpendicular partners at extrema"', '"Fixing the two constants"',
+                '"A test away from the disk"', '"One endpoint can suffice"', '"Relative roundness"']:
+        check(sec in proof, "proof.md cites Zhang-Cui section " + sec)
+    res = _pkg_text("RESULTS.md")
+    check("centrally symmetric" in res and "withdrawn" in res, "RESULTS.md states (CS) and the withdrawals")
+    print(f"  Angle-argument lemma algebra and hypothesis statements verified ({CHECKS_PASSED} checks so far).")
+
+
 def verify_theorem_2() -> None:
-    print("[Theorem 2] Exact a=1 collapse identities and complete near-threshold (a -> 1^-) exclusion...")
+    print("[Theorem 2(a)] Exact a=1 collapse identities for F_- ...")
 
     # 2.0 Exact collapse at x=y=1: F_-(1, 1, u) == pi/2 for rational Pythagorean angles u in (0, pi/2)
     # Use (m, n) with sin(u) = 2mn/(m^2+n^2), cos(u) = (m^2-n^2)/(m^2+n^2)
@@ -551,6 +626,8 @@ def verify_theorem_2() -> None:
         check(d3_F / 6 == c3_expected, f"(1/6) d^3/dlam^3 F_- exact at su={su}")
         check(c3_expected > 0, f"deg-3 term strictly positive at su={su}")
 
+    print("  Theorem 2(a) identities verified (%d checks so far)." % CHECKS_PASSED)
+    print("[Sketch S2] Auxiliary arithmetic from the WITHDRAWN former Theorem 2(b) (not a proof)...")
     # 2.1 Subcase 2(i): lam -> inf, sigma in [0, 1]
     # Need (sqrt(2)/2)*(1 - sigma/6) < 1 - sigma/3 for all sigma in [0, 1].
     # Since both sides are affine in sigma, check endpoints sigma=0 and sigma=1:
@@ -644,7 +721,7 @@ def verify_theorem_2() -> None:
     # Check exact symmetry factorization F_-(1-eps*(1+tx), 1-eps, 0) == F_-(1-eps, 1-eps*(1+tx), 0)
     # and exact pi/sqrt(2) > pi/2 (i.e., 1/2 > 1/4).
     check(Fraction(1, 2) > Fraction(1, 4), "pi/sqrt(2) > pi/2")
-    print(f"  Theorem 2 verified ({CHECKS_PASSED} checks so far).")
+    print(f"  Sketch S2 arithmetic evaluated ({CHECKS_PASSED} checks so far); former Theorem 2(b) and Corollary remain WITHDRAWN.")
 
 
 # =============================================================================
@@ -652,7 +729,7 @@ def verify_theorem_2() -> None:
 # =============================================================================
 
 def verify_theorem_3() -> None:
-    print("[Theorem 3] Exact small-eccentricity (b/a -> 0) identities and 2-step bounds...")
+    print("[Sketch S3] Auxiliary identities from the WITHDRAWN former Theorem 3 (b/a -> 0; not a proof)...")
 
     # 3.1 Admissibility equivalence: a^2 + (1 - kap*a)^2 < 1  <==>  0 < a < 2*kap/(1 + kap^2)
     for kap in [Fraction(1, 100), Fraction(1, 10), Fraction(1, 4), Fraction(1, 2), Fraction(4, 5)]:
@@ -690,7 +767,7 @@ def verify_theorem_3() -> None:
             val = gam - c * c * gam * gam / 4
             check(val > gam / 2 and val > 0, f"magnetic dominance gam={gam}, c={c}")
 
-    print(f"  Theorem 3 verified ({CHECKS_PASSED} checks so far).")
+    print(f"  Sketch S3 identities evaluated ({CHECKS_PASSED} checks so far); former Theorem 3 remains WITHDRAWN.")
 
 
 # =============================================================================
@@ -850,6 +927,11 @@ def certify_box(
     check(partition[0][0] == 0 and partition[-1][1] == 1, f"{name}: partition covers [0,1]")
     for i in range(len(partition) - 1):
         check(partition[i][1] == partition[i + 1][0], f"{name}: contiguous step {i}")
+    # Coverage of z in [z_top, pi/2): cos z <= pi/2 - z <= PI_HI/2 - z_top, so x*y*cos z < a*b there (Lemma 1.5)
+    z_top_c = PI_LO / 2 - Fraction(1, 1000)
+    check(a_iv.hi * a_iv.hi * (PI_HI / 2 - z_top_c) < a_iv.lo * b_iv.lo, f"{name}: z in [z_top, pi/2) excluded by D < ab")
+    for (_, _, dk) in partition:
+        check(dk < PI_LO / 2, f"{name}: step cost {dk} < pi/2")
     total_d = sum((d for _, _, d in partition), Fraction(0))
     check(total_d > PI_HI / 2, f"{name}: total cost {float_str(total_d)} > pi/2")
     total_leaves = 0
@@ -982,6 +1064,29 @@ def verify_negative_controls() -> None:
     fp_1 = iv_F_plus(IV(Fraction(1)), IV(Fraction(1)), IV(Fraction(1)))
     neg_control(fp_0.lo > fp_1.hi, "NC8: F_+(1,1,0) > F_+(1,1,1) (collapse is specific to F_-)")
 
+    # NC9: Zhang-Cui near-disk constants degenerate as a0 -> 1 (tau0^2 = a0^2/(2-a0^2) -> 1), so the
+    # withdrawn uniform Corollary does not follow from their theorem without the withdrawn Theorem 2(b).
+    a0 = 1 - Fraction(1, 10**6)
+    tau0_sq = a0 * a0 / (2 - a0 * a0)
+    neg_control(1 - tau0_sq < Fraction(1, 10**5), "NC9: 1 - tau0^2 -> 0 as a0 -> 1 (near-disk constant not uniform)")
+    # NC10: the elementary two-step bound (lam+1)^2 < 2 lam^2 FAILS at lam = 2, so withdrawn subcase 2(ii)
+    # is not closed by it (it relied on the unproved Chebyshev reduction).
+    neg_control(not ((Fraction(2) + 1) ** 2 < 2 * Fraction(2) ** 2), "NC10: two-step bound fails at lam = 2")
+    # NC11: Zhang-Cui's finite-difference bound has the factor 1/(1 - tau^2); at tau = 1 (a -> 1) it is undefined,
+    # so their limit argument gives nothing in the regime of the withdrawn Theorem 2(b) (lam* = 1 sketch).
+    neg_control(1 - Fraction(1) ** 2 == 0, "NC11: coefficient 1 - tau^2 vanishes at tau = 1")
+    # NC12: Sketch S3 'magnetic dominance' gam - c^2 gam^2/4 > gam/2 fails at the closed corner gam = 2, c = 1.
+    neg_control(not (Fraction(2) - Fraction(4) / 4 > Fraction(1)), "NC12: magnetic dominance not uniform (equality at gam=2, c=1)")
+    # NC13: the step rule rejects any cost reaching pi/2 (Lemma 1.6 needs z + d < pi/2).
+    neg_control(not certify_Fminus_gt_on_0_to_U(IV(Fraction(9, 10)), IV(Fraction(19, 20)), PI_LO / 2,
+                IV(Fraction(0)), max_depth=1), "NC13: step test rejects cost pi/2")
+    # NC14: a box violating admissibility a^2 + b^2 < 2b is rejected (corner monotonicity of C_- would fail).
+    neg_control(not (Fraction(9, 10) ** 2 + (1 - Fraction(1, 2)) ** 2 < 1), "NC14: (a,b)=(9/10,1/2) is not admissible")
+    # NC15-NC17 (text): withdrawn / unconditional versions are not stated as results in proof.md.
+    proof = _pkg_text("proof.md")
+    neg_control(r"forces $\gamma$ to be centrally symmetric" not in proof, "NC15: no claim that coexistence forces central symmetry")
+    neg_control("**Theorem 3.**" not in proof and "**Corollary" not in proof, "NC16: former Theorem 3 and Corollary not stated as results")
+    neg_control("(Complete uniform near-threshold exclusion)" not in proof and "withdrawn" in proof, "NC17: former Theorem 2(b) not stated as a result")
     print(f"  All {NEG_CONTROLS_PASSED} adversarial negative controls passed.")
 
 
@@ -1001,6 +1106,7 @@ def main() -> None:
     print(f"Certified pi in [{float_str(PI_LO, 12)}, {float_str(PI_HI, 12)}]")
     print(f"Certified pi/2 in [{float_str(PI_LO / 2, 12)}, {float_str(PI_HI / 2, 12)}]")
     verify_theorem_1()
+    verify_angle_lemmas()
     verify_theorem_2()
     verify_theorem_3()
     verify_theorem_4()

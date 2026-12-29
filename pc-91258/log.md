@@ -26,3 +26,12 @@
 
 - `python3 -I -B /workspace/yang-mills/rmpr4/pc91258/verify_certificate.py` -> exit `0`, `459/459 exact rational checks + 10/10 negative controls`.
 - `python3 -I -B -O /workspace/yang-mills/rmpr4/pc91258/verify_certificate.py` -> exit `2` (fail-closed).
+
+## Revision 2 (2026-12-29, America/Chicago) -- response to the review of issue #12178
+
+- **Workflow:** `rmpr4-alpha` 4.0.0-alpha.5 (runtime manifest `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`, confirmed with `activate.py --runtime-info`); hostile verification pass on the existing package.
+- **Point 1 (central symmetry):** no proof that coexistence forces central symmetry was found (Zhang and Cui's antipode argument itself uses the half-turn symmetry). Central symmetry is now the explicit hypothesis (CS) of Theorems 1, 2(a), 4 and of the issue claim; the old sentence asserting that coexistence forces it was removed.
+- **Point 2 (angle argument):** read Zhang and Cui's analysis linked from issue #11259 (proof.md at commit 62808fe). Added `proof.md` Section 1: definition of $z$ (polar angles $\theta$ and $\theta + \pi/2 + z$), the four-step competitor identities, Lemmas 1.1-1.4 and the admissibility condition cited by section heading, complete proofs of $D \ge ab$ (Lemma 1.5), the radial step rule (Lemma 1.6), the monotonicity lemma (Lemma 1.7) and corner monotonicity of $C_\pm$ (Lemma 1.8), and Remark 1.9 crediting the near-disk theorem to Zhang and Cui. Corrected the title of Bialy's paper (arXiv:2610.33782v2, *Magnetic billiards: duality and Radon property*) after opening its abstract page.
+- **Point 3 (Theorem 2(b), Theorem 3, Corollary):** no complete proof could be written (the $\lambda_* = 1$ uniform estimates, the $\lambda_* = \infty$ derivation, and explicit $d_1, d_2$ with both step exclusions for small $b/a$ are missing). All three are withdrawn and kept as labelled unproved sketches; Theorem 2(a) (exact identities) is kept.
+- **Verifier:** checks for the withdrawn claims relabelled "Sketch S2/S3 (not a proof)"; added exact checks of the Section 1 lemma algebra, a coverage check for $z \in [z_{\text{top}}, \pi/2)$ and step-cost checks in Theorem 4, text checks that (CS) is stated in every theorem, and 9 new negative controls (19 total).
+- `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt` -> exit `0`, `548/548 exact rational checks + 19/19 negative controls`; a rerun is byte-identical (`cmp`); `python3 -O verify_certificate.py` -> exit `2`.
