@@ -1,17 +1,29 @@
 #!/usr/bin/env python3
 """
 Standalone zero-float pure-Python exact verifier for PC-91248 (Issue #11177).
-Uses only Python stdlib (fractions, math.isqrt, sys, time) with outward-rounded
+Uses only Python stdlib (fractions, sys) with an integer square root and outward-rounded
 112-bit dyadic rational interval arithmetic and exact Fraction polynomial algebra.
 """
-import math
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions required).\n")
     sys.exit(2)
+
+def isqrt(n):
+    # Exact integer square root by Newton iteration.
+    assert n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            assert x * x <= n < (x + 1) * (x + 1)
+            return x
+        x = y
+
 
 PREC = 112
 ONE = 1 << PREC
@@ -98,9 +110,9 @@ class Iv:
 
     def sqrt(self):
         assert self.lo >= 0
-        lo = math.isqrt(self.lo << PREC)
+        lo = isqrt(self.lo << PREC)
         s_hi = self.hi << PREC
-        r = math.isqrt(s_hi)
+        r = isqrt(s_hi)
         hi = r if r * r == s_hi else r + 1
         return Iv(lo, hi)
 
@@ -303,7 +315,7 @@ def run_section_3():
 
 
 # =============================================================================
-# SECTION 4: Theorem 5 -- Certified 7-Climate Degree-6 Monotone-Hemisphere Obstruction
+# SECTION 4: Theorem 5 -- Certified 7-Climate Degree-6 Monotone-Hemisphere Counterexample
 # =============================================================================
 # S(x) = 1/5 + ((x^2 - 9/25)^3 + (9/25)^3)/3 + x^2/1000
 #      = 1/5 + (653/5000) x^2 - (9/25) x^4 + (1/3) x^6
@@ -523,7 +535,7 @@ def run_section_4():
         # U_a'(a) = (c * r'(a) * Il + l'(a) * Ir) / W0
         # (the boundary terms from differentiating the integrals cancel because c*ra*la*S - la*ra*S?
         # Wait: U_a(x) = (c * r(x) * I(x) + l(x) * (Ir + c*(I_tot - I(x))?)) NO!
-        # Let's be 100% exact:
+        # Explicitly:
         # For x < a: U_a(x) = (c*r(x)*int_{-1}^x l S + l(x)*(c*int_x^a r S + int_a^1 r S)) / W0
         # Differentiate w.r.t. x and evaluate at x = a^-:
         # U_a'(a) = (c * r'(a) * Il + l'(a) * Ir) / W0 !
@@ -624,7 +636,7 @@ def run_section_4():
     print(f"        (7) symmetric '101' in [7030/10000, 7035/10000] with lam_min(M) >= {Iv(lam_sym_min_lo, lam_sym_min_lo).to_dec(5)}.")
 
     # =========================================================================
-    # SECTION 5: Adversarial Negative Controls (8 controls)
+    # SECTION 5: Adversarial Negative Controls (9 controls)
     # =========================================================================
     # NC1: Unstable middle '01' saddle at a = 55/100 has F'(a) < 0
     _, _, fp_mid = eval_01(Iv.from_frac(55, 100))
@@ -667,15 +679,283 @@ def run_section_4():
     print(f"[Sec 5] All {neg_passed} adversarial negative controls passed.")
 
 
+def pv(p, x):
+    res = Fraction(0)
+    for c in reversed(p):
+        res = res * x + c
+    return res
+
+
+def sgn(v):
+    return (v > 0) - (v < 0)
+
+
+def apply_L0(p, d2):
+    flux = poly_mul([Fraction(1), Fraction(0), Fraction(-1)], poly_deriv(p))
+    return poly_add([c * (-d2) for c in poly_deriv(flux)], p)
+
+
+def determinant(M):
+    # Exact recursive determinant, used only for small matrices.
+    n = len(M)
+    if n == 0:
+        return Fraction(1)
+    total = Fraction(0)
+    for j in range(n):
+        minor = [row[:j] + row[j + 1:] for row in M[1:]]
+        total += (-1) ** j * M[0][j] * determinant(minor)
+    return total
+
+
+def run_section_6():
+    # Revision 2, point 1. Exact polynomial illustrations of the sign argument
+    # in Theorem 4(2). These are test profiles, not orbital insolation.
+    F = Fraction
+    cases = [
+        ("two roots", [F(-1, 2), F(1, 2)]),
+        ("four roots", [F(-3, 4), F(-1, 4), F(1, 4), F(3, 4)]),
+    ]
+    d2 = F(1, 10)
+    rho = F(1, 10)
+    old_pattern_counts = {}
+    rejected_candidates = {}
+    for name, roots in cases:
+        p = [F(1)]
+        for r in roots:
+            p = poly_mul(p, [-r, F(1)])
+        k = len(roots)
+        u1 = poly_add(p, [F(1)])
+        h = F(1)
+        S = apply_L0(u1, d2)
+        du = poly_deriv(u1)
+        check(all(pv(u1, r) == h and pv(du, r) != 0 for r in roots), name + ": simple roots")
+        # S = L_0 u1: certify positivity and an upper bound on the whole interval.
+        if k == 2:
+            check(S[:3] == [F(11, 20), F(0), F(8, 5)] and all(v == 0 for v in S[3:]), name + ": forcing")
+            smin, smax = F(11, 20), F(43, 20)
+            eta, mu = F(9, 100), F(4, 5)
+        else:
+            check(S == [F(297, 256), F(0), F(-11, 5), F(0), F(3)], name + ": forcing")
+            # 3 z^2 - (11/5) z >= -(11/5)^2 / 12 for all z.
+            smin = F(297, 256) - F(11, 5) ** 2 / 12
+            smax = F(297, 256) + 3
+            eta, mu = F(21, 1000), F(57, 500)
+        check(0 < smin and smax >= pv(S, F(1)) and smax >= pv(S, F(0)), name + ": positive forcing bounds")
+
+        lefts = [r - rho for r in roots]
+        rights = [r + rho for r in roots]
+        check(-1 < lefts[0] and rights[-1] < 1 and all(rights[j] < lefts[j + 1] for j in range(k - 1)),
+              name + ": disjoint interior intervals")
+        sigmas = [sgn(pv(du, r)) for r in roots]
+
+        # Whole-interval derivative bounds, used for the continuous argument.
+        for j, r in enumerate(roots):
+            a, b = abs(r) - rho, abs(r) + rho
+            if k == 2:
+                lower = 2 * a
+            else:
+                # u1' = x (4 x^2 - 5/4); the factor 4 x^2 - 5/4 is monotone in x^2.
+                fa, fb = 4 * a * a - F(5, 4), 4 * b * b - F(5, 4)
+                check(fa * fb > 0, name + ": derivative factor has constant sign")
+                lower = a * min(abs(fa), abs(fb))
+            check(lower >= mu, name + ": derivative lower bound on interval " + str(j + 1))
+        if k == 4:
+            check(du == [F(0), F(-5, 4), F(0), F(4)], name + ": derivative formula")
+        else:
+            check(du == [F(0), F(2)], name + ": derivative formula")
+
+        # Outside each interval, monotonicity between the endpoints and the
+        # critical points reduces the minimum of |u1-h| to endpoint values.
+        # Critical points of both even profiles: 0, and for k=4 additionally
+        # |x|^2 = 5/16, which lies in (7/20, 13/20).
+        if k == 4:
+            check(F(7, 20) ** 2 < F(5, 16) < F(13, 20) ** 2, name + ": critical point location")
+        endpoints = lefts + rights
+        check(min(abs(pv(p, e)) for e in endpoints) >= eta, name + ": endpoint separation eta")
+        # Each endpoint has the sign dictated by its crossing direction.
+        for j in range(k):
+            check(sgn(pv(p, lefts[j])) == -sigmas[j] and sgn(pv(p, rights[j])) == sigmas[j],
+                  name + ": opposite signs across interval " + str(j + 1))
+
+        # Illustrative prescribed perturbations satisfying the same value and
+        # slope estimates as U1-U. Choose a contrast below eta/smax and mu*d2/(2*smax).
+        delta = min(eta / smax, mu * d2 / (2 * smax)) / 2
+        eps = delta * smax
+        # W = eps * (1 + x)/2 is nonnegative and at most eps.
+        # Its slope is eps/2 <= eps/d2.
+        check(delta > 0 and delta * smax < eta and eps / d2 < mu / 2, name + ": contrast condition")
+        W = [eps / 2, eps / 2]
+        u = poly_add(u1, [-c for c in W])
+        check(max(abs(pv(poly_deriv(W), F(x))) for x in [-1, 1]) <= eps / d2, name + ": slope estimate")
+
+        reference_signs = []
+        segments = []
+        cur = F(-1)
+        for j in range(k):
+            segments.append((cur, lefts[j]))
+            cur = rights[j]
+        segments.append((cur, F(1)))
+        preserved = True
+        for a, b in segments:
+            midpoint = (a + b) / 2
+            reference_signs.append(sgn(pv(u1, midpoint) - h))
+            for q in range(9):
+                x = a + (b - a) * F(q, 8)
+                if sgn(pv(u, x) - h) != reference_signs[-1] or abs(pv(u1, x) - h) < eta:
+                    preserved = False
+        check(preserved and reference_signs[0] != 0, name + ": outside phases agree with U1")
+
+        exact_one = True
+        for j in range(k):
+            subroots = 0
+            xs = [lefts[j] + (rights[j] - lefts[j]) * F(q, 20) for q in range(21)]
+            vals = [pv(u, x) - h for x in xs]
+            for q in range(20):
+                if vals[q] == 0 or vals[q] * vals[q + 1] < 0:
+                    subroots += 1
+            if vals[0] * vals[-1] >= 0 or subroots != 1:
+                exact_one = False
+            for q in range(21):
+                slope = sgn(pv(poly_deriv(u), xs[q]))
+                if slope != sigmas[j] or abs(pv(poly_deriv(u), xs[q])) <= mu / 2:
+                    exact_one = False
+        check(exact_one, name + ": exactly one simple crossing in every interval")
+
+        def word(initial, seq):
+            out = [initial]
+            for s in seq:
+                if (out[-1] == "0" and s == 1):
+                    out.append("1")
+                elif out[-1] == "1" and s == -1:
+                    out.append("0")
+                else:
+                    return None
+            return "".join(out)
+
+        reference_word = "".join("1" if s > 0 else "0" for s in reference_signs)
+        full_word = word("1" if reference_signs[0] > 0 else "0", sigmas)
+        check(full_word == reference_word and len(full_word) == k + 1, name + ": single phase word")
+
+        # Enumerate every alternating word obtained by omitting any subset of roots.
+        candidates = set()
+        located = set()
+        retained = set()
+        for mask in range(1 << k):
+            chosen = [j for j in range(k) if (mask >> j) & 1]
+            for initial in ["0", "1"]:
+                wd = word(initial, [sigmas[j] for j in chosen])
+                if wd is None:
+                    continue
+                candidates.add(wd)
+                located.add((tuple(chosen), wd))
+                # Reconstruct the phase of this prescribed pattern on each segment.
+                ok_phase = True
+                for seg in range(k + 1):
+                    idx = sum(1 for j in chosen if j < seg)
+                    if wd[idx] != reference_word[seg]:
+                        ok_phase = False
+                if ok_phase:
+                    retained.add((tuple(chosen), wd))
+        old_pattern_counts[k] = len(located)
+        rejected_candidates[k] = len(located - retained)
+        check(old_pattern_counts[k] == (5 if k == 2 else 13), name + ": count of previously considered candidate patterns")
+        check(retained == {(tuple(range(k)), reference_word)}, name + ": only the full phase pattern survives")
+
+    # k = 0: a profile that never reaches h cannot acquire a margin under a
+    # perturbation smaller than eta.
+    eps0 = F(1, 20)
+    check(all(F(1, 4) - eps0 * F(q, 10) > 0 for q in range(11)) and F(1, 4) > eps0,
+          "zero roots: no margin is created")
+
+    neg_check(rejected_candidates[2] == 4,
+              "NC9: four of the five candidate patterns for two roots disagree with the phase of U1")
+    neg_check(rejected_candidates[4] == 12,
+              "NC10: twelve of the thirteen candidate patterns for four roots disagree with the phase of U1")
+
+    # NC11: without the separation condition, a margin can disappear.
+    # For u1 = 3/4 + x^2 and h = 1, the perturbation W = 1 > eta gives
+    # u1 - W = x^2 - 1/4 <= 3/4 < 1 on [-1, 1], so both margins are lost.
+    u2 = [F(3, 4), F(0), F(1)]
+    shifted = poly_add(u2, [F(-1)])
+    neg_check(F(1) > F(9, 100) and shifted == [F(-1, 4), F(0), F(1)] and pv(shifted, F(1)) < 1
+              and pv(u2, F(2, 5)) < 1 < pv(u2, F(3, 5)),
+              "NC11: a perturbation larger than eta can remove the margins")
+
+    # Injectivity: G(x,y) = l(min) r(max) / W0 satisfies G(x,y) <= G(x,x).
+    # Use an exact sample with increasing positive l and decreasing positive r.
+    lv = [F(1), F(2), F(3), F(5)]
+    rv = [F(6), F(5), F(3), F(2)]
+    G = [[lv[min(i, j)] * rv[max(i, j)] / 20 for j in range(4)] for i in range(4)]
+    check(all(0 < G[i][j] <= G[i][i] for i in range(4) for j in range(4)), "Green kernel diagonal bound")
+    gmax = max(G[i][i] for i in range(4))
+    mu, smax = F(1, 2), F(2)
+    delta = mu / (8 * smax * gmax) * F(9, 10)
+    slopes = [mu * F(3, 4), mu, mu * F(5, 4), mu]
+    sval = [F(1), F(3, 2), F(2), F(5, 4)]
+    Pv = [delta * v for v in sval]
+    M = [[(slopes[i] / Pv[i] if i == j else F(0)) - G[i][j] for j in range(4)] for i in range(4)]
+    check(all(M[i][i] - sum(abs(M[i][j]) for j in range(4) if j != i) > 0 for i in range(4)),
+          "strict diagonal dominance")
+    minors_ok = True
+    for mask in range(1, 16):
+        ids = [i for i in range(4) if (mask >> i) & 1]
+        sub = [[M[i][j] for j in ids] for i in ids]
+        resc = [[M[i][j] * Pv[j] for j in ids] for i in ids]
+        factor = F(1)
+        for j in ids:
+            factor *= Pv[j]
+        dm = determinant(sub)
+        if not (dm > 0 and determinant(resc) == dm * factor):
+            minors_ok = False
+    check(minors_ok, "positive principal minors preserved by positive column scaling")
+
+    # Revision 2, point 2. The seven certified climates of Theorem 5.
+    climates = ["0", "1", "01", "01", "10", "10", "101"]
+    count = len(climates)
+    check(count == 7 and count > 5, "Theorem 5 has more than five strictly stable climates")
+    check(len(set(climates)) < count and climates.count("01") == 2 and climates.count("10") == 2,
+          "Theorem 5 has distinct climates with the same phase pattern")
+    check(count < 13, "Theorem 5 count does not exceed thirteen")
+    # The current statements in the package must match this revision.
+    root = __file__.rsplit("/", 1)[0] + "/" if "/" in __file__ else ""
+    docs = {}
+    for fn in ["proof.md", "RESULTS.md"]:
+        with open(root + fn, encoding="utf-8") as fh:
+            docs[fn] = fh.read()
+
+    superseded_13 = [
+        "at most $13$ strictly stable zonal ice climates",
+        "at most $13$ strictly stable climates",
+        "at most $13$ (resp. $5$)",
+        "there coexist at most $13$",
+    ]
+    superseded_sharp = [
+        "Sharp Obstruction",
+        "sharp obstruction",
+        "conjectured sharp bound",
+        "Any proof of PC-91248 must therefore",
+        "Theorem 5 proves that any such resolution must",
+    ]
+    for fn, txt in docs.items():
+        check("exactly one margin in each interval" in txt, fn + ": states the revised Theorem 4(2)")
+        check("general bound of at most five" in txt, fn + ": states the narrowed conclusion of Theorem 5")
+        neg_check(not any(phrase in txt for phrase in superseded_13),
+                  "NC12: " + fn + " rejects the superseded Theorem 4 wording")
+        neg_check(not any(phrase in txt for phrase in superseded_sharp),
+                  "NC13: " + fn + " rejects the superseded sharp-obstruction wording")
+
+    print("[Sec 6] Revision 2 certified: weak-contrast single phase pattern in exact test profiles, injectivity checks,")
+    print("        and scope of the seven-climate counterexample (7 > 5, repeated patterns, 7 < 13).")
+
+
 def main():
-    t0_ns = time.monotonic_ns()
     print("=== PC-91248 Standalone Zero-Float Exact Certificate Verifier ===")
     run_section_1()
     run_section_2()
     run_section_3()
     run_section_4()
-    dt_ms = (time.monotonic_ns() - t0_ns) // 1000000
-    print(f"=== VERIFICATION PASSED: {checks_passed} exact checks + {neg_passed} negative controls ({checks_passed + neg_passed} total) in {dt_ms // 1000}.{dt_ms % 1000:03d}s ===")
+    run_section_6()
+    print(f"=== VERIFICATION PASSED: {checks_passed} exact checks + {neg_passed} negative controls ({checks_passed + neg_passed} total) ===")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91248: Exact Obliquity Trichotomy, M-Matrix Spectral Structure, Universal Large-Diffusion and Weak-Contrast Rigidity, and a Sharp Obstruction to Monotonicity-Only Proofs
+# Certified Partial Progress on PC-91248: Exact Obliquity Trichotomy, M-Matrix Spectral Structure, Universal Large-Diffusion and Weak-Contrast Rigidity, and Seven Strictly Stable Climates for a Monotone-Hemisphere Forcing
 
 ## 1. Problem Setup and Legendre Coordinate Reduction
 
@@ -115,7 +115,7 @@ For part 3: $B(0) = 0$, $B'(0) = \frac{1}{2} S''(0)$, and $B$ is strictly convex
 
 ---
 
-## 4. Theorem 3: Universal Unconditional Large-Diffusion Rigidity
+## 4. Theorem 3: Universal Large-Diffusion Rigidity
 
 **Theorem 3 (Universal Large-Diffusion Rigidity).** *Let $S$ be any bounded measurable forcing on $[-1, 1]$ with $0 < S_{\min} \le S(x) \le S_{\max}$, and let $0 < c < 1$, $h > 0$, $d > 0$. Then:*
 1. *Every regular stationary solution $U$ of (1') satisfies the uniform gradient bound*
@@ -144,33 +144,34 @@ which rearranges immediately to $m < \frac{2(S_{\max} - c S_{\min})}{(1-c) S_{\m
 
 ---
 
-## 5. Theorem 4: Exact Monotonicity Preservation of $U_1$ and Quantitative Weak-Contrast Bound
+## 5. Theorem 4: Exact Monotonicity Preservation of $U_1$ and Weak-Contrast Uniqueness
 
-**Theorem 4 (Exact Variation-Diminishing Property of $U_1$ and Weak-Contrast Bound).**
+**Theorem 4 (Exact Variation-Diminishing Property of $U_1$ and Weak-Contrast Uniqueness).**
 1. *For every $(\beta, d)$, the all-water temperature $U_1 = \mathcal{L}_0^{-1} S$ is even and preserves the obliquity trichotomy of $S$:*
    - *If $0 < \beta \le \pi/4$, then $U_1'(\phi) < 0$ on $(0, \pi/2)$.*
    - *If $\beta_2 \le \beta < \pi/2$, then $U_1'(\phi) > 0$ on $(0, \pi/2)$.*
    - *If $\pi/4 < \beta < \beta_2$, then $U_1'(\phi)$ changes sign at most once on $(0, \pi/2)$ (from $-$ to $+$), so $U_1$ has at most $4$ monotone intervals on $[-\pi/2, \pi/2]$ with signs a subsequence of $(-, +, -, +)$.*
-2. *Fix $(\beta, d, h)$ such that $h$ is a regular value of $U_1$, with simple roots $r_1 < \cdots < r_k$ ($k \le 4$; $k \le 2$ if $\beta \le \pi/4$ or $\beta \ge \beta_2$). Choose disjoint closed intervals $I_j = [r_j - \rho, r_j + \rho] \subset (-1, 1)$ on which $|U_1'(x)| \ge \mu > 0$, let $\eta := \inf_{x \notin \bigcup_j I_j} |U_1(x) - h| > 0$, and let $G_0^{\max} := \max_{x \in \bigcup_j I_j} G_0(x, x)$. Then for every $c \in (0, 1)$ satisfying*
+2. *Fix $(\beta, d, h)$ such that $h$ is a regular value of $U_1$, with simple roots $r_1 < \cdots < r_k$ ($k \le 4$; $k \le 2$ if $\beta \le \pi/4$ or $\beta \ge \beta_2$). Choose disjoint closed intervals $I_j = [r_j - \rho, r_j + \rho] \subset (-1, 1)$, with $\rho > 0$, on which $|U_1'(x)| \ge \mu > 0$, let $\eta := \inf_{x \notin \bigcup_j I_j} |U_1(x) - h| > 0$, and let $G_0^{\max} := \max_{x \in \bigcup_j I_j} G_0(x, x)$. Then for every $c \in (0, 1)$ satisfying*
    $$
    1 - c < \min\!\left(\frac{\eta}{S_{\max}},\; \frac{\mu\, d^2}{2 S_{\max}},\; \frac{\mu}{8 S_{\max} G_0^{\max}}\right),
    $$
-   *there coexist at most $13$ strictly stable zonal ice climates (and at most $5$ if $\beta \le \pi/4$ or $\beta \ge \beta_2$).*
+   *every stationary solution $U$ in the class of Section 1 has exactly one margin in each interval $I_j$ and none elsewhere, with crossing sign $\sigma_j = \operatorname{sign}(U_1'(r_j))$. Thus every such solution has the same phase pattern as $U_1$, and there is at most one stationary solution; if it exists, it is strictly stable. If $k=0$, the condition on $c$ is replaced by $1-c < \eta/S_{\max}$, and the same conclusion holds with no margins.*
 
 **Proof.**
 1. Set $v_1(\phi) := U_1'(\phi)$. Since $U_1$ is even and regular at the poles, $v_1(0) = v_1(\pi/2) = 0$, and $\mathcal{L}_1 v_1 = S'$ on $(0, \pi/2)$ with $\mathcal{L}_1 = -\frac{d^2}{w}(w \cdot')' + 1 + \frac{d^2}{w^2}$. If $S' > 0$ on $(0, \pi/2)$, then $v_1$ cannot attain a nonpositive interior minimum on $(0, \pi/2)$, so $v_1 > 0$ on $(0, \pi/2)$ by the strong maximum principle; symmetrically, $S' < 0$ implies $v_1 < 0$. If $\pi/4 < \beta < \beta_2$, then $S' < 0$ on $(0, \phi_{\min})$ and $S' > 0$ on $(\phi_{\min}, \pi/2)$. On $(0, \phi_{\min}]$, $v_1$ cannot have a positive interior maximum, and since $v_1(0) = 0$, if $v_1(\phi_{\min}) \le 0$ then $v_1 \le 0$ on $[0, \phi_{\min}]$ (and $v_1 < 0$ on $(0, \phi_{\min})$); if $v_1(\phi_{\min}) > 0$, then $v_1$ is strictly positive on $(\phi_{\min}, \pi/2)$ (no nonpositive interior minimum) and changes sign at most once on $(0, \phi_{\min})$. Similarly if $v_1(\phi_{\min}) \le 0$, then on $(\phi_{\min}, \pi/2)$ $v_1$ has no nonpositive interior minimum and $v_1(\pi/2) = 0$, so $v_1$ changes sign at most once (from $-$ to $+$).
-2. Let $U$ be any strictly stable solution and set $W := U_1 - U$. Then $\mathcal{L}_0 W = (1-c) S(x) \mathbf{1}_{\{U \le h\}} \in [0, (1-c) S_{\max}]$. By the maximum principle, $0 \le W(x) \le (1-c) S_{\max}$, and by the flux-integral slope bound of Theorem 3.1 applied to $W$, $|W'(x)| \le \frac{(1-c) S_{\max}}{d^2}$ on $(-1, 1)$.
-   - Outside $\bigcup_j I_j$: $|U(x) - h| \ge |U_1(x) - h| - W(x) \ge \eta - (1-c) S_{\max} > 0$, so every margin of $U$ lies in $\bigcup_j I_j$.
-   - On each $I_j$: $|U'(x) - U_1'(x)| \le \frac{(1-c) S_{\max}}{d^2} < \frac{\mu}{2}$, so $\operatorname{sign}(U'(x)) = \operatorname{sign}(U_1'(r_j))$ and $|U'(x)| > \frac{\mu}{2}$ throughout $I_j$. Thus $U - h$ has at most one zero in each $I_j$, with forced crossing sign $\sigma = \operatorname{sign}(U_1'(r_j))$.
-   - Hence the ordered phase pattern of $U$ must be one of the at most $13$ valid alternating words associated with the $k \le 4$ roots (or at most $5$ when $k \le 2$). Fix any such valid word with $m \le k \le 4$ margins in the convex product box $B = \prod_{r=1}^m I_{j_r}$. For every $x \in B$, the prescribed-step temperature $U_x$ satisfies $|U_x'(x_r)| > \frac{\mu}{2}$, so the diagonal of $M(x)$ satisfies
+2. Let $U$ be any stationary solution and set $W := U_1 - U$. Then $\mathcal{L}_0 W = (1-c) S(x) \mathbf{1}_{\{U \le h\}} \in [0, (1-c) S_{\max}]$. By the maximum principle, $0 \le W(x) \le (1-c) S_{\max}$, and by the flux-integral slope bound of Theorem 3.1 applied to $W$ (since $|\mathcal{L}_0 W - W| \le (1-c) S_{\max}$), $|W'(x)| \le \frac{(1-c) S_{\max}}{d^2}$ on $(-1, 1)$. The same estimates hold for every prescribed-step temperature $U_x$. These estimates do not use stability.
+   - Outside $\bigcup_j I_j$: $0 \le W(x) \le (1-c) S_{\max} < \eta \le |U_1(x) - h|$, so $U(x) - h$ has the same strict sign as $U_1(x) - h$. Hence every margin of $U$ lies in $\bigcup_j I_j$. Since the intervals $I_j$ are disjoint and closed, each endpoint is a limit of points outside their union. By continuity, $|U_1(x) - h| \ge \eta$ at these endpoints, and $U(x) - h$ has the same strict sign as $U_1(x) - h$ there as well.
+   - On each $I_j$: $|U'(x) - U_1'(x)| \le \frac{(1-c) S_{\max}}{d^2} < \frac{\mu}{2}$, so $\operatorname{sign}(U'(x)) = \operatorname{sign}(U_1'(r_j)) = \sigma_j$ and $|U'(x)| > \frac{\mu}{2}$ throughout $I_j$. Since $U_1$ is strictly monotone on $I_j$ and $U_1(r_j) = h$, the values of $U_1 - h$ at the two endpoints of $I_j$ have opposite signs. The same holds for $U - h$. By the intermediate value theorem, $U - h$ has a zero in $I_j$; by strict monotonicity of $U$, this zero is unique and simple.
+   - Inside each $I_j$, this margin separates the phases at its two endpoints. Hence $U$ has the same phase pattern as $U_1$: the phase of $U_1(-1)$ on the left, followed by a switch at one margin in each $I_j$.
+   - If $k = 0$, the solution has no margins and its phase is the constant phase of $U_1$, so it is uniquely determined as either $c U_1$ or $U_1$, and it is strictly stable by positivity of the energy form. Now let $k \ge 1$, and fix this single phase pattern on the convex product box $B = \prod_{r=1}^k I_r$. For every $x \in B$, the prescribed-step temperature $U_x$ satisfies $|U_x'(x_r)| > \frac{\mu}{2}$. From Theorem 2(2), $G_0(x,y) \le G_0(x,x)$, because $l$ is increasing and $r$ is decreasing (both positive). Thus the diagonal of $M(x)$ satisfies
      $$
-     M_{rr}(x) = \frac{|U_x'(x_r)|}{(1-c) S(x_r)} - G_0(x_r, x_r) > \frac{\mu}{2(1-c) S_{\max}} - G_0^{\max} > 3 G_0^{\max} \ge \sum_{s \ne r} G_0(x_r, x_s) = \sum_{s \ne r} |M_{rs}(x)|.
+     M_{rr}(x) = \frac{|U_x'(x_r)|}{(1-c) S(x_r)} - G_0(x_r, x_r) > \frac{\mu}{2(1-c) S_{\max}} - G_0^{\max} > 3 G_0^{\max} \ge \sum_{s \ne r} G_0(x_r, x_s) = \sum_{s \ne r} |M_{rs}(x)|,
      $$
-     Thus $M(x)$ is strictly diagonally dominant with positive diagonal on $B$, so every principal minor of $M(x)$ is strictly positive ($M(x)$ is a P-matrix on the rectangular domain $B$). Since $D_x F(x) = M(x)\operatorname{diag}(P_s \sigma_s)$, the rescaled map $\widetilde{F}(y) := F(\sigma_1 y_1, \dots, \sigma_m y_m)$ has P-matrix Jacobian $M$ throughout the rectangle $\widetilde{B}$. By the Gale--Nikaido global univalence theorem, $\widetilde{F}$ (and hence $F$) is injective on $B$, so each valid word has at most one solution in $B$. Therefore at most $13$ (resp. $5$) strictly stable climates coexist. $\square$
+     where the comparison with $3 G_0^{\max}$ uses $k - 1 \le 3$. Thus $M(x)$ is strictly diagonally dominant with positive diagonal on $B$, so $M(x)$ is positive definite and every principal minor of $M(x)$ is strictly positive ($M(x)$ is a P-matrix on the rectangular domain $B$). Since $D_x F(x) = M(x)\operatorname{diag}(P_s \sigma_s)$, the rescaled map $\widetilde{F}(y) := F(\sigma_1 y_1, \dots, \sigma_k y_k)$ has Jacobian $M\operatorname{diag}(P_s)$ throughout the rectangle $\widetilde{B}$. As every $P_s > 0$, each principal minor of this Jacobian equals the corresponding principal minor of $M$ multiplied by a positive factor, so this Jacobian is also a P-matrix. By the Gale--Nikaido global univalence theorem, $\widetilde{F}$ (and hence $F$) is injective on $B$. Therefore $F(x) = 0$ has at most one solution in $B$. The phase pattern and the margins determine $U$, so there is at most one stationary solution. Positive definiteness of $M$ shows that this solution, if it exists, is strictly stable. $\square$
 
 ---
 
-## 6. Theorem 5: Certified Sharp Obstruction to Monotonicity-Only Proofs
+## 6. Theorem 5: Multiple Strictly Stable Climates for a Monotone-Hemisphere Forcing
 
 **Theorem 5 (Seven Strictly Stable Climates for a Degree-6 Monotone-Hemisphere Forcing).** *Consider the explicit degree-6 even polynomial forcing on $[-1, 1]$:*
 $$
@@ -228,7 +229,7 @@ This single inequality simultaneously proves: (i) the all-ice profile $c U_1 \le
 - $F_{\mathrm{sym}}(7030/10000) < 0 < F_{\mathrm{sym}}(7035/10000)$ with $U_{-a,a}'(a) > 0$, $M_{11} > 0$, $M_{12} < 0$, and $\lambda_{\min}(M) \ge 0.04299 > 0$ on all 5 subintervals of $[7030/10000, 7035/10000]$ (Climate 7).
 The brackets of Climates 3 and 4 are disjoint ($2070/10000 < 7070/10000$), and all 7 climates have pairwise distinct open-water sets, completing the proof. $\square$
 
-**Remark (Significance for PC-91248).** Theorem 5 demonstrates that no argument using only the monotonicity sign pattern of $S'$ (even in the simpler 2-interval monotone-hemisphere regime) can establish the conjectured sharp bound $\le 13$ (or $\le 5$ for monotone hemispheres). The bifurcation mechanism is explicit: across a low-slope shelf of $S$ (here around $x^2 = 9/25$), the positive forcing term $R_a(a) = (\mathcal{L}_1^{-1}(\alpha_a S'))(a)$ dips below the strictly positive spherical curvature defect $(1-c) S(a)(G_0(a,a) - G_1(a,a))$, causing $F'(a)$ to change sign $(+, -, +)$ inside a single increasing interval of $S$. Any proof of PC-91248 must therefore exploit finer quantitative/unimodality properties of the exact orbital insolation $S(\phi)$.
+**Remark (Significance for PC-91248).** The seven strictly stable climates of Theorem 5, for a forcing with slope pattern $(-, +)$, rule out a general bound of at most five strictly stable climates for forcings with this slope pattern. They also rule out the general claim that each phase pattern admits at most one strictly stable climate, since each of the patterns 01 and 10 occurs twice. Seven climates are consistent with the conjectured bound of at most thirteen, and this example does not show that a proof of that bound must use more than the monotonicity sign pattern of $S$. The bifurcation mechanism is explicit: across a low-slope shelf of $S$ (here around $x^2 = 9/25$), the positive forcing term $R_a(a) = (\mathcal{L}_1^{-1}(\alpha_a S'))(a)$ dips below the strictly positive spherical curvature defect $(1-c) S(a)(G_0(a,a) - G_1(a,a))$, causing $F'(a)$ to change sign $(+, -, +)$ inside a single increasing interval of $S$.
 
 ---
 
@@ -239,5 +240,6 @@ The brackets of Climates 3 and 4 are disjoint ($2070/10000 < 7070/10000$), and a
 | Theorem 1 (Elliptic $K - 2E$, $m_2$, $s_2$, $s=4/5$) | `run_section_1()` | 25 | 2 (NC5a, NC5b) |
 | Theorem 2 (Legendre eigenbasis, power-series ODE) | `run_section_2()` | 42 | 1 (NC6) |
 | Theorem 3 (Flux bound, large-$d$ thresholds) | `run_section_3()` | 42 | 1 (NC8) |
-| Theorem 5 (7-climate degree-6 certified obstruction + M-matrix checks) | `run_section_4()` | 71 | 5 (NC1--NC4, NC7) |
-| **Total** | **`main()`** | **180** | **9 (189 total)** |
+| Theorem 5 (7-climate degree-6 certified counterexample + M-matrix checks) | `run_section_4()` | 71 | 5 (NC1--NC4, NC7) |
+| Revision 2 (Theorems 4(2) and 5) | `run_section_6()` | 54 | 7 (NC9--NC13) |
+| **Total** | **`main()`** | **234** | **16 (250 total)** |

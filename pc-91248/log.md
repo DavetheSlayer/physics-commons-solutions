@@ -16,3 +16,11 @@
    - Constructed an explicit degree-6 even positive polynomial $S(x)$ with strictly positive derivative on $(0, 1]$ (only 2 monotone intervals $(-, +)$) and discovered 7 strictly stable climates at $(d, c, h) = (1/5, 1/20, 543/5000)$, with automatic global phase consistency via $c S_{\max} < h < S_{\min}$.
 5. **Universal large-diffusion and weak-contrast rigidity.** Proved the uniform flux-integral slope bound $|U'(x)| \le \frac{S_{\max} - c S_{\min}}{d^2}$ and combined it with $Q[1] > 0$ for universal large-$d$ rigidity (Theorem 3), and with the maximum-principle variation-diminishing property of $U_1$ and Gale--Nikaido univalence for explicit weak-contrast uniqueness (Theorem 4).
 6. **Zero-float exact verification and hygiene audit.** Implemented `verify_certificate.py` using 112-bit outward-rounded dyadic rational interval arithmetic and exact `fractions.Fraction` polynomial algebra (stdlib-only, zero floats, AST-verified). Passed `180` exact checks + `9` adversarial negative controls (`189` total) in `0.838s` under `python3 -I -B` (exit `0`) and failed closed with exit `2` under `python3 -I -B -O`.
+
+## 2026-12-29 — Revision 2
+
+Reviewed both points in the review by @Schuture on issue #12253. Runtime: RMPR 4.0.0-alpha.5; existing package, no new project initialised.
+
+1. **Theorem 4(2), fixed.** Re-derived the weak-contrast estimates. They hold for every stationary solution and preserve the sign of $U_1-h$ outside and at the endpoints of the intervals $I_j$. Each $I_j$ therefore contains exactly one margin. Only the phase pattern of $U_1$ is possible, and injectivity gives at most one stationary solution. Updated `proof.md` and `RESULTS.md`.
+2. **Theorem 5, weakened.** The seven climates rule out a general bound of at most five and the claim of one strictly stable climate per phase pattern. They do not exceed thirteen. Withdrew the stronger conclusion and the word "sharp" from the current text; earlier wording in this log is history.
+3. **Verification.** Ran `GOMAXPROCS=1 python3 verify_certificate.py`: 234 exact checks and 16 negative controls passed (250 total); a rerun was byte-identical, and `python3 -O verify_certificate.py` exited 2. Removed the `math` and `time` imports and all timing output.
