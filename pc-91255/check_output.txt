@@ -47,8 +47,8 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [PASS 37] Positive sign of the pairing <w, u_rel>_Q for the unit-slope test profile = [3.8465038, 3.8465355] > 3.84 > 0
 
 [Section 5] Theorem 5: Explicit No-Uniform-Neighborhood Competitor Witness
-  [PASS 38] Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = [-3.8913275, -3.8913222] < -3.89 < 0
-  [PASS 39] Simultaneous strict opening with c=4: Delta_R=[1.039244, 1.040828] > 1, Delta_L=[-6.828694, -6.827111] < -1
+  [PASS 38] Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = [-3.8913275, -3.8913222] < -3.89 < 0; Delta_even=[2.893815, 2.894052] > 0
+  [PASS 39] Simultaneous strict opening with c=4: Delta_R=[6.827111, 6.828694] > 1, Delta_L=[-1.040828, -1.039244] < -1
 
 [Revision 2] Corrected in-plane contact form and restriction checks
   [PASS 40] eta_* = 1 + k/(2*k0) lies in V_slide: Delta_y=[1.03989987, 1.03990233], total vertical closure residual=[-0.00000420, 0.00000398]
@@ -66,6 +66,11 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [PASS 52] Corrected odd form without horizontal closure constraints: xi gives [-0.70156558, -0.70155322] < -0.70; xi violates closure
   [PASS 53] Pairing identity for reversed admissible profile -w: < -w, u_rel >_Q = [-3.8465355, -3.8465038] = -4*k0 < 0
 
+[Revision 3] Corrected crossing gap and fixed-P0 in-plane restriction
+  [PASS 54] Reconstructed heart height z_H(c_H) = [-2.893949, -2.893918] < 0; Delta_even = -z_H(c_H), Delta_R + Delta_L = 2*Delta_even, Delta_R - Delta_L = 16*x_R
+  [PASS 55] With c=1, Delta_R=[3.877139, 3.877712] > 1 and Delta_L=[1.910154, 1.910728] > 1: both crossings positive, no opposite opening
+  [PASS 56] On V_0 (Delta y = 0): Q_plane = corrected form + F0*(eta(s1)-eta(s2))^2/(4*k0), agreeing with #12070 Lemma 4.1 and Section 5
+
 [Section 6] Adversarial Negative Controls
   [NC-PASS 01] Rejected: Excessive margin S_T + S_H < -2.20
   [NC-PASS 02] Rejected: Wrong sign K_slope < 0
@@ -74,7 +79,7 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [NC-PASS 05] Rejected: Invalid h-bracket [0.85, 0.86] has IVT sign change
   [NC-PASS 06] Rejected: Wrong sign in clasp force identity <w, u_rel>_Q = -4*k0
   [NC-PASS 07] Rejected: Wrong sign in sliding-P0 cancellation Q_plane(k+k0) - F0*k0 = 0
-  [NC-PASS 08] Rejected: Insufficient opening parameter c = 1 opens P_R
+  [NC-PASS 08] Rejected: Insufficient opening parameter c = 1 opens P_L with Delta_L < 0
   [NC-PASS 09] Rejected: Superseded claim: old sliding-P0 form is positive semidefinite on V_slide
   [NC-PASS 10] Rejected: Superseded claim: k lies in the kernel of the old form on all of V_slide
   [NC-PASS 11] Rejected: Superseded claim: corrected odd form is positive without the closure constraints
@@ -82,8 +87,13 @@ Precision: PREC = 112 bits (dyadic rational arithmetic, stdlib int/Fraction only
   [NC-PASS 13] Rejected: Reversed sign of the clasp term +F0*(eta(s1)+eta(s2))*Delta_y/2 gives zero at eta_*
   [NC-PASS 14] Rejected: Reversing the odd-sector tilt correction leaves K_odd unchanged
   [NC-PASS 15] Rejected: Superseded claim: every admissible odd profile gives a positive pairing <w, u_rel>_Q
+  [NC-PASS 16] Rejected: Superseded claim: Delta_even in [-2.894458, -2.893411] < 0
+  [NC-PASS 17] Rejected: Superseded claim: Delta_R in [1.039244, 1.040828]
+  [NC-PASS 18] Rejected: Superseded claim: Delta_L in [-6.828694, -6.827111]
+  [NC-PASS 19] Rejected: Superseded claim: Q_plane equals the corrected form on all of V_0
+  [NC-PASS 20] Rejected: Reversed sign of the correction between Q_plane and the corrected form on V_0
 
 =========================================================================
-SUMMARY: 53/53 exact checks PASSED, 15/15 negative controls PASSED.
+SUMMARY: 56/56 exact checks PASSED, 20/20 negative controls PASSED.
 Zero floats used. All enclosures verified by pure-integer dyadic interval arithmetic.
 =========================================================================

@@ -31,3 +31,12 @@ Addressed the maintainer review in issue #12172.
 2. **Theorem 4(2), weakened.** Retained the pairing identity and relabelled the compressive-force conclusion as a heuristic interpretation.
 3. **Attribution, fixed.** Credited the earlier accepted submission #12070 and added Section 8 of proof.md listing overlaps and complementary additions. Updated the statements about the open nonlinear problem.
 4. Replaced the verifier's use of `math.isqrt` by an integer Newton implementation. The verifier now passes 53/53 exact checks and 15/15 negative controls. Historical entries above describe the original submission.
+
+## 2026-12-29 — Revision 3
+
+Addressed the maintainer's second review in issue #12172, building on Revision 2.
+
+1. **Theorem 5 crossing gap, fixed.** Re-derived $\Delta_{\mathrm{even}}=\int_{c_H}^{\ell_H}\sin(4\tau/3)\,ds>0$ from $z_T=0$ and $z_H(\ell_H)=0$. Corrected the sign in the verifier and the enclosures: $\Delta_{\mathrm{even}}\in[2.893411,2.894458]$, $\Delta_R\in[6.827111,6.828694]$ and $\Delta_L\in[-1.040828,-1.039244]$. The $c=1$ negative control now tests $\Delta_L$. Added an alternative reconstruction of the heart height.
+2. **Attribution, fixed.** Read Miura, arXiv:2610.32320v2, Sections 3, 4 and 6 and Appendix B.1, and the pinned proof of #12070. Credited Theorem 4(1) to Miura, Proposition 3.3 (proof, Step 3); Theorem 5's conclusion $\rho_j\to0$ to Miura, Lemma 4.1 and Proposition 4.2; and Theorem 3(1) to #12070, Section 5 and Proposition 7.2. Wrote out the derivations from these sources and removed these results from the lists of additions.
+3. Corrected nine cross-references from proof.md to verifier checks.
+4. The verifier now passes 56/56 exact checks and 20/20 negative controls. Historical entries above describe earlier versions; in particular, the original conclusions about attribution are superseded by Revisions 2 and 3.

@@ -29,3 +29,31 @@ Added citations to #12070 by Y. Sultan Abylkairov throughout proof.md, RESULTS.m
 ### Verification
 
 53/53 exact checks and 15/15 negative controls pass. The integer square root is now computed without importing `math`.
+
+## Revision 3 — 2026-12-29
+
+Response to the maintainer's second review in [issue #12172](https://github.com/OpenRSI-Foundation/physics-commons/issues/12172#issuecomment-8185484726).
+
+### 1. Theorem 5: sign of the even-part crossing gap — fixed
+
+For the clamped even witness, $z_T\equiv 0$, $z_H(\ell_H)=0$ and $f_H(\tau)=\sin(4\tau/3)\ge0$. Therefore $z_H(c_H)=-\int_{c_H}^{\ell_H}f_H\,ds$ and
+$$
+\Delta_{\mathrm{even}}=z_T(c_T)-z_H(c_H)=\int_{c_H}^{\ell_H}f_H\,ds\in[2.893411,\,2.894458].
+$$
+The previous verifier used the opposite sign. The corrected gaps are $\Delta_R=\Delta_{\mathrm{even}}+8x_R\in[6.827111,\,6.828694]>1$ and $\Delta_L=\Delta_{\mathrm{even}}-8x_R\in[-1.040828,\,-1.039244]<-1$. Checks 38 and 39, proof.md, RESULTS.md and check_output.txt were corrected. For $c=1$ both gaps are positive, and negative control 08 now tests $\Delta_L$. The conclusions of Theorem 5 are unchanged.
+
+### 2. Attribution of Theorems 3(1), 4(1) and 5 — fixed
+
+- Theorem 4(1): the opposite crossing signs at $P_L$ and $P_R$ follow from [Miura (arXiv:2610.32320v2)](https://arxiv.org/abs/2610.32320v2), Proposition 3.3, proof, Step 3. The condition near $P_0$ also follows from Steps 2 and 3 of that proof, as explained in Section 5 of proof.md.
+- Theorem 5: the conclusion $\rho_j\to0$ follows from Miura, Lemma 4.1 and Proposition 4.2, by letting the teardrop rotation angle tend to zero. This derivation was added to Section 6.
+- Theorem 3(1): this is a corollary of #12070, Section 5 and Proposition 7.2, because on $\mathcal V_0$ one has $\Delta y=0$ and $Q_{\mathrm{plane}}=Q_{\mathrm{plane}}^{\mathrm{total}}+F_0(\eta(s_1)-\eta(s_2))^2/(4k_0)$. This derivation was added to Section 4.
+
+These three results were removed from the list of additions in proof.md Section 8, RESULTS.md and the issue description. The additions now listed are the negative indices when a vertical contact condition is removed (Theorem 2) and the explicit certified witness of Theorem 5.
+
+### Additional correction
+
+Nine cross-references in proof.md pointed to the wrong verifier checks. They now refer to the checks that verify the cited statements in check_output.txt.
+
+### Verification
+
+56/56 exact checks and 20/20 negative controls pass.

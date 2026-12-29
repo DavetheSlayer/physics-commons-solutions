@@ -942,16 +942,28 @@ def main() -> None:
             return jet_mul(sf, dsdt)
 
         q_full = integrate_taylor(q_int, ZERO, PI_FOURTH.scale_int(3), steps=28, K=8).scale_int(2)
-        delta_ev = -integrate_taylor(d_int, tauH_c, PI_FOURTH.scale_int(3), steps=24, K=8)
-        return q_full, delta_ev
+        # z_T = 0, z_H(l_H) = 0 and f_H >= 0, so z_H(c_H) = -int_{c_H}^{l_H} f_H <= 0.
+        delta_ev = integrate_taylor(d_int, tauH_c, PI_FOURTH.scale_int(3), steps=24, K=8)
+        # Alternative reconstruction: integrate over the whole half-arc, then forward from the midpoint.
+        zH_mid = -integrate_taylor(d_int, ZERO, PI_FOURTH.scale_int(3), steps=24, K=8)
+        zH_c_alt = zH_mid + integrate_taylor(d_int, ZERO, tauH_c, steps=24, K=8)
+        return q_full, delta_ev, zH_c_alt
 
-    Q_ev_wit, Delta_ev_wit = eval_even_witness()
+    def inside(v: Iv, lo: str, hi: str) -> bool:
+        return Fraction(lo) <= Fraction(v.lo, SCALE) and Fraction(v.hi, SCALE) <= Fraction(hi)
+
+    def overlaps(v: Iv, lo: str, hi: str) -> bool:
+        return Fraction(v.lo, SCALE) <= Fraction(hi) and Fraction(lo) <= Fraction(v.hi, SCALE)
+
+    Q_ev_wit, Delta_ev_wit, zH_c_alt = eval_even_witness()
     c_open = FOUR  # z = z_even + 4 * u_rel
     open_R = Delta_ev_wit + c_open.scale_int(2) * xR_iv
     open_L = Delta_ev_wit - c_open.scale_int(2) * xR_iv
-    check(Q_ev_wit.hi < Iv.from_frac(Fraction(-389, 100)).lo,
-          f"Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = {Q_ev_wit.str_dec(7)} < -3.89 < 0")
-    check(open_R.lo > ONE.lo and open_L.hi < (-ONE).lo,
+    check(Q_ev_wit.hi < Iv.from_frac(Fraction(-389, 100)).lo
+          and inside(Delta_ev_wit, "2.893411", "2.894458") and Delta_ev_wit.lo > 0,
+          f"Clamped even negative witness f_H=sin(4*tau/3): Q(z_even) = {Q_ev_wit.str_dec(7)} < -3.89 < 0; Delta_even={Delta_ev_wit.str_dec(6)} > 0")
+    check(open_R.lo > ONE.lo and open_L.hi < (-ONE).lo
+          and inside(open_R, "6.827111", "6.828694") and inside(open_L, "-1.040828", "-1.039244"),
           f"Simultaneous strict opening with c=4: Delta_R={open_R.str_dec(6)} > 1, Delta_L={open_L.str_dec(6)} < -1")
 
     # -------------------------------------------------------------------------
@@ -1181,6 +1193,30 @@ def main() -> None:
           f"Pairing identity for reversed admissible profile -w: < -w, u_rel >_Q = {clasp_rev.str_dec(7)} = -4*k0 < 0")
 
     # -------------------------------------------------------------------------
+    # SECTION 5c: Revision 3 (corrected crossing gap and fixed-P0 restriction)
+    # -------------------------------------------------------------------------
+    print("\n[Revision 3] Corrected crossing gap and fixed-P0 in-plane restriction")
+
+    check((Delta_ev_wit + zH_c_alt).contains_zero() and zH_c_alt.hi < 0
+          and ((open_R + open_L) - Delta_ev_wit.scale_int(2)).contains_zero()
+          and ((open_R - open_L) - xR_iv.scale_int(16)).contains_zero(),
+          f"Reconstructed heart height z_H(c_H) = {zH_c_alt.str_dec(6)} < 0; Delta_even = -z_H(c_H), Delta_R + Delta_L = 2*Delta_even, Delta_R - Delta_L = 16*x_R")
+
+    open_R_c1 = Delta_ev_wit + TWO * xR_iv
+    open_L_c1 = Delta_ev_wit - TWO * xR_iv
+    check(open_R_c1.lo > ONE.lo and open_L_c1.lo > ONE.lo,
+          f"With c=1, Delta_R={open_R_c1.str_dec(6)} > 1 and Delta_L={open_L_c1.str_dec(6)} > 1: both crossings positive, no opposite opening")
+
+    # Theorem 3(1): 4*k0 times the correction relating Q_plane to the corrected form of #12070.
+    fixed_corr4 = psubst(ps(pmul(FF, min4), -1), {1: {}})
+    prior_a1 = ps(n1, -1)
+    prior_a2 = ps(n2, -1)
+    prior_X4 = pmul(psub(prior_a1, prior_a2), psub(prior_a1, prior_a2))
+    prior_corr4 = pmul(FF, prior_X4)
+    check(fixed_corr4 == pmul(FF, pmul(DP, DP)) and fixed_corr4 == prior_corr4,
+          "On V_0 (Delta y = 0): Q_plane = corrected form + F0*(eta(s1)-eta(s2))^2/(4*k0), agreeing with #12070 Lemma 4.1 and Section 5")
+
+    # -------------------------------------------------------------------------
     # SECTION 6: Adversarial Negative Controls
     # -------------------------------------------------------------------------
     print("\n[Section 6] Adversarial Negative Controls")
@@ -1196,8 +1232,8 @@ def main() -> None:
     check_nc(fh_bad1.lo > 0 and fh_bad2.hi < 0, "Invalid h-bracket [0.85, 0.86] has IVT sign change")
     check_nc((clasp_pair + k0_iv.scale_int(4)).contains_zero(), "Wrong sign in clasp force identity <w, u_rel>_Q = -4*k0")
     check_nc((Q_kk0 - clasp_stiff_term).contains_zero(), "Wrong sign in sliding-P0 cancellation Q_plane(k+k0) - F0*k0 = 0")
-    open_R_bad = Delta_ev_wit + TWO * xR_iv  # c = 1 is too small!
-    check_nc(open_R_bad.lo > 0, "Insufficient opening parameter c = 1 opens P_R")
+    open_L_bad = Delta_ev_wit - TWO * xR_iv  # c = 1 is too small for P_L
+    check_nc(open_L_bad.hi < 0, "Insufficient opening parameter c = 1 opens P_L with Delta_L < 0")
 
     old_star_nonnegative = old_star.hi >= 0
     check_nc(old_star_nonnegative, "Superseded claim: old sliding-P0 form is positive semidefinite on V_slide")
@@ -1211,6 +1247,12 @@ def main() -> None:
     wrong_tilt_odd = (constrained[0] + constrained[1]).scale_int(2) + F0_iv / k0_iv
     check_nc((wrong_tilt_odd - K_odd).contains_zero(), "Reversing the odd-sector tilt correction leaves K_odd unchanged")
     check_nc(clasp_rev.lo > 0, "Superseded claim: every admissible odd profile gives a positive pairing <w, u_rel>_Q")
+
+    check_nc(overlaps(Delta_ev_wit, "-2.894458", "-2.893411"), "Superseded claim: Delta_even in [-2.894458, -2.893411] < 0")
+    check_nc(overlaps(open_R, "1.039244", "1.040828"), "Superseded claim: Delta_R in [1.039244, 1.040828]")
+    check_nc(overlaps(open_L, "-6.828694", "-6.827111"), "Superseded claim: Delta_L in [-6.828694, -6.827111]")
+    check_nc(fixed_corr4 == {}, "Superseded claim: Q_plane equals the corrected form on all of V_0")
+    check_nc(fixed_corr4 == ps(prior_corr4, -1), "Reversed sign of the correction between Q_plane and the corrected form on V_0")
 
     print("\n=========================================================================")
     print(f"SUMMARY: {passed}/{passed} exact checks PASSED, {nc_passed}/{nc_passed} negative controls PASSED.")
