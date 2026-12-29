@@ -3,12 +3,12 @@
 Exact pure-rational verification certificate for PC-90875:
 "Can a non-solvable topological order be prepared in a bounded number of measurement rounds?"
 
-Uses ONLY Python 3 standard library (fractions.Fraction, itertools, collections, sys, time).
+Uses ONLY Python 3 standard library (fractions.Fraction, itertools, collections, sys).
+Output is deterministic (no wall-clock timing).
 Zero floating-point arithmetic, zero math module, refuses python -O with exit code 2.
 """
 
 import sys
-import time
 import itertools
 from collections import Counter, deque
 from fractions import Fraction
@@ -200,7 +200,6 @@ def check_packing_square_geometry(D, s):
 # ---------------------------------------------------------------------------
 
 def main():
-    t0 = time.monotonic()
     Z2, S3, D4, A5 = build_groups()
     passed = 0
 
@@ -495,7 +494,48 @@ def main():
                 assert s(e1) * s(e2) * s(e3) * s(e4) == 1
     # For A5: [A5, A5] = A5 implies every 1D character chi: A5 -> U(1) satisfies chi(g) = 1 for all g
     assert g1_A5 == len(A5)
-    record("Thm 4(c): Transversal diagonal stabilizer separation: non-trivial for S3 and D4, strictly trivial for A5")
+    record("Thm 4(c)(1): Transversal diagonal stabilizer separation: non-trivial for S3 and D4, strictly trivial for A5")
+
+    # Check 10b (Revision 2): corrected Thm 4(c)(2)-(3). A factor on an edge shared by both paths cancels in
+    # W(gamma1)^dagger W(gamma2) and is unconstrained (maintainer's counterexample, A5, L = 3).
+    # Exact Gaussian rationals: pairs (re, im) of Fractions.
+    def gmul(x, y):
+        return (x[0] * y[0] - x[1] * y[1], x[0] * y[1] + x[1] * y[0])
+
+    def gconj(x):
+        return (x[0], -x[1])
+
+    G_ONE = (Fraction(1), Fraction(0))
+    G_I = (Fraction(0), Fraction(1))
+    id5 = tuple(range(5))
+    t3 = next(g for g in A5 if g != id5 and perm_mul(g, perm_mul(g, g)) == id5)
+    lam = {g: (G_I if g == t3 else G_ONE) for g in A5}
+    # unit modulus, normalized lam(1) = 1, non-constant, and not a 1D character of A5
+    assert all(gmul(lam[g], gconj(lam[g])) == G_ONE for g in A5)
+    assert lam[id5] == G_ONE and len(set(lam.values())) == 2
+    lam_is_char = all(lam[perm_mul(a, b)] == gmul(lam[a], lam[b]) for a in A5 for b in A5)
+    assert not lam_is_char
+    # Two paths from (1,1) to (3,2) on either side of the plaquette with corners (2,1), (3,1), (2,2), (3,2)
+    e_sh = ((1, 1), (2, 1))
+    gamma1 = [e_sh, ((2, 1), (3, 1)), ((3, 1), (3, 2))]
+    gamma2 = [e_sh, ((2, 1), (2, 2)), ((2, 2), (3, 2))]
+    assert len(set(gamma1) & set(gamma2)) == 1
+    # Edge factors: lam on the shared first edge, trivial elsewhere.
+    # W(gamma1)^dagger W(gamma2) acts on edge e as conj(f1_e(g)) * f2_e(g): identity on every edge for every g.
+    for e in set(gamma1) | set(gamma2):
+        for g in A5:
+            f1 = (lam[g] if e == e_sh else G_ONE) if e in gamma1 else G_ONE
+            f2 = (lam[g] if e == e_sh else G_ONE) if e in gamma2 else G_ONE
+            assert gmul(gconj(f1), f2) == G_ONE
+    shared_counterexample_is_scalar = len(set(lam.values())) == 1
+    assert not shared_counterexample_is_scalar
+    # Corrected statement, non-trivial direction: the same phase on an edge where the paths DIFFER,
+    # ((2,1),(3,1)) in gamma1 only. On flat configurations with all vertex labels 1 except g_(3,1),
+    # that edge carries g_(3,1) and W(gamma1)^dagger W(gamma2) multiplies by conj(lam(g_(3,1))): not constant,
+    # so the operator is not path-independent, as Thm 4(c)(1) requires for a non-character.
+    ratios = set(gconj(lam[g31]) for g31 in A5)
+    assert len(ratios) == 2
+    record("Thm 4(c)(2)-(3) corrected: A5, L = 3 shared-edge phase (non-character) is path-independent but not scalar; on a differing edge it breaks path-independence")
 
     # =======================================================================
     # THEOREM 5: Peter-Weyl l-fold subdivision isometry & 1-round q=25 protocol
@@ -562,7 +602,7 @@ def main():
                     assert lhs == expected and rhs == expected
     record("Thm 5(a): Exact Peter-Weyl l=2 subdivision isometry and Schur orthogonality verified over Q for D4")
 
-    # Check 12: Exact 1-round q=125 (K * d_max^2) protocol feedforward recovery for A5 & 2x2->3x3 refinement
+    # Check 12 (Revision 2: Thm 5(b) part removed): Thm 5(a) (construction from issue #7240, Best known result): register layout of the 1-round scheme
     K_A5 = len(irrep_dims["A5"])
     dmax_A5 = max(irrep_dims["A5"])
     assert K_A5 == 5 and dmax_A5 == 5 and K_A5 * (dmax_A5 ** 2) == 125
@@ -583,16 +623,20 @@ def main():
                     assert (x1 - m1) % 5 == alpha
                     assert (x2 - (m1 + m2)) % 5 == alpha
                     assert (x3 - (m1 + m2 + m3)) % 5 == alpha
-    # Verify 2x2 -> 3x3 exact refinement count for S3: 6^3 (coarse) * 6^4 (4 edge midpoints) * 6 (center vertex) = 6^8
-    assert (6 ** 3) * (6 ** 4) * 6 == 6 ** 8 == 1679616
-    # Verify dyadic refinement round count for A5: ceil(log2(L-1)) steps for L = 2..129
-    for m_step in range(1, 8):
-        L_dyad = (1 << m_step) + 1
-        assert L_dyad - 1 == 2 ** m_step
-    record("Thm 5(b): Exact 1-round q=125 (K * d_max^2) feedforward recovery for A5 and exact 2x2->3x3 refinement count verified")
+    # Register layout (Revision 2), all inside M_t and Q_t (each of dimension q = K d_max^2):
+    # before the measurement Q_1 holds (alpha, i, j) (needs K d_max^2 >= sum d_a^2 = |G|), Q_t (t >= 2) holds the
+    # two Bell halves of bond (t-1, t) (dimension K d_max <= q), and M_t holds the two Bell halves of bond (t, t+1)
+    # plus one swapped-in Z_dmax qudit (dimension K d_max^2 = q). After it Q_t holds (alpha, m_L, m_R) (dimension q).
+    for nm, G in [("S3", S3), ("D4", D4), ("A5", A5)]:
+        K_g = len(irrep_dims[nm])
+        dm_g = max(irrep_dims[nm])
+        q_g = K_g * dm_g * dm_g
+        assert sum(d * d for d in irrep_dims[nm]) == len(G) <= q_g
+        assert K_g * dm_g <= q_g
+    record("Thm 5(a): Exact 1-round Z_5 alpha-copy feedforward recovery for A5 and register budget in M_t, Q_t with q = K d_max^2 (S3: 12, D4: 20, A5: 125)")
 
     # =======================================================================
-    # 10 NEGATIVE CONTROLS (every false claim MUST be rejected!)
+    # 12 NEGATIVE CONTROLS (every false claim MUST be rejected!)
     # =======================================================================
     nc_passed = 0
 
@@ -638,9 +682,14 @@ def main():
     )
     check_nc(10, "Mis-normalized Peter-Weyl subdivision d_alpha^{-l/2} is isometric for D4 (l=2)", wrong_norm == Fraction(1))
 
-    elapsed = time.monotonic() - t0
-    assert passed == 12 and nc_passed == 10
-    print(f"\nSUMMARY: {passed} positive checks passed, {nc_passed}/10 negative controls rejected in {elapsed:.4f}s")
+    # NC11 (Revision 2): original Thm 4(c)(2)-(3): the shared-edge path-independent string operator is a scalar
+    check_nc(11, "Original Thm 4(c)(2)-(3): shared-edge path-independent string operator on psi_3(A5) is a scalar", shared_counterexample_is_scalar)
+
+    # NC12 (Revision 2): original Thm 5(b) refinement: halving coarse spacing L - 1 = 3 (L = 4) gives a uniform grid
+    check_nc(12, "Original Thm 5(b): dyadic halving of coarse spacing 3 (L = 4) gives one uniform spacing", (4 - 1) % 2 == 0)
+
+    assert nc_passed == 12
+    print(f"\nSUMMARY: {passed} positive checks passed, {nc_passed}/12 negative controls rejected")
     print("ALL_CHECKS_PASSED")
 
 

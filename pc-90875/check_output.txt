@@ -7,9 +7,10 @@
 [PASS 07] Thm 3: Exact rational packing counts M(L, D), outcome-probability cap (961/1024)^M, and k-round telescoping positivity
 [PASS 08] Thm 4(a): Complete anyon census verified: D(A5) 22 anyons / 1 Abelian (d_min=3), D(S3) 8/2, D(D4) 22/8
 [PASS 09] Thm 4(b): Simplicity of A5 (no proper normal subgroup) and Ore property (60/60 single commutators) certified
-[PASS 10] Thm 4(c): Transversal diagonal stabilizer separation: non-trivial for S3 and D4, strictly trivial for A5
-[PASS 11] Thm 5(a): Exact Peter-Weyl l=2 subdivision isometry and Schur orthogonality verified over Q for D4
-[PASS 12] Thm 5(b): Exact 1-round q=125 (K * d_max^2) feedforward recovery for A5 and exact 2x2->3x3 refinement count verified
+[PASS 10] Thm 4(c)(1): Transversal diagonal stabilizer separation: non-trivial for S3 and D4, strictly trivial for A5
+[PASS 11] Thm 4(c)(2)-(3) corrected: A5, L = 3 shared-edge phase (non-character) is path-independent but not scalar; on a differing edge it breaks path-independence
+[PASS 12] Thm 5(a): Exact Peter-Weyl l=2 subdivision isometry and Schur orthogonality verified over Q for D4
+[PASS 13] Thm 5(a): Exact 1-round Z_5 alpha-copy feedforward recovery for A5 and register budget in M_t, Q_t with q = K d_max^2 (S3: 12, D4: 20, A5: 125)
 [NC01 REJECTED] A5 has a proper non-trivial normal subgroup
 [NC02 REJECTED] D(A5) has a non-trivial Abelian anyon
 [NC03 REJECTED] 4-cycle bipartition of |psi_2(S3)> has rank 6 and purity 1/6
@@ -20,6 +21,8 @@
 [NC08 REJECTED] A5 admits a non-trivial 1D character / transversal diagonal stabilizer
 [NC09 REJECTED] Undersized packing square s = 6D + 3 satisfies Theorem 2(b) geometry at D = 1
 [NC10 REJECTED] Mis-normalized Peter-Weyl subdivision d_alpha^{-l/2} is isometric for D4 (l=2)
+[NC11 REJECTED] Original Thm 4(c)(2)-(3): shared-edge path-independent string operator on psi_3(A5) is a scalar
+[NC12 REJECTED] Original Thm 5(b): dyadic halving of coarse spacing 3 (L = 4) gives one uniform spacing
 
-SUMMARY: 12 positive checks passed, 10/10 negative controls rejected in 0.1982s
+SUMMARY: 13 positive checks passed, 12/12 negative controls rejected
 ALL_CHECKS_PASSED
