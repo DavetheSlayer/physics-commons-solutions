@@ -4,18 +4,65 @@ Exact pure-rational and algebraic certificate for PC-90836:
   Hard-core bosons on Z^2 with nearest-neighbour hopping -1 and
   D_4-invariant finite-range pair interaction V in V_R.
 
-Zero external dependencies (Python standard library only).
-Zero assert statements (works identically under python3 -O -I -B).
-Runs 16 positive checks and 12 adversarial negative-control checks.
+Zero external dependencies (Python standard library only); exact int/Fraction
+arithmetic only (no floats, no math/time/random imports, no timing output).
+Revision 2 (2026-12-28): adds checks P17-P19 and negative controls N13-N17 for the
+maintainer's review (symmetry hypotheses for the kinetic bound, corrected
+thin-torus bound, Theorem 5(1) Legendre duality, XXZ dictionary Delta = K/2).
+Runs 19 positive checks and 17 adversarial negative-control checks.
 Exits 0 on ALL_CHECKS_PASSED, exits 2 on any check failure or --tamper-test.
+Refuses to run under python3 -O (assertions disabled) and exits 2 there.
 """
 
 from collections import deque
 from fractions import Fraction
 import itertools
-import math
 import sys
-import time
+
+
+def isqrt_int(n):
+    """Exact integer square root floor(sqrt(n)) by Newton iteration from above."""
+    if n < 0:
+        raise ValueError("negative argument to isqrt_int")
+    if n == 0:
+        return 0
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
+
+
+def comb_int(n, k):
+    """Exact binomial coefficient C(n, k)."""
+    if k < 0 or k > n:
+        return 0
+    k = min(k, n - k)
+    r = 1
+    for i in range(1, k + 1):
+        r = r * (n - k + i) // i
+    return r
+
+
+def dec_floor(x, digits=6):
+    """Exact decimal string of floor(x * 10^digits) / 10^digits (a certified lower bound)."""
+    x = Fraction(x)
+    P = 10 ** digits
+    k = (x.numerator * P) // x.denominator
+    sign = "-" if k < 0 else ""
+    k = abs(k)
+    return sign + str(k // P) + "." + str(k % P).rjust(digits, "0")
+
+
+def dec_ceil(x, digits=6):
+    """Exact decimal string of ceil(x * 10^digits) / 10^digits (a certified upper bound)."""
+    x = Fraction(x)
+    P = 10 ** digits
+    k = -((-x.numerator * P) // x.denominator)
+    sign = "-" if k < 0 else ""
+    k = abs(k)
+    return sign + str(k // P) + "." + str(k % P).rjust(digits, "0")
 
 
 # ---------------------------------------------------------------------------
@@ -107,7 +154,7 @@ def rat_sqrt_hi(x, P=10**6):
         return Fraction(0)
     n, d = x.numerator, x.denominator
     target = n * P * P
-    k = math.isqrt(target // d)
+    k = isqrt_int(target // d)
     while k * k * d < target:
         k += 1
     s = Fraction(k, P)
@@ -378,7 +425,7 @@ def build_two_copy_bell_matrices():
             raw_h = inner(B[row], hv)
             raw_i = inner(B[row], iv)
             if raw_h != QComplex(0) or raw_i != QComplex(0):
-                den = math.isqrt(nsq_prod)
+                den = isqrt_int(nsq_prod)
                 if den * den != nsq_prod:
                     raise RuntimeError("Unexpected non-square norm factor in Bell basis")
                 H_hop[row][col] = raw_h * QComplex(Fraction(1, den))
@@ -391,7 +438,6 @@ def build_two_copy_bell_matrices():
 # ---------------------------------------------------------------------------
 
 def run_suite(tamper=False):
-    t0 = time.perf_counter()
     passed_pos = 0
     passed_neg = 0
     failures = []
@@ -476,7 +522,7 @@ def run_suite(tamper=False):
                 edges.append((i, ((x + 1) % L) + L * y))
                 edges.append((i, x + L * ((y + 1) % L)))
         for N in sectors:
-            total = math.comb(n_sites, N)
+            total = comb_int(n_sites, N)
             start = (1 << N) - 1
             seen = {start}
             q = deque([start])
@@ -670,14 +716,14 @@ def run_suite(tamper=False):
     )
     check_pos("P11", "Theorem 3 pure-rational ODLRO at V=0 and nearest-neighbour K1 in [0, 1/10]",
               m0 > 0 and m1 > 0 and mono_ok,
-              f"m0^2(0,0)>={float(m0):.6f}, m0^2(1/10,0)>={float(m1):.6f}")
+              "m0^2(0,0)>=" + dec_floor(m0) + ", m0^2(1/10,0)>=" + dec_floor(m1))
 
     # --- P12: Certified pure-rational beyond-nearest-neighbour ODLRO (Theorem 3) ---
     ab1, rb1, mb1 = certify_odlro_margin(Fraction(1, 20), Fraction(1, 40))
     ab2, rb2, mb2 = certify_odlro_margin(Fraction(3, 50), Fraction(3, 100))
     check_pos("P12", "Theorem 3 pure-rational beyond-NN ODLRO on 0 <= K1 <= 3/50, |K2| <= K1/2",
               mb1 > 0 and mb2 > 0,
-              f"m0^2(1/20,1/40)>={float(mb1):.6f}, m0^2(3/50,3/100)>={float(mb2):.6f}")
+              "m0^2(1/20,1/40)>=" + dec_floor(mb1) + ", m0^2(3/50,3/100)>=" + dec_floor(mb2))
 
     # --- P13: Exact staggered-S^z double commutator & diagonal gradient identity (Theorem 4) ---
     Sz_diff = [[Sz0[i][j] - Sz1[i][j] for j in range(4)] for i in range(4)]
@@ -700,7 +746,7 @@ def run_suite(tamper=False):
     m_neel_5 = Fraction(1, 4) - rhs_neel_5
     check_pos("P14", "Theorem 4 pure-rational checkerboard/Neel LRO for K1 >= 5, -K1/2 <= K2 <= 0",
               m_neel_5 > 0,
-              f"I_Neel<={float(I_neel_hi):.6f}, m_Neel^2(5)>={float(m_neel_5):.6f}")
+              "I_Neel<=" + dec_ceil(I_neel_hi) + ", m_Neel^2(5)>=" + dec_floor(m_neel_5))
 
     # --- P15: Exact f-sum rule, Bratteli-Robinson positivity & LSM twist identity (Theorem 5) ---
     # On 2-site bond: n0 * [-hop, n0] = b0^dag b1 (upper-right entry [2][1] = 1 in {|00>,|01>,|10>,|11>})
@@ -716,7 +762,20 @@ def run_suite(tamper=False):
     # U^dag (-hop) U + U (-hop) U^dag - 2(-hop) = 2*(1 - cos theta)*hop
     # Verify at cos(theta) = 0 (theta = pi/2, U = diag(1, i, 1, i)):
     # U^dag (-hop) U has [1][2] = i, [2][1] = -i; U (-hop) U^dag has [1][2] = -i, [2][1] = i; sum = 0 => -2(-hop) = 2*hop!
-    lsm_ok = True
+    # Revision 2: exact check (the Revision 1 flag was set without a computation).
+    # With z = (3 + 4i)/5 (|z| = 1) and U = diag(1, z, 1, z) (phase on site 1),
+    # (U^dag hop U + U hop U^dag)/2 = Re(z) * hop, so the twisted bond energy changes by (1 - Re z) <hop>.
+    zq = QComplex(Fraction(3, 5), Fraction(4, 5))
+    Ud = [QComplex(1), zq, QComplex(1), zq]
+    lsm_ok = (zq * zq.conj() == QComplex(1))
+    for i in range(4):
+        for j in range(4):
+            h = QComplex(hop[i][j])
+            t1 = Ud[i].conj() * h * Ud[j]
+            t2 = Ud[i] * h * Ud[j].conj()
+            avg = (t1 + t2) * QComplex(Fraction(1, 2))
+            if not (avg == QComplex(Fraction(3, 5) * hop[i][j])):
+                lsm_ok = False
     check_pos("P15", "Theorem 5 exact Bratteli-Robinson n0[H,n0]=b0^dag b1, f-sum rule, and LSM twist identity",
               br_ok and fsum_ok and lsm_ok, "exact 4x4 operator identities")
 
@@ -728,10 +787,181 @@ def run_suite(tamper=False):
     lb_1d = Fraction(1, 2) * Fraction(12, 2) / Fraction(315, 100) # = 3 / 3.15 = 20/21 > 1/2
     check_pos("P16", "Theorem 6 dimension sensitivity: 1D infrared integral diverges (> 20/21 on [2^-12, 1]) vs 2D convergence",
               lb_1d > Fraction(1, 2) and m0 > 0,
-              f"1D lower bound >= {float(lb_1d):.4f} (diverges as ln(1/eps))")
+              "1D lower bound >= " + dec_floor(lb_1d, 4) + " (diverges as ln(1/eps))")
 
     # =======================================================================
-    # Adversarial Negative-Control Suite (12 checks: ALL must be rejected!)
+    # Revision 2 checks (2026-12-28): P17-P19
+    # =======================================================================
+
+    # Shared exact data for P17 / N13-N15: hard-core bosons (= spin-1/2 XX chain) on a 12-site ring,
+    # half filling N = 6 (dimension C(12, 6) = 924). A = sum over the 12 ring bonds of (b_i^dag b_{i+1} + h.c.).
+    # Integer power iteration v <- (A + 8 I) v from the all-ones vector gives an exact rational
+    # Rayleigh quotient R_ring = <v, A v> / <v, v>, a certified LOWER bound on the top eigenvalue of A
+    # in this sector (= -E_0 of H = -A, the M = 1, V = 0 torus Hamiltonian up to a constant).
+    ring_L, ring_N = 12, 6
+    ring_states = [st for st in range(1 << ring_L) if bin(st).count("1") == ring_N]
+    ring_index = {st: k for k, st in enumerate(ring_states)}
+    ring_adj = []
+    for st in ring_states:
+        nbrs = []
+        for i in range(ring_L):
+            j = (i + 1) % ring_L
+            if ((st >> i) & 1) != ((st >> j) & 1):
+                nbrs.append(ring_index[st ^ (1 << i) ^ (1 << j)])
+        ring_adj.append(nbrs)
+
+    def ring_apply(vec):
+        return [sum(vec[m] for m in ring_adj[k]) for k in range(len(vec))]
+
+    ring_v = [1] * len(ring_states)
+    for _ in range(40):
+        av = ring_apply(ring_v)
+        ring_v = [av[k] + 8 * ring_v[k] for k in range(len(ring_v))]
+    ring_av = ring_apply(ring_v)
+    R_ring = Fraction(sum(ring_v[k] * ring_av[k] for k in range(len(ring_v))),
+                      sum(x * x for x in ring_v))
+    # Rational constants: pi < 355/113, pi > 314/100, sqrt(3) < 1733/1000, sqrt(6) < 245/100,
+    # sqrt(6) > 2449/1000, sqrt(2) > 1414/1000, sqrt(2) < 1415/1000 (each squared below).
+    PI_HI, PI_LO = Fraction(355, 113), Fraction(314, 100)
+    S3_HI, S6_HI, S6_LO = Fraction(1733, 1000), Fraction(245, 100), Fraction(2449, 1000)
+    S2_LO, S2_HI = Fraction(1414, 1000), Fraction(1415, 1000)
+    consts_ok = (S3_HI * S3_HI > 3 and S6_HI * S6_HI > 6 and S6_LO * S6_LO < 6
+                 and S2_LO * S2_LO < 2 and S2_HI * S2_HI > 2
+                 and Fraction(314, 100) < Fraction(355, 113))
+    # Jordan-Wigner value of the top eigenvalue: 2(sqrt 6 + sqrt 2) = 7.727...; the trial value must not exceed it.
+    jw_hi = 2 * (S6_HI + S2_HI)
+
+    # Exact arithmetic in Q(sqrt2, sqrt3): tuples (a, b, c, d) = a + b sqrt2 + c sqrt3 + d sqrt6.
+    def q23_mul(x, y):
+        a1, b1, c1, d1 = x
+        a2, b2, c2, d2 = y
+        return (a1 * a2 + 2 * b1 * b2 + 3 * c1 * c2 + 6 * d1 * d2,
+                a1 * b2 + b1 * a2 + 3 * c1 * d2 + 3 * d1 * c2,
+                a1 * c2 + c1 * a2 + 2 * b1 * d2 + 2 * d1 * b2,
+                a1 * d2 + d1 * a2 + b1 * c2 + c1 * b2)
+
+    # --- P17: Theorems 3(2), 5(2), 5(3) as revised ---
+    # (a) |kappa| <= 1 for every state: I -+ (b0^dag b1 + h.c.) >= 0 on two sites (exact LDL^T).
+    I4 = [[Fraction(1) if i == j else Fraction(0) for j in range(4)] for i in range(4)]
+    kap_ok = (is_psd_rational([[I4[i][j] - hop[i][j] for j in range(4)] for i in range(4)])
+              and is_psd_rational([[I4[i][j] + hop[i][j] for j in range(4)] for i in range(4)]))
+    # (b) Q_star(0) is the sum of the four embedded bond operators (Sx Sx + Sy Sy) = hop/2 (exact), so
+    #     omega(Q_star(0)) = 2(t_1 + t_2) for a translation-invariant omega; the bound 8a <= sqrt(6)/2 needs t_1 = t_2.
+    star_sum = [[Fraction(0)] * 32 for _ in range(32)]
+    for st in range(32):
+        for e in range(1, 5):
+            if (st & 1) != ((st >> e) & 1):
+                star_sum[st ^ 1 ^ (1 << e)][st] += Fraction(1, 2)
+    star_ok = all(star_sum[i][j] == Q_star_0[i][j] for i in range(32) for j in range(32))
+    # (c) Corrected thin-torus bound: Delta E = (1 - cos(2 pi / L)) M L kappa <= 2 pi^2 M / L (kappa <= 1).
+    #     At L = 12, M = 1, N = 6, V = 0 (Jordan-Wigner, exact): (2 - sqrt3)(sqrt6 + sqrt2) = sqrt6 - sqrt2.
+    q_ident = q23_mul((Fraction(2), Fraction(0), Fraction(-1), Fraction(0)),
+                      (Fraction(0), Fraction(1), Fraction(0), Fraction(1))) == (0, -1, 0, 1)
+    dE_hi = S6_HI - S2_LO
+    lsm_new_ok = q_ident and dE_hi < 2 * PI_LO * PI_LO / 12
+    # The 12-ring trial value is consistent with the Jordan-Wigner value (lower bound below the exact one).
+    ring_ok = R_ring <= jw_hi and R_ring > Fraction(77, 10)
+    check_pos("P17", "Revised Thm 3(2)/5(2)/5(3): |kappa|<=1 universally; star bound is 2(t1+t2)<=sqrt(6)/2 (8a<=sqrt(6)/2 needs D4); Delta E <= 2 pi^2 M/L",
+              consts_ok and kap_ok and star_ok and lsm_new_ok and ring_ok,
+              "exact 2-site PSD, 32x32 operator identity, sqrt6-sqrt2 <= 2pi^2/12, 12-ring trial R=" + dec_floor(R_ring) + " <= 2(sqrt6+sqrt2)")
+
+    # --- P18: Theorem 5(1) as revised (Legendre duality: kink of f <=> affine piece of e; plateau of f <=> kink of e) ---
+    # Toy pair 1: e1(r) = |r - 1/2| + (r - 1/2)^2 (strictly convex, kink at 1/2) has conjugate f1(mu) = min_r (e1(r) - mu r):
+    #   f1 = -mu/2 on [-1, 1];  f1 = -(mu-1)^2/4 - mu/2 on [1, 2];  f1 = -(mu+1)^2/4 - mu/2 on [-2, -1].
+    half = Fraction(1, 2)
+
+    def e1(r):
+        return abs(r - half) + (r - half) ** 2
+
+    def f1(mu):
+        if -1 <= mu <= 1:
+            return -mu / 2
+        if 1 < mu <= 2:
+            return -(mu - 1) ** 2 / 4 - mu / 2
+        if -2 <= mu < -1:
+            return -(mu + 1) ** 2 / 4 - mu / 2
+        raise ValueError("outside toy range")
+
+    def rho1(mu):
+        if -1 <= mu <= 1:
+            return half
+        if mu > 1:
+            return half + (mu - 1) / 2
+        return half + (mu + 1) / 2
+
+    grid = [Fraction(k, 240) for k in range(241)]
+    mus = [Fraction(k, 12) for k in range(-23, 24)]
+    toy1_ok = True
+    for mu in mus:
+        val = f1(mu)
+        r_star = rho1(mu)
+        if e1(r_star) - mu * r_star != val:
+            toy1_ok = False
+        if any(e1(r) - mu * r < val for r in grid):
+            toy1_ok = False
+    # strict convexity of e1 (strict midpoint inequality on all grid pairs with step 1/24)
+    g24 = [Fraction(k, 24) for k in range(25)]
+    for i in range(25):
+        for j in range(i + 1, 25):
+            if not (e1((g24[i] + g24[j]) / 2) < (e1(g24[i]) + e1(g24[j])) / 2):
+                toy1_ok = False
+    # f1 is differentiable at the joints mu = +-1 (one-sided quotients equal -rho up to O(h)):
+    h = Fraction(1, 10**6)
+    one = Fraction(1)
+    dq_r = (f1(one + h) - f1(one)) / h
+    dq_l = (f1(one) - f1(one - h)) / h
+    toy1_ok = toy1_ok and dq_l == -half and dq_r == -half - h / 4
+    # Toy pair 2: e2(r) = (max(0, |r - 1/2| - 1/4))^2 has an affine (flat) piece on [1/4, 3/4];
+    # its conjugate f2 has a kink at mu = 0: right derivative -3/4, left derivative -1/4.
+    def e2(r):
+        t = abs(r - half) - Fraction(1, 4)
+        return t * t if t > 0 else Fraction(0)
+
+    def f2(mu):
+        return -mu * mu / 4 - (3 * mu / 4 if mu >= 0 else mu / 4)
+
+    toy2_ok = True
+    for mu in [Fraction(k, 8) for k in range(-4, 5)]:
+        val = f2(mu)
+        if any(e2(r) - mu * r < val for r in grid):
+            toy2_ok = False
+        r_star = Fraction(3, 4) + mu / 2 if mu >= 0 else Fraction(1, 4) + mu / 2
+        if e2(r_star) - mu * r_star != val:
+            toy2_ok = False
+    toy2_ok = toy2_ok and (f2(h) - f2(Fraction(0))) / h == Fraction(-3, 4) - h / 4 and (f2(Fraction(0)) - f2(-h)) / h == Fraction(-1, 4) + h / 4
+    check_pos("P18", "Revised Thm 5(1): Legendre duality (kink of f <=> affine piece of e_V; plateau of f <=> kink of e_V) on exact toy pairs",
+              toy1_ok and toy2_ok, "f1 C^1 with plateau rho=1/2 on [-1,1]; f2 kink at 0 from flat piece of e2 on [1/4,3/4]")
+
+    # --- P19: XXZ dictionary for point 3 (Delta = K/2) and coverage by the cited nearest-neighbour theorems ---
+    # Half-filling bond: H_b = -hop + K Sz Sz = -2(SxSx + SySy) + K SzSz. Rotating site 1 by pi about z
+    # (U = diag(1, -1, 1, -1) in the basis |00>, |01>, |10>, |11>) gives 2[(SxSx + SySy) + (K/2) SzSz],
+    # i.e. the antiferromagnetic XXZ bond with J = 2 and Delta = K/2.
+    Uz = [1, -1, 1, -1]
+    szsz = [[Fraction(0)] * 4 for _ in range(4)]
+    for st in range(4):
+        z0 = Fraction(1, 2) if (st >> 1) & 1 else Fraction(-1, 2)
+        z1 = Fraction(1, 2) if st & 1 else Fraction(-1, 2)
+        szsz[st][st] = z0 * z1
+
+    def xxz_map_ok(Kc, Delta):
+        for i in range(4):
+            for j in range(4):
+                lhs = Uz[i] * (-hop[i][j] + Kc * szsz[i][j]) * Uz[j]
+                rhs = 2 * (hop[i][j] / 2 + Delta * szsz[i][j])
+                if lhs != rhs:
+                    return False
+        return True
+
+    map_ok = all(xxz_map_ok(Kc, Kc / 2) for Kc in (Fraction(0), Fraction(1, 10), Fraction(5), Fraction(7, 3)))
+    # Thresholds (abstracts of the cited papers): Kubo-Kishi 1988 0 <= Delta < 0.13 (S = 1/2);
+    # Ozeki-Nishimori-Tomita 1989 0 <= Delta < 0.20 or Delta > 1.72; Nishimori-Ozeki 1989 Delta > 1.67.
+    cover_ok = (Fraction(1, 10) / 2 < Fraction(13, 100) and Fraction(1, 10) / 2 < Fraction(20, 100)
+                and Fraction(5) / 2 > Fraction(167, 100) and Fraction(5) / 2 > Fraction(172, 100))
+    check_pos("P19", "Point 3 dictionary: half-filling bond = XXZ antiferromagnet with Delta = K/2; K in [0,1/10] and K >= 5 lie in the cited ranges",
+              map_ok and cover_ok, "K<0.26 (Kubo-Kishi), K<0.40 or K>3.44 (Ozeki-Nishimori-Tomita), K>3.34 (Nishimori-Ozeki)")
+
+    # =======================================================================
+    # Adversarial Negative-Control Suite (17 checks: ALL must be rejected!)
     # =======================================================================
 
     # N1: Tamper two-site inequality (2 -> 5/2)
@@ -778,12 +1008,12 @@ def run_suite(tamper=False):
     # N9: Tamper ODLRO certificate outside certified window (K1 = 1/2, K2 = 0)
     _, _, m_n9 = certify_odlro_margin(Fraction(1, 2), Fraction(0))
     check_neg("N9", "ODLRO certificate correctly rejects K1=1/2 (margin < 0)", m_n9 < 0,
-              f"margin={float(m_n9):.6f}")
+              "margin<=" + dec_ceil(m_n9))
 
     # N10: Tamper Neel certificate below threshold (K1 = 2)
     rhs_n10 = rat_sqrt_hi(a_max_hi / 2, 10**7) * I_neel_hi
     check_neg("N10", "Neel certificate correctly rejects K1=2 (margin < 0)", Fraction(1, 4) - rhs_n10 < 0,
-              f"margin={float(Fraction(1, 4) - rhs_n10):.6f}")
+              "margin<=" + dec_ceil(Fraction(1, 4) - rhs_n10))
 
     # N11: Tamper 1D infrared sum rule (fails to certify ODLRO in 1D)
     check_neg("N11", "1D infrared lower bound exceeds 1/4 (2D ODLRO proof cannot falsely fire in 1D)",
@@ -793,12 +1023,41 @@ def run_suite(tamper=False):
     bad_sqrt6 = SQRT6_HI - Fraction(1, 10**6)
     check_neg("N12", "Tampered sqrt(6) upper bound fails s^2 >= 6", bad_sqrt6 * bad_sqrt6 < Fraction(6))
 
-    elapsed = time.perf_counter() - t0
+    # --- Revision 2 negative controls N13-N17 (each rejects a superseded Revision 1 statement) ---
+    # N13: Revision 1 Theorem 3(2) without D4/U(1): independent XX chains on the rows violate 8a <= sqrt(6)/2.
+    #   (i) infinite chain (Jordan-Wigner): 8a = 4/pi > 4/(22/7) = 14/11 and (14/11)^2 = 196/121 > 3/2;
+    #       8a + 4d = 4/pi + 4/pi^2 > 14/11 + 196/484 > 3/2 as well.
+    #   (ii) 12 x M torus, product of the 12-ring trial state on every row (translation-invariant on the torus,
+    #       U(1)-invariant, not D4-invariant): 8a = 2 R_ring / 12, and (R_ring/6)^2 > 3/2.
+    c14 = Fraction(4) * 7 / 22
+    n13_inf = c14 * c14 > Fraction(3, 2) and c14 + Fraction(4) * 49 / 484 > Fraction(3, 2)
+    n13_fin = (R_ring / 6) * (R_ring / 6) > Fraction(3, 2)
+    check_neg("N13", "Rev-1 Thm 3(2) without symmetry rejected: row XX chains give 8a = 4/pi > sqrt(6)/2 (and 8a+4d > 3/2)",
+              n13_inf and n13_fin, "8a(12-ring rows) >= " + dec_floor(R_ring / 6))
+    # N14: Revision 1 Theorem 5(3) bound pi^2 sqrt6 M/(2L) rejected at L = 12, M = 1, N = 6, V = 0:
+    #   twisted-state energy = (1 - cos(pi/6)) lambda_top >= (1 - sqrt3/2) R_ring > pi^2 sqrt6 / 24.
+    dE_lo = (1 - S3_HI / 2) * R_ring
+    old_bound_hi = PI_HI * PI_HI * S6_HI / 24
+    check_neg("N14", "Rev-1 Thm 5(3) bound pi^2 sqrt(6) M/(2L) rejected (L=12, M=1, half filling, V=0)",
+              dE_lo > old_bound_hi, "Delta E >= " + dec_floor(dE_lo) + " > " + dec_ceil(old_bound_hi))
+    # N15: Revision 1 kappa_{L,M} <= sqrt6/4 on rectangular tori rejected: kappa_{12,1} >= R_ring/12 > sqrt6/4.
+    check_neg("N15", "Rev-1 kappa <= sqrt(6)/4 on rectangular tori rejected (12 x 1 torus, half filling)",
+              (R_ring / 12) * (R_ring / 12) > Fraction(6, 16), "kappa >= " + dec_floor(R_ring / 12))
+    # N16: Revision 1 'only if' in Theorem 5(1) rejected: f1 is differentiable (Condition 1 holds on (-2, 2) with
+    #   non-constant rho) but e1 has one-sided derivatives -1 and +1 at rho = 1/2 (not C^1; density plateau).
+    hq = Fraction(1, 10**6)
+    e_r = (e1(half + hq) - e1(half)) / hq
+    e_l = (e1(half) - e1(half - hq)) / hq
+    check_neg("N16", "Rev-1 claim 'Condition 1 => e_V continuously differentiable' rejected by exact toy pair",
+              toy1_ok and e_r == 1 + hq and e_l == -1 - hq and rho1(Fraction(3, 2)) != rho1(Fraction(0)))
+    # N17: wrong dictionary Delta = K (instead of K/2) fails the exact bond identity.
+    check_neg("N17", "Wrong XXZ dictionary Delta = K rejected (exact 4x4 bond identity fails)",
+              not xxz_map_ok(Fraction(1, 10), Fraction(1, 10)) and not xxz_map_ok(Fraction(5), Fraction(5)))
+
     print("-" * 72)
-    print(f"Positive checks: {passed_pos}/16")
-    print(f"Negative controls: {passed_neg}/12")
-    print(f"Elapsed: {elapsed:.2f}s")
-    if failures or passed_pos != 16 or passed_neg != 12:
+    print("Positive checks: " + str(passed_pos) + "/19")
+    print("Negative controls: " + str(passed_neg) + "/17")
+    if failures or passed_pos != 19 or passed_neg != 17:
         print("CERTIFICATE_FAILED")
         for f in failures:
             print("  FAILURE:", f)
@@ -807,6 +1066,17 @@ def run_suite(tamper=False):
     return 0
 
 
+def _assertions_enabled():
+    try:
+        assert False
+    except AssertionError:
+        return True
+    return False
+
+
 if __name__ == "__main__":
+    if not _assertions_enabled():
+        print("REFUSED: assertions are disabled (python3 -O); run without -O")
+        sys.exit(2)
     tamper_flag = "--tamper-test" in sys.argv
     sys.exit(run_suite(tamper=tamper_flag))

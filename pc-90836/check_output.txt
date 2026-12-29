@@ -9,11 +9,14 @@
 [PASS] P9: Theorem 3 exact 2-site dimer variational bound e_0(V) <= -1 - (2+K1)^2/192 (exact rational identity verified across 5 couplings)
 [PASS] P10: Theorem 3 exact double commutator c_k formula & K=-2 Heisenberg cancellation (exact 4x4 matrix commutator identities)
 [PASS] P11: Theorem 3 pure-rational ODLRO at V=0 and nearest-neighbour K1 in [0, 1/10] (m0^2(0,0)>=0.008281, m0^2(1/10,0)>=0.001749)
-[PASS] P12: Theorem 3 pure-rational beyond-NN ODLRO on 0 <= K1 <= 3/50, |K2| <= K1/2 (m0^2(1/20,1/40)>=0.001534, m0^2(3/50,3/100)>=0.000168)
+[PASS] P12: Theorem 3 pure-rational beyond-NN ODLRO on 0 <= K1 <= 3/50, |K2| <= K1/2 (m0^2(1/20,1/40)>=0.001534, m0^2(3/50,3/100)>=0.000167)
 [PASS] P13: Theorem 4 exact S^z double commutator & diagonal attraction gradient identity (exact 4x4 matrix identities)
 [PASS] P14: Theorem 4 pure-rational checkerboard/Neel LRO for K1 >= 5, -K1/2 <= K2 <= 0 (I_Neel<=1.422283, m_Neel^2(5)>=0.001126)
 [PASS] P15: Theorem 5 exact Bratteli-Robinson n0[H,n0]=b0^dag b1, f-sum rule, and LSM twist identity (exact 4x4 operator identities)
-[PASS] P16: Theorem 6 dimension sensitivity: 1D infrared integral diverges (> 20/21 on [2^-12, 1]) vs 2D convergence (1D lower bound >= 0.9524 (diverges as ln(1/eps)))
+[PASS] P16: Theorem 6 dimension sensitivity: 1D infrared integral diverges (> 20/21 on [2^-12, 1]) vs 2D convergence (1D lower bound >= 0.9523 (diverges as ln(1/eps)))
+[PASS] P17: Revised Thm 3(2)/5(2)/5(3): |kappa|<=1 universally; star bound is 2(t1+t2)<=sqrt(6)/2 (8a<=sqrt(6)/2 needs D4); Delta E <= 2 pi^2 M/L (exact 2-site PSD, 32x32 operator identity, sqrt6-sqrt2 <= 2pi^2/12, 12-ring trial R=7.727397 <= 2(sqrt6+sqrt2))
+[PASS] P18: Revised Thm 5(1): Legendre duality (kink of f <=> affine piece of e_V; plateau of f <=> kink of e_V) on exact toy pairs (f1 C^1 with plateau rho=1/2 on [-1,1]; f2 kink at 0 from flat piece of e2 on [1/4,3/4])
+[PASS] P19: Point 3 dictionary: half-filling bond = XXZ antiferromagnet with Delta = K/2; K in [0,1/10] and K >= 5 lie in the cited ranges (K<0.26 (Kubo-Kishi), K<0.40 or K>3.44 (Ozeki-Nishimori-Tomita), K>3.34 (Nishimori-Ozeki))
 [PASS-NEG] N1: Tampered two-site bound (2 -> 5/2) fails PSD
 [PASS-NEG] N2: Tampered particle-hole axis V_tot/4 fails conjugation
 [PASS-NEG] N3: Tampered FM cone K1=-1 fails H >= 0 (not phase separated)
@@ -22,12 +25,16 @@
 [PASS-NEG] N6: Tampered RP cone (K1,K2)=(1,1) fails W_hat(0) >= 0
 [PASS-NEG] N7: Tampered 5-site star bound 8a+4d <= 7/5 fails PSD
 [PASS-NEG] N8: Tampered 5-site star bound (8a)^2 <= 5/4 fails PSD
-[PASS-NEG] N9: ODLRO certificate correctly rejects K1=1/2 (margin < 0) (margin=-0.029321)
-[PASS-NEG] N10: Neel certificate correctly rejects K1=2 (margin < 0) (margin=-0.143504)
+[PASS-NEG] N9: ODLRO certificate correctly rejects K1=1/2 (margin < 0) (margin<=-0.029321)
+[PASS-NEG] N10: Neel certificate correctly rejects K1=2 (margin < 0) (margin<=-0.143503)
 [PASS-NEG] N11: 1D infrared lower bound exceeds 1/4 (2D ODLRO proof cannot falsely fire in 1D)
 [PASS-NEG] N12: Tampered sqrt(6) upper bound fails s^2 >= 6
+[PASS-NEG] N13: Rev-1 Thm 3(2) without symmetry rejected: row XX chains give 8a = 4/pi > sqrt(6)/2 (and 8a+4d > 3/2) (8a(12-ring rows) >= 1.287899)
+[PASS-NEG] N14: Rev-1 Thm 5(3) bound pi^2 sqrt(6) M/(2L) rejected (L=12, M=1, half filling, V=0) (Delta E >= 1.031607 > 1.007523)
+[PASS-NEG] N15: Rev-1 kappa <= sqrt(6)/4 on rectangular tori rejected (12 x 1 torus, half filling) (kappa >= 0.643949)
+[PASS-NEG] N16: Rev-1 claim 'Condition 1 => e_V continuously differentiable' rejected by exact toy pair
+[PASS-NEG] N17: Wrong XXZ dictionary Delta = K rejected (exact 4x4 bond identity fails)
 ------------------------------------------------------------------------
-Positive checks: 16/16
-Negative controls: 12/12
-Elapsed: 1.13s
+Positive checks: 19/19
+Negative controls: 17/17
 ALL_CHECKS_PASSED
