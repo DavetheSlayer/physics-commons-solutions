@@ -4,7 +4,7 @@
 [PASS P04] Theorem 2.2: Exact sharpness of 2*sqrt(2) bound (27/4 < 8, rational coplanar & 4D frustrated witnesses < 8)
 [PASS P05] Theorem 2.3: Exact rational certification 1/2 < 5857/10000 < 2 - sqrt(2) < 5858/10000 and delta^2 = 3/(8*beta)
 [PASS P06] Theorem 3.2: Exact symmetrized Fourier kernel S_tilde_L(a,b;k1) verified for L=4,6 including a=0 boundary
-[PASS P07] Theorem 3.3: Exact multi-eigenvalue spectral formula for (xi_{beta,L})^2 verified for L=4,6
+[PASS P07] Theorem 3.3: Exact spectral formula for (xi_{beta,L})^2 on a non-degenerate test spectrum verified for L=4,6
 [PASS P08] Theorem 3.1: Exact Z_2 odd-sector annihilation by K_1^RP and strict positivity on even sector & K_1^O
 [PASS P09] Theorem 4.1: Exact S^3 Haar moments, U_n orthonormality (n,m<=4), Tr(Q_x Q_y)=U_2/4, and U_2 convolution
 [PASS P10] Theorem 4.1: Exact Bessel-Gegenbauer expansion of exp(beta u) and cosh(beta u) verified to O(beta^8)
@@ -13,6 +13,8 @@
 [PASS P13] Theorem 4.3 Remark: Exact L=4 wrap-around 4-cycle shift gives 1/32 > 1/48, confirming L>=6 universal threshold
 [PASS P14] Theorem 5: Exact local vortex-free Radon-Nikodym identity & c=4/5 > 1/sqrt(2) deterministic freedom on 2x2 box
 [PASS P15] Theorem 6: Exact ratio identity (xi^RP/xi^O)^2 = (1 + eta2)/(1 + eta0) verified for L=4,6
+[PASS P16] Theorem 3.2-3.3 (Rev. 2): corrected degenerate-pair spectral formula = direct F(0), F(p), xi^2 on exact cross-polytope chain (O/RP weights, L=4 brute force, L=4,6, two eigenbases)
+[PASS P17] Theorem 5.2 = Hasenbusch (hep-lat/9507008) constrained-model equivalence: exactly 2 O-allowed configs per RP-allowed class, Z^RP_c = 2^(V-1) Z^O_c, equal weighted expectations on 2x2 and 2x3 boxes (c=4/5)
 [PASS N01] Negative control: False claim Z^RP == Z^O refuted strictly (Z^RP < Z^O on Lambda_2)
 [PASS N02] Negative control: False claim |Sigma_flat| == 2^(L^2-1) refuted (4 torus holonomy classes)
 [PASS N03] Negative control: False claim Z(sigma) == Z^O for all sigma refuted (strict diamagnetic drop)
@@ -25,6 +27,9 @@
 [PASS N10] Negative control: False claim eta0=0 implies xi^RP/xi^O=1 refuted (eta2=1/2 gives ratio^2=3/2)
 [PASS N11] Negative control: False claim K_1^RP is injective on all of H_L refuted (non-zero odd vector in ker K_1^RP)
 [PASS N12] Negative control: False claim S_tilde_L(a,b;k1) <= 0 for distinct a,b>=0 refuted (strictly positive)
+[PASS N13] Negative control: superseded alpha=gamma-only spectral formula refuted on the degenerate cross-polytope chain (F(0) and xi^2 too small; O/RP weights, L=4,6, both eigenbases)
+[PASS N14] Negative control: superseded formula changes under a rotation of the degenerate eigenbasis (O and RP weights); corrected formula is invariant
+[PASS N15] Negative control: constrained equivalence false at c=3/5 < cos(pi/4) (frustrated RP-allowed plaquette, 0 of 16 sign choices O-allowed)
 
-Summary: 15 positive checks passed, 12 negative controls passed (27 total) in 0.8956s.
+Summary: 17 positive checks passed, 15 negative controls passed (32 total).
 ALL_CHECKS_PASSED

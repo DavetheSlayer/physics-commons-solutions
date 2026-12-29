@@ -8,7 +8,6 @@ All arithmetic uses exact Python int and fractions.Fraction.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # Explicit guard against python3 -O (which strips assert statements)
@@ -209,8 +208,179 @@ def exact_discrete_lambda2(beta: Fraction):
     return Z_rp_direct, num_rp_direct, Z_by_sigma, num_by_sigma, edges
 
 
+# -----------------------------------------------------------------------------
+# Revision 2 helpers: exact degenerate-spectrum example for Theorem 3 and the
+# Hasenbusch constrained-model check for Theorem 5.
+# -----------------------------------------------------------------------------
+
+XO_STATES = []
+for _a in range(4):
+    for _sg in (1, -1):
+        _v = [0, 0, 0, 0]
+        _v[_a] = _sg
+        XO_STATES.append(tuple(_v))
+
+
+def dot4(u, v):
+    return sum(u[i] * v[i] for i in range(4))
+
+
+def mat_mul(X, Y):
+    n = len(X)
+    return [[sum(X[i][k] * Y[k][j] for k in range(n)) for j in range(n)] for i in range(n)]
+
+
+def mat_pow(X, t):
+    n = len(X)
+    R = [[Fraction(1) if i == j else Fraction(0) for j in range(n)] for i in range(n)]
+    for _ in range(t):
+        R = mat_mul(R, X)
+    return R
+
+
+def mat_trace(X):
+    return sum(X[i][i] for i in range(len(X)))
+
+
+def xo_transfer(wts):
+    """Transfer matrix of the cross-polytope chain: states +-e_a (8 states, uniform
+    probability measure 1/8 each), bond weight w(S.S') with wts = {1: A, 0: B, -1: C}."""
+    return [[Fraction(wts[dot4(s, s2)]) / 8 for s2 in XO_STATES] for s in XO_STATES]
+
+
+def xo_Q_list():
+    """Diagonal matrices of Q^{ab}(S) = S_a S_b - delta_ab/4 on the 8 states (all 16 pairs a,b)."""
+    out = []
+    for a in range(4):
+        for b in range(4):
+            out.append([[(Fraction(s[a] * s[b]) - (Fraction(1, 4) if a == b else 0)) if i == j else Fraction(0)
+                         for j, _ in enumerate(XO_STATES)] for i, s in enumerate(XO_STATES)])
+    return out
+
+
+def xo_eigenbasis(rotated: bool):
+    """Exact orthonormal eigenbasis (w.r.t. <f,g> = (1/8) sum_s f(s) g(s)) of the cross-polytope
+    transfer matrix: constant (simple), 4 odd functions (vector multiplet), 3 even traceless
+    functions. rotated=True applies rational orthogonal rotations inside both degenerate multiplets."""
+    def odd(a):
+        return [Fraction(2 * s[a]) for s in XO_STATES]
+    def even(g):
+        return [Fraction(g[max(range(4), key=lambda i: abs(s[i]))]) for s in XO_STATES]
+    H4 = [[1, 1, 1, 1], [1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1]]
+    G3 = [[1, 1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1]]
+    R3 = [[Fraction(1, 3), Fraction(2, 3), Fraction(2, 3)],
+          [Fraction(2, 3), Fraction(1, 3), Fraction(-2, 3)],
+          [Fraction(2, 3), Fraction(-2, 3), Fraction(1, 3)]]
+    vec = [odd(a) for a in range(4)]
+    evn = [even(g) for g in G3]
+    if rotated:
+        vec = [[sum(Fraction(H4[i][a], 2) * vec[a][k] for a in range(4)) for k in range(8)] for i in range(4)]
+        evn = [[sum(R3[i][j] * evn[j][k] for j in range(3)) for k in range(8)] for i in range(3)]
+    return [[Fraction(1)] * 8] + vec + evn
+
+
+def xo_check_basis(T, basis):
+    """Verify exact orthonormality and the eigen-equation; return the eigenvalues."""
+    n = 8
+    for i in range(n):
+        for j in range(n):
+            ip = sum(basis[i][k] * basis[j][k] for k in range(n)) / 8
+            assert ip == (1 if i == j else 0)
+    lams = []
+    for v in basis:
+        Tv = [sum(T[i][k] * v[k] for k in range(n)) for i in range(n)]
+        k0 = next(k for k in range(n) if v[k] != 0)
+        lam = Tv[k0] / v[k0]
+        assert all(Tv[k] == lam * v[k] for k in range(n))
+        lams.append(lam)
+    return lams
+
+
+def xo_c_matrix(basis, Qs):
+    n = len(basis)
+    c = [[Fraction(0)] * n for _ in range(n)]
+    for Q in Qs:
+        for i in range(n):
+            for j in range(n):
+                me = sum(basis[i][k] * Q[k][k] * basis[j][k] for k in range(8)) / 8
+                c[i][j] += me * me
+    return c
+
+
+def s_tilde(a, b, L, sin2_half):
+    return (b**L - a**L) * (b**2 - a**2) / (2 * ((b - a)**2 + 4 * a * b * sin2_half))
+
+
+def spectral_F(lams, c, L, sin2_half, k_is_zero, corrected: bool):
+    """Theorem 3.2 right-hand side times Z (column height H = 1).
+    corrected=True : Revision 2 formula (equal-eigenvalue pairs, any alpha, gamma, in the delta term).
+    corrected=False: superseded formula (delta term over alpha = gamma only; S_tilde term over
+                     alpha != gamma, where it is defined, i.e. unequal eigenvalues)."""
+    n = len(lams)
+    tot = Fraction(0)
+    for i in range(n):
+        for j in range(n):
+            a, b = lams[i], lams[j]
+            if a != b:
+                tot += c[i][j] * s_tilde(a, b, L, 0 if k_is_zero else sin2_half)
+            elif k_is_zero and (i, j) != (0, 0):
+                if corrected or i == j:
+                    tot += L * c[i][j] * a**L
+    return tot
+
+
+def spectral_xi2(lams, c, L, sin2_half, corrected: bool):
+    """Theorem 3.3 right-hand side."""
+    n = len(lams)
+    num = Fraction(0)
+    den = Fraction(0)
+    for i in range(n):
+        for j in range(n):
+            a, b = lams[i], lams[j]
+            if a != b:
+                w = c[i][j] * s_tilde(a, b, L, sin2_half)
+                den += w
+                if a > 0 and b > 0:
+                    num += w * a * b / (b - a)**2
+            elif (i, j) != (0, 0) and (corrected or i == j):
+                num += Fraction(L) * c[i][j] * a**L / (4 * sin2_half)
+    return num / den
+
+
+def xo_direct_G_trace(T, Qs, L):
+    Z = mat_trace(mat_pow(T, L))
+    G = []
+    for t in range(L):
+        Tt = mat_pow(T, t)
+        TLt = mat_pow(T, L - t)
+        G.append(sum(mat_trace(mat_mul(mat_mul(Q, Tt), mat_mul(Q, TLt))) for Q in Qs) / Z)
+    return G, Z
+
+
+def xo_direct_G_brute(wts_int, L):
+    """Brute-force sum over all 8^L configurations of the periodic chain (integer weights)."""
+    num = [0] * L
+    den = 0
+    idx = [0] * L
+    n = 8
+    total = n**L
+    for code in range(total):
+        cc = code
+        for i in range(L):
+            idx[i] = cc % n
+            cc //= n
+        wt = 1
+        for i in range(L):
+            wt *= wts_int[dot4(XO_STATES[idx[i]], XO_STATES[idx[(i + 1) % L]])]
+        den += wt
+        s0 = XO_STATES[idx[0]]
+        for t in range(L):
+            d = dot4(s0, XO_STATES[idx[t]])
+            num[t] += wt * (4 * d * d - 1)
+    return [Fraction(num[t], 4 * den) for t in range(L)]
+
+
 def run_all_checks():
-    t0 = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -225,7 +395,7 @@ def run_all_checks():
         print(f"[PASS {cid}] {desc}")
 
     # =========================================================================
-    # POSITIVE CHECKS (P01 - P15)
+    # POSITIVE CHECKS (P01 - P17)
     # =========================================================================
 
     # P01: Theorem 1 - Exact Z_2 cohomology on Lambda_L for L=2, 4, 6
@@ -396,7 +566,7 @@ def run_all_checks():
                         num_spec += w_ij * (a * b) / ((b - a)**2)
         xi2_formula = num_spec / den_spec
         assert xi2_direct == xi2_formula and xi2_direct > 0
-    record_pos("P07", "Theorem 3.3: Exact multi-eigenvalue spectral formula for (xi_{beta,L})^2 verified for L=4,6")
+    record_pos("P07", "Theorem 3.3: Exact spectral formula for (xi_{beta,L})^2 on a non-degenerate test spectrum verified for L=4,6")
 
     # P08: Theorem 3 Part 1 - Exact Z_2 odd-sector annihilation for K_1^RP vs injectivity of K_1^O
     # 4 states: +e1, -e1, +e2, -e2; flip matrix U swaps (0<->1) and (2<->3)
@@ -602,8 +772,100 @@ def run_all_checks():
         assert xi2_RP / xi2_O - 1 == (eta2 - eta0) / (1 + eta0)
     record_pos("P15", "Theorem 6: Exact ratio identity (xi^RP/xi^O)^2 = (1 + eta2)/(1 + eta0) verified for L=4,6")
 
+    # P16: Theorem 3 (Revision 2) - corrected spectral formula on an exact DEGENERATE example.
+    # Cross-polytope chain: spins in the 8 states +-e_a of S^3 (symmetry group = hyperoctahedral
+    # subgroup of O(4)), bond weights w(1)=A, w(0)=B, w(-1)=C, periodic chain of length L (H = 1).
+    # Spectrum: (A+6B+C)/8 simple; (A-C)/8 four-fold (odd/vector multiplet); (A+C-2B)/8 three-fold.
+    # Direct F(k) (brute-force configuration sum and transfer-matrix traces) is compared with the
+    # corrected spectral formula in two different orthonormal eigenbases.
+    xo_models = (
+        ("O-type", {1: Fraction(3), 0: Fraction(1), -1: Fraction(1, 3)}, {1: 9, 0: 3, -1: 1}),
+        ("RP-type", {1: Fraction(5, 3), 0: Fraction(1), -1: Fraction(5, 3)}, {1: 5, 0: 3, -1: 5}),
+    )
+    XQ = xo_Q_list()
+    xo_results = {}
+    for name, wts, wts_int in xo_models:
+        T = xo_transfer(wts)
+        for L, (cos_vals, sin2_half) in cos_tables.items():
+            G, Z = xo_direct_G_trace(T, XQ, L)
+            if L == 4:
+                assert G == xo_direct_G_brute(wts_int, L)
+            F0_dir = sum(G)
+            Fp_dir = sum(cos_vals[t] * G[t] for t in range(L))
+            xi2_dir = (F0_dir / Fp_dir - 1) / (4 * sin2_half)
+            assert F0_dir > Fp_dir > 0
+            for rotated in (False, True):
+                basis = xo_eigenbasis(rotated)
+                lams = xo_check_basis(T, basis)
+                assert Z == sum(lam**L for lam in lams)
+                c = xo_c_matrix(basis, XQ)
+                assert c[0][0] == 0
+                # genuine degeneracy with nonzero off-diagonal matrix elements (in the rotated basis)
+                n_deg_off = sum(1 for i in range(8) for j in range(8)
+                                if i != j and lams[i] == lams[j] and lams[i] > 0 and c[i][j] != 0)
+                if rotated:
+                    assert n_deg_off > 0
+                F0_new = spectral_F(lams, c, L, sin2_half, True, True) / Z
+                Fp_new = spectral_F(lams, c, L, sin2_half, False, True) / Z
+                xi2_new = spectral_xi2(lams, c, L, sin2_half, True)
+                assert F0_new == F0_dir and Fp_new == Fp_dir and xi2_new == xi2_dir
+                xo_results[(name, L, rotated)] = (lams, c, Z, F0_dir, xi2_dir)
+    record_pos("P16", "Theorem 3.2-3.3 (Rev. 2): corrected degenerate-pair spectral formula = direct F(0), F(p), xi^2 on exact cross-polytope chain (O/RP weights, L=4 brute force, L=4,6, two eigenbases)")
+
+    # P17: Theorem 5.2 (known result of M. Hasenbusch, hep-lat/9507008, Sec. 2, eqs. (3)-(8)):
+    # for c > cos(pi/4) on a lattice whose loops are contractible, every RP-allowed sign class
+    # contains exactly 2 O(N)-allowed configurations, so Z^RP_c = 2^(V-1) Z^O_c; with any bond weight
+    # depending only on |S_x.S_y| all local-sign-invariant expectations agree.
+    hv = [(Fraction(1), Fraction(0), Fraction(0), Fraction(0)),
+          (Fraction(4, 5), Fraction(3, 5), Fraction(0), Fraction(0)),
+          (Fraction(0), Fraction(1), Fraction(0), Fraction(0))]
+    hv_all = hv + [tuple(-x for x in v) for v in hv]
+    c_h = Fraction(4, 5)
+    assert c_h * c_h > Fraction(1, 2)
+    def hweight(u):
+        return 1 + abs(u) + u * u  # any positive function of |u|
+    for (R1, R2) in ((2, 2), (2, 3)):
+        sites = [(i, j) for i in range(R1) for j in range(R2)]
+        V = len(sites)
+        bonds = [(a, b) for a in range(V) for b in range(V) if a < b and
+                 abs(sites[a][0] - sites[b][0]) + abs(sites[a][1] - sites[b][1]) == 1]
+        far = V - 1
+        # (i) exactly 2 O-allowed sign choices in every RP-allowed class
+        n_classes = 0
+        def all_cfgs(states, k):
+            if k == 0:
+                yield ()
+                return
+            for rest in all_cfgs(states, k - 1):
+                for s in states:
+                    yield rest + (s,)
+        for rep in all_cfgs(hv, V):
+            if all(abs(dot4(rep[a], rep[b])) >= c_h for a, b in bonds):
+                n_classes += 1
+                cnt = 0
+                for mask in range(2**V):
+                    eta = [1 if (mask >> i) & 1 == 0 else -1 for i in range(V)]
+                    if all(eta[a] * eta[b] * dot4(rep[a], rep[b]) >= c_h for a, b in bonds):
+                        cnt += 1
+                assert cnt == 2
+        assert n_classes > 1
+        # (ii) Z^RP_c = 2^(V-1) Z^O_c and equal expectations of Tr(Q_0 Q_far) with weights f(|u|)
+        zr = Fraction(0); nr = Fraction(0); zo = Fraction(0); no = Fraction(0)
+        for cfg in all_cfgs(hv_all, V):
+            us = [dot4(cfg[a], cfg[b]) for a, b in bonds]
+            if all(abs(u) >= c_h for u in us):
+                wt = Fraction(1)
+                for u in us:
+                    wt *= hweight(u)
+                ob = dot4(cfg[0], cfg[far])**2 - Fraction(1, 4)
+                zr += wt; nr += wt * ob
+                if all(u >= c_h for u in us):
+                    zo += wt; no += wt * ob
+        assert zo > 0 and zr == 2**(V - 1) * zo and nr / zr == no / zo
+    record_pos("P17", "Theorem 5.2 = Hasenbusch (hep-lat/9507008) constrained-model equivalence: exactly 2 O-allowed configs per RP-allowed class, Z^RP_c = 2^(V-1) Z^O_c, equal weighted expectations on 2x2 and 2x3 boxes (c=4/5)")
+
     # =========================================================================
-    # NEGATIVE CONTROLS (N01 - N12)
+    # NEGATIVE CONTROLS (N01 - N15)
     # =========================================================================
 
     # N01: False claim Z^RP == Z^O fails strictly
@@ -665,9 +927,47 @@ def run_all_checks():
         assert val > 0
     record_neg("N12", "Negative control: False claim S_tilde_L(a,b;k1) <= 0 for distinct a,b>=0 refuted (strictly positive)")
 
-    elapsed = time.monotonic() - t0
+    # N13: Superseded Theorem 3 formula (delta term over alpha = gamma only) fails on the degenerate example
+    for (name, L, rotated) in sorted(xo_results):
+        lams, c, Z, F0_dir, xi2_dir = xo_results[(name, L, rotated)]
+        sin2_half = cos_tables[L][1]
+        F0_old = spectral_F(lams, c, L, sin2_half, True, False) / Z
+        xi2_old = spectral_xi2(lams, c, L, sin2_half, False)
+        assert F0_old != F0_dir and F0_old < F0_dir and xi2_old != xi2_dir and xi2_old < xi2_dir
+    record_neg("N13", "Negative control: superseded alpha=gamma-only spectral formula refuted on the degenerate cross-polytope chain (F(0) and xi^2 too small; O/RP weights, L=4,6, both eigenbases)")
+
+    # N14: The superseded formula is basis-dependent inside degenerate eigenspaces (corrected one is not)
+    for name in ("O-type", "RP-type"):
+        L = 6
+        sin2_half = cos_tables[L][1]
+        vals_old = []
+        vals_new = []
+        for rotated in (False, True):
+            lams, c, Z, F0_dir, xi2_dir = xo_results[(name, L, rotated)]
+            vals_old.append(spectral_F(lams, c, L, sin2_half, True, False))
+            vals_new.append(spectral_F(lams, c, L, sin2_half, True, True))
+        assert vals_old[0] != vals_old[1] and vals_new[0] == vals_new[1]
+    record_neg("N14", "Negative control: superseded formula changes under a rotation of the degenerate eigenbasis (O and RP weights); corrected formula is invariant")
+
+    # N15: Hasenbusch threshold c > cos(pi/4) cannot be lowered to c = 3/5: a frustrated plaquette
+    # with all |S_i.S_{i+1}| >= 3/5 is RP-allowed but has no O(N)-allowed sign choice.
+    cth, sth = Fraction(3, 5), Fraction(4, 5)
+    c2, s2 = cth * cth - sth * sth, 2 * sth * cth
+    c3, s3 = c2 * cth - s2 * sth, s2 * cth + c2 * sth
+    plq = [(Fraction(1), Fraction(0), Fraction(0), Fraction(0)), (cth, sth, Fraction(0), Fraction(0)),
+           (c2, s2, Fraction(0), Fraction(0)), (c3, s3, Fraction(0), Fraction(0))]
+    us = [dot4(plq[i], plq[(i + 1) % 4]) for i in range(4)]
+    assert Fraction(3, 5)**2 < Fraction(1, 2) and all(abs(u) >= Fraction(3, 5) for u in us)
+    good = 0
+    for mask in range(16):
+        eta = [1 if (mask >> i) & 1 == 0 else -1 for i in range(4)]
+        if all(eta[i] * eta[(i + 1) % 4] * us[i] >= Fraction(3, 5) for i in range(4)):
+            good += 1
+    assert good == 0
+    record_neg("N15", "Negative control: constrained equivalence false at c=3/5 < cos(pi/4) (frustrated RP-allowed plaquette, 0 of 16 sign choices O-allowed)")
+
     print("")
-    print(f"Summary: {pos_passed} positive checks passed, {neg_passed} negative controls passed ({pos_passed + neg_passed} total) in {elapsed:.4f}s.")
+    print(f"Summary: {pos_passed} positive checks passed, {neg_passed} negative controls passed ({pos_passed + neg_passed} total).")
     print("ALL_CHECKS_PASSED")
 
 
