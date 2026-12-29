@@ -11,16 +11,18 @@
 [PASS P10] Exact Schrieffer-Wolff operator identity P_0 H_hop Q_0 (E_0 - H_U)^{-1} Q_0 H_hop P_0 = (4/U) sum (S_x.S_y - 1/4) P_0 verified on dimer & 2x2 plaquette
 [PASS P11] Exact U=0 free-fermion nesting, m_4^2 in [1/(8V), 1/(4V)], and Parseval sum rule == 1/8 certified on Lambda_4 (V=64) at beta=1,2,5
 [PASS P12] Exact U=0 T=0 e_kin=-15/8 (N_0=20 Fermi nodes), (1/V)sum eps^2=6, and universal bound -e_kin <= sqrt(6) < 49/20 certified
-[PASS P13] Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/1000) ln(beta/4) certified
+[PASS P13] Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/2000) ln(beta/4) certified (corrected normalization 1/(4V))
 [PASS P14] Exact unconditional finite-T bounds d_L <= (sqrt(6)+ln(2)/beta)/U and <(S_0^3)^2> >= 1/4 - (sqrt(6)+ln(2)/beta)/(2U) certified
 [PASS P15] Exact combinatorial bounds (binom(2m,m)/4^m)^2 <= 1/(3m+1), M_m <= 1/(m+1), and p_{2m} <= 1/((m+1)sqrt(3m+1)) verified for 0 <= m <= 110
 [PASS P16] Certified exact rational 3D Watson integral enclosure 49/100 < W3_lo < W_3 < W3_hi < 53/100 (M=110)
 [PASS P17] Certified exact rational Falk-Bruch integral bound I_3 <= sqrt(3 W_3) < 63/50 = 1.26
 [PASS P18] Exact Falk-Bruch bound x coth(x) <= 1+x and mode-by-mode S_0(Q+k) <= chi_0/beta + (1/2)sqrt(chi_0 C_0) verified for all 63 nonzero modes on Lambda_4
 [PASS P19] Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2
-[PASS P20] Exact Conditional Reduction Theorem closure: Gamma < 63/80 < 1 yields explicit finite beta_0 and strictly positive liminf m_L^2 > 0
+[PASS P20] Theorem 6 conditional arithmetic: hypothetical inputs Gamma=63/80, d_*=1/10, A=2 give explicit finite beta_0 and positive bound (no strong-coupling claim; Corollary 6.2(2) withdrawn)
 [PASS P21] Exact Universal & U=4 Threshold Certificate: any infrared bound with A(U) <= 9/100 unconditionally satisfies Gamma(U) < 1
 [PASS P22] Exact charge/spin interaction decompositions H_U = (U/2)sum(delta n_x)^2 - UV/4 = -2U sum(S_x^3)^2 + UV/4 verified on 256-dim plaquette
+[PASS P23] Corrected U=0 normalization chi_L(Q; beta, 0) = (1/(4V)) sum_p tanh(beta eps/2)/eps: Wick time-integral identity, Duhamel bound chi <= beta S(Q) at beta=1/10,1,2,5 and high-T limit chi/beta -> 1/8 certified on Lambda_4
+[PASS P24] Strong-coupling kinetic-energy lower bound: 2x2x2-cube trial state (Heisenberg energy < -481/100, n = <T^2> = 4(3 - e_H)) gives -e_kin(beta,U) >= g(U) - ln(4)/beta with U g(U) > 3 for all U >= 11 (exact Rayleigh quotients at U=11,20,50)
 [PASS N01] (adversarial control) Nonzero chemical potential mu=1 breaks [eta_+, H]=0 as expected
 [PASS N02] (adversarial control) Next-nearest-neighbor hopping t'=1 on 2x2 plaquette breaks Shiba duality H(U) <-> H(-U)
 [PASS N03] (adversarial control) Attractive Hubbard U=-4 violates repulsive bounds: d_2 > 1/4, local moment <(S_0^3)^2> < 1/8, and m_2^2 < 1/8
@@ -35,4 +37,6 @@
 [PASS N12] (adversarial control) Conditional Reduction Theorem yields negative bound when Gamma=11/10 >= 1 (no false positive)
 [PASS N13] (adversarial control) Conditional Reduction Theorem yields negative bound at high temperature beta < beta_0
 [PASS N14] (adversarial control) Odd periodic torus L=3 is non-bipartite and Q=(pi,pi,pi) is not in Lambda_3^* (nesting fails)
-=== SUMMARY: 22/22 positive + 14/14 negative = 36/36 PASSED (zero floats) in 14.980s ===
+[PASS N15] (adversarial control) Superseded normalization chi_L(Q; beta, 0) = (1/(2V)) sum tanh(beta eps/2)/eps violates the Duhamel bound chi <= beta S(Q) at beta=1/10 on Lambda_4
+[PASS N16] (adversarial control) Withdrawn Corollary 6.2(2) hypothesis -e_kin <= 3/U is falsified at U=20, beta>=50 (cube bound gives -e_kin > 3/20), and the old Gamma <= 63/80 estimate fails with that kinetic energy
+=== SUMMARY: 24/24 positive + 16/16 negative = 40/40 PASSED (zero floats) ===

@@ -4,15 +4,20 @@ Exact rational/integer certificate verifier for Physics Commons PC-90904:
 Positive-temperature Neel antiferromagnetism in the 3D half-filled repulsive
 Hubbard model for every finite repulsion U > 0.
 
-Pure Python 3 standard library only (int, fractions.Fraction, math.isqrt).
+Pure Python 3 standard library only (sys, fractions.Fraction, int); no math,
+time or random imports and no timing output.
 ZERO floating-point arithmetic in any certificate or control.
 Fails closed under python3 -O with exit code 2.
+
+Revision 2 (2026-12-28): corrected U=0 staggered susceptibility normalization
+chi_L(Q; beta, 0) = (1/(4V)) sum_p tanh(beta eps/2)/eps (P13, P23, N09, N15);
+Corollary 6.2(2) (strong-coupling closure at A = U/8 under -e_kin <= 3/U)
+withdrawn; new certified strong-coupling kinetic-energy lower bound via a
+2x2x2-cube variational state (P24) refuting the hypothesis -e_kin <= 3/U (N16).
 """
 
 import sys
-import time
 from fractions import Fraction
-from math import isqrt
 
 if not __debug__:
     sys.stderr.write("ERROR: verify_certificate.py must not be run with -O (assertions disabled).\n")
@@ -22,6 +27,21 @@ if not __debug__:
 # ---------------------------------------------------------------------------
 # Exact rational interval arithmetic helpers (ZERO floats)
 # ---------------------------------------------------------------------------
+
+def isqrt(n: int) -> int:
+    """Exact integer square root floor(sqrt(n)) by Newton iteration (integers only)."""
+    assert n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    assert x * x <= n < (x + 1) * (x + 1)
+    return x
+
 
 def rat_sqrt_bounds(q: Fraction, prec_bits: int = 80) -> tuple[Fraction, Fraction]:
     """Return exact rational (lo, hi) with lo >= 0 and lo^2 <= q <= hi^2."""
@@ -500,7 +520,6 @@ def dimer_thermal_bounds(U: Fraction, beta: Fraction, t: Fraction = Fraction(1))
 # ---------------------------------------------------------------------------
 
 def main() -> None:
-    t0 = time.monotonic()
     pos_passed = 0
     neg_passed = 0
 
@@ -796,9 +815,11 @@ def main() -> None:
     # tanh(1) = (1 - e^{-2}) / (1 + e^{-2}) > 3/4
     th1_lo, _ = rat_tanh_bounds(Fraction(1))
     assert th1_lo > Fraction(3, 4)
-    # Therefore (1/250) * tanh(1) > 3/1000!
-    assert Fraction(1, 250) * th1_lo > Fraction(3, 1000)
-    record_pos("P13", "Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/1000) ln(beta/4) certified")
+    # Revision 2: chi_inf(Q; beta, 0) = (1/4) int rho_3(eps) tanh(beta eps/2)/eps d eps. Restricting to
+    # 2/beta <= |eps| <= 1/2 (both signs) gives (1/4) * 2 * (1/250) * tanh(1) * ln(beta/4) > (3/2000) ln(beta/4).
+    assert Fraction(1, 4) * 2 * Fraction(1, 250) * th1_lo > Fraction(3, 2000)
+    assert Fraction(1, 4) * 2 * Fraction(1, 250) * Fraction(3, 4) == Fraction(3, 2000)
+    record_pos("P13", "Exact 3D DOS lower bound rho_3(eps) >= 1/(8 pi^3) > 1/250 (|eps|<=1/2) and chi_inf(Q; beta, 0) >= (3/2000) ln(beta/4) certified (corrected normalization 1/(4V))")
 
     # P14: Exact unconditional finite-T double-occupancy & local-moment bounds vs exact dimer values
     ln2_hi = Fraction(7, 10)  # ln(2) < 0.7 since e^{7/10} > 2 (verified below!)
@@ -931,18 +952,17 @@ def main() -> None:
     assert fb_sum_lo > Fraction(18, 100) > Fraction(1, 8)
     record_pos("P19", "Exact Weak-Coupling Falk-Bruch Obstruction: (1/V) sum_{k!=0} FB_bound(k) > 9/50 > 1/8 = <(S_0^3)^2>_{U=0} certified on Lambda_4 at beta=2")
 
-    # P20: Exact Conditional Reduction Theorem quantitative closure certificate
-    # In the strong-coupling scaling A(U) = U/8, -e_kin <= 1/(U) * c_1 with c_1 = 3 (Heisenberg energy scale):
-    # Check Gamma = 2 * sqrt((1/6) * (U/8) * (3/U)) * I_3 / (1 - 2 d_*) = 2 * sqrt(1/16) * I_3 / (1 - 2 d_*) = (1/2) I_3 / (1 - 2 d_*).
-    # For d_* <= 1/10 (so 1 - 2 d_* >= 4/5): Gamma <= (1/2) * (63/50) / (4/5) = 63/80 < 1!
-    gamma_hi = Fraction(1, 2) * I3_hi / Fraction(4, 5)
+    # P20 (Revision 2): Theorem 6 conditional arithmetic only. Corollary 6.2(2) (A(U) = U/8 with
+    # -e_kin <= 3/U at strong coupling) is WITHDRAWN; see P24/N16. Here we only check that the
+    # explicit beta_0 formula of Theorem 6 gives a positive bound for a HYPOTHETICAL input
+    # Gamma = 63/80, d_* = 1/10, A = 2 (no claim that these inputs hold for any U).
+    gamma_hi = Fraction(63, 80)
     assert gamma_hi < 1
-    # Explicit finite beta_0 for U=16 (A = 2): margin = ((4/5)/4)*(1 - gamma_hi) = (1/5)*(17/80) = 17/400
     margin_lo = Fraction(1, 5) * (1 - gamma_hi)
     A_test = Fraction(2)
     beta_0 = (A_test * W3_hi) / (margin_lo / 2)
     assert margin_lo - (A_test * W3_hi) / beta_0 > 0
-    record_pos("P20", "Exact Conditional Reduction Theorem closure: Gamma < 63/80 < 1 yields explicit finite beta_0 and strictly positive liminf m_L^2 > 0")
+    record_pos("P20", "Theorem 6 conditional arithmetic: hypothetical inputs Gamma=63/80, d_*=1/10, A=2 give explicit finite beta_0 and positive bound (no strong-coupling claim; Corollary 6.2(2) withdrawn)")
 
     # P21: Exact Intermediate-Coupling (U=4) Universal Threshold Certificate
     # Using unconditional -e_kin <= 49/20, 1 - 2 d_L >= 1/2, I_3 < 63/50:
@@ -975,8 +995,151 @@ def main() -> None:
     assert sm_equal(plaq_U4["H_U"], rhs_spin)
     record_pos("P22", "Exact charge/spin interaction decompositions H_U = (U/2)sum(delta n_x)^2 - UV/4 = -2U sum(S_x^3)^2 + UV/4 verified on 256-dim plaquette")
 
+    # P23 (Revision 2): corrected U=0 staggered susceptibility normalization.
+    # chi_L(q) = (1/V) int_0^beta <M_q(tau) M_{-q}> dtau with M_Q = (1/2) sum_{p,s} s c^dag_{p+Q,s} c_{p,s}.
+    # Wick: <M(tau) M> = (1/4) * 2 * sum_p e^{-2 tau eps}(1-f)^2 (two spins, s^2 = 1), and with x = e^{beta eps}
+    #   int_0^beta e^{-2 tau eps}(1-f)^2 dtau = (1 - x^{-2})/(2 eps) * (x/(1+x))^2 = ((x-1)/(x+1))/(2 eps) = tanh(beta eps/2)/(2 eps).
+    for xr in (Fraction(2), Fraction(3), Fraction(7, 2), Fraction(1, 5), Fraction(101, 100)):
+        assert (1 - 1 / (xr * xr)) * (xr / (1 + xr)) ** 2 == (xr - 1) / (xr + 1)
+    assert Fraction(1, 4) * 2 * Fraction(1, 2) == Fraction(1, 2) * Fraction(1, 2)  # prefactor (1/V)(1/2)(1/2) = 1/(4V)
+
+    def chi0_Q_L4(beta: Fraction, pref: Fraction) -> tuple[Fraction, Fraction]:
+        """Enclosure of pref * sum_p tanh(beta eps/2)/eps on Lambda_4 (eps=0 terms = pref * beta/2)."""
+        lo = Fraction(0)
+        hi = Fraction(0)
+        for p in pts4:
+            e = eps4[p]
+            if e == 0:
+                lo += pref * beta / 2
+                hi += pref * beta / 2
+            else:
+                tl, th = rat_tanh_bounds(beta * abs(e) / 2)
+                lo += pref * tl / abs(e)
+                hi += pref * th / abs(e)
+        return lo, hi
+
+    def SQ_L4(beta: Fraction) -> tuple[Fraction, Fraction]:
+        """Enclosure of S_4(Q; beta, 0) = V m_4^2 = 1/4 - (1/(8V)) sum_p sech^2(beta eps/2)."""
+        s_lo = Fraction(0)
+        s_hi = Fraction(0)
+        for p in pts4:
+            sl, sh = rat_sech2_bounds(beta * eps4[p] / 2)
+            s_lo += sl
+            s_hi += sh
+        return Fraction(1, 4) - s_hi / (8 * V4), Fraction(1, 4) - s_lo / (8 * V4)
+
+    pref_new = Fraction(1, 4 * V4)
+    pref_old = Fraction(1, 2 * V4)
+    for beta in (Fraction(1, 10), Fraction(1), Fraction(2), Fraction(5)):
+        c_lo, c_hi = chi0_Q_L4(beta, pref_new)
+        sq_lo_b, _ = SQ_L4(beta)
+        # Duhamel (Kubo-Mori) inequality chi(Q) <= beta * S(Q) for the hermitian M_Q
+        assert c_hi <= beta * sq_lo_b, f"Duhamel bound fails for corrected chi at beta={beta}"
+    b_small = Fraction(1, 100)
+    c_lo, c_hi = chi0_Q_L4(b_small, pref_new)
+    assert abs(c_lo / b_small - Fraction(1, 8)) < Fraction(1, 100) and abs(c_hi / b_small - Fraction(1, 8)) < Fraction(1, 100)
+    record_pos("P23", "Corrected U=0 normalization chi_L(Q; beta, 0) = (1/(4V)) sum_p tanh(beta eps/2)/eps: Wick time-integral identity, Duhamel bound chi <= beta S(Q) at beta=1/10,1,2,5 and high-T limit chi/beta -> 1/8 certified on Lambda_4")
+
+    # P24 (Revision 2): strong-coupling kinetic-energy lower bound from a 2x2x2-cube product state.
+    # Cube sites a = x + 2y + 4z in {0..7}; 12 edges join masks differing in one bit.
+    cube_edges = [(a, a ^ (1 << d)) for a in range(8) for d in range(3) if a < (a ^ (1 << d))]
+    assert len(cube_edges) == 12
+    cube_spin_basis = [s for s in range(256) if bin(s).count("1") == 4]
+    assert len(cube_spin_basis) == 70
+
+    def heis4_apply(vec: dict[int, int]) -> dict[int, int]:
+        """Apply 4 * sum_<xy> S_x . S_y on the cube (spin masks, bit = 1 means up)."""
+        out: dict[int, int] = {}
+        for s, cf in vec.items():
+            for a, b in cube_edges:
+                sa = (s >> a) & 1
+                sb = (s >> b) & 1
+                out[s] = out.get(s, 0) + (cf if sa == sb else -cf)
+                if sa != sb:
+                    t = s ^ (1 << a) ^ (1 << b)
+                    out[t] = out.get(t, 0) + 2 * cf
+        return {s: cf for s, cf in out.items() if cf != 0}
+
+    neel_mask = sum(1 << a for a in range(8) if bin(a).count("1") % 2 == 0)
+    phi: dict[int, int] = {neel_mask: 1, 255 ^ neel_mask: 1}
+    for _ in range(10):
+        hphi = heis4_apply(phi)
+        phi = {s: 12 * phi.get(s, 0) - hphi.get(s, 0) for s in set(phi) | set(hphi)}
+        phi = {s: cf for s, cf in phi.items() if cf != 0}
+    phi_norm = sum(cf * cf for cf in phi.values())
+    hphi = heis4_apply(phi)
+    e_heis = Fraction(sum(cf * hphi.get(s, 0) for s, cf in phi.items()), 4 * phi_norm)
+    assert e_heis < Fraction(-481, 100), f"cube Heisenberg trial energy {e_heis} not below -4.81"
+
+    # Embed in the 8-site Fock space (mode 2x = up, 2x+1 = down). S^+_x S^-_y carries no fermion sign
+    # in this ordering, so Phi has the same Heisenberg energy.
+    def spin_to_fock(s: int) -> int:
+        f = 0
+        for a in range(8):
+            f |= (1 << (2 * a)) if (s >> a) & 1 else (1 << (2 * a + 1))
+        return f
+
+    Phi = {spin_to_fock(s): Fraction(cf) for s, cf in phi.items()}
+
+    def cube_hop(vec: dict[int, Fraction]) -> dict[int, Fraction]:
+        out: dict[int, Fraction] = {}
+        for s, cf in vec.items():
+            for a, b in cube_edges:
+                for sig in (0, 1):
+                    for i, j in ((2 * a + sig, 2 * b + sig), (2 * b + sig, 2 * a + sig)):
+                        res = apply_c_dag_c(s, i, j)
+                        if res is not None:
+                            ns, sg = res
+                            out[ns] = out.get(ns, Fraction(0)) - sg * cf
+        return {s: cf for s, cf in out.items() if cf != 0}
+
+    def cube_HU(vec: dict[int, Fraction], Uv: Fraction) -> dict[int, Fraction]:
+        out: dict[int, Fraction] = {}
+        for s, cf in vec.items():
+            d = Fraction(0)
+            for a in range(8):
+                nu = (s >> (2 * a)) & 1
+                nd = (s >> (2 * a + 1)) & 1
+                d += Uv * (Fraction(nu) - Fraction(1, 2)) * (Fraction(nd) - Fraction(1, 2))
+            if d != 0:
+                out[s] = d * cf
+        return out
+
+    def dot(u: dict[int, Fraction], w: dict[int, Fraction]) -> Fraction:
+        return sum((cf * w[s] for s, cf in u.items() if s in w), Fraction(0))
+
+    TPhi = cube_hop(Phi)
+    nPhi = dot(Phi, Phi)
+    assert dot(Phi, TPhi) == 0
+    n_sw = dot(TPhi, TPhi) / nPhi
+    # Schrieffer-Wolff check on the cube: <Phi|T^2|Phi> = 4 <Phi| sum_<xy> (1/4 - S_x.S_y) |Phi>
+    assert n_sw == 4 * (3 - e_heis)
+    T3 = cube_hop(cube_hop(TPhi))
+    assert dot(Phi, T3) == 0  # bipartite cube: odd hopping moments vanish
+    gain_cube: dict[Fraction, Fraction] = {}
+    for Uv in (Fraction(11), Fraction(20), Fraction(50)):
+        a_var = 1 / Uv
+        vvec = dict(Phi)
+        for s, cf in TPhi.items():
+            vvec[s] = vvec.get(s, Fraction(0)) - a_var * cf
+        Hv = cube_hop(vvec)
+        for s, cf in cube_HU(vvec, Uv).items():
+            Hv[s] = Hv.get(s, Fraction(0)) + cf
+        E_trial = dot(vvec, Hv) / dot(vvec, vvec)
+        assert E_trial == -2 * Uv - (n_sw / Uv) / (1 + n_sw / (Uv * Uv))
+        g_site = -(E_trial + 2 * Uv) / 8
+        gain_cube[Uv] = g_site
+        assert g_site > Fraction(3) / Uv, f"cube gain not above 3/U at U={Uv}"
+    # U * g(U) = n/(8(1+n/U^2)) is increasing in U, so U >= 11 suffices
+    assert n_sw / (8 * (1 + n_sw / 121)) > 3
+    # Thermal transfer: -e_kin(beta, U) >= g(U) - ln(4)/beta, ln 4 < 7/5 (e^{7/10} > 2 certified in P14)
+    assert e07_lo > 2
+    assert gain_cube[Fraction(20)] - Fraction(7, 5) / 50 > Fraction(3, 20)
+    assert gain_cube[Fraction(50)] - Fraction(7, 5) / 200 > Fraction(3, 50)
+    record_pos("P24", "Strong-coupling kinetic-energy lower bound: 2x2x2-cube trial state (Heisenberg energy < -481/100, n = <T^2> = 4(3 - e_H)) gives -e_kin(beta,U) >= g(U) - ln(4)/beta with U g(U) > 3 for all U >= 11 (exact Rayleigh quotients at U=11,20,50)")
+
     # -----------------------------------------------------------------------
-    # 14 Adversarial Negative Controls (N01 - N14)
+    # 16 Adversarial Negative Controls (N01 - N16)
     # -----------------------------------------------------------------------
 
     # N01: Nonzero chemical potential mu = 1 breaks SU(2)_eta pseudospin symmetry
@@ -1039,7 +1202,7 @@ def main() -> None:
             chi_stagg_0_lo += beta_c * sl / (8 * V4)
         else:
             tl, _ = rat_tanh_bounds(beta_c * abs(e) / 2)
-            chi_stagg_0_lo += tl / (2 * V4 * abs(e))
+            chi_stagg_0_lo += tl / (4 * V4 * abs(e))  # Revision 2: corrected normalization 1/(4V)
     assert chi_unif_0_hi < chi_stagg_0_lo
     record_neg("N09", "Uniform U=0 susceptibility chi_0(0; beta=5) is strictly smaller than staggered chi_0(Q; beta=5) on Lambda_4")
 
@@ -1068,10 +1231,26 @@ def main() -> None:
     assert all((2 * a) % 3 != 1 or (2 * a) != 3 for a in range(3))
     record_neg("N14", "Odd periodic torus L=3 is non-bipartite and Q=(pi,pi,pi) is not in Lambda_3^* (nesting fails)")
 
-    elapsed = time.monotonic() - t0
+    # N15 (Revision 2): superseded normalization chi_L(Q; beta, 0) = (1/(2V)) sum_p tanh(beta eps/2)/eps
+    # violates the Duhamel bound chi(Q) <= beta S(Q) at beta = 1/10 on Lambda_4 (its high-T limit is beta/4, not beta/8).
+    b_test = Fraction(1, 10)
+    old_lo, _ = chi0_Q_L4(b_test, pref_old)
+    _, sq_hi_t = SQ_L4(b_test)
+    assert old_lo > b_test * sq_hi_t
+    record_neg("N15", "Superseded normalization chi_L(Q; beta, 0) = (1/(2V)) sum tanh(beta eps/2)/eps violates the Duhamel bound chi <= beta S(Q) at beta=1/10 on Lambda_4")
+
+    # N16 (Revision 2): superseded hypothesis of Corollary 6.2(2), -e_kin <= 3/U at strong coupling, is false:
+    # at U = 20 and beta >= 50, -e_kin >= g(20) - ln(4)/beta > 3/20 for every even L >= 4. The old bound
+    # Gamma <= 63/80 also cannot be obtained once -e_kin >= g(20) is inserted (with the same I_3 < 63/50, d_* <= 1/10).
+    g20 = gain_cube[Fraction(20)]
+    assert not (g20 - Fraction(7, 5) / 50 <= Fraction(3, 20))
+    gamma_sq_with_g = 4 * (Fraction(20, 8) * g20 / 6) * I3_hi * I3_hi / (Fraction(4, 5) ** 2)
+    assert gamma_sq_with_g > Fraction(63, 80) ** 2
+    record_neg("N16", "Withdrawn Corollary 6.2(2) hypothesis -e_kin <= 3/U is falsified at U=20, beta>=50 (cube bound gives -e_kin > 3/20), and the old Gamma <= 63/80 estimate fails with that kinetic energy")
+
     total = pos_passed + neg_passed
-    print(f"=== SUMMARY: {pos_passed}/22 positive + {neg_passed}/14 negative = {total}/36 PASSED (zero floats) in {elapsed:.3f}s ===")
-    assert pos_passed == 22 and neg_passed == 14
+    print(f"=== SUMMARY: {pos_passed}/24 positive + {neg_passed}/16 negative = {total}/40 PASSED (zero floats) ===")
+    assert pos_passed == 24 and neg_passed == 16
 
 
 if __name__ == "__main__":
