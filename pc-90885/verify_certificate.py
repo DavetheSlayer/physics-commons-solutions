@@ -642,6 +642,265 @@ def check_N14():
     return "REJECTED AS EXPECTED: Excited 2p^3 violates Theorem 2 bound (ground-state hypothesis necessary)"
 
 
+# ---------------------------------------------------------------------------
+# Revision 2 (2026-12-28) checks: corrected Theorem 3(2), Theorem 5 (k = 1),
+# Theorem 6(2), and negative controls for the superseded statements.
+# ---------------------------------------------------------------------------
+
+def check_P21():
+    """Corrected Thm 3(2): model sets U = {f < 0} with non-empty exterior {f > 0}."""
+    F = Fraction
+    # (name, defining polynomial f with U = {f < 0}, boundary = {f = 0}, exterior = {f > 0})
+    sets = [
+        ("open ball |x| < 1", {(2, 0, 0): F(1), (0, 2, 0): F(1), (0, 0, 2): F(1), (0, 0, 0): F(-1)}),
+        ("half-space x < 0", {(1, 0, 0): F(1)}),
+        ("solid cylinder x^2 + y^2 < 1", {(2, 0, 0): F(1), (0, 2, 0): F(1), (0, 0, 0): F(-1)}),
+    ]
+    inside = (F(0), F(0), F(0))
+    inside_hs = (F(-1), F(0), F(0))
+    outside = (F(2), F(0), F(0))
+    for name, f in sets:
+        p = inside_hs if name.startswith("half") else inside
+        assert poly_eval(f, p) < 0          # U non-empty
+        assert poly_eval(f, outside) > 0    # exterior R^3 minus closure(U) non-empty
+        # the straight segment from p to outside meets the boundary {f = 0} (sign change):
+        vals = [poly_eval(f, tuple((1 - t) * p[i] + t * outside[i] for i in range(3)))
+                for t in [F(j, 8) for j in range(9)]]
+        assert vals[0] < 0 and vals[-1] > 0
+        # an explicit boundary point on that segment
+        if name.startswith("open ball") or name.startswith("solid"):
+            assert poly_eval(f, (F(1), F(0), F(0))) == 0
+        else:
+            assert poly_eval(f, (F(0), F(0), F(0))) == 0
+    # Z has empty interior => both U minus Z and exterior minus Z are non-empty, so the
+    # decomposition R^3 minus Z = (U minus Z) + (E minus Z) has two non-empty open parts.
+    return "PASS: Corrected Thm 3(2): ball, half-space, solid cylinder have U and exterior non-empty"
+
+
+def nuclear_case_split(M, nuclear_zero, other_positive):
+    """Corrected Thm 6(2) case split (no charge assumption).  Returns 'I', 'II' or None."""
+    if nuclear_zero:
+        if M >= 2 and other_positive:
+            return "I"
+        return None
+    return "II"
+
+
+def old_case_split(M, nuclear_zero, other_positive, heteronuclear):
+    """Superseded Thm 6(2): Regime I required a heteronuclear molecule."""
+    if nuclear_zero:
+        if M >= 2 and other_positive and heteronuclear:
+            return "I"
+        return None
+    return "II"
+
+
+def check_P22():
+    """Corrected Thm 6(2): Thm 2 pigeonhole and the charge-free Regime I."""
+    F = Fraction
+    # Pigeonhole behind Thm 2(1): sum Z_A rho_A >= X and sum Z_A = N  =>  max rho_A >= X / N.
+    cases = [
+        # (charges, densities at nuclei)  linear H3 with zero at the centre nucleus
+        ([F(1), F(1), F(1)], [F(3, 10), F(0), F(3, 10)]),
+        # degenerate homonuclear state with unequal nuclear densities (square H4)
+        ([F(1), F(1), F(1), F(1)], [F(1, 5), F(0), F(2, 5), F(0)]),
+        ([F(3), F(1)], [F(0), F(7, 9)]),
+        ([F(1, 2), F(3, 2), F(2)], [F(1, 3), F(0), F(5, 7)]),
+    ]
+    for Z, rho in cases:
+        N = sum(Z)
+        assert N.denominator == 1 and N >= 2
+        X = sum(z * r for z, r in zip(Z, rho))
+        assert max(rho) * N >= X
+        # if some nucleus has rho = 0, another has rho >= X / N > 0 (whenever X > 0)
+        assert X > 0
+        assert any(r == 0 for r in rho)
+        assert any(r > 0 and r * N >= X for r in rho)
+        assert nuclear_case_split(len(Z), True, True) == "I"
+    # exhaustive: every (nuclear / off-nuclear) zero with M >= 2 and Thm 2 lands in I or II
+    for M in range(2, 6):
+        for nz in (True, False):
+            assert nuclear_case_split(M, nz, True) in ("I", "II")
+    # atoms: a nuclear zero is impossible by Thm 2(3), so the split never needs M = 1
+    assert nuclear_case_split(1, False, True) == "II"
+    return "PASS: Corrected Thm 6(2): Thm 2 pigeonhole exact; Regime I needs no charge assumption"
+
+
+def check_P23():
+    """Thm 5 (k = 1): Q_2 = N sum_w w |h.g_w|^2 is a PSD Gram form; Laplacian/sphere identities."""
+    F = Fraction
+    # discrete stand-ins for g(rhat) with positive rational weights
+    families = [
+        ([(F(1), (F(1), F(0), F(0))), (F(2), (F(0), F(1), F(0))), (F(1, 3), (F(1), F(1), F(1)))], 3),
+        ([(F(1), (F(1), F(2), F(0))), (F(3), (F(2), F(-1), F(0)))], 2),
+        ([(F(1), (F(1), F(-1), F(0))), (F(5), (F(2), F(-2), F(0)))], 1),
+    ]
+    Nel = 3
+    for fam, expected_rank in families:
+        C = [[F(0)] * 3 for _ in range(3)]
+        for w, g in fam:
+            for i in range(3):
+                for j in range(3):
+                    C[i][j] += Nel * w * g[i] * g[j]
+        # principal minors >= 0 (PSD)
+        for i in range(3):
+            assert C[i][i] >= 0
+        for i in range(3):
+            for j in range(i + 1, 3):
+                assert C[i][i] * C[j][j] - C[i][j] * C[j][i] >= 0
+        det = (C[0][0] * (C[1][1] * C[2][2] - C[1][2] * C[2][1])
+               - C[0][1] * (C[1][0] * C[2][2] - C[1][2] * C[2][0])
+               + C[0][2] * (C[1][0] * C[2][1] - C[1][1] * C[2][0]))
+        assert det >= 0
+        minors2 = [C[i][i] * C[j][j] - C[i][j] * C[j][i] for i in range(3) for j in range(i + 1, 3)]
+        rank = 3 if det != 0 else (2 if any(m != 0 for m in minors2) else (1 if any(C[i][i] != 0 for i in range(3)) else 0))
+        assert rank == expected_rank
+        Q2 = poly_clean({
+            (2, 0, 0): C[0][0], (0, 2, 0): C[1][1], (0, 0, 2): C[2][2],
+            (1, 1, 0): 2 * C[0][1], (1, 0, 1): 2 * C[0][2], (0, 1, 1): 2 * C[1][2],
+        })
+        lap = poly_laplacian(Q2)
+        tr = C[0][0] + C[1][1] + C[2][2]
+        assert lap == poly_clean({(0, 0, 0): 2 * tr})
+        # Delta Q_2 = 2 N sum_w w |g_w|^2
+        assert 2 * tr == 2 * Nel * sum(w * (g[0] ** 2 + g[1] ** 2 + g[2] ** 2) for w, g in fam)
+        # sphere-average identity with 2k(2k+1) = 6
+        assert sphere_avg_poly(lap) == 6 * sphere_avg_poly(Q2)
+    return "PASS: Thm 5 (k=1): PSD Gram form, ranks 3/2/1, Delta Q_2 = 2 tr C, sphere identity factor 6"
+
+
+def check_P24():
+    """Thm 5(3) (k = 1, rank 2/3): cone lower bounds used for v_P not in L^{3/2}_loc."""
+    F = Fraction
+    for c1, c2 in [(F(1), F(1)), (F(2), F(5)), (F(1, 3), F(7))]:
+        m = max(c1, c2)
+        mn = min(c1, c2)
+        Q = {(2, 0, 0): c1, (0, 2, 0): c2}
+        s = {(2, 0, 0): F(1), (0, 2, 0): F(1)}
+        num_8 = poly_sub(poly_scale(poly_mul(Q, poly_laplacian(Q)), 2), poly_grad_sq(Q))
+        assert num_8 == poly_scale(s, 4 * c1 * c2)
+        # m s - Q and Q - mn s have non-negative coefficients
+        for k, v in poly_sub(poly_scale(s, m), Q).items():
+            assert v >= 0
+        for k, v in poly_sub(Q, poly_scale(s, mn)).items():
+            assert v >= 0
+        # => 8 Q^2 <= 8 m^2 s^2 and v_P^(0) = num_8 / (8 Q^2) >= c1 c2 / (2 m^2 s) >= c1 c2 / (2 m^2 |h|^2)
+        # in the cone K_delta = {s >= delta |h|^2}:  Q >= mn delta |h|^2  (exact sample check)
+        delta = F(1, 2)
+        pts = [(F(a), F(b), F(c)) for a in range(-2, 3) for b in range(-2, 3) for c in range(-2, 3)]
+        for (x, y, z) in pts:
+            hh = x * x + y * y + z * z
+            ss = x * x + y * y
+            if hh == 0 or ss < delta * hh:
+                continue
+            Qv = poly_eval(Q, (x, y, z))
+            assert Qv >= mn * delta * hh > 0
+            v0 = poly_eval(num_8, (x, y, z)) / (8 * Qv * Qv)
+            assert v0 * hh >= c1 * c2 / (2 * m * m)
+    for c1, c2, c3 in [(F(1), F(2), F(3)), (F(1), F(1), F(1)), (F(1, 2), F(4), F(9))]:
+        mn, mx = min(c1, c2, c3), max(c1, c2, c3)
+        Q = {(2, 0, 0): c1, (0, 2, 0): c2, (0, 0, 2): c3}
+        num_8 = poly_sub(poly_scale(poly_mul(Q, poly_laplacian(Q)), 2), poly_grad_sq(Q))
+        for (x, y, z) in [(F(1), F(0), F(0)), (F(1), F(1), F(1)), (F(-2), F(1), F(3)), (F(0), F(1, 2), F(-1))]:
+            hh = x * x + y * y + z * z
+            Qv = poly_eval(Q, (x, y, z))
+            assert Qv >= mn * hh > 0
+            v0 = poly_eval(num_8, (x, y, z)) / (8 * Qv * Qv)
+            assert v0 * hh >= mn * mn / (mx * mx)
+    # radial factor: (|h|^-2)^{3/2} |h|^2 = |h|^-1 is not integrable at 0 (see P15)
+    return "PASS: Thm 5(3) cone bounds exact: Q_2 >= c delta |h|^2 on K_delta, |h|^2 v_P^(0) bounded below (rank 2, 3)"
+
+
+def check_N15():
+    """Superseded Thm 3(2): U = R^3 minus a point has boundary {p} and empty exterior."""
+    F = Fraction
+    p = (F(0), F(0), F(0))
+    # every rational grid point other than p lies in U; p lies in the closure of U
+    grid = [(F(a, 2), F(b, 2), F(c, 2)) for a in range(-2, 3) for b in range(-2, 3) for c in range(-2, 3)]
+    # every grid point q is in closure(U): within distance t of q there is a point of U (q itself if
+    # q != p, else p + (t, 0, 0)); hence the exterior R^3 minus closure(U) contains no grid point,
+    # and the same argument applies to every point of R^3
+    for q in grid:
+        for t in [F(1, 10 ** j) for j in range(1, 6)]:
+            u = q if q != p else (p[0] + t, p[1], p[2])
+            assert u != p
+            assert sum((u[k] - q[k]) ** 2 for k in range(3)) <= t * t
+    # R^3 minus {p} is path-connected: (1,0,0) -> (0,1,0) -> (-1,0,0) avoids p
+    path = [(F(1), F(0), F(0)), (F(0), F(1), F(0)), (F(-1), F(0), F(0))]
+    for i in range(len(path) - 1):
+        a, b = path[i], path[i + 1]
+        for t in [F(j, 8) for j in range(9)]:
+            x = tuple((1 - t) * a[k] + t * b[k] for k in range(3))
+            assert x[0] * x[0] + x[1] * x[1] + x[2] * x[2] >= F(1, 2)
+    return "REJECTED AS EXPECTED: Old Thm 3(2) with U = R^3 minus {p} would exclude every zero; exterior is empty"
+
+
+def check_N16():
+    """Superseded Thm 6(2): 'heteronuclear' Regime I misses linear H3 and degenerate H4."""
+    # linear H3: Z = (1,1,1), zero at the centre nucleus, end nuclei positive
+    assert old_case_split(3, True, True, heteronuclear=False) is None
+    assert nuclear_case_split(3, True, True) == "I"
+    # degenerate homonuclear ground state with unequal nuclear densities (H4)
+    assert old_case_split(4, True, True, heteronuclear=False) is None
+    assert nuclear_case_split(4, True, True) == "I"
+    return "REJECTED AS EXPECTED: Old 'heteronuclear' Regime I leaves homonuclear nuclear zeros (linear H3) unclassified"
+
+
+def check_N17():
+    """Superseded claim: every k=1 codim>=2 zero has v_P not in L^{3/2}.  Rank-1 counter-model."""
+    F = Fraction
+    rho = {(2, 0, 0): F(1), (0, 4, 0): F(1), (0, 0, 4): F(1)}   # zero set = {0}: codimension 3
+    # zero set is exactly the origin: sum of even powers with positive coefficients
+    for (e1, e2, e3), v in rho.items():
+        assert v > 0 and e1 % 2 == 0 and e2 % 2 == 0 and e3 % 2 == 0
+    # leading quadratic form Q_2 = h1^2 has rank 1, so v_P^(0) == 0 identically
+    Q2 = {k: v for k, v in rho.items() if k[0] + k[1] + k[2] == 2}
+    assert Q2 == {(2, 0, 0): F(1)}
+    num_8 = poly_sub(poly_scale(poly_mul(Q2, poly_laplacian(Q2)), 2), poly_grad_sq(Q2))
+    assert num_8 == {}
+    return "REJECTED AS EXPECTED: Isolated (codim 3) zero with rank-1 Q_2 has v_P^(0) == 0; old L^{3/2} claim unsupported"
+
+
+def check_N18():
+    """Superseded Thm 4(2): SO(2)-invariant model vanishing on the whole axis, complement connected."""
+    F = Fraction
+    f = {(2, 0, 0): F(1), (0, 2, 0): F(1)}   # f = x^2 + y^2, depends on x^2 + y^2 only
+    for t in [F(j, 3) for j in range(-6, 7)]:
+        assert poly_eval(f, (F(0), F(0), t)) == 0     # zero line on the axis, not isolated points
+    # rotation by the rational angle with cos = 3/5, sin = 4/5 leaves f unchanged
+    for (x, y, z) in [(F(1), F(2), F(3)), (F(-1, 2), F(5), F(0))]:
+        xr, yr = F(3, 5) * x - F(4, 5) * y, F(4, 5) * x + F(3, 5) * y
+        assert poly_eval(f, (xr, yr, z)) == poly_eval(f, (x, y, z))
+    # complement is connected: path around the axis stays at distance >= 1/2
+    path = [(F(1), F(0), F(0)), (F(0), F(1), F(0)), (F(-1), F(0), F(0))]
+    for i in range(len(path) - 1):
+        a, b = path[i], path[i + 1]
+        for t in [F(j, 8) for j in range(9)]:
+            x = tuple((1 - t) * a[k] + t * b[k] for k in range(3))
+            assert poly_eval(f, x) >= F(1, 2)
+    return "REJECTED AS EXPECTED: Non-separation + SO(2) symmetry do not exclude a zero line on the axis"
+
+
+def check_N19():
+    """Superseded Thm 5 (k>=2): pointwise Taylor order is not the integrated order without uniformity.
+
+    Model psi(h, s) = h^2 / (|s| + |h|) on s in [-1, 1]: for each fixed s != 0 the leading
+    term is h^2 / |s| (degree 2), but int psi^2 ds = 2 |h|^3 / (1 + |h|) is of order 3, not 4,
+    and int (h^2/|s|)^2 ds diverges."""
+    F = Fraction
+    for j in range(1, 7):
+        h = F(1, 10 ** j)
+        # exact: int_{-1}^{1} h^4 / (|s| + h)^2 ds = 2 h^4 (1/h - 1/(1+h)) = 2 h^3 / (1 + h)
+        integral = 2 * h ** 4 * (1 / h - 1 / (1 + h))
+        assert integral == 2 * h ** 3 / (1 + h)
+        assert integral / h ** 4 == 2 / (h * (1 + h))       # unbounded as h -> 0
+        assert integral / h ** 4 > 10 ** j
+    # the term-by-term candidate int_{eps}^{1} (h^2/s)^2 ds = h^4 (1/eps - 1) is unbounded in eps
+    h = F(1, 10)
+    assert h ** 4 * (F(10 ** 6) - 1) > h ** 4 * (F(10 ** 3) - 1) > 0
+    return "REJECTED AS EXPECTED: Term-by-term integration of a pointwise degree-2 expansion fails (order 3, not 4)"
+
+
 def main():
     pos_checks = [
         ("P01", check_P01), ("P02", check_P02), ("P03", check_P03), ("P04", check_P04),
@@ -649,12 +908,14 @@ def main():
         ("P09", check_P09), ("P10", check_P10), ("P11", check_P11), ("P12", check_P12),
         ("P13", check_P13), ("P14", check_P14), ("P15", check_P15), ("P16", check_P16),
         ("P17", check_P17), ("P18", check_P18), ("P19", check_P19), ("P20", check_P20),
+        ("P21", check_P21), ("P22", check_P22), ("P23", check_P23), ("P24", check_P24),
     ]
     neg_checks = [
         ("N01", check_N01), ("N02", check_N02), ("N03", check_N03), ("N04", check_N04),
         ("N05", check_N05), ("N06", check_N06), ("N07", check_N07), ("N08", check_N08),
         ("N09", check_N09), ("N10", check_N10), ("N11", check_N11), ("N12", check_N12),
-        ("N13", check_N13), ("N14", check_N14),
+        ("N13", check_N13), ("N14", check_N14), ("N15", check_N15), ("N16", check_N16),
+        ("N17", check_N17), ("N18", check_N18), ("N19", check_N19),
     ]
 
     print("PC-90885 Exact Rational/Integer Certificate Verifier")
