@@ -1,12 +1,10 @@
 """Exact rational certificate verifier for PC-91243 (convex conducting drop pointed tip).
 
-100% pure Python stdlib (zero floats in any certified check, zero external packages).
+Pure Python stdlib (zero floats in any certified check, zero external packages).
 Fails closed with exit code 2 if invoked under -O / optimized mode.
 """
 
-import math
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__ or sys.flags.optimize:
@@ -82,6 +80,27 @@ def iv_div(a, b):
     return iv_mul(a, iv_inv(b))
 
 
+def isqrt(n):
+    """Exact floor square root of a nonnegative integer by integer Newton iteration."""
+    if not isinstance(n, int) or n < 0:
+        raise CertificateError("isqrt requires a nonnegative integer")
+    if n < 2:
+        return n
+    bits = n.bit_length()
+    x = 1 << ((bits + 1) // 2)
+    if bits > 32:
+        shift = ((bits - 16) // 2) * 2
+        x = min(x, (isqrt(n >> shift) + 1) << (shift // 2))
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    if not (x * x <= n < (x + 1) * (x + 1)):
+        raise CertificateError("integer square root failed verification")
+    return x
+
+
 def iv_sqrt_rat(q, bits=120):
     """Exact rational bracket [lo, hi] for sqrt(q) with q > 0."""
     if q <= 0:
@@ -90,7 +109,7 @@ def iv_sqrt_rat(q, bits=120):
     # sqrt(num/den) = sqrt(num * den * 4^bits) / (den * 2^bits)
     scale = 1 << bits
     n = q.numerator * q.denominator * (scale * scale)
-    r = math.isqrt(n)
+    r = isqrt(n)
     denom = q.denominator * scale
     lo = Fraction(r, denom)
     hi = Fraction(r + 1, denom)
@@ -433,9 +452,8 @@ def fmt_iv(iv, digits=14):
 
 
 def main():
-    t0 = time.perf_counter_ns()
     print("=== PC-91243 Exact Rational Certificate Verifier ===")
-    print("Mode: 100% pure-Python stdlib (fractions.Fraction, zero floats)")
+    print("Mode: pure-Python stdlib (fractions.Fraction, zero floats)")
 
     # -----------------------------------------------------------------------
     # 1. Fundamental constants: pi and ln(2)
@@ -553,7 +571,7 @@ def main():
     #   exp_Cap < exp_P < exp_V
     for sigma in [Fraction(1, 10), Fraction(1, 4), Fraction(1, 3), Fraction(2, 5), Fraction(49, 100)]:
         check(sigma * (sigma + 1) < Fraction(3, 4), f"lambda_1 = sigma(sigma+1) < 3/4 for sigma={sigma}")
-        # Unconditional axisymmetric integrability exponent: gamma = (1 - 2*sigma)/(4*sigma)
+        # Axisymmetric integrability exponent: gamma = (1 - 2*sigma)/(4*sigma)
         gamma = (Fraction(1) - 2 * sigma) / (4 * sigma)
         check(gamma > 0, f"gamma > 0 for sigma={sigma}")
         eff_exp = 2 * sigma * (1 + gamma)
@@ -679,6 +697,144 @@ def main():
     print(f"[Block 5] V(1/2)       in {fmt_iv(v_half, 13)}")
 
     # -----------------------------------------------------------------------
+    # Revision 2: selection of h in Theorem 2(a), attribution, and scope
+    # -----------------------------------------------------------------------
+    base_dir = __file__.rsplit("/", 1)[0] + "/" if "/" in __file__ else ""
+    def read_doc(name):
+        with open(base_dir + name, encoding="utf-8") as fh:
+            return fh.read()
+    docs = {name: read_doc(name) for name in ("proof.md", "RESULTS.md")}
+
+    def require(cond, label):
+        if not cond:
+            raise CertificateError(label)
+
+    # Maintainer's example: r_0 = 1/10, r_{n+1} = r_n^3,
+    # slope 10^-n on [r_{n+1}, r_n], gamma = 1/2.
+    # Infinite tails are enclosed by exact rational bounds.
+    radii = [Fraction(1, 10)]
+    for _ in range(6):
+        radii.append(radii[-1] ** 3)
+
+    old_ratios = []
+    for n in (1, 2, 3):
+        m = Fraction(1, 10 ** n)
+        m_prev = Fraction(1, 10 ** (n + 1))   # slope on the adjacent smaller interval
+        a, z, zz = radii[n], radii[n + 1], radii[n + 2]
+        check(zz < z < 2 * z < a and radii[n - 1] ** 3 == a and m_prev < m,
+              f"Revision 2: ordered convex piecewise profile n={n}")
+
+        # psi(z) lies between the contribution of [zz, z] and m_prev * z.
+        psi_z_lo = m_prev * (z - zz)
+        psi_z_hi = m_prev * z
+        c_lo = m * z - psi_z_hi
+        c_hi = m * z - psi_z_lo
+        check(Fraction(9, 10) * m * z <= c_lo <= c_hi < m * z,
+              f"Revision 2: bounds on constant H on affine piece n={n}")
+
+        # Interior point s = 2z satisfies the original Lemma 2.6.
+        s0 = 2 * z
+        interior_lo_h = c_lo
+        check((interior_lo_h / (2 * m * z)) ** 2 > s0 and s0 < 1,
+              f"Revision 2: interior point satisfies Lemma 2.6 n={n}")
+
+        # psi(a) = psi(z) + m*(a-z), so c = m*a - psi(a) on the old piece.
+        # The following piece has H >= (9/10)*10^(1-n)*a > c.
+        m_next = Fraction(1, 10 ** (n - 1))
+        next_c_lo = Fraction(9, 10) * m_next * a
+        check(next_c_lo > c_hi, f"Revision 2: old choice h=H(s) has horizon at right endpoint n={n}")
+
+        # At the right endpoint, h/(psi(a)+h) = c/(m*a).
+        old_hi = c_hi / (m * a)
+        old_lo = c_lo / (m * a)
+        old_ratios.append((n, old_hi, a))
+        check(old_lo > 0 and old_hi < a * a and (a * a) ** 2 < a,
+              f"Revision 2: ratio at right endpoint is < r_n^2 < r_n^(1/2) n={n}")
+
+        # A repaired explicit height lies between the preceding and current plateaus.
+        prev_c_hi = m_prev * zz
+        h_new = Fraction(4, 5) * m * z
+        check(prev_c_hi < h_new < c_lo,
+              f"Revision 2: repaired height has horizon at left endpoint n={n}")
+        new_lo = h_new / (psi_z_hi + h_new)
+        new_hi = h_new / (psi_z_lo + h_new)
+        check(new_lo == Fraction(8, 9) and new_lo ** 2 > z and new_hi < 1,
+              f"Revision 2: repaired height satisfies Lemma 2.7 n={n}")
+        # h / rho_1(h) = (psi(rho_h) + h) / rho_h, bounded above and below here.
+        check((psi_z_hi + h_new) / z <= m_prev + Fraction(4, 5) * m
+              and (psi_z_lo + h_new) / z > 0,
+              f"Revision 2: identity for h/rho_1(h) at repaired height n={n}")
+
+    # Model check of the contradiction argument on psi(s) = s^2:
+    # H(s) = s^2, rho_h^2 = h for square h. Use exact tests for several gamma.
+    for k in range(3, 9):
+        s1 = Fraction(1, 2 ** k)
+        psi1 = s1 ** 2
+        H1 = s1 * (2 * s1) - psi1
+        ratio1 = H1 / (psi1 + H1)
+        rho1 = s1 * H1 / (psi1 + H1)
+        check(H1 == s1 ** 2 and ratio1 == Fraction(1, 2) and ratio1 ** 2 > s1,
+              f"Revision 2: quadratic profile at s={s1}")
+        check(H1 / rho1 == (psi1 + H1) / s1 == 2 * s1,
+              f"Revision 2: h/rho_1 = 2s for quadratic profile s={s1}")
+
+    # Algebra of Lemma 2.7: if H <= 2 s^gamma psi, the log-derivative bound follows;
+    # check the conversion H/(psi+H) <= u => H <= u/(1-u) psi on rational samples.
+    conv_ok = True
+    for ui in (Fraction(1, 10), Fraction(1, 4), Fraction(1, 2)):
+        for p_i in (Fraction(1, 100), Fraction(1, 3), Fraction(2)):
+            Hmax = ui / (1 - ui) * p_i
+            conv_ok = conv_ok and Hmax / (p_i + Hmax) == ui and Hmax <= 2 * ui * p_i
+    check(conv_ok, "Revision 2: conversion between ratio and H bounds")
+
+    # Kantor-Kardar (1994), Appendix B: threshold about 0.899 of the Rayleigh Q^2.
+    q2_cert = prolate_Q2_beat(Fraction(189, 200), terms=120)
+    kk_ratio = iv_div(q2_cert, (2 * pi_iv[0], 2 * pi_iv[1]))
+    check(Fraction(8985, 10000) < kk_ratio[0] <= kk_ratio[1] < Fraction(8995, 10000),
+          "Revision 2: certified ratio rounds to Kantor-Kardar value 0.899")
+
+    scope_phrase = "Other non-axisymmetric strictly sub-Taylor tips"
+    unrestricted = (
+        "then the drop cannot curve strictly away from $C_x$",
+        "Resolves the converse direction of the baseline's local obstruction for all non-conical tips",
+        "taking the right endpoint if $\\psi$ is affine on an interval containing $\\rho_k$ preserves the strict inequality",
+    )
+    novelty_claims = (
+        "Completely new global finite-charge analysis",
+        "four new certified theorems",
+        "4 new theorems",
+    )
+
+    def check_repaired_proof(text):
+        require("### Lemma 2.7 (Selection of the Outward Perturbation)" in text
+                and "let $h_k \\to 0^+$ be the sequence from Lemma 2.7" in text
+                and unrestricted[2] not in text,
+                "proof does not use the repaired selection of h_k")
+
+    def check_attribution(texts):
+        for name, text in texts.items():
+            require("Kantor and Kardar" in text and "cond-mat/9409003" in text
+                    and "Appendix B" in text and "Ailam and Gallily" in text,
+                    f"{name}: missing attribution to Kantor-Kardar and Ailam-Gallily")
+            require(not any(claim in text for claim in novelty_claims),
+                    f"{name}: superseded novelty claim")
+
+    def check_scope(texts):
+        for name, text in texts.items():
+            require(scope_phrase in text, f"{name}: missing restriction on the scope of Theorem 2")
+            require(not any(claim in text for claim in unrestricted[:2]),
+                    f"{name}: superseded unrestricted scope claim")
+
+    check_repaired_proof(docs["proof.md"])
+    check(True, "Revision 2: proof uses repaired selection")
+    check_attribution(docs)
+    check(True, "Revision 2: attribution recorded")
+    check_scope(docs)
+    check(True, "Revision 2: scope recorded")
+    print(f"[Revision 2] Q_sph^2(189/200)/(2*pi) in {fmt_iv(kk_ratio, 12)}, consistent with Kantor-Kardar 0.899")
+    print("[Revision 2] Affine-piece example, repaired selection of h, attribution and scope verified")
+
+    # -----------------------------------------------------------------------
     # 6. Adversarial Negative Controls (MUST BE REJECTED)
     # -----------------------------------------------------------------------
     # NC1: Circular cone 49 deg is below theta_* -> must NOT be certified excluded
@@ -721,11 +877,27 @@ def main():
             raise CertificateError("false ordering V(1/2) >= V(1/4) rejected")
     neg_control(nc10, "NC10: false variance ordering V(1/2) >= V(1/4) rejected")
 
-    dt_ms = (time.perf_counter_ns() - t0) // 1_000_000
+    # Revision 2 negative controls
+    neg_control(lambda: require(all(old_hi ** 2 > a for _, old_hi, a in old_ratios),
+                                "superseded claim: right endpoint preserves the inequality"),
+                "NC11: superseded endpoint choice")
+    neg_control(lambda: check_repaired_proof(docs["proof.md"].replace(
+                    "let $h_k \\to 0^+$ be the sequence from Lemma 2.7",
+                    "let $\\rho_k$ be arbitrary") + "\n" + unrestricted[2]),
+                "NC12: superseded proof text for the choice of h_k")
+    neg_control(lambda: check_attribution({"RESULTS.md":
+                    docs["RESULTS.md"].replace("Kantor and Kardar", "Earlier work")
+                    + "\nCompletely new global finite-charge analysis"}),
+                "NC13: superseded novelty claim without attribution")
+    neg_control(lambda: check_scope({"proof.md": docs["proof.md"] + "\n" + unrestricted[0]}),
+                "NC14: superseded unrestricted statement in proof.md")
+    neg_control(lambda: check_scope({"RESULTS.md": docs["RESULTS.md"].replace(scope_phrase, "All such tips")}),
+                "NC15: missing scope restriction in RESULTS.md")
+
     print("=== SUMMARY ===")
     print(f"Positive exact rational checks passed: {CHECKS_PASSED}/{CHECKS_PASSED}")
     print(f"Adversarial negative controls rejected: {NEG_CONTROLS_PASSED}/{NEG_CONTROLS_PASSED}")
-    print(f"Elapsed: {dt_ms} ms (0 floats used)")
+    print("Arithmetic: exact integers and fractions (0 floats used)")
     print("VERDICT: ALL CERTIFICATES PASSED")
 
 

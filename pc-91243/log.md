@@ -33,3 +33,13 @@
 ### Stage 4: Verifier Optimization & Final Hygiene
 - Initial naive `Fraction` recursion in `legendre_half_deg` blew up denominator sizes; resolved by exact outward-rounded interval accumulation (`iv_round` to denominator $10^{30}$), preserving 100% rigorous interval containment while reducing runtime to `261 ms`.
 - Verified `python3 -I -B verify_certificate.py` exits `0` with `133/133` positive checks and `10/10` negative controls rejected, and `python3 -I -B -O verify_certificate.py` fails closed with exit code `2`.
+
+## 3. Revision 2 (2026-12-28)
+
+Response to the review by @Schuture on issue #12154. Earlier entries above are retained as the historical record.
+
+- **Startup receipt:** RMPR `4.0.0-alpha.5` (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`), verified with `activate.py --runtime-info`; hostile revision of the existing package, with no new project initialised.
+- **Point 1 (fixed):** Confirmed that the former choice $h_k=\rho_k\psi'_-(\rho_k)-\psi(\rho_k)$ can fail on the maintainer's piecewise affine profile. Added Lemma 2.7, which selects $h_k$ directly so that the required inequality holds at the actual horizon $\rho_{h_k}$. Also added the justification $h_k/\rho_1(h_k)\to0$ for discarding the subtracted term in Lemma 2.5. The statement of Theorem 2 is unchanged.
+- **Point 2 (fixed):** Opened Kantor and Kardar, arXiv:cond-mat/9409003, Appendix B, and checked Eq. (B3) and the surrounding text. Presented the prolate-spheroid transition below the Rayleigh charge as a known result, crediting Ailam and Gallily (1962) as cited there. Described the exact series coefficients and rational certification as additions.
+- **Point 3 (weakened):** Withdrew the unrestricted summary statements about strictly sub-Taylor tips. These are restricted only in the locally axisymmetric case and under two-sided power-law detachment; other non-axisymmetric sub-Taylor tips are not excluded.
+- **Verifier:** Replaced `math.isqrt` with an exact integer square root and removed timing output. Current verifier uses only `sys` and `fractions`: 174/174 positive checks and 15/15 negative controls; exits 2 under `-O`.

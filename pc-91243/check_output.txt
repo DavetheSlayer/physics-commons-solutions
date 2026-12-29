@@ -1,5 +1,5 @@
 === PC-91243 Exact Rational Certificate Verifier ===
-Mode: 100% pure-Python stdlib (fractions.Fraction, zero floats)
+Mode: pure-Python stdlib (fractions.Fraction, zero floats)
 [Block 1] pi    in [3.14159265358979323846, 3.14159265358979323847]
 [Block 1] ln(2) in [0.69314718055994530941, 0.69314718055994530942]
 [Block 2] cos(theta_*) in [0.65222953196994067234, 0.65222953196994067236]
@@ -10,8 +10,10 @@ Mode: 100% pure-Python stdlib (fractions.Fraction, zero floats)
 [Block 5] V(0)=pi^2/3 in [3.2898681336964, 3.2898681336965]
 [Block 5] Gap 4(ln2)^2 in [1.9218120556728, 1.9218120556729]
 [Block 5] V(1/2)       in [1.3680560780236, 1.3680560780237]
+[Revision 2] Q_sph^2(189/200)/(2*pi) in [0.899070786945, 0.899070786946], consistent with Kantor-Kardar 0.899
+[Revision 2] Affine-piece example, repaired selection of h, attribution and scope verified
 === SUMMARY ===
-Positive exact rational checks passed: 133/133
-Adversarial negative controls rejected: 10/10
-Elapsed: 343 ms (0 floats used)
+Positive exact rational checks passed: 174/174
+Adversarial negative controls rejected: 15/15
+Arithmetic: exact integers and fractions (0 floats used)
 VERDICT: ALL CERTIFICATES PASSED

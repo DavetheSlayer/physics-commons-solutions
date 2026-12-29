@@ -18,7 +18,7 @@ In the baseline analysis of Zhang and Cui (pinned commit `1493f1277952d5e212ff24
 1. At any pointed tip $x \in \partial K$ of a global minimizer $K$, the first Dirichlet eigenvalue of $-\Delta_{S^2}$ on $\Lambda = S^2 \setminus C_x$ satisfies $\lambda_1(\Lambda) \le 3/4$ (giving $\theta \le \theta_* \in (49.29008929210^\circ, 49.29008929211^\circ)$ for circular cones, verified via `python-flint`);
 2. As $Q \to \infty$, anisotropically rescaled global minimizers converge to a single circular cone with a unit disk base.
 
-In this work we establish four new certified theorems going substantially beyond the baseline:
+In this work we present four theorems with exact rational certificates, building on the baseline and, for the prolate-spheroid part of Theorem 3, on the known results cited there:
 
 - **Theorem 1 (Universal Non-Circular Solid-Angle Ceiling, Polyhedral Cone Exclusions, and 20-Digit Pure-Python Rational Certificate).** At every pointed tip $x \in \partial K$ of any global minimizer $K$ at any finite $Q > 0$ -- with **no circularity or symmetry assumption** -- the solid angle $\Omega(C_x) = \mathcal{H}^2(C_x \cap S^2)$ satisfies
   $$
@@ -31,11 +31,11 @@ In this work we establish four new certified theorems going substantially beyond
   $$
   We deduce explicit closed-form exclusions for non-circular rectangular pyramids and regular $n$-gonal pyramids ($n = 3, 4, 6$).
 
-- **Theorem 2 (Rigidity of Strictly Sub-Taylor Pointed Tips and Exact Taylor-Angle Equality for Non-Conical Tips).** Suppose $K$ is a global minimizer of $F_Q$ at any finite $Q > 0$, and $x \in \partial K$ is a pointed tip with strictly sub-Taylor exterior eigenvalue $\lambda_1(S^2 \setminus C_x) < 3/4$.
-  - **(a) Unconditional Axisymmetric Rigidity:** If $K$ is locally axisymmetric around an axis $e \in \operatorname{int}(C_x)$ near $x$ (with no smoothness assumption beyond convexity), then $\partial K$ **must contain a non-degenerate straight conical frustum** $C_x \cap B_{r_0}(x)$ ($r_0 > 0$). Equivalently, every non-conical pointed tip of an axisymmetric global minimizer has **exact** half-angle $\theta = \theta_*$.
+- **Theorem 2 (Rigidity of Strictly Sub-Taylor Pointed Tips under Axisymmetry or Two-Sided Power-Law Detachment).** Suppose $K$ is a global minimizer of $F_Q$ at any finite $Q > 0$, and $x \in \partial K$ is a pointed tip with strictly sub-Taylor exterior eigenvalue $\lambda_1(S^2 \setminus C_x) < 3/4$.
+  - **(a) Axisymmetric Rigidity:** If $K$ is locally axisymmetric around an axis $e \in \operatorname{int}(C_x)$ near $x$ (with no smoothness assumption beyond convexity), then $\partial K$ **must contain a non-degenerate straight conical frustum** $C_x \cap B_{r_0}(x)$ ($r_0 > 0$). Equivalently, every non-conical pointed tip of an axisymmetric global minimizer has **exact** half-angle $\theta = \theta_*$.
   - **(b) General 3D Power-Law Rigidity (No Symmetry):** Without any symmetry assumption, if $K$ detaches from $C_x$ in graph coordinates $e \cdot z = g(y)$ with two-sided power-law bounds $c_1 |y|^{1+\alpha} \le g(y) - g_0(y) \le c_2 |y|^{1+\alpha}$ ($\alpha > 0$, $0 < c_1 \le c_2$) near $x$, then necessarily $\lambda_1(S^2 \setminus C_x) = 3/4$ **exactly**.
 
-- **Theorem 3 (Exact Rayleigh Instability Threshold, Analytic Subcriticality, Certified Prolate-Spheroid Bound, and Affine Virial Identity).** For the ball $B_R \in \mathcal{K}_{\pi/3}$ ($R = 4^{-1/3}$), the exact second-variation stability threshold for volume-preserving spherical harmonic mode $\ell \ge 2$ is $Q_\ell^2 = \frac{\ell + 2}{2}\pi$, with first unstable mode $\ell = 2$ at $Q_{\mathrm{Rayleigh}}^2 = 2\pi$. Along the 1-parameter family of volume-normalized prolate spheroids $E_e$ ($e \in (0,1)$), the critical charge ratio $Q_{\mathrm{sph}}^2(e) = (P(E_e)-P(B_R))/(I(B_R)-I(E_e))$ satisfies the exact expansion
+- **Theorem 3 (Exact Rayleigh Instability Threshold, Analytic Subcriticality, Certified Prolate-Spheroid Bound, and Affine Virial Identity).** The existence of a prolate-spheroid transition below the Rayleigh charge is a known result: Kantor and Kardar (arXiv:cond-mat/9409003, 1994, Appendix B) report that, within the family of spheres and prolate spheroids, an elongated spheroid becomes the global minimum above $0.899$ of the Rayleigh value of $Q^2$, and they credit Ailam and Gallily (1962) with the earlier observation of a local minimum below the Rayleigh limit. In our normalization this ratio is $0.899\cdot 2\pi$, consistent with the value near $5.649$ below. The additions here are the exact series coefficients of this ratio and the exact rational certification at $e=189/200$. For the ball $B_R \in \mathcal{K}_{\pi/3}$ ($R = 4^{-1/3}$), the exact second-variation stability threshold for volume-preserving spherical harmonic mode $\ell \ge 2$ is $Q_\ell^2 = \frac{\ell + 2}{2}\pi$, with first unstable mode $\ell = 2$ at $Q_{\mathrm{Rayleigh}}^2 = 2\pi$. Along the 1-parameter family of volume-normalized prolate spheroids $E_e$ ($e \in (0,1)$), the critical charge ratio $Q_{\mathrm{sph}}^2(e) = (P(E_e)-P(B_R))/(I(B_R)-I(E_e))$ satisfies the exact expansion
   $$
   \frac{Q_{\mathrm{sph}}^2(e)}{2\pi} = 1 - \frac{2}{21} e^2 - \frac{59}{2646} e^4 - \frac{7330}{916839} e^6 + O(e^8),
   $$
@@ -43,7 +43,7 @@ In this work we establish four new certified theorems going substantially beyond
   $$
   Q_{\mathrm{ball}}^2 \le Q_{\mathrm{sph}}^2\!\left(\frac{189}{200}\right) \in (5.649028358648, 5.649028358649) < 2\pi = Q_{\mathrm{Rayleigh}}^2,
   $$
-  so the ball ceases to be a global minimizer strictly below the Rayleigh threshold. We also derive the exact 3-axis volume-preserving affine virial identity for all global minimizers.
+  so this certifies the known conclusion that the ball ceases to be a global minimizer strictly below the Rayleigh threshold. We also derive the exact 3-axis volume-preserving affine virial identity for all global minimizers.
 
 - **Theorem 4 (Exact Rational Certification of the Large-Charge Selection Functional).** We certify the axial variance functional $V(a) = \frac{\pi^2}{3} - 4\ln(a)\ln(1-a)$ and its cone-versus-double-cone energy-splitting gap $\Delta V = V(0) - V(1/2) = 4(\ln 2)^2 \in (1.9218120556728, 1.9218120556729)$ in 100% exact rational arithmetic, replacing the floating-point quadrature check of the baseline.
 
@@ -170,7 +170,7 @@ $$
    Since $S_h^+$ is ruled by segments from $-he$, every supporting plane at $z \in S_h^+$ contains $-he$, so $(z + he) \cdot \nu = 0$, hence $z \cdot \nu = -h(e \cdot \nu) \le h$. Since $0 \in K$ and $K$ is convex, $z \cdot \nu \ge 0$ on $S_h$. Thus $3|K_h^+ \setminus K| \le h\,\mathcal{H}^2(S_h^+)$. Finally, $S_h^+$ is part of the boundary of the convex set $\operatorname{conv}((K \cap \overline{B_{r_{\max}(h)}}) \cup \{-he\}) \subset \overline{B_{r_{\max}(h) + h}}$, whose surface area is at most $4\pi(r_{\max}(h) + h)^2$. $\square$
 
 ### Lemma 2.5 (Exact $\dot{H}^1$ Capacity Gain Lower Bound)
-*Write $z = (y, t)$ with $y \in e^\perp \cong \mathbb{R}^2$ and $t = e \cdot z$. Near $0$, $\partial K$ is the graph $t = g(y)$ and $\partial C$ is the graph $t = g_0(y)$ (positively $1$-homogeneous, $c_-|y| \le g_0(y) \le c_+|y|$). For each $\omega \in S^1$, set $\psi_\omega(\rho) := g(\rho\omega) - g_0(\rho\omega)$, which is convex in $\rho \ge 0$ with $\psi_\omega(0) = \psi_\omega'(0^+) = 0$. Define the directional horizon $\rho_h(\omega) := \sup\{s > 0 : s\psi_{\omega,-}'(s) - \psi_\omega(s) \le h\}$ and*
+*Write $z = (y, t)$ with $y \in e^\perp \cong \mathbb{R}^2$ and $t = e \cdot z$. Near $0$, $\partial K$ is the graph $t = g(y)$ and $\partial C$ is the graph $t = g_0(y)$ (positively $1$-homogeneous, $c_-|y| \le g_0(y) \le c_+|y|$). For each $\omega \in S^1$, set $\psi_\omega(\rho) := g(\rho\omega) - g_0(\rho\omega)$, which is convex in $\rho \ge 0$ with $\psi_\omega(0) = \psi_\omega'(0^+) = 0$. Define the directional horizon $\rho_h(\omega) := \sup\{s \in (0, r_0] : s\psi_{\omega,-}'(s) - \psi_\omega(s) \le h\}$ (where $r_0>0$ is a local radius on which the graphs are defined) and*
 $$
 \rho_1(\omega) := \rho_h(\omega)\,\frac{h}{\psi_\omega(\rho_h(\omega)) + h}.
 $$
@@ -219,6 +219,63 @@ $$
 $$
 Integrating from $\varepsilon \in (0, r_1)$ to $r_1$ gives $\ln q(r_1) - \ln q(\varepsilon) \le \frac{2}{\gamma} r_1^\gamma < \infty$, contradicting $\ln q(\varepsilon) \to -\infty$ as $\varepsilon \to 0^+$. $\square$
 
+**Remark (the former choice of $h$ fails on affine pieces).** Following the maintainer's example, let $r_0=1/10$, $r_{n+1}=r_n^3$, and let $\psi(0)=0$ with slope $m_n=10^{-n}$ on $[r_{n+1},r_n]$ for $n\ge0$. Explicitly, $\psi(x)=\int_0^x m(t)\,dt$. The slopes are positive and nondecreasing as $x$ increases, so $\psi$ is convex, and $0<\psi(x)/x\le m_n$ for $0<x\le r_n$, so $\psi'(0^+)=0$. Write $H(s):=s\psi'_-(s)-\psi(s)$. For $n\ge1$, $H$ equals the constant $c_n=m_nr_{n+1}-\psi(r_{n+1})$ on $(r_{n+1},r_n]$, and
+$$
+m_{n+1}(r_{n+1}-r_{n+2})\le\psi(r_{n+1})\le m_{n+1}r_{n+1},
+$$
+whence $\frac9{10}m_nr_{n+1}\le c_n<m_nr_{n+1}$. Let $\gamma=1/2$ and $s_n=2r_{n+1}\in(r_{n+1},r_n)$. Then
+$$
+1-\frac{\psi(s_n)}{s_n\psi'_-(s_n)}=\frac{c_n}{2m_nr_{n+1}}\ge\frac9{20}>s_n^{1/2},
+$$
+so $s_n$ is admissible for Lemma 2.6. But on $(r_n,r_{n-1}]$ the next value is $c_{n-1}\ge\frac9{10}m_{n-1}r_n=9m_nr_n>c_n$. Hence $h=H(s_n)$ gives $\rho_h=r_n$, and
+$$
+\frac{h}{\psi(r_n)+h}=\frac{c_n}{m_nr_n}<\frac{r_{n+1}}{r_n}=r_n^2<r_n^{1/2}.
+$$
+Thus moving to the right endpoint of an affine piece need not preserve the inequality. In this example, however, the smaller value $\widetilde h_n=\frac45m_nr_{n+1}$ lies strictly between $c_{n+1}<m_{n+1}r_{n+2}$ and $c_n$, so $\rho_{\widetilde h_n}=r_{n+1}$ and
+$$
+\frac{\widetilde h_n}{\psi(r_{n+1})+\widetilde h_n}\ge\frac{4/5}{1/10+4/5}=\frac89>r_{n+1}^{1/2}.
+$$
+
+### Lemma 2.7 (Selection of the Outward Perturbation)
+*Under the hypotheses of Lemma 2.6, set $H(s):=s\psi'_-(s)-\psi(s)$ for $s\in(0,r_0]$ and $\rho_h:=\sup\{s\in(0,r_0]:H(s)\le h\}$. For any $\gamma>0$, there exists a sequence $h_k\to0^+$ such that*
+$$
+\frac{h_k}{\psi(\rho_{h_k})+h_k}>\rho_{h_k}^{\gamma}.
+$$
+
+**Proof.** We first record the properties of $H$. Convexity gives, for $s\in(0,r_0]$ and $t\in[0,r_0]$, the supporting inequality $\psi(t)\ge\psi(s)+\psi'_-(s)(t-s)$. Taking $t=0$ gives $H(s)\ge0$. If $H(s)=0$, then $\psi(t)\ge(t/s)\psi(s)$ for $0<t<s$; the reverse inequality follows from $\psi(t)\le(t/s)\psi(s)$, so $\psi'(0^+)=\psi(s)/s>0$, a contradiction. Thus $H(s)>0$.
+
+For $0<a<b\le r_0$, $\psi(b)-\psi(a)\le\psi'_-(b)(b-a)$, and therefore
+$$
+H(b)-H(a)\ge b\psi'_-(b)-a\psi'_-(a)-\psi'_-(b)(b-a)=a\big(\psi'_-(b)-\psi'_-(a)\big)\ge0.
+$$
+Also, for $0<2s\le r_0$, $\psi'_-(s)\le(\psi(2s)-\psi(s))/s$, hence $H(s)\le\psi(2s)-2\psi(s)<\psi(2s)$. In particular $H(s)\to0$ as $s\to0^+$.
+
+Next, $H$ is left-continuous. Fix $x\in(0,r_0]$ and let $L=\lim_{a\to x^-}\psi'_-(a)\le\psi'_-(x)$. For $0<y<a<x$, $(\psi(a)-\psi(y))/(a-y)\le\psi'_-(a)$. Letting $a\to x^-$ and then $y\to x^-$ gives $L\ge\psi'_-(x)$. So $\psi'_-$ and $H$ are left-continuous.
+
+Consequently, for $0<h<H(r_0)$, $0<\rho_h<r_0$, every $t\in(0,\rho_h)$ satisfies $H(t)\le h$, and $H(\rho_h)\le h$, while $H(t)>h$ for all $t\in(\rho_h,r_0]$. Moreover, $\rho_h\to0$ as $h\to0^+$: for fixed $\delta\in(0,r_0)$ and $0<h<H(\delta)$, one has $\rho_h<\delta$. For all sufficiently small $h$,
+$$
+h<H(2\rho_h)<\psi(4\rho_h),
+$$
+so $h/\rho_h\to0$.
+
+Now suppose for contradiction that no such sequence exists. Then there is $h_*\in(0,H(r_0))$ such that
+$$
+\frac{h}{\psi(\rho_h)+h}\le\rho_h^{\gamma}\qquad\text{for every }0<h\le h_*.
+$$
+Fix a sufficiently small $s\in(0,r_0)$ with $s<1$, $s^\gamma\le1/2$ and $c:=H(s)\le h_*$. Choose $h^{(j)}$ with $0<h^{(j)}<c$ increasing to $c$, and set $\ell_j:=\rho_{h^{(j)}}$. Then $(\ell_j)$ is nondecreasing and $\ell_j<s$, since $H(\ell_j)\le h^{(j)}<H(s)$. Pick $\delta\in(0,s)$ with $H(\delta)<c$; for all large $j$, $h^{(j)}\ge H(\delta)$, hence $\ell_j\ge\delta$. Thus $\ell:=\lim_j\ell_j$ exists and $0<\ell\le s$. Passing to the limit in the assumed inequality,
+$$
+\frac{c}{\psi(\ell)+c}\le\ell^\gamma.
+$$
+Since $\psi$ is increasing,
+$$
+1-\frac{\psi(s)}{s\psi'_-(s)}=\frac{H(s)}{\psi(s)+H(s)}=\frac{c}{\psi(s)+c}\le\frac{c}{\psi(\ell)+c}\le\ell^\gamma\le s^\gamma.
+$$
+Equivalently, $H(s)\le\frac{s^\gamma}{1-s^\gamma}\psi(s)\le2s^\gamma\psi(s)$. As in Lemma 2.6, $q(s)=\psi(s)/s$ then satisfies, for almost every sufficiently small $s$,
+$$
+\frac{d}{ds}\ln q(s)=\frac{H(s)}{s\,\psi(s)}\le2s^{\gamma-1},
+$$
+so integrating toward $0$ contradicts $q(s)\to0$. Therefore a sequence $h_k\to0^+$ with the stated property exists. (Approaching $c$ from below is essential: if $H$ is constant immediately to the right of $s$, the value $h=c$ itself may fail, as in the remark above.) $\square$
+
 ### Completion of Proof of Theorem 2
 
 Restore volume by setting $\widetilde{K}_h := \lambda_h K_h^+$ with $\lambda_h = (|K|/|K_h^+|)^{1/3} < 1$. Then $P(\widetilde{K}_h) = \lambda_h^2 P(K_h^+) \le P(K_h^+)$, while
@@ -230,15 +287,19 @@ $$
 F_Q(\widetilde{K}_h) - F_Q(K) \le 4 h\, r_{\max}(h) + C_V Q^2 h\,(r_{\max}(h) + h)^2 - c_7 Q^2\big(\operatorname{Cap}(K_h^+) - \operatorname{Cap}(K)\big).
 $$
 
-- **Case (a) (Axisymmetric near $0$):** Suppose for contradiction that $\partial K$ contains no non-degenerate conical frustum $C \cap B_{r_0}(0)$. By axisymmetry, $\psi_\omega(\rho) = \psi(\rho) > 0$ for all $\rho > 0$, so $K \cap \partial C = \{0\}$, and $r_{\max}(h) \le C_0 \rho_h$ (since $g_0(\rho) = c_0 \rho$). Choose $\gamma := \frac{1 - 2\sigma}{4\sigma} > 0$, and let $\rho_k \to 0^+$ be the sequence from Lemma 2.6. Set $h_k := \rho_k \psi_-'(\rho_k) - \psi(\rho_k) > 0$; then $h_k \to 0^+$, $\rho_{h_k} = \rho_k$ (taking the right endpoint if $\psi$ is affine on an interval containing $\rho_k$ preserves the strict inequality), and
+- **Case (a) (Axisymmetric near $0$):** Suppose for contradiction that $\partial K$ contains no non-degenerate conical frustum $C \cap B_{r_0}(0)$. By axisymmetry, $\psi_\omega(\rho) = \psi(\rho) > 0$ for all $\rho > 0$, so $K \cap \partial C = \{0\}$, and $r_{\max}(h) \le C_0 \rho_h$ (since $g_0(\rho) = c_0 \rho$). Choose $\gamma := \frac{1 - 2\sigma}{4\sigma} > 0$, and let $h_k \to 0^+$ be the sequence from Lemma 2.7. Set $\rho_k := \rho_{h_k}$; by Lemma 2.7, $\rho_k \to 0^+$ and $h_k = o(\rho_k)$. Then
   $$
-  \frac{\rho_1(h_k)}{\rho_k} = \frac{h_k}{\psi(\rho_k) + h_k} = 1 - \frac{\psi(\rho_k)}{\rho_k \psi_-'(\rho_k)} > \rho_k^\gamma,
+  \frac{\rho_1(h_k)}{\rho_k} = \frac{h_k}{\psi(\rho_k) + h_k} > \rho_k^\gamma,
   $$
-  so $\rho_1(h_k)^{2\sigma} > \rho_k^{2\sigma(1+\gamma)} = \rho_k^{(1+2\sigma)/2}$. Since $h_k = o(\rho_k)$ and $0 < \sigma < 1/2$, we have $(1 + 2\sigma)/2 < 1$, so by Lemma 2.5:
+  so $\rho_1(h_k)^{2\sigma} > \rho_k^{2\sigma(1+\gamma)} = \rho_k^{(1+2\sigma)/2}$. Furthermore,
+  $$
+  \frac{h_k}{\rho_1(h_k)} = \frac{\psi(\rho_k)+h_k}{\rho_k} \to 0,
+  $$
+  so the subtracted term $h_k^{2\sigma}$ in Lemma 2.5 is at most half of $(\frac12\rho_1(h_k))^{2\sigma}$ for large $k$. Since $0 < \sigma < 1/2$, we have $(1 + 2\sigma)/2 < 1$, so by Lemma 2.5:
   $$
   \frac{\operatorname{Cap}(K_{h_k}^+) - \operatorname{Cap}(K)}{h_k \rho_k} \ge c_8 \rho_k^{(1+2\sigma)/2 - 1} = c_8 \rho_k^{-(1-2\sigma)/2} \to +\infty.
   $$
-  Hence $F_Q(\widetilde{K}_{h_k}) < F_Q(K)$ for large $k$, contradicting global minimality of $K$.
+  After division by $h_k\rho_k$, the area term is bounded and the volume term tends to $0$. Hence $F_Q(\widetilde{K}_{h_k}) < F_Q(K)$ for large $k$, contradicting global minimality of $K$.
 
 - **Case (b) (General 3D with two-sided power-law detachment):** Suppose $c_1 |y|^{1+\alpha} \le g(y) - g_0(y) \le c_2 |y|^{1+\alpha}$ for $|y| \le r_0$ ($\alpha > 0$, $0 < c_1 \le c_2$). Then $K \cap \partial C = \{0\}$. For every $\omega \in S^1$, convexity of $\psi_\omega$ gives for $\lambda = 2$:
   $$
@@ -274,6 +335,9 @@ using $2\pi R^3 = \pi/2$. Hence the exact linear stability threshold for mode $\
 
 ### 4.2. Analytic Subcriticality and Exact Rational Prolate-Spheroid Bound
 
+Kantor and Kardar (arXiv:cond-mat/9409003, 1994, Appendix B) studied the same comparison between a conducting sphere and volume-preserving prolate spheroids. Their energy (B3) has the same normalized area and electrostatic terms as the formulas below. They report that a new local minimum first appears at $\alpha=0.887$, where $\alpha=Q^2/Q_{\mathrm{Rayleigh}}^2$, and that this elongated spheroid becomes the global minimum within the spheroidal family for $\alpha>0.899$, at eccentricity $e=0.95$. They also record that Ailam and Gallily (1962) had earlier noted a local minimum at $e\ne0$ below the Rayleigh limit, without determining that range accurately. Thus the transition below the Rayleigh charge was known before this work. The exact coefficients and the rational interval certificate below add quantitative information to that known result.
+
+
 Let $E_e \in \mathcal{K}_{\pi/3}$ be the prolate spheroid of semi-axes $a > b = c$ and eccentricity $e = \sqrt{1 - b^2/a^2} \in (0, 1)$, so $ab^2 = 1/4$ and $a = (4(1-e^2))^{-1/3}$. Its exact surface area and Newtonian inverse capacity are
 $$
 P(E_e) = 2\pi b^2\left(1 + \frac{\arcsin e}{e\sqrt{1-e^2}}\right), \qquad
@@ -293,7 +357,7 @@ Since $P(B_R)/I(B_R) = \pi$, the exact charge squared at which $F_Q(E_e) = F_Q(B
 $$
 \frac{Q_{\mathrm{sph}}^2(e)}{2\pi} = \frac{P(E_e)/P(B_R) - 1}{2(1 - I(E_e)/I(B_R))} = 1 - \frac{2}{21} e^2 - \frac{59}{2646} e^4 - \frac{7330}{916839} e^6 + O(e^8).
 $$
-Because $-2/21 < 0$, the bifurcation at $Q_{\mathrm{Rayleigh}} = \sqrt{2\pi}$ is strictly subcritical. Evaluating $Q_{\mathrm{sph}}^2(189/200)$ in exact rational interval arithmetic certifies
+Because $-2/21 < 0$, the bifurcation at $Q_{\mathrm{Rayleigh}} = \sqrt{2\pi}$ is strictly subcritical within this family. Evaluating $Q_{\mathrm{sph}}^2(189/200)$ in exact rational interval arithmetic certifies
 $$
 Q_{\mathrm{ball}}^2 \le Q_{\mathrm{sph}}^2\!\left(\frac{189}{200}\right) \in (5.649028358648, 5.649028358649) < 2\pi \in (6.283185307179, 6.283185307180).
 $$
@@ -330,12 +394,12 @@ together with strict monotonicity $V(1/10) > V(1/4) > V(1/3) > V(1/2)$ and exact
 
 ## 6. Scope and Remaining Open Gap
 
-These four theorems substantially narrow the geometry of any putative pointed tip at finite charge $Q > 0$:
+These theorems narrow the geometry of any putative pointed tip at finite charge $Q > 0$:
 1. Its solid angle must satisfy $\Omega(C_x) \le \Omega_* \approx 2.185106$ sr (ruling out all wide non-circular and polyhedral cones).
-2. If $\lambda_1(S^2 \setminus C_x) < 3/4$, then the drop cannot curve strictly away from $C_x$ (in the axisymmetric case, it must contain an exact straight conical frustum; in general 3D, any power-law detaching tip must have exact $\lambda_1(S^2 \setminus C_x) = 3/4$).
-3. The ball loses global minimality strictly below $Q_{\mathrm{Rayleigh}} = \sqrt{2\pi}$, already before $Q^2 = 5.6491$.
+2. Theorem 2 restricts strictly sub-Taylor tips ($\lambda_1(S^2\setminus C_x)<3/4$) only in two cases: (a) if $K$ is locally axisymmetric near $x$, the tip must contain a straight conical frustum; (b) if $K$ detaches from $C_x$ with two-sided power-law bounds $c_1|y|^{1+\alpha}\le g(y)-g_0(y)\le c_2|y|^{1+\alpha}$, such a tip cannot be strictly sub-Taylor. Other non-axisymmetric strictly sub-Taylor tips, including non-conical tips whose detachment does not satisfy such two-sided power-law bounds, are not excluded by this package.
+3. As is known from Kantor and Kardar (arXiv:cond-mat/9409003, 1994, Appendix B), the ball loses global minimality strictly below $Q_{\mathrm{Rayleigh}} = \sqrt{2\pi}$; Theorem 3 gives a rational certificate that this occurs already before $Q^2 = 5.6491$.
 
-The full open question of Goldman and Ruffini section 4(ii) -- whether there exists a finite $Q > 0$ at which a global minimizer actually exhibits a pointed tip (either with $\lambda_1(S^2 \setminus C_x) = 3/4$ or with a straight conical frustum and $\lambda_1(S^2 \setminus C_x) < 3/4$) -- remains open.
+The full open question of Goldman and Ruffini section 4(ii) -- whether there exists a finite $Q > 0$ at which a global minimizer actually exhibits a pointed tip (either with $\lambda_1(S^2 \setminus C_x) = 3/4$, with a straight conical frustum and $\lambda_1(S^2 \setminus C_x) < 3/4$, or with a non-axisymmetric strictly sub-Taylor tip not covered by Theorem 2(b)) -- remains open.
 
 ## 7. References
 
@@ -344,5 +408,7 @@ The full open question of Goldman and Ruffini section 4(ii) -- whether there exi
 - R. Prunier, *Fuglede-type arguments for isoperimetric problems and applications to stability among convex shapes*, SIAM J. Math. Anal. (2024), https://arxiv.org/abs/2304.12157.
 - J. Lamboley and R. Prunier, *Regularity in shape optimization under convexity constraint*, https://arxiv.org/abs/2204.09317.
 - E. Sperner Jr., *Zur Symmetrisierung von Funktionen auf Spharen*, Math. Z. 134 (1973), 317-328, https://doi.org/10.1007/BF01214695.
+- Y. Kantor and M. Kardar, *Instabilities of Charged Polyampholytes*, arXiv:cond-mat/9409003 (1994), Appendix B, https://arxiv.org/abs/cond-mat/9409003.
+- G. Ailam (Volinez) and I. Gallily, Phys. Fluids 5, 575 (1962), as cited by Kantor and Kardar, Appendix B, reference [25].
 - Lord Rayleigh, *On the equilibrium of liquid conducting masses charged with electricity*, Phil. Mag. 14 (1882), 184-186, https://doi.org/10.1080/14786448208628425.
 - X. Zhang and Z. Cui, *Can a charged convex drop have a tip?* (proposer baseline, https://github.com/DelicateNorman/convex-coulomb-drop-tip/tree/1493f1277952d5e212ff244cc4e0d95d7a96266c).
