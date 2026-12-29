@@ -1,8 +1,14 @@
-# PC-90896: Structural Theory, Exact Obstructions, Unconditional QNEI Enclosure, Holographic Monotonicity, and Hausdorff–Hankel Reduction for the Null-Slab Modular Hamiltonian Kernel
+# PC-90896: Structural Theory, Exact Obstructions, QNEI Enclosure without Concavity, Holographic Monotonicity, and Hausdorff–Hankel Reduction for the Null-Slab Modular Hamiltonian Kernel
 
 **Problem:** [PC-90896](https://github.com/OpenRSI-Foundation/physics-commons/issues/7742) — *Concavity of the null-slab modular Hamiltonian kernel in interacting $d$-dimensional CFTs ($d \ge 3$)*.
 
-**Status:** Rigorous **Partial progress** (five unconditional mathematical-physics theorems and an Exact Conditional Reduction Theorem, machine-checked by `verify_certificate.py` with 18/18 positive certificates and 12/12 adversarial negative controls in pure exact rational/integer arithmetic). We do **not** claim an unconditional proof or disproof of $G''(s) \le 0$ for all unitary twist-gap CFTs in $d \ge 3$.
+**Status:** **Partial progress** (Theorems 1-5, part of which restates known background as marked below, and a Conditional Reduction Theorem; checked by `verify_certificate.py` with 18/18 positive certificates and 14/14 adversarial negative controls in exact rational/integer arithmetic). We do **not** claim a proof or disproof of $G''(s) \le 0$ for all unitary twist-gap CFTs in $d \ge 3$.
+
+**Revision 2 (2026-12-28), attribution and scope.** In response to the maintainer review:
+
+- *Background, not new:* the inequalities $G - sG' \ge 0$, $G(s) \le s$ and $|G'| \le 1$ are eqs. (28), (29) and (30) of Bousso, Casini, Fisher and Maldacena (arXiv:1406.4545, Sec. 3). The forward direction of Theorem 1(1) is eq. (28), and the remaining envelopes in Theorem 1(2) follow directly from these and CPT symmetry. Strict concavity of the Einstein-gravity kernel (Theorem 4(1)) is already recorded in the problem statement (from BCFM Sec. 4); Theorem 4(1) only rewrites it as an autonomous ODE.
+- *What this package adds:* the converse in Theorem 1(1) (eq. (28) for all $s$ implies monotonicity for every nested pair of slabs), the sum rules in Theorem 1(2), the observation in Theorem 1(3) that Fliss-Rolph eq. (111) already follows from these known bounds without concavity, the degree-4 obstruction (Theorem 1(4)), Theorems 2 and 3, the dimension monotonicity and rational enclosures of Theorem 4(2)-(3), and the reformulations in Theorem 6.
+- *Withdrawn:* the Revision-1 claim (Theorem 5 and summary) that $G$ is not fixed by $\langle TT \rangle$ or $\langle TTT \rangle$. See Theorem 5(2).
 
 ---
 
@@ -30,23 +36,25 @@ Note that $\mathcal{G}(0) = 0$, $\mathcal{G}(1) = -G'(1) = 1$, and $\mathcal{G}'
 
 ---
 
-## Theorem 1 (All-Inclusion Equivalence, Sharp Envelopes, Unconditional Proof of Fliss–Rolph Eq. (111), and Exact Degree-4 Obstruction)
+## Theorem 1 (BCFM Envelopes (Background), All-Inclusion Converse, Fliss–Rolph Eq. (111) without Concavity, and Exact Degree-4 Obstruction)
+
+*Attribution (Revision 2).* The bounds $\mathcal{G}(s) \ge 0$, $G(s) \le s$ and $|G'(s)| \le 1$ are eqs. (28)-(30) of Bousso et al. (arXiv:1406.4545); the forward direction of (1) and the envelopes in (2) are restated here as background with short proofs for completeness of the presentation, not as new results.
 
 Let $G \in C^2([0, 1])$ satisfy **(A1)–(A3)**. Then:
 
-1. **(All-Inclusion Equivalence)** Single-inclusion monotonicity **(A4)** for all finite nested slabs $[a, b] \subseteq [c, d]$ is **strictly equivalent** to the pointwise inequality
+1. **(All-Inclusion Equivalence; forward direction = BCFM eq. (28))** Single-inclusion monotonicity **(A4)** for all finite nested slabs $[a, b] \subseteq [c, d]$ is **strictly equivalent** to the pointwise inequality
    $$\mathcal{G}(s) = G(s) - s\, G'(s) \ge 0 \qquad \forall\, s \in (0, 1),$$
    which is in turn equivalent to $s \mapsto G(s)/s$ being non-increasing on $(0, 1]$.
-2. **(Sharp Envelopes & Universal Sum Rules)** Under **(A1)–(A4)**, for all $s \in (0, 1)$:
+2. **(Envelopes: background, BCFM eqs. (28)-(30) and direct consequences; Sum Rules)** Under **(A1)–(A4)**, for all $s \in (0, 1)$:
    $$0 \le G(s) \le \min(s, 1 - s), \qquad -\frac{G(s)}{1 - s} \le G'(s) \le \frac{G(s)}{s}, \qquad |G'(s)| \le 1,$$
    $$0 \le \mathcal{G}(s) \le \frac{G(s)}{1 - s} \le 1, \qquad \int_0^1 G(s)\, ds \le \frac{1}{4},$$
-   and unconditionally under **(A1)–(A3)** alone:
+   and, using **(A1)–(A3)** alone:
    $$\int_0^1 G''(s)\, ds = -2, \qquad \int_0^1 s\, G''(s)\, ds = -1, \qquad \int_0^1 s(1 - s)\, G''(s)\, ds = -2 \int_0^1 G(s)\, ds, \qquad \int_0^1 \mathcal{G}(s)\, ds = 2 \int_0^1 G(s)\, ds.$$
-3. **(Unconditional Proof of Fliss–Rolph Eq. (111))** For any admissible Fliss–Rolph test pair $(g, \zeta)$ with $g \ge 0$, $-\operatorname{sgn}(v) g'(v) \ge 0$, $\operatorname{sgn}(v)\operatorname{sgn}(\zeta(v) - v) \ge 0$, and $\zeta$ strictly increasing with $\operatorname{sgn}(\zeta^{-1}(v)) = \operatorname{sgn}(v)$, the interacting higher-dimensional QNEI smearing weight (Fliss & Rolph 2026, eq. (110))
+3. **(Fliss–Rolph Eq. (111) without Concavity)** For any admissible Fliss–Rolph test pair $(g, \zeta)$ with $g \ge 0$, $-\operatorname{sgn}(v) g'(v) \ge 0$, $\operatorname{sgn}(v)\operatorname{sgn}(\zeta(v) - v) \ge 0$, and $\zeta$ strictly increasing with $\operatorname{sgn}(\zeta^{-1}(v)) = \operatorname{sgn}(v)$, the interacting higher-dimensional QNEI smearing weight (Fliss & Rolph 2026, eq. (110))
    $$\mathcal{M}_G(v) := g(v) - \int_{\zeta^{-1}(v)}^v dv'\, g'(v')\, \mathcal{G}\!\left(\frac{v - \zeta(v')}{v' - \zeta(v')}\right)$$
    satisfies the two-sided Fliss–Rolph enclosure (eq. (111))
    $$g(v) \le \mathcal{M}_G(v) \le g(\zeta^{-1}(v))$$
-   **unconditionally** from **(A1)–(A4)** alone, **without** assuming concavity $G''(s) \le 0$. Consequently, positivity and compact support of $\mathcal{M}_G(v)$ hold unconditionally for every interacting twist-gap CFT in $d \ge 3$.
+   from **(A1)–(A4)** alone (that is, from the known BCFM bounds), **without** assuming concavity $G''(s) \le 0$. Consequently, positivity and compact support of $\mathcal{M}_G(v)$ hold in every twist-gap CFT in $d \ge 3$ whose kernel $G$ exists with the regularity assumed here. This is a short consequence of the known bounds, not a new physical input.
 4. **(Exact Degree-4 Polynomial Obstruction)** In the symmetric degree-4 family $G_\alpha(s) := s(1 - s) + \alpha\, s^2(1 - s)^2$ ($\alpha \in \mathbb{R}$), all-inclusion monotonicity **(A4)** holds if and only if $\alpha \in [-3, 1]$, whereas concavity $G_\alpha''(s) \le 0$ holds if and only if $\alpha \in [-2, 1]$. In particular, the midpoint witness
    $$G_{\mathrm{ob}}(s) := s(1 - s) - \frac{5}{2}\, s^2(1 - s)^2$$
    satisfies **(A1)–(A4)** (with exact sum-of-squares certificate $\mathcal{G}_{\mathrm{ob}}(s) = \frac{s^2}{6}\bigl(45(s - \tfrac{2}{3})^2 + 1\bigr) > 0$ on $(0, 1]$, $0 \le \mathcal{G}_{\mathrm{ob}}(s) \le 1$, $|G'_{\mathrm{ob}}(s)| \le 1$, and $G_{\mathrm{ob}}(\tfrac{1}{2}) = \tfrac{3}{32}$), yet is strictly convex at the center:
@@ -67,7 +75,7 @@ For the universal sum rules, fundamental theorem of calculus and integration by 
 - $\int_0^1 s(1 - s) G''(s)\, ds = [s(1-s) G'(s) - (1-2s) G(s)]_0^1 - 2\int_0^1 G(s)\, ds = -2\int_0^1 G(s)\, ds$;
 - $\int_0^1 \mathcal{G}(s)\, ds = \int_0^1 G(s)\, ds - [s G(s)]_0^1 + \int_0^1 G(s)\, ds = 2\int_0^1 G(s)\, ds$.
 
-**(3)** For $v > 0$, we have $\zeta(v) > v$, so $\zeta^{-1}(v) < v$, and on $v' \in [\zeta^{-1}(v), v]$ the argument $s(v') = \frac{\zeta(v') - v}{\zeta(v') - v'} \in [0, 1]$ while $-g'(v') \ge 0$. By part (2), $0 \le \mathcal{G}(s(v')) \le 1$ unconditionally, so
+**(3)** For $v > 0$, we have $\zeta(v) > v$, so $\zeta^{-1}(v) < v$, and on $v' \in [\zeta^{-1}(v), v]$ the argument $s(v') = \frac{\zeta(v') - v}{\zeta(v') - v'} \in [0, 1]$ while $-g'(v') \ge 0$. By part (2), $0 \le \mathcal{G}(s(v')) \le 1$ without any concavity assumption, so
 $$0 \le \int_{\zeta^{-1}(v)}^v (-g'(v'))\, \mathcal{G}(s(v'))\, dv' \le \int_{\zeta^{-1}(v)}^v (-g'(v'))\, dv' = g(\zeta^{-1}(v)) - g(v).$$
 Adding $g(v)$ gives $g(v) \le \mathcal{M}_G(v) \le g(\zeta^{-1}(v))$. For $v < 0$, $\zeta(v) < v < \zeta^{-1}(v)$ and $g'(v') \ge 0$ on $[v, \zeta^{-1}(v)]$; rewriting $-\int_{\zeta^{-1}(v)}^v g'(v') \mathcal{G}\, dv' = +\int_v^{\zeta^{-1}(v)} g'(v') \mathcal{G}\, dv'$ and applying $0 \le \mathcal{G} \le 1$ yields the identical two-sided bound $g(v) \le \mathcal{M}_G(v) \le g(\zeta^{-1}(v))$.
 
@@ -87,7 +95,7 @@ $$\Phi_G(a, b, c, d; x) := f(a, c; x) + f(b, d; x) - f(b, c; x) - f(a, d; x)$$
    $$\frac{\partial^2 f(a, d; x)}{\partial a\, \partial d} = \frac{s(1 - s)}{d - a}\, G''(s).$$
    Hence, for every interior point $x \in (b, c) = A \cap B$,
    $$\Phi_G(a, b, c, d; x) = \int_a^b da' \int_c^d dd'\, \frac{(x - a')(d' - x)}{(d' - a')^3}\, G''\!\left(\frac{x - a'}{d' - a'}\right),$$
-   whereas for every exterior point $x \in (a, b) \cup (c, d)$, $\Phi_G(a, b, c, d; x) \le 0$ unconditionally by Theorem 1(1).
+   whereas for every exterior point $x \in (a, b) \cup (c, d)$, $\Phi_G(a, b, c, d; x) \le 0$ under **(A1)–(A4)** by Theorem 1(1).
 2. **(Exact Equivalence with Global Modular Supermodularity)** The following three statements are **strictly equivalent**:
    - (i) $G''(s) \le 0$ for all $s \in (0, 1)$ (concavity of $G$);
    - (ii) $\mathcal{G}(s) = G(s) - s G'(s)$ is non-decreasing on $[0, 1]$;
@@ -151,7 +159,7 @@ Under the homeomorphism $y = (2t - 1)^2 : [\tfrac{1}{2}, 1] \to [0, 1]$, the sym
 
 For Einstein-gravity holographic CFTs in dimension $d \ge 2$, let $p := 2 - \frac{2}{d} \in [1, 2]$ (with $p = 1$ at $d = 2$ and $p = 2$ at $d = \infty$), and let $G_d : [0, 1] \to \mathbb{R}$ be the Bousso–Casini–Fisher–Maldacena (2015, Sec. 4) parametric kernel. Then:
 
-1. **(Exact Autonomous ODE & Strict Concavity)** On $[0, \tfrac{1}{2}]$, $G_d$ is the unique strictly increasing inverse of
+1. **(Autonomous ODE form; strict concavity is background)** Strict concavity $G_d'' < 0$ of the Einstein-gravity kernel is already recorded in the problem statement (from Bousso et al. 2015, Sec. 4); this item only rewrites the BCFM parametrization as an ODE. On $[0, \tfrac{1}{2}]$, $G_d$ is the unique strictly increasing inverse of
    $$s_p(x) = \int_0^x \frac{dy}{\sqrt{1 - (y / M(p))^p}}, \qquad M(p) := G_d\!\left(\tfrac{1}{2}\right) = \frac{1}{2\, I(p)}, \qquad I(p) := \int_0^1 \frac{dw}{\sqrt{1 - w^p}} = C_d = \frac{\sqrt{\pi}\, d\, \Gamma\!\left(\frac{d}{2(d-1)}\right)}{\Gamma\!\left(\frac{1}{2(d-1)}\right)}.$$
    It satisfies the exact first-order conservation law $(G_d')^2 + (G_d / M(p))^p = 1$ and the exact curvature law
    $$G_d''(s) = -\frac{p}{2\, M(p)}\left(\frac{G_d(s)}{M(p)}\right)^{p - 1} < 0 \qquad \forall\, s \in (0, 1),$$
@@ -179,18 +187,18 @@ Multiplying by $c_n > 0$ and summing over $n \ge N$ yields the exact rational en
 
 ---
 
-## Theorem 5 (Free-Field Benchmark, Hofman–Maldacena Conformal-Collider Polytope, and Non-Determination by $\langle T T T \rangle$)
+## Theorem 5 (Free-Field Benchmark and Conformal-Collider Background; Revision 2: non-determination claim withdrawn)
 
-1. **(Free-Field & 2D-CFT Benchmark)** For free scalar, free Dirac fermion, and 4D Maxwell CFTs (as well as all 2D CFTs), the null-slab modular Hamiltonian kernel is $G_{\mathrm{free}}(s) = s(1 - s)$ (Casini–Testé–Torroba 2017; Bousso et al. 2015, Sec. 2), with constant curvature $G''_{\mathrm{free}}(s) = -2 < 0$, Legendre coefficients $c_0 = 1$, $c_{2k} = 0$ ($k \ge 1$), and curvature moments $M_m(G_{\mathrm{free}}) = \frac{1}{2m + 1}$ whose Hankel matrices $H_n = \bigl(\frac{1}{2(i+j)+1}\bigr)_{0 \le i,j \le n}$ are strictly positive definite Cauchy–Hilbert matrices for every $n \ge 0$.
-2. **(Hofman–Maldacena Conformal-Collider Polytope in $d \ge 4$)** In any unitary $d$-dimensional CFT ($d \ge 4$), ANEC energy-flux positivity constrains the stress-tensor three-point parameters $(t_2, t_4)$ to the exact rational triangle (Hofman–Maldacena 2008; Buchel–Escobedo–Myers–Paulos–Sinha 2009, arXiv:0911.4257, eqs. (40)–(42)):
+1. **(Free-Field & 2D-CFT Benchmark)** For free scalar, free Dirac fermion, and 4D Maxwell CFTs (as well as all 2D CFTs), the null-slab modular Hamiltonian kernel is $G_{\mathrm{free}}(s) = s(1 - s)$ (Casini–Testé–Torroba 2017; Bousso et al. 2015, Sec. 2), with constant curvature $G''_{\mathrm{free}}(s) = -2 < 0$ (these free theories lie outside the problem's twist-gap class and are used only as benchmarks), Legendre coefficients $c_0 = 1$, $c_{2k} = 0$ ($k \ge 1$), and curvature moments $M_m(G_{\mathrm{free}}) = \frac{1}{2m + 1}$ whose Hankel matrices $H_n = \bigl(\frac{1}{2(i+j)+1}\bigr)_{0 \le i,j \le n}$ are strictly positive definite Cauchy–Hilbert matrices for every $n \ge 0$.
+2. **(Hofman–Maldacena Conformal-Collider Triangle in $d \ge 4$: background)** In any unitary $d$-dimensional CFT ($d \ge 4$), ANEC energy-flux positivity constrains the stress-tensor three-point parameters $(t_2, t_4)$ to the exact rational triangle (Hofman–Maldacena 2008; Buchel–Escobedo–Myers–Paulos–Sinha 2009, arXiv:0911.4257, eqs. (40)–(42)):
    $$1 - \frac{t_2}{d - 1} - \frac{2\, t_4}{d^2 - 1} \ge 0, \qquad 1 + \frac{d - 3}{2(d - 1)}\, t_2 - \frac{2\, t_4}{d^2 - 1} \ge 0, \qquad 1 + \frac{d - 3}{d - 1}\, t_2 + \frac{d^2 - d - 4}{d^2 - 1}\, t_4 \ge 0,$$
-   with exact rational vertices $(0, \frac{d^2-1}{2})$, $(d + 1, -(d + 1))$, and $\bigl(-\frac{2(d-2)(d+1)}{d(d-3)}, \frac{d+1}{d}\bigr)$. Einstein-gravity holographic CFTs sit strictly in the interior at $(t_2, t_4) = (0, 0)$ (all three margins equal to $1$). Because $G_d(s) \ne G_{\mathrm{free}}(s)$ for every $d \ge 3$ ($G_d''(0^+) = 0 \ne -2$ and $G_d(\tfrac{1}{2}) > \tfrac{1}{4}$ by Theorem 4), the null-slab modular kernel is not fixed by $\langle T T \rangle$ or $\langle T T T \rangle$ alone and genuinely encodes the full twist-defect OPE resummation of stress-tensor descendants.
+   with exact rational vertices $(0, \frac{d^2-1}{2})$, $(d + 1, -(d + 1))$, and $\bigl(-\frac{2(d-2)(d+1)}{d(d-3)}, \frac{d+1}{d}\bigr)$. Einstein-gravity holographic CFTs sit strictly in the interior at $(t_2, t_4) = (0, 0)$ (all three margins equal to $1$). *Revision 2: withdrawn claim.* Revision 1 concluded from $G_d \ne G_{\mathrm{free}}$ that $G$ is not fixed by $\langle T T \rangle$ or $\langle T T T \rangle$. That inference is invalid and is withdrawn. The free scalar, fermion and Maxwell theories have different $\langle T T T \rangle$ from the Einstein point $(t_2, t_4) = (0, 0)$: in $d = 4$, Hofman and Maldacena (arXiv:0803.1467, Sec. 2.3) note that the three constraints are saturated by free theories with no vectors, no fermions and no scalars respectively, so the pure free scalar, Weyl fermion and Maxwell theories sit at the vertices $(0, \tfrac{15}{2})$, $(5, -5)$ and $(-5, \tfrac{5}{4})$, not at $(0, 0)$. They also lie outside the twist-gap class (a free scalar has twist $\tfrac{d-2}{2} < d - 2$). A valid argument would need two theories in a stated class with the same $\langle T T \rangle$ (or the same $\langle T T T \rangle$) and different kernels; we do not have such a pair, and we make no claim either way. The triangle is kept only as background.
 
 ### Proof of Theorem 5
 
 **(1)** For $G_{\mathrm{free}}(s) = s(1 - s)$, $d\mu = dt$ is uniform Lebesgue measure on $[0, 1]$, so $M_m = \int_0^1 x^{2m}\, dx = \frac{1}{2m+1}$. The Cauchy matrix $\bigl(\frac{1}{a_i + b_j}\bigr)$ with $a_i = 2i + \tfrac{1}{2}$, $b_j = 2j + \tfrac{1}{2}$ has strictly positive determinant for every $n \ge 0$ by the Cauchy determinant identity, and similarly for $\tilde{H}_n$ (corresponding to positive measure $(1 - x^2)\, dx$ on $[0, 1]$).
 
-**(2)** Solving the pairwise equalities among eqs. (40)–(42) of arXiv:0911.4257 in exact rational arithmetic gives the three stated vertices for all $d \ge 4$, and at $(0, 0)$ all three linear forms equal $1 > 0$. Non-equality $G_d \ne G_{\mathrm{free}}$ for $d \ge 3$ follows directly from Theorem 4(2). (Verified in `P08`, `P16`, `N10`.) $\square$
+**(2)** Solving the pairwise equalities among eqs. (40)–(42) of arXiv:0911.4257 in exact rational arithmetic gives the three stated vertices for all $d \ge 4$, and at $(0, 0)$ all three linear forms equal $1 > 0$. The $d = 4$ free-field vertex placement is checked in `P16`, including consistency with the Hofman-Maldacena $\mathcal{N}=1$ values $t_2 = 6(c - a)/c = \pm 3$, $t_4 = 0$ for free chiral and vector multiplets. Negative controls `N13` and `N14` reject the withdrawn inference. (Verified in `P08`, `P16`, `N10`, `N13`, `N14`.) $\square$
 
 ---
 

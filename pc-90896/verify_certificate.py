@@ -19,8 +19,6 @@ if not __debug__:
     sys.exit(2)
 
 from fractions import Fraction
-import math
-import time
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +59,13 @@ def leading_principal_minors(mat):
 
 
 def binom_int(n, k):
-    return math.comb(n, k)
+    """Exact integer binomial coefficient (no math import)."""
+    if k < 0 or k > n:
+        return 0
+    r = 1
+    for j in range(1, k + 1):
+        r = r * (n - k + j) // j
+    return r
 
 
 def g_alpha(s, alpha):
@@ -287,7 +291,7 @@ def pos_03_degree4_obstruction_sos():
 
 
 def pos_04_unconditional_fliss_rolph_enclosure():
-    """P04: Unconditional Fliss-Rolph eq. (111) enclosure g(v) <= M_G(v) <= g(zeta^{-1}(v))
+    """P04: (Revision 2: holds given the BCFM bounds, without assuming concavity) Fliss-Rolph eq. (111) enclosure g(v) <= M_G(v) <= g(zeta^{-1}(v))
     even for the non-concave obstruction G_ob!"""
     # Take v = 1, zeta(v') = v' + 1 (so zeta^{-1}(1) = 0), and linear decreasing g(v') = 2 - v' on [0, 1].
     # Then g'(v') = -1, s(v') = (1 - (v' + 1)) / (v' - (v' + 1)) = v' in [0, 1]!
@@ -613,7 +617,27 @@ def pos_16_hofman_maldacena_polytope():
         assert t4_vs == Fraction(d + 1, d)
         m_vs = hm_margins(d, t2_vs, t4_vs)
         assert m_vs[0] > 0 and m_vs[1] == 0 and m_vs[2] == 0
-    return "Verified exact HM triangle vertices (TV, TS, VS) and strictly-interior Einstein point (0,0) for d=4,5,6."
+    # Revision 2: in d = 4, Hofman-Maldacena (arXiv:0803.1467, Sec. 2.3) state that the
+    # tensor / vector / scalar constraints are saturated by free theories with no vectors /
+    # no fermions / no scalars respectively.  Hence the pure free scalar sits at TV, the pure
+    # free Weyl fermion at TS and the pure Maxwell field at VS: none is at the Einstein point.
+    free_d4 = free_points_d4()
+    for name, pt in free_d4.items():
+        assert pt != (Fraction(0), Fraction(0))
+        assert sum(1 for x in hm_margins(4, *pt) if x == 0) == 2
+    # Consistency with Hofman-Maldacena's N=1 result t2 = 6(c-a)/c, t4 = 0 (Sec. 2.3), whose
+    # bounds a/c = 1/2, 3/2 are saturated by free chiral / vector multiplets: weighting the
+    # vertices by c-weights scalar:Weyl:Maxwell = 1:3:12 (forced by t4 = 0 for both multiplets)
+    # reproduces t2 = 3 (chiral: 2 scalars + 1 Weyl) and t2 = -3 (vector: Maxwell + 1 Weyl).
+    def mix(parts):
+        tot = sum(w for w, _ in parts)
+        return (sum(w * pt[0] for w, pt in parts) / tot, sum(w * pt[1] for w, pt in parts) / tot)
+    chiral = mix([(2, free_d4["scalar"]), (3, free_d4["weyl"])])
+    vecmul = mix([(12, free_d4["maxwell"]), (3, free_d4["weyl"])])
+    assert chiral == (6 * (1 - Fraction(1, 2)), Fraction(0))
+    assert vecmul == (6 * (1 - Fraction(3, 2)), Fraction(0))
+    return ("Verified exact collider-triangle vertices (TV, TS, VS) and interior Einstein point (0,0) for d=4,5,6; "
+            "d=4 free scalar/Weyl/Maxwell sit at the vertices (different <TTT> from (0,0)).")
 
 
 def pos_17_legendre_harmonic_basis():
@@ -741,6 +765,34 @@ def neg_09_wrong_holographic_endpoint_curvature():
     return "Correctly refuted G_3 == G_free: G_3(1/2) strictly exceeds 1/4."
 
 
+def free_points_d4():
+    """(t2, t4) of the pure free d = 4 theories (vertices of the collider triangle)."""
+    return {
+        "scalar": (Fraction(0), Fraction(15, 2)),
+        "weyl": (Fraction(5), Fraction(-5)),
+        "maxwell": (Fraction(-5), Fraction(5, 4)),
+    }
+
+
+def neg_13_withdrawn_ttt_non_determination():
+    """N13: Rejects the withdrawn Revision-1 inference 'G_free != G_d, hence G is not fixed by
+    <TT> or <TTT>'.  A valid argument needs two theories with the SAME <TTT> data (t2, t4)
+    and different kernels; the compared pairs (free point vs Einstein point) have different
+    (t2, t4), so the premise fails."""
+    einstein = (Fraction(0), Fraction(0))
+    same_ttt_pairs = [name for name, pt in free_points_d4().items() if pt == einstein]
+    assert same_ttt_pairs == []
+    return "Correctly rejected withdrawn non-determination claim: no compared free theory shares (t2,t4)=(0,0)."
+
+
+def neg_14_free_theories_outside_twist_gap():
+    """N14: Rejects treating free theories as members of the twist-gap class: a free scalar
+    has twist (d-2)/2 < d-2 = twist of T for every d >= 3."""
+    for d in range(3, 11):
+        assert Fraction(d - 2, 2) < Fraction(d - 2)
+    return "Correctly rejected: free scalar twist (d-2)/2 < d-2 for d=3..10, so free CFTs violate the twist gap."
+
+
 def neg_10_hm_polytope_exterior_point():
     """N10: Rejects unphysical (t2, t4) = (6, -5) outside d=4 Hofman-Maldacena polytope."""
     t_m, v_m, s_m = hm_margins(4, Fraction(6), Fraction(-5))
@@ -770,13 +822,11 @@ def neg_12_vacuum_ssa_non_markovian_in_d3():
 
 
 def main():
-    t0 = time.perf_counter()
-
     pos_specs = [
         ("P01", "Exact sum rules & Green-midpoint identity", pos_01_sum_rules_and_green),
         ("P02", "All-inclusion monotonicity equivalence & tight calG bounds", pos_02_all_inclusion_equivalence),
         ("P03", "Degree-4 polynomial obstruction G_ob (SOS certificate)", pos_03_degree4_obstruction_sos),
-        ("P04", "Unconditional Fliss-Rolph eq. (111) QNEI enclosure", pos_04_unconditional_fliss_rolph_enclosure),
+        ("P04", "Fliss-Rolph eq. (111) enclosure without concavity (given BCFM bounds)", pos_04_unconditional_fliss_rolph_enclosure),
         ("P05", "Exact overlapping-slab mixed-derivative & supermodularity", pos_05_mixed_derivative_identity),
         ("P06", "Vacuum SSA divergence sign in d >= 3", pos_06_vacuum_ssa_divergence_sign),
         ("P07", "Derivative-free IBP curvature-moment identity", pos_07_ibp_moment_identity),
@@ -788,7 +838,7 @@ def main():
         ("P13", "Exact Q enclosures for holographic C_d and G_d(1/2) (d=3..6)", pos_13_holographic_rational_enclosures),
         ("P14", "Holographic d->inf limit sin(pi s)/pi & strict Q ordering", pos_14_holographic_dinf_and_ordering),
         ("P15", "Holographic monotonicity power-chain (G_3 < G_4)", pos_15_holographic_monotonicity_integrand),
-        ("P16", "Hofman-Maldacena conformal-collider polytope (d=4,5,6)", pos_16_hofman_maldacena_polytope),
+        ("P16", "Collider triangle (background) & d=4 free fields at its vertices", pos_16_hofman_maldacena_polytope),
         ("P17", "Legendre harmonic basis & c_2 = 1 - 6*area identity", pos_17_legendre_harmonic_basis),
         ("P18", "Theorem 6 conditional-reduction round-trip", pos_18_conditional_reduction_roundtrip),
     ]
@@ -806,14 +856,14 @@ def main():
         ("N10", "Reject unphysical d=4 (t2, t4) = (6, -5)", neg_10_hm_polytope_exterior_point),
         ("N11", "Refute necessity of concavity for Fliss-Rolph (111)", neg_11_wrong_fliss_rolph_necessity),
         ("N12", "Refute Markovianity of finite null-slab vacuum in d=4", neg_12_vacuum_ssa_non_markovian_in_d3),
+        ("N13", "Reject withdrawn 'G not fixed by <TT>/<TTT>' inference", neg_13_withdrawn_ttt_non_determination),
+        ("N14", "Reject free CFTs as members of the twist-gap class", neg_14_free_theories_outside_twist_gap),
     ]
 
     for cid, title, fn in pos_specs:
         run_pos(cid, title, fn)
     for cid, title, fn in neg_specs:
         run_neg(cid, title, fn)
-
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
 
     print("PC-90896 EXACT RATIONAL/INTEGER CERTIFICATE VERIFICATION")
     print("=" * 72)
@@ -830,7 +880,7 @@ def main():
     print(
         f"SUMMARY: {len(POS_RESULTS)}/{len(pos_specs)} positive certificates PASSED, "
         f"{len(NEG_RESULTS)}/{len(neg_specs)} adversarial negative controls PASSED "
-        f"in {elapsed_ms:.3f} ms (zero floating-point checks)."
+        f"(exact Fraction/int arithmetic, zero floating-point checks)."
     )
 
 

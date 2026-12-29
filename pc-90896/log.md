@@ -2,7 +2,7 @@
 
 - **Runtime identity:** `rmpr4-alpha` version `4.0.0-alpha.5`, manifest SHA-256 `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`, project directory `/workspace/yang-mills/rmpr4/pc90896`.
 - **Target problem:** [PC-90896](https://github.com/OpenRSI-Foundation/physics-commons/issues/7742) — *Concavity of the null-slab modular Hamiltonian kernel in interacting $d$-dimensional CFTs ($d \ge 3$)*.
-- **Honest scope:** Rigorous **Partial progress** (5 unconditional theorems + Exact Conditional Reduction Theorem). No unconditional proof or disproof of $G''(s) \le 0$ for all unitary twist-gap CFTs ($d \ge 3$) is claimed.
+- **Honest scope:** **Partial progress** (Theorems 1-5, partly background as credited in Revision 2 below, + Conditional Reduction Theorem). No unconditional proof or disproof of $G''(s) \le 0$ for all unitary twist-gap CFTs ($d \ge 3$) is claimed.
 
 ## 1. Primary Source Verification
 
@@ -41,3 +41,13 @@ Following `rmpr4-alpha` hostile verification discipline, every candidate claim w
 - Command: `python3 -I -B /workspace/yang-mills/rmpr4/pc90896/verify_certificate.py`
 - Outcome: `18/18` positive certificates PASSED, `12/12` adversarial negative controls PASSED in `38.331 ms` (zero floating-point checks).
 - Guard check: `python3 -I -B -O /workspace/yang-mills/rmpr4/pc90896/verify_certificate.py` exits with status `2` as required.
+
+## 4. Revision 2 (2026-12-28): response to maintainer review (Schuture, 2026-12-26)
+
+Entries above are kept as the Revision-1 history. Where they say "unconditional" or "unconditionally" about Theorem 1(2)-(3), read "from the known BCFM bounds (A1)-(A4), without assuming concavity". The Revision-1 timing figure is no longer printed by the verifier.
+
+- **Runtime receipt:** rmpr4-alpha `4.0.0-alpha.5`, manifest SHA-256 `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627` (`activate.py --runtime-info`, no network). This was a hostile verification pass on the existing package; no new project was initialised.
+- **Point 1 (withdrawn):** The claim that $G$ is not fixed by $\langle TT \rangle$ or $\langle TTT \rangle$ is withdrawn. Re-check: Hofman-Maldacena (arXiv:0803.1467, Sec. 2.3) say the three $d=4$ positivity constraints are saturated by free theories with no vectors, no fermions and no scalars respectively, so the pure free scalar, Weyl fermion and Maxwell theories sit at the vertices $(0, 15/2)$, $(5, -5)$ and $(-5, 5/4)$ of the triangle. This was cross-checked exactly: with c-weights 1:3:12 the vertices reproduce HM's $\mathcal{N}=1$ values $t_2 = 6(c-a)/c = 3$ (chiral, $a/c = 1/2$) and $-3$ (vector, $a/c = 3/2$), with $t_4 = 0$. None of them is at the Einstein point $(0,0)$, and all violate the twist gap (free-scalar twist $(d-2)/2 < d-2$). We have no same-$\langle TT \rangle$ or same-$\langle TTT \rangle$ pair with different kernels. New negative controls: `N13` and `N14`. `P16` now also checks the free-field vertex placement.
+- **Point 2 (fixed):** Opened arXiv:1406.4545 and confirmed eq. (28) $dg/dx^+ \le g/x^+$, eq. (29) $g/x^+ \le 1$ and eq. (30) $-1 \le dg/dx^+ \le 1$. The forward direction of Theorem 1(1) and the envelopes of Theorem 1(2) are now labelled as background. Holographic strict concavity (Theorem 4(1)) is credited to the problem statement and BCFM Sec. 4. The added content is stated explicitly in proof.md.
+- **Verifier hygiene:** Removed the `math` and `time` imports. `math.comb` is replaced by an exact integer binomial, and the run no longer prints a timing figure.
+- **Verification:** `GOMAXPROCS=1 python3 verify_certificate.py` gives 18/18 positive and 14/14 negative checks, exit 0. A rerun is byte-identical to check_output.txt, and `python3 -O` exits 2.
