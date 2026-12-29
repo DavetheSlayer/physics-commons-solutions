@@ -211,7 +211,7 @@ def exact_transcendental_bounds(runner):
 
 
 # ---------------------------------------------------------------------------
-# Theorem 1: Exact Global Virial, Radial-Momentum, and Exterior-Shell Identities
+# Theorem 1: Known Global Virial, Radial-Momentum, and Exterior-Shell Identities
 # ---------------------------------------------------------------------------
 
 def verify_theorem_1(runner):
@@ -360,7 +360,7 @@ def verify_theorem_1(runner):
 
 
 # ---------------------------------------------------------------------------
-# Theorem 2: Unconditional c-Independent Relative Helicity Bound (No Convexity)
+# Theorem 2: c-Independent Relative Helicity Bound for Admissible Equilibria (No Convexity)
 # ---------------------------------------------------------------------------
 
 def verify_theorem_2(runner, consts):
@@ -375,7 +375,7 @@ def verify_theorem_2(runner, consts):
                    <= (2 / pi^2) * ((1-b)/2) * (m*(1-b)/2 + 1/4 + (1/4 + b/2))
                    = (1 / (2 pi^2)) * (1 - b) * ((m + 1) - (m - 1)*b)
                    <= (m + 1) / (2 pi^2),
-       proving h <= (sqrt(m + 1) / (sqrt(2) * pi)) * S unconditionally!
+       giving h <= (sqrt(m + 1) / (sqrt(2) * pi)) * S for admissible equilibria.
     3. Exact check of the weighted Nehari multiplier r A / D identity.
     """
     D_poly = [Fraction(1), Fraction(0), Fraction(-1)]
@@ -636,6 +636,240 @@ def verify_negative_controls(runner, consts, C_conv_hi):
     runner.check_neg(nc_delta20, "NC8: Overclaimed Delta_1 <= -20 fails at m = 3 (exact bound is -16)")
 
 
+# ---------------------------------------------------------------------------
+# Revision 2: correspondence with Zhang-Flyer-Low (2006) and document checks
+# ---------------------------------------------------------------------------
+
+def laurent_mul(a, b):
+    out = {}
+    for i, x in a.items():
+        for j, y in b.items():
+            out[i + j] = out.get(i + j, Fraction(0)) + x * y
+    return {k: v for k, v in out.items() if v != 0}
+
+
+def require(cond, label):
+    if not cond:
+        raise AssertionError(label)
+
+
+# Text fragments that must not appear in the current statements.
+SUPERSEDED = {
+    "novelty": [
+        "four novel exact theorems",
+        "**Theorem 1.**",
+        "Theorem 1 (Unrestricted",
+        "new virial",
+        "a new weighted Nehari inequality",
+    ],
+    "tori": [
+        "no isolated detached torus can carry",
+        "No Isolated Detached-Torus Obstruction",
+        "ruling out isolated detached tori",
+        "ruling out detached tori",
+    ],
+    "existence": [
+        "proving $A_{\\mathrm{ss}}$ is never a local maximizer",
+        "proving $A_{\\mathrm{ss}}$ is not a local maximizer",
+        "proves that no nondegenerate ground-state self-similar profile is a local maximizer",
+        "we obtain a $C^1$ family $(A_\\varepsilon, c_\\varepsilon)$",
+    ],
+}
+
+
+def read_package_text(name):
+    base = __file__.rsplit("/", 1)[0] + "/" if "/" in __file__ else ""
+    with open(base + name, "r", encoding="utf-8") as fh:
+        return fh.read()
+
+
+def document_status(texts):
+    for name, txt in texts.items():
+        for category, phrases in SUPERSEDED.items():
+            for phrase in phrases:
+                require(phrase not in txt, f"{name}: superseded {category} wording: {phrase}")
+    pr = texts["proof.md"]
+    res = texts["RESULTS.md"]
+    for name, txt in (("proof.md", pr), ("RESULTS.md", res), ("issue_draft.md", texts["issue_draft.md"])):
+        for token in ("Zhang, Flyer", "astro-ph/0603011"):
+            require(token in txt or (token == "Zhang, Flyer" and "M. Zhang, N. Flyer" in txt),
+                    f"{name}: missing citation {token}")
+    for token in ("Theorem 1 is a known result", "Eq. (23)", "Eq. (25)", "Eq. (35)"):
+        require(token in pr, f"proof.md: missing {token}")
+    require("does not exclude detached tori" in pr, "proof.md: missing scope of (2.5)")
+    require("Heuristic statement 3.3 (former Theorem 3(3); not fully proved)" in pr,
+            "proof.md: missing label for former Theorem 3(3)")
+    require("not fully proved" in res, "RESULTS.md: missing label for former Theorem 3(3)")
+    require("not fully proved" in texts["issue_draft.md"],
+            "issue_draft.md: missing label for former Theorem 3(3)")
+
+
+def verify_revision_2(runner, consts):
+    # Aly's equation (23) of ZFL 2006 with f = r^(alpha-1).
+    # Magnetic densities: radial coefficient is multiplied by A_x^2/r^2 below.
+    for f_power, alpha in ((0, 1), (-1, 0), (1, 2), (2, 3), (3, 4)):
+        beta = Fraction(f_power)
+        a = Fraction(alpha)
+        # f (B_r^2 + B_t^2) dV / (4 pi): B_r^2 contributes A_x^2/r^2.
+        aly_radial = (1 - beta)            # times r^beta * A_x^2 / r^2
+        aly_tangent = (1 + beta)           # times r^beta
+        ours_radial = 2 - a                # r^(a-3) * (2-a) A_x^2
+        ours_tangent = a                   # r^(a-1) * a
+        runner.check(beta == a - 1 and beta - 2 == a - 3
+                     and aly_radial == ours_radial and aly_tangent == ours_tangent,
+                     f"Revision 2: Aly f=r^{f_power} equals (2.9) at alpha={alpha}")
+        for R in (Fraction(1), Fraction(2), Fraction(5, 3)):
+            fR = R ** f_power
+            # Surface integral of B_r^2 / (4 pi) = S/R^2, of B_t^2 / (4 pi) = B_r + B_c.
+            surf_radial = R * fR / (R * R)
+            surf_tangent = R * fR
+            runner.check(surf_radial == R ** (alpha - 2) and surf_tangent == R ** alpha,
+                         f"Revision 2: Aly surface term at f power {f_power}, R={R}")
+
+    # Potential dipole A = (1-x^2)/r: check the magnetic normalization of ZFL Eq. (25).
+    # Integral over the full sphere of angular measures is 4*pi times the half-sphere,
+    # expressed in units of pi below.
+    D_poly = [Fraction(1), Fraction(0), Fraction(-1)]
+    I_rad = poly_int_0_1(poly_mul(poly_deriv(D_poly), poly_deriv(D_poly)))
+    I_tan = poly_int_0_1(poly_div_by_D(poly_mul(D_poly, D_poly)))
+    E_plus = (I_rad + I_tan) / 3
+    E0 = Fraction(4, 8) * E_plus                 # 4 pi / 8 pi
+    weighted_tan = I_tan / 2                     # int_1^infty r * r^-4 dr = 1/2
+    runner.check(E0 == E_plus / 2 and E0 == weighted_tan,
+                 "Revision 2: ZFL Eq. (25) normalization E_0 = E_+(1)/2 on dipole")
+
+    S = Fraction(4, 3)
+    for m in list(range(3, 13)) + [20, 50, 101]:
+        n = 2 * m - 1
+        c = Fraction(m + 2, m + 1)
+        gamma = m * c * c
+        runner.check((n + 1) == 2 * m and (n + 3) == 2 * (m + 1)
+                     and Fraction(2) * gamma / (n + 1) == c * c,
+                     f"Revision 2: parameter correspondence at m={m}")
+
+
+        # ZFL (35): 8 pi [(n+3)/2 E_0 - c c_0]. Divide by 4 pi^2;
+        # store coefficients of 1/pi.
+        Ep = Fraction(5, 7)
+        c0 = Fraction(2, 9)
+        zfl_over_pi2 = 8 * (Fraction(n + 3, 2) * (Ep / 2) - c * c0)
+        converted = zfl_over_pi2 / 4
+        runner.check(converted == (m + 1) * Ep - 2 * c * c0,
+                     f"Revision 2: conversion of ZFL Eq. (35) at m={m}")
+
+        # Compare squared constants, omitting the common positive factor (S/pi)^2.
+        old_sq = Fraction((m + 1) ** 2)
+        new_sq = Fraction(m + 1, 2)
+        runner.check(old_sq == 2 * (m + 1) * new_sq and new_sq < old_sq,
+                     f"Revision 2: surface-data bounds differ by sqrt(2(m+1)) at m={m}")
+
+    # Dipole boundary constant at m=3: c_0 = int_0^1 (1-x^2)^3 dx = 16/35.
+    dip4 = poly_mul(poly_mul(D_poly, D_poly), poly_mul(D_poly, D_poly))
+    c0_dip = poly_int_0_1(poly_div_by_D(dip4))
+    runner.check(c0_dip == Fraction(16, 35), "Revision 2: dipole c_0 = 16/35 at m=3")
+    old_dip_lo = Fraction(4) * S / consts["pi_hi"]
+    old_dip_hi = Fraction(4) * S / consts["pi_lo"]
+    new_dip_sq_hi = Fraction(2) * S * S / (consts["pi_lo"] ** 2)
+    runner.check(Fraction(16976, 10000) < old_dip_lo and old_dip_hi < Fraction(16977, 10000)
+                 and new_dip_sq_hi < old_dip_lo ** 2,
+                 "Revision 2: dipole m=3 earlier surface bound 1.6976 < 16/(3 pi) < 1.6977")
+
+    # Polar substitution U = D v, tested on exact polynomials as identities in x.
+    for m in (3, 4, 5):
+        for q in ([Fraction(1)], [Fraction(2), Fraction(0), Fraction(-3)],
+                  [Fraction(1), Fraction(0), Fraction(1), Fraction(0), Fraction(2)]):
+            U = poly_mul(D_poly, q)
+            lhs = poly_mul(D_poly, poly_deriv(poly_deriv(U)))
+            inner = poly_add(
+                poly_sub(poly_mul(D_poly, poly_deriv(poly_deriv(q))),
+                         poly_scale(poly_mul([Fraction(0), Fraction(1)], poly_deriv(q)), 4)),
+                poly_scale(q, -2))
+            rhs = poly_mul(D_poly, inner)
+            runner.check(poly_sub(lhs, rhs) == [Fraction(0)],
+                         f"Revision 2: polar substitution identity, m={m}")
+
+    # A test field with an interior maximum still satisfies (2.5) at R=1.
+    # This is only a logical illustration, not an equilibrium.
+    q = { -1: Fraction(1), -2: Fraction(8), -3: Fraction(-16), -4: Fraction(8) }
+    def qval(r):
+        return sum(cf * r ** k for k, cf in q.items())
+    dq = {k - 1: k * cf for k, cf in q.items()}
+    dq2 = laurent_mul(dq, dq)
+    q2 = laurent_mul(q, q)
+    left = sum(-cf / (k + 1) for k, cf in dq2.items()) * Fraction(2, 3)
+    right = sum(cf * Fraction(2) ** (k - 1) / (k - 1) - cf / (k - 1)
+                for k, cf in q2.items()) * Fraction(4, 3)
+    runner.check(qval(Fraction(1)) == 1 and qval(Fraction(3, 2)) == Fraction(86, 81)
+                 and qval(Fraction(3, 2)) > qval(Fraction(1)),
+                 "Revision 2: test field has an interior value above its surface value")
+    runner.check(left == Fraction(26, 189) and right == Fraction(652, 945) and left < right,
+                 "Revision 2: test field with interior maximum satisfies (2.5) at R=1")
+
+    texts = {name: read_package_text(name) for name in ("proof.md", "RESULTS.md", "issue_draft.md")}
+    document_status(texts)
+    runner.check(True, "Revision 2: current documents carry corrected attribution and scope")
+
+    def reject_old_comparison():
+        # Reject the claim that ZFL Eq. (35), reduced to surface data,
+        # gives a surface-data bound no larger than Theorem 2.
+        m = 8
+        assert Fraction((m + 1) ** 2) <= Fraction(m + 1, 2)
+    runner.check_neg(reject_old_comparison, "NC9: reversed comparison of the two surface-data helicity constants")
+
+    def wrong_aly():
+        # f = r is alpha = 2, not alpha = 1.
+        beta = 1
+        assert (1 - beta, 1 + beta) == (2 - 1, 1)
+    runner.check_neg(wrong_aly, "NC10: mismatched Aly weight f=r and alpha=1")
+
+    def wrong_norm():
+        m = 3
+        n = 2 * m - 1
+        Ep = Fraction(5, 7)
+        # Omitting E_0 = E_+(1)/2 gives a different coefficient.
+        assert 8 * (Fraction(n + 3, 2) * Ep) / 4 == (m + 1) * Ep
+    runner.check_neg(wrong_norm, "NC11: incorrect energy normalization in ZFL Eq. (35)")
+
+    def island_excluded():
+        # If (2.5) excluded every field with such an island, this field would violate it.
+        assert not (left <= right)
+    runner.check_neg(island_excluded, "NC12: (2.5) taken to exclude fields with magnetic islands")
+
+    def omit_polar():
+        q1 = [Fraction(1)]
+        U = poly_mul(D_poly, q1)
+        lhs = poly_mul(D_poly, poly_deriv(poly_deriv(U)))
+        assert poly_sub(lhs, [Fraction(0)]) == [Fraction(0)]
+    runner.check_neg(omit_polar, "NC13: polar substitution omitting the lower-order terms")
+
+    mutations = [
+        ("NC14", "proof.md", "**Theorem 1.** four novel exact theorems"),
+        ("NC15", "RESULTS.md", "No Isolated Detached-Torus Obstruction"),
+        ("NC16", "issue_draft.md", "including a dyadic shell obstruction ruling out isolated detached tori"),
+        ("NC17", "proof.md", "By the Implicit Function Theorem, we obtain a $C^1$ family $(A_\\varepsilon, c_\\varepsilon)$"),
+        ("NC18", "RESULTS.md", "proving $A_{\\mathrm{ss}}$ is never a local maximizer"),
+        ("NC19", "RESULTS.md", "a new weighted Nehari inequality"),
+    ]
+    for tag, name, phrase in mutations:
+        def mutate(name=name, phrase=phrase):
+            mutated = dict(texts)
+            mutated[name] = mutated[name] + "\n" + phrase + "\n"
+            document_status(mutated)
+        runner.check_neg(mutate, f"{tag}: restore superseded wording in {name}")
+
+    deletions = [
+        ("NC20", "proof.md", "Theorem 1 is a known result"),
+        ("NC21", "proof.md", "Heuristic statement 3.3 (former Theorem 3(3); not fully proved)"),
+        ("NC22", "proof.md", "does not exclude detached tori"),
+    ]
+    for tag, name, phrase in deletions:
+        def delete(name=name, phrase=phrase):
+            mutated = dict(texts)
+            mutated[name] = mutated[name].replace(phrase, "")
+            document_status(mutated)
+        runner.check_neg(delete, f"{tag}: remove required statement from {name}")
+
+
 def main():
     runner = CertRunner()
     consts = exact_transcendental_bounds(runner)
@@ -644,6 +878,7 @@ def main():
     verify_theorem_3(runner)
     C_conv_hi = verify_theorem_4(runner, consts)
     verify_negative_controls(runner, consts, C_conv_hi)
+    verify_revision_2(runner, consts)
 
     # Print exact rational summary (no floats!)
     c_int = C_conv_hi.numerator * 10000 // C_conv_hi.denominator
@@ -652,9 +887,10 @@ def main():
     print(f"Positive checks passed: {runner.passed}/{runner.passed}")
     print(f"Negative controls passed: {runner.neg_passed}/{runner.neg_passed}")
     print(f"Exact certified radially-convex constant C_conv <= {c_dec} < 22 (proposer: 35)")
-    print("Theorem 1 (Global Virial, Radial-Momentum, Boundary-Free, Weighted alpha=2): VERIFIED")
-    print("Theorem 2 (Unconditional c-Independent Bound h <= sqrt(m+1)/(sqrt(2)*pi) * S): VERIFIED")
-    print("Theorem 3 (Autonomous Reduction, mu_1 <= -2(2m-1)(m-2)/(m-1), Delta_1 <= -16 < 0): VERIFIED")
+    print("Theorem 1 (Known Virial and Aly Identities, Weighted alpha=2): VERIFIED")
+    print("Theorem 2 (c-Independent Bound for Admissible Equilibria h <= sqrt(m+1)/(sqrt(2)*pi) * S): VERIFIED")
+    print("Theorem 3(1)-(2) (Autonomous Reduction, mu_1 <= -2(2m-1)(m-2)/(m-1), Delta_1 <= -16 < 0): VERIFIED")
+    print("Former Theorem 3(3) (existence of perturbed family and non-optimality): NOT FULLY PROVED")
     print("Theorem 4 (Sharpened Radially-Convex Uniform Bound h <= 1/2 + 22/m): VERIFIED")
     print("Zero-float stdlib-only check: PASS")
 

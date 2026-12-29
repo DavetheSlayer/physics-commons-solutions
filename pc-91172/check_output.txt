@@ -1,9 +1,10 @@
 PC-91172 EXACT RATIONAL CERTIFICATE VERIFICATION: PASS
-Positive checks passed: 605/605
-Negative controls passed: 8/8
+Positive checks passed: 679/679
+Negative controls passed: 22/22
 Exact certified radially-convex constant C_conv <= 21.8245 < 22 (proposer: 35)
-Theorem 1 (Global Virial, Radial-Momentum, Boundary-Free, Weighted alpha=2): VERIFIED
-Theorem 2 (Unconditional c-Independent Bound h <= sqrt(m+1)/(sqrt(2)*pi) * S): VERIFIED
-Theorem 3 (Autonomous Reduction, mu_1 <= -2(2m-1)(m-2)/(m-1), Delta_1 <= -16 < 0): VERIFIED
+Theorem 1 (Known Virial and Aly Identities, Weighted alpha=2): VERIFIED
+Theorem 2 (c-Independent Bound for Admissible Equilibria h <= sqrt(m+1)/(sqrt(2)*pi) * S): VERIFIED
+Theorem 3(1)-(2) (Autonomous Reduction, mu_1 <= -2(2m-1)(m-2)/(m-1), Delta_1 <= -16 < 0): VERIFIED
+Former Theorem 3(3) (existence of perturbed family and non-optimality): NOT FULLY PROVED
 Theorem 4 (Sharpened Radially-Convex Uniform Bound h <= 1/2 + 22/m): VERIFIED
 Zero-float stdlib-only check: PASS

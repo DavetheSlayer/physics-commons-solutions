@@ -1,4 +1,4 @@
-# Exact Virial Identities, Unconditional Helicity Bounds, Spectral Spiral Instability, and Sharpened Convex Estimates for Bipolar Power-Law Force-Free Coronae (PC-91172)
+# Virial Identities, Surface-Dependent Helicity Bounds, Spectral Spiral Instability, and Sharpened Convex Estimates for Bipolar Power-Law Force-Free Coronae (PC-91172)
 
 ## 1. Problem Setup and Notation
 
@@ -31,9 +31,24 @@ By even symmetry and $A \in C^2([1, R_1] \times [-1, 1])$, we have $A_x(r, 0) = 
 
 ---
 
-## 2. Theorem 1: Exact Global Virial, Radial-Momentum, and Exterior-Shell Energy Identities (Unrestricted)
+## 2. Theorem 1: Known Virial, Radial-Momentum, and Exterior-Shell Energy Identities
 
-**Theorem 1.** *Let $A$ be any admissible solution of (1.1) for any integer $m \ge 3$ and $c > 0$ (without assuming $A_{rr} \ge 0$ or separation of variables). Then for every $R \ge 1$:*
+Theorem 1 is a known result; no novelty is claimed for it. In the following two paragraphs, $B_r$, $B_\theta$ and $B_\phi$ denote magnetic field components (not the surface functionals $B_r(R)$ and $B_c(R)$):
+$$
+B_r = -\frac{A_x}{r^2},\qquad B_\theta = -\frac{A_r}{r\sqrt{D}},\qquad B_\phi = \frac{c A^m}{r\sqrt{D}},\qquad B_t^2 := B_\theta^2 + B_\phi^2 .
+$$
+The case $f = 1$ is the virial theorem for a force-free field outside a sphere (Chandrasekhar 1961), as recorded in Eq. (3) of Zhang, Flyer and Low (2006, [arXiv:astro-ph/0603011v1](https://arxiv.org/abs/astro-ph/0603011v1)). The full family is Aly's generalized virial equation, quoted as Eq. (23) there:
+$$
+\int_{r>1}\Big[f(B_r^2+B_t^2)+r f'(B_t^2-B_r^2)\Big]dV
+= f(r=1)\int_{r=1}(B_r^2-B_t^2)\,dS .
+$$
+With $f = r^{\alpha-1}$ and $dV = r^2\,dr\,dx\,d\phi$, dividing by $4\pi$ gives the integrands of (2.9). Thus $f = 1$, $f = 1/r$ and $f = r$ correspond to $\alpha = 1$, $\alpha = 0$ and $\alpha = 2$, respectively. In particular, combining the cases $f = 1$ and $f = r$ gives the weighted energy formula, Eq. (25) of the same paper:
+$$
+E_0 = \frac{1}{4\pi}\int_{r>1} r\left(B_\theta^2+B_\phi^2\right)dV .
+$$
+Here $E_0 = \int_{r>1} B^2/(8\pi)\,dV = E_+(1)/2$. Eq. (23) is written for the unit sphere; below, the same identities are written for every inner sphere $r = R \ge 1$ (where dimensional scaling inserts a factor $R$ into the surface term) and for every admissible surface profile.
+
+**Theorem 1 (known; virial theorem and Aly's generalized virial equation).** *Let $A$ be any admissible solution of (1.1) for any integer $m \ge 3$ and $c > 0$ (without assuming $A_{rr} \ge 0$ or separation of variables). Then for every $R \ge 1$:*
 
 1. *(Shell Virial Identity, $\alpha = 1$):*
    $$
@@ -53,10 +68,11 @@ By even symmetry and $A \in C^2([1, R_1] \times [-1, 1])$, we have $A_x(r, 0) = 
    + \int_{2R}^\infty \int_0^1 \left(1 - \frac{2R}{r}\right) \frac{A_x^2}{r^2}\,dx\,dr
    = \int_R^{2R} \int_0^1 \left(\frac{2R}{r} - 1\right) \frac{A_x^2}{r^2}\,dx\,dr. \tag{2.4}
    $$
-   *In particular, no isolated detached torus can carry exterior $(\theta, \phi)$-energy exceeding the radial-field energy in $[R, 2R]$:*
+   *In particular, the total exterior $(\theta, \phi)$-energy, including that of any detached tori, is bounded by the radial-field energy in $[R, 2R]$:*
    $$
    \int_R^\infty \int_0^1 \frac{A_r^2 + c^2 A^{2m}}{D}\,dx\,dr \le \int_R^{2R} \int_0^1 \frac{A_x^2}{r^2}\,dx\,dr. \tag{2.5}
    $$
+   *Inequality (2.5) limits the tangential energy outside $R$; it does not exclude detached tori.*
 4. *(Strict Monotonicity of $R E_+(R)$ and Weighted Exterior Energy Identity, $\alpha = 2$):*
    *The function $R \mapsto R E_+(R)$ is $C^1$ and strictly decreasing on $[1, \infty)$ with*
    $$
@@ -92,11 +108,18 @@ Let $f(r) := r^{-2} S(r) + B_r(r) + B_c(r) \ge 0$. By finite magnetic energy, $\
 - **Setting $\alpha = 1$ in (2.9):** The $r = T_k$ boundary term is bounded in magnitude by $T_k f(T_k) \to 0$. Letting $k \to \infty$ gives (2.1).
 - **Setting $\alpha = 0$ in (2.9):** The $r = T_k$ boundary term is bounded in magnitude by $f(T_k) \to 0$. Letting $k \to \infty$ gives (2.2).
 - **Combining (2.1) and (2.2):** Comparing the right-hand sides gives $E_+(R) = R \cdot (S(R)/R^2 - B_r(R) - B_c(R)) = 2R \int_R^\infty \int_0^1 (A_x^2/r^3)\,dx\,dr$, proving (2.3). Subtracting $\int_R^\infty \int_0^1 (A_x^2/r^2)\,dx\,dr$ from both sides and splitting at $r = 2R$ yields (2.4). Dropping the nonnegative second term on the left and using $2R/r - 1 \le 1$ on $[R, 2R]$ gives (2.5).
+   The inequality alone does not rule out magnetic islands. For a non-equilibrium illustration, take
+   $$
+   \widetilde{A}(r,x) = (1-x^2)\left(\frac{1}{r}+\frac{8}{r^2}\left(1-\frac{1}{r}\right)^2\right).
+   $$
+   It equals $1$ at $(1,0)$ and $86/81 > 1$ at $(3/2,0)$, while it tends to zero at infinity and at the poles, so it has an interior maximum, around which the poloidal field lines form closed loops. At $R = 1$ and without the toroidal term, the left and right sides of (2.5) are $26/189$ and $652/945$, respectively; the inequality at $R=1$ persists for sufficiently small $c > 0$. This test field is not asserted to solve (1.1); it only shows that (2.5) itself carries no topological obstruction. Zhang, Flyer and Low (2006) likewise discuss equilibrium configurations containing a detached flux rope anchored by a nonzero radial field.
 - **Monotonicity and $\alpha = 2$:** Since $E_+'(R) = -f(R) = -R^{-2} S(R) - B_r(R) - B_c(R)$, substituting (2.1) yields $\frac{d}{dR}(R E_+(R)) = E_+(R) + R E_+'(R) = -2R(B_r(R) + B_c(R)) < 0$ (since $c > 0$ and $A > 0$ give $B_c(R) > 0$), proving (2.6). Integrating (2.6) from $R$ to $\infty$ gives (2.7). Finally, $E_+(1) = S(1) - B_r(1) - B_c(1) < S(1)$, and Cauchy-Schwarz on $1 = \int_0^1 (-A_x(1, x))\,dx \le S(1)^{1/2}$ gives $S(1) \ge 1$. $\square$
+
+**Remark 1.1 (role of Theorem 1 here).** The derivation above rewrites the known virial identities in the variables of PC-91172, on a general exterior domain, and checks the boundary terms at infinity along a subsequence under the admissibility assumptions of Section 1. The identity (2.7) retains $L_+$; when $L_+ = 0$ and $R = 1$, it is Eq. (25) of Zhang, Flyer and Low (2006). Only the resulting upper bound in (2.7) is needed below. The dyadic identities (2.3)-(2.5) follow directly by combining these cases. No priority is claimed for any part of Theorem 1.
 
 ---
 
-## 3. Theorem 2: Unconditional $c$-Independent Relative Helicity Bound Without Radial Convexity
+## 3. Theorem 2: $c$-Independent Relative Helicity Bound Without Radial Convexity
 
 We first recall the sharp Hardy-Poincare inequality on $[0, 1]$: for every $f \in C^1([0, 1])$ with $f(1) = 0$,
 $$
@@ -111,7 +134,7 @@ with equality if and only if $f(x) = C(1 - x^2)$. (Proof: expand $D^2((f/D)')^2 
    \int_1^\infty \int_0^1 \frac{A_x^2}{r}\,dx\,dr + \int_1^\infty \int_0^1 r\,\frac{A_r^2}{D}\,dx\,dr
    \le m c^2 \int_1^\infty \int_0^1 r\,\frac{A^{2m}}{D}\,dx\,dr + Q(1) - \int_0^1 \frac{A(1, x) A_r(1, x)}{D}\,dx. \tag{3.2}
    $$
-2. *(Unconditional $c$-Independent Relative Helicity Upper Bound):*
+2. *($c$-Independent Relative Helicity Upper Bound for Admissible Equilibria):*
    $$
    h = \frac{H}{F_p^2} \le \frac{\sqrt{m + 1}}{\sqrt{2}\,\pi}\,S = \frac{\sqrt{m + 1}}{\sqrt{2}\,\pi} \int_0^1 A_x(1, x)^2\,dx. \tag{3.3}
    $$
@@ -147,11 +170,45 @@ $$
 $$
 since $(m + 1) - (1 - b)((m + 1) - (m - 1) b) = b(2m - (m - 1) b) \ge 0$ for $b \in [0, 1]$ and $m \ge 1$. This proves (3.3). $\square$
 
+
+### Comparison with the earlier bound of Zhang, Flyer and Low (2006)
+
+Zhang, Flyer and Low (2006, Section 3.3) derived an earlier helicity bound for the fixed dipole boundary condition $A|_{r=1} = \sin^2\theta$ (their Eq. (21)). They used the weighted energy formula (25) and Cauchy-Schwarz (their Eqs. (28)-(30)) to compare $E_0$ with an integral of $r B_\theta B_\phi$, and integrated that integral by parts. Their Eq. (35) is
+$$
+-8\pi\left[\frac{n+3}{2}E_0+\sqrt{\frac{2\gamma}{n+1}}\,c_0\right]
+\le H_R \le
+8\pi\left[\frac{n+3}{2}E_0-\sqrt{\frac{2\gamma}{n+1}}\,c_0\right],
+$$
+where
+$$
+c_0=\frac12\int_{-1}^{1}\frac{\left[A^{(n+3)/2}\right]_{r=1}}{1-\mu^2}\,d\mu > 0
+$$
+is given by their Eq. (33). The method of Theorem 2 is the same general type: a weighted energy identity controls the helicity through Cauchy-Schwarz. Both bounds hold without radial convexity.
+
+In our notation, their Eqs. (18) and (20) give $Q^2 = \frac{2\gamma}{n+1}A^{n+1}$ and nonlinear term $\gamma A^n$, so
+$$
+n = 2m-1,\qquad \gamma = m c^2,\qquad \sqrt{\frac{2\gamma}{n+1}} = c,\qquad c_0=\int_0^1\frac{A(1,x)^{m+1}}{D}\,dx .
+$$
+Using $E_0 = E_+(1)/2$, $(n+3)/2 = m+1$ and $F_p^2 = 4\pi^2$, their upper bound becomes
+$$
+h \le \frac{m+1}{\pi}\,E_+(1)-\frac{2c}{\pi}\,c_0
+< \frac{m+1}{\pi}\,S . \tag{3.6}
+$$
+This reduction uses the known virial inequality $E_+(1) < S$ from Eqs. (3)-(4) of that paper. Dropping the negative term therefore already gives a bound independent of $c$ and of the branch. We do not claim $c$-independence as a distinction of Theorem 2.
+
+The difference in Theorem 2 is the way the helicity is estimated. Instead of integrating $r B_\theta B_\phi$ radially, it applies Cauchy-Schwarz directly to $A^{m+1}$ and controls $\int_1^\infty\int_0^1 A^2/(rD)\,dx\,dr$ with the weighted identity (3.4) and (3.1). The weighted multiplier identity used there is related to the multiplication of the equilibrium equation by $A$ in Section 3.5 of the same paper, here with the additional radial weight $r$. The result (3.3) depends only on $m$ and $S$ and is proved for every admissible bipolar surface profile. Compared with the surface-data bound $(m+1)S/\pi$ obtained from (3.6),
+$$
+\frac{(m+1)S/\pi}{\sqrt{m+1}\,S/(\sqrt{2}\,\pi)} = \sqrt{2(m+1)} > 1,
+$$
+so the growth in $m$ is reduced from linear to square-root order. For the dipole at $m=3$ ($S=4/3$), (3.6) gives $h < 16/(3\pi) < 1.6977$, whereas (3.3) gives $h < 0.6003$. This comparison concerns the two bounds written in terms of $S$ alone: the original upper bound in (35), which retains the energy $E_0$ of the solution and the negative term, may be smaller for a particular solution. Neither bound is uniform over arbitrary surface profiles, since $S$ can be arbitrarily large, and neither determines $C_*$.
+
 ---
 
-## 4. Theorem 3: Autonomous Reduction, Universal Complex-Conjugate Spiral Instability, and Non-Optimality of Self-Similar Equilibria
+## 4. Theorem 3: Autonomous Reduction, Complex-Conjugate Spiral Instability, and Heuristic Non-Optimality of Self-Similar Equilibria
 
 Set $t = \log r \in [0, \infty)$, $p = \frac{1}{m - 1}$, $\lambda = p(p + 1) = \frac{m}{(m - 1)^2}$, and $A(r, x) = r^{-p} U(t, x) = e^{-pt} U(t, x)$.
+
+Parts 1 and 2 below are proved as written. Part 3 is **not fully proved**: the existence of the perturbed family, and therefore the non-optimality conclusion, is not established in this package. It is separated below as a heuristic statement.
 
 **Theorem 3.** *Let $m \ge 3$ be an integer.*
 
@@ -172,7 +229,8 @@ Set $t = \log r \in [0, \infty)$, $p = \frac{1}{m - 1}$, $\lambda = p(p + 1) = \
    \Delta_1 := (2p + 1)^2 + 4\mu_1 \le \frac{(m + 1)^2 - 8(m - 1)(2m - 1)(m - 2)}{(m - 1)^2} \le -16 < 0. \tag{4.4}
    $$
    *Consequently, for every $m \ge 3$, the principal characteristic exponents $\sigma_1^\pm = \frac{2p+1 \pm i\sqrt{-\Delta_1}}{2}$ form a complex-conjugate pair with $\operatorname{Re}(\sigma_1^\pm) = \frac{m + 1}{2(m - 1)} > 0$. Moreover, if $P_m$ is a variational ground-state minimizer (as in Zhang-Cui, Section 5), then $\mu_2 \ge 0$.*
-3. *(Non-Optimality of Self-Similar Equilibria at Fixed $m$):* *Suppose $P_m$ is a nondegenerate ground-state self-similar profile ($\mu_2 > 0$). Then for every smooth even perturbation $\eta \in C^2([0, 1])$ with $\eta(0) = \eta'(0) = \eta(1) = 0$, there exists $\varepsilon_0 > 0$ and a $C^1$ family of non-separable admissible equilibria $(A_\varepsilon, c_\varepsilon)$ ($|\varepsilon| < \varepsilon_0$) with surface data $A_\varepsilon(1, x) = P_m(x) + \varepsilon \eta(x)$ and asymptotic amplitude $M(\varepsilon) = (c_{\mathrm{ss}}/c_\varepsilon)^p = 1 + \varepsilon\,\delta M + O(\varepsilon^2)$, where*
+
+**Heuristic statement 3.3 (former Theorem 3(3); not fully proved).** *(Non-Optimality of Self-Similar Equilibria at Fixed $m$.)* *The following is recorded as the statement originally claimed; it is not established here.* *Suppose $P_m$ is a nondegenerate ground-state self-similar profile ($\mu_2 > 0$). Then for every smooth even perturbation $\eta \in C^2([0, 1])$ with $\eta(0) = \eta'(0) = \eta(1) = 0$, there exists $\varepsilon_0 > 0$ and a $C^1$ family of non-separable admissible equilibria $(A_\varepsilon, c_\varepsilon)$ ($|\varepsilon| < \varepsilon_0$) with surface data $A_\varepsilon(1, x) = P_m(x) + \varepsilon \eta(x)$ and asymptotic amplitude $M(\varepsilon) = (c_{\mathrm{ss}}/c_\varepsilon)^p = 1 + \varepsilon\,\delta M + O(\varepsilon^2)$, where*
    $$
    \delta M = \frac{\langle \eta, \psi_1 \rangle_{1/D}}{\langle P_m, \psi_1 \rangle_{1/D}}, \qquad \langle u, v \rangle_{1/D} := \int_0^1 \frac{u(x) v(x)}{D}\,dx, \tag{4.5}
    $$
@@ -180,7 +238,7 @@ Set $t = \log r \in [0, \infty)$, $p = \frac{1}{m - 1}$, $\lambda = p(p + 1) = \
    $$
    \lim_{\delta \to 0^+} \left.\frac{d h(A_\varepsilon)}{d\varepsilon}\right|_{\varepsilon = 0} = 2 h_{\mathrm{ss}}(m) > 0. \tag{4.6}
    $$
-   *In particular, $A_{\mathrm{ss}}$ is not a local maximizer of $h = H/F_p^2$ at fixed $m$, even within the strictly radially convex subclass $A_{rr} > 0$.*
+   *If such a family exists and the differentiation below is justified, then $A_{\mathrm{ss}}$ is not a local maximizer of $h = H/F_p^2$ at fixed $m$, even within the strictly radially convex subclass $A_{rr} > 0$.*
 
 ### Proof of Theorem 3
 
@@ -196,13 +254,33 @@ $$
 $$
 with equality at $k = 0$ ($m = 3$), proving $\Delta_1 \le -16 < 0$ for all $m \ge 3$. For a variational ground-state minimizer $P_m$, the second variation $2\langle w, -\mathcal{L}_m w \rangle_{1/D}$ is nonnegative on the codimension-1 constraint tangent space $\{w : \int_0^1 (P_m^{2m-1} w/D)\,dx = 0\}$, so $\mu_2 \ge 0$ by Courant-Fischer.
 
-**Part 3.** Assume $\mu_2 > 0$. Writing $U(t, x) = M P_m(x) + \tilde{w}(t, x)$ with $M = (c_{\mathrm{ss}}/c)^p$, the linearization at $(M, \tilde{w}) = (1, 0)$ obeys $(\tilde{w}_1)_{tt} - (2p+1)(\tilde{w}_1)_t + \mathcal{L}_m \tilde{w}_1 = 0$ with $\tilde{w}_1(0, x) = \eta(x) - \delta M\,P_m(x)$. In the orthonormal eigenbasis $\{\psi_k\}$ of $-\mathcal{L}_m$ in $L^2((0, 1), dx/D)$, both roots $\sigma_1^\pm$ have $\operatorname{Re}(\sigma_1^\pm) > 0$, forcing $\langle \tilde{w}_1(0, \cdot), \psi_1 \rangle_{1/D} = 0$, which is (4.5). For every $k \ge 2$, $\mu_k \ge \mu_2 > 0$ gives a unique decaying root $\sigma_k^- \le \sigma_2^- < 0$. By the Implicit Function Theorem in exponentially weighted elliptic Holder spaces on $[0, \infty) \times [-1, 1]$ with decay rate $0 < \beta < |\sigma_2^-|$, we obtain a $C^1$ family $(A_\varepsilon, c_\varepsilon)$ for $|\varepsilon| < \varepsilon_0$, preserving positivity, $A_x(1, x) < 0$ on $(0, 1)$, finite energy, and strict radial convexity $A_{rr} > 0$.
+**Part 3 (heuristic statement 3.3; incomplete).** Assume $\mu_2 > 0$. Writing $U(t, x) = M P_m(x) + \tilde{w}(t, x)$ with $M = (c_{\mathrm{ss}}/c)^p$, the linearization at $(M, \tilde{w}) = (1, 0)$ obeys $(\tilde{w}_1)_{tt} - (2p+1)(\tilde{w}_1)_t + \mathcal{L}_m \tilde{w}_1 = 0$ with $\tilde{w}_1(0, x) = \eta(x) - \delta M\,P_m(x)$. In the orthonormal eigenbasis $\{\psi_k\}$ of $-\mathcal{L}_m$ in $L^2((0, 1), dx/D)$, both roots $\sigma_1^\pm$ have $\operatorname{Re}(\sigma_1^\pm) > 0$, forcing $\langle \tilde{w}_1(0, \cdot), \psi_1 \rangle_{1/D} = 0$, which is (4.5). For every $k \ge 2$, $\mu_k \ge \mu_2 > 0$ gives a unique decaying root $\sigma_k^- \le \sigma_2^- < 0$.
 
-Differentiating (4.2) at $\varepsilon = 0$ gives $\frac{dh}{d\varepsilon}|_{\varepsilon=0} = 2\,\delta M \cdot h_{\mathrm{ss}}(m) + \delta h_{\mathrm{trans}}$, where by Parseval's identity and $\sigma_k^- \le \sigma_2^- < 0$,
+The previous version inferred from these spectral observations, by an appeal to the Implicit Function Theorem, the existence of a $C^1$ family of admissible equilibria. That inference is withdrawn as a proved step. To make the gap explicit, the intended construction can be written after factoring out the polar degeneracy. Set $P_m = D v_0$ and $U = D(x)v(t,x)$ (that is, $A = r^{-p}(1-x^2)v$). Then
+$$
+D U_{xx} = D\left(D v_{xx} - 4x v_x - 2v\right),
+$$
+and dividing (4.1) by $D$ gives
+$$
+v_{tt} - (2p+1)v_t + D v_{xx} - 4x v_x + (\lambda-2)v + m c^2 D^{2m-2}v^{2m-1} = 0 . \tag{4.7}
+$$
+For unknowns $(w,M)$, with $M>0$, set $c = c_{\mathrm{ss}} M^{-(m-1)}$ and $v = M v_0+w$, where $w(t,\cdot)\to 0$ as $t\to\infty$. For a surface perturbation $\zeta=\eta/D$ scaled by $\varepsilon$, the natural map is
+$$
+\mathcal{F}\big((w,M),\zeta\big)
+=
+\begin{pmatrix}
+v_{tt}-(2p+1)v_t+D v_{xx}-4x v_x+(\lambda-2)v+m c_{\mathrm{ss}}^2 M^{-2(m-1)}D^{2m-2}v^{2m-1}\\[2pt]
+(M-1)v_0+w(0,\cdot)-\zeta
+\end{pmatrix},
+\qquad v=Mv_0+w .
+$$
+A plausible choice is an exponentially weighted space $\mathcal{X}_\beta$ of even functions with $e^{\beta t}w$ bounded in an appropriate differentiable norm, $0<\beta<|\sigma_2^-|$, with $\mathcal{F}:\mathcal{X}_\beta\times(0,\infty)$ mapping the equation and the boundary trace to a pair of weaker spaces $\mathcal{Y}_\beta\times\mathcal{Z}$. This is only a proposed setup: the precise regularity requirements needed to recover $A\in C^2$, the mapping and differentiability properties of $\mathcal{F}$, the regularity of $P_m/D$ at the poles, and the invertibility of the linearization of $\mathcal{F}$ jointly in $(w,M)$, equivalently in $(w,c)$, are not proved here. The spectral calculation above treats only the homogeneous linearization at the base state. Preservation of positivity, of $A_x(1,x)<0$ on $(0,1)$, and of strict radial convexity would also require uniform control of derivatives up to the poles.
+
+The remaining calculation is retained only as a formal computation under the assumption that such a family exists and that differentiation of (4.2) under the integral is valid. Differentiating (4.2) at $\varepsilon = 0$ gives $\frac{dh}{d\varepsilon}|_{\varepsilon=0} = 2\,\delta M \cdot h_{\mathrm{ss}}(m) + \delta h_{\mathrm{trans}}$, where by Parseval's identity and $\sigma_k^- \le \sigma_2^- < 0$,
 $$
 |\delta h_{\mathrm{trans}}| \le \frac{2(m + 1) c_{\mathrm{ss}}}{\pi (2p - \sigma_2^-)} \|P_m^m\|_{L^2(1/D)} \|\tilde{w}_1(0, \cdot)\|_{L^2(1/D)}.
 $$
-For $\eta_\delta = P_m - g_\delta$ with smooth even $g_\delta$ satisfying $g_\delta(0) = 1$, $0 \le g_\delta \le 1$, $\operatorname{supp}(g_\delta) \subset [-\delta, \delta]$, we have $\delta M(\delta) = 1 - O(\delta) \to 1$ and $\|\tilde{w}_1(0, \cdot)\|_{L^2(1/D)} = O(\sqrt{\delta}) \to 0$ as $\delta \to 0^+$. Hence $\lim_{\delta \to 0^+} \frac{dh}{d\varepsilon}|_{\varepsilon=0} = 2 h_{\mathrm{ss}}(m) > 0$. $\square$
+For $\eta_\delta = P_m - g_\delta$ with smooth even $g_\delta$ satisfying $g_\delta(0) = 1$, $0 \le g_\delta \le 1$, $\operatorname{supp}(g_\delta) \subset [-\delta, \delta]$, we have $\delta M(\delta) = 1 - O(\delta) \to 1$ and $\|\tilde{w}_1(0, \cdot)\|_{L^2(1/D)} = O(\sqrt{\delta}) \to 0$ as $\delta \to 0^+$. Hence, under these assumptions, $\lim_{\delta \to 0^+} \frac{dh}{d\varepsilon}|_{\varepsilon=0} = 2 h_{\mathrm{ss}}(m) > 0$. This calculation does not establish that $A_{\mathrm{ss}}$ fails to be a local maximizer.
 
 ---
 
@@ -241,4 +319,12 @@ Guided by Theorem 3's autonomous reduction (4.1), exploratory finite-difference 
 - $m = 8$, $\phi(x) = 1 - x^{40}$: $c \approx 0.29268$, $M \approx 1.19503$, $h \approx 0.54478 > 1/2$.
 - $m = 10$, $\phi(x) = 1 - x^{40}$: $c \approx 0.25794$, $M \approx 1.16485$, $h \approx 0.54789 > 1/2$.
 
-In the large-$m$ boundary-layer scaling $(\tau, y) = (m t, m x)$, $U = 1 + \frac{1}{m} V(\tau, y)$, Eq. (4.1) formally reduces to the 2D Liouville equation $V_{\tau\tau} + V_{yy} + c^2 e^{2V} = 0$ with $V(0, y) = 0$ and $V(\tau, y) \to \mu - \log\cosh(e^\mu y)$, giving $h = \frac{1}{2} + \frac{\mu - (1/2 + \log 2)}{m} + O(m^{-2})$. Rigorously certifying a non-convex equilibrium with $h > 1/2$ and determining whether $C_*$ is finite or infinite remain the central open problems of PC-91172.
+In the large-$m$ boundary-layer scaling $(\tau, y) = (m t, m x)$, $U = 1 + \frac{1}{m} V(\tau, y)$, Eq. (4.1) formally reduces to the 2D Liouville equation $V_{\tau\tau} + V_{yy} + c^2 e^{2V} = 0$ with $V(0, y) = 0$ and $V(\tau, y) \to \mu - \log\cosh(e^\mu y)$, giving $h = \frac{1}{2} + \frac{\mu - (1/2 + \log 2)}{m} + O(m^{-2})$. Certifying a non-convex equilibrium with $h > 1/2$ and determining whether $C_*$ is finite or infinite remain the central open problems of PC-91172. The existence step needed for heuristic statement 3.3 is also open.
+
+---
+
+## References
+
+1. M. Zhang, N. Flyer, and B. C. Low, *Magnetic Field Confinement in the Corona: The Role of Magnetic Helicity Accumulation*, ApJ 644 (2006) 575, [arXiv:astro-ph/0603011v1](https://arxiv.org/abs/astro-ph/0603011v1). Equation numbers refer to this arXiv version.
+2. J. J. Aly, A&A 203 (1988) 183, generalized virial equation, as quoted in Eq. (23) of Zhang, Flyer and Low (2006).
+3. S. Chandrasekhar (1961), virial theorem, as cited in Zhang, Flyer and Low (2006).
