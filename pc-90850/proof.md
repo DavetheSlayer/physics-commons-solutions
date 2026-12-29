@@ -1,8 +1,10 @@
-# Rigorous Partial Progress on PC-90850: Sharp Kinematic Condensate Bound, Exact Hexagonal Dirichlet Energy, Configuration-Space Thresholds, and Torsional-Rigidity Reduction
+# Partial Progress on PC-90850: Kinematic Condensate Bound $c(\varepsilon) \le \varepsilon$, Exact Hexagonal Dirichlet Energy, Configuration-Space Thresholds, and Torsional-Rigidity Reduction
 
 **Target problem:** OpenRSI Physics Commons `PC-90850` (Issue #7043): *Does a dense Bose crystal have exactly no condensate? Prove or disprove for the ground state of hard-disc bosons near close packing.*
 
-**Scope and status:** This manuscript establishes five **unconditional theorems** (Theorems 1–5) directly on the exact hard-disc Bose gas model $(T_n, \Omega_n, H_n, f_0, c_n(\varepsilon), c(\varepsilon))$ of `PC-90850` without assuming crystalline order, absence of vacancies, uniqueness of the ground state, or connectedness of $\Omega_n$, together with an **exact conditional reduction theorem** (Theorem 6) isolating the precise remaining open gap for both the Milestone ($c(\varepsilon) = O(\varepsilon^k)$ for all $k \ge 1$) and the full Task ($c(\varepsilon) = 0$ on $(0, \varepsilon_0)$). All algebraic identities, rational polynomial Rayleigh quotients, geometric bounds, and negative controls are independently certified in exact rational arithmetic by `verify_certificate.py` (zero floating-point arithmetic, 16 positive checks, 12 negative controls).
+**Scope and status:** This manuscript proves five theorems (Theorems 1–5) directly on the exact hard-disc Bose gas model $(T_n, \Omega_n, H_n, f_0, c_n(\varepsilon), c(\varepsilon))$ of `PC-90850`, with no assumption of crystalline order, absence of vacancies, uniqueness of the ground state, or connectedness of $\Omega_n$, together with a **conditional result** (Theorem 6) that gives *sufficient* conditions for the Milestone ($c(\varepsilon) = O(\varepsilon^k)$ for all $k \ge 1$) and for the full Task ($c(\varepsilon) = 0$ on $(0, \varepsilon_0)$). Theorem 6 has no converse, so it does not identify the exact remaining gap. The algebraic identities, rational polynomial Rayleigh quotients, geometric bounds, the path clearances of Theorem 4(1), and the negative controls are checked in exact rational arithmetic by `verify_certificate.py` (no floating-point arithmetic, 18 positive checks, 16 negative controls).
+
+**Revision 2 (2026-12-28).** In answer to the review on issue #8212: (i) the edge transposition in the proof of Theorem 4(1) is repaired (revision 1's step (ii) left $\Omega_n$, see Section 5), and the threshold becomes $n(a-1) > 2\sqrt{3} - 2$ (previously $4/\sqrt{3} - 1$); every segment of the new path is checked with exact rational arithmetic (`P12`); (ii) the sharpness claim of Theorem 2(3) is limited to the cavity-area bound (1) of a single configuration, not the bound on $f_0$ or $c(\varepsilon)$; (iii) Theorem 6 is restated as a sufficient condition with no converse. See `REVISIONS.md`.
 
 ---
 
@@ -28,7 +30,7 @@ We adopt the exact model and conventions of `PC-90850` (units $\hbar = 2m = 1$, 
 
 ---
 
-## 2. Theorem 1 (Unconditional): Translation Invariance, Momentum-Domination, and Penrose–Onsager Equivalence
+## 2. Theorem 1 (Proved): Translation Invariance, Momentum-Domination, and Penrose–Onsager Equivalence
 
 **Theorem 1.** *For every integer $n \ge 2$ and every $\varepsilon \in (0, 1)$, without assuming connectedness of $\Omega_n$ or uniqueness of the ground state:*
 1. *(Spectral decomposition)* *Let $\{\mathcal{C}\}$ be the connected components of $\Omega_n$, and let $\lambda_1(\mathcal{C}) = \inf \sigma(-\Delta_{\mathcal{C}})$ be the Dirichlet principal eigenvalue on $\mathcal{C}$. Then $E_n(\varepsilon) = \min_{\mathcal{C}} \lambda_1(\mathcal{C})$, attained on finitely many connected components.*
@@ -50,9 +52,9 @@ since $|\Psi|$ is a normalized ground state by (2). $\square$
 
 ---
 
-## 3. Theorem 2 (Unconditional): Sharp Kinematic Packing Bound $c(\varepsilon) \le \varepsilon$
+## 3. Theorem 2 (Proved): Kinematic Packing Bound $c(\varepsilon) \le \varepsilon$
 
-The problem statement of `PC-90850` establishes the kinematic bound $f_0(\Psi) \le \frac{2\pi}{\sqrt{3}}(\varepsilon + \frac{1-\varepsilon}{N}) \approx 3.6276\,\varepsilon + O(1/N)$ by covering $A(X)$ with unit-radius discs. We sharpen the constant from $\frac{2\pi}{\sqrt{3}}$ to the **exact sharp constant $1$** via a completely self-contained local Voronoi cap-truncation proof.
+The problem statement of `PC-90850` establishes the kinematic bound $f_0(\Psi) \le \frac{2\pi}{\sqrt{3}}(\varepsilon + \frac{1-\varepsilon}{N}) \approx 3.6276\,\varepsilon + O(1/N)$ by covering $A(X)$ with unit-radius discs. We improve the constant from $\frac{2\pi}{\sqrt{3}}$ to $1$ via a self-contained local Voronoi cap-truncation proof. The constant $1$ is optimal for the cavity-area inequality (1) below (Theorem 2(3)); we do **not** show that the resulting bound on $f_0$ or on $c(\varepsilon)$ is sharp, and the conjecture of `PC-90850` is that $c(\varepsilon) = 0$.
 
 **Lemma 2.1 (Self-contained Fejes Tóth local Voronoi area bound).** *Let $\widetilde{P} \subset \mathbb{R}^2$ be any $1$-separated set ($|p - q| \ge 1$ for all distinct $p, q \in \widetilde{P}$). Then for every $p \in \widetilde{P}$, its Euclidean Voronoi cell $\widetilde{V}(p) = \{x \in \mathbb{R}^2 : |x - p| \le |x - q|\ \forall q \in \widetilde{P}\}$ satisfies*
 $$|\widetilde{V}(p)| \ge \frac{\sqrt{3}}{2}.$$
@@ -76,13 +78,14 @@ Therefore
 $$|\widetilde{V}(0)| \ge |W| = |B(0, 1/\sqrt{3})| - \sum_{i=1}^m |C(q_i)| \ge |B(0, 1/\sqrt{3})| - 6\,|C(\pi/6)| = \frac{\sqrt{3}}{2},$$
 since removing $6$ congruent caps of half-angle $\pi/6$ from $B(0, 1/\sqrt{3})$ leaves the regular hexagon of circumradius $1/\sqrt{3}$ and inradius $1/2$, whose area is $6 \cdot \frac{1}{2} \cdot \frac{1}{2} \cdot \frac{1}{\sqrt{3}} = \frac{\sqrt{3}}{2}$. $\square$
 
-**Theorem 2 (Sharp Kinematic Packing Bound).** *For every integer $n \ge 2$, every $\varepsilon \in (0, 1)$, every valid $(N-1)$-particle configuration $X = (x_2, \dots, x_N) \in T_n^{N-1}$ with $d(x_i, x_j) > 1$ ($i < j$), and every normalized symmetric $\Psi \in L^2_{\rm sym}(\Omega_n)$:*
+**Theorem 2 (Kinematic Packing Bound).** *For every integer $n \ge 2$, every $\varepsilon \in (0, 1)$, every valid $(N-1)$-particle configuration $X = (x_2, \dots, x_N) \in T_n^{N-1}$ with $d(x_i, x_j) > 1$ ($i < j$), and every normalized symmetric $\Psi \in L^2_{\rm sym}(\Omega_n)$:*
 1. *(Pointwise cavity bound)*
    $$\frac{|A(X)|}{|T_n|} \le \varepsilon + \frac{1 - \varepsilon}{N}.$$
-2. *(Sharp kinematic condensate bound)*
+2. *(Kinematic condensate bound)*
    $$f_0(\Psi) \le \varepsilon + \frac{1 - \varepsilon}{N}, \qquad \text{and hence} \qquad c(\varepsilon) \le \varepsilon.$$
-3. *(Asymptotic sharpness of constant $1$)* *For every fixed $\varepsilon \in (0, 1)$ and all $n > (a-1)^{-1}$, there exists a valid $(N-1)$-particle configuration $X_n^*$ (a contracted close-packed triangular slab) satisfying*
+3. *(The constant $1$ is optimal in the cavity-area bound (1))* *For every fixed $\varepsilon \in (0, 1)$ and all $n > (a-1)^{-1}$, there exists a valid $(N-1)$-particle configuration $X_n^*$ (a contracted close-packed triangular slab) satisfying*
    $$\frac{|A(X_n^*)|}{|T_n|} \ge 1 - (1 - \varepsilon)\left(1 + \frac{4}{\sqrt{3}\,n}\right)^2 = \varepsilon - O\!\left(\frac{1}{n}\right) \xrightarrow{n \to \infty} \varepsilon.$$
+   *This concerns the cavity area $|A(X)|/|T_n|$ of a single configuration only. It does not show that the condensate bound (2) on $f_0(\Psi)$, or the bound $c(\varepsilon) \le \varepsilon$, is sharp: equality in the Cauchy–Schwarz step of (2) would need $\Psi(\cdot, X)$ constant on $A(X)$, which the Dirichlet condition excludes, and a ground state need not concentrate on configurations like $X_n^*$ (negative control `N15`).*
 
 **Proof.**
 *(1)* Choose a maximal $1$-separated subset $\{y_1, \dots, y_M\} \subset A(X)$ (possibly $M = 0$ if $A(X) = \emptyset$), and set $P = \{x_2, \dots, x_N, y_1, \dots, y_M\} \subset T_n$. Then all pairwise torus distances in $P$ are $\ge 1$. Because the shortest non-zero lattice vector of $\Lambda_n$ has length $na \ge 2a > 2$, the periodic lift $\widetilde{P} = \pi^{-1}(P) \subset \mathbb{R}^2$ is $1$-separated, and each torus Voronoi cell $V(p)$ ($p \in P$) lifts isometrically to the Euclidean Voronoi cell $\widetilde{V}(\tilde{p})$ of any lift $\tilde{p} \in \pi^{-1}(p)$.
@@ -103,7 +106,7 @@ $$\frac{|A(X_n^*)|}{|T_n|} \ge 1 - (1 - \varepsilon)\left(1 + \frac{4}{\sqrt{3}\
 
 ---
 
-## 4. Theorem 3 (Unconditional): Exact Hexagonal-Cell Variational Upper Bound on $e_n(\varepsilon)$
+## 4. Theorem 3 (Proved): Exact Hexagonal-Cell Variational Upper Bound on $e_n(\varepsilon)$
 
 Let $\hat{e}_1 = (1, 0) = e_1$, $\hat{e}_2 = (\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}) = e_2$, and $\hat{e}_3 = (-\tfrac{1}{2}, \tfrac{\sqrt{3}}{2}) = e_2 - e_1$. For any $\ell > 0$, define the open regular hexagon of inradius $\ell/2$ (and circumradius $\ell/\sqrt{3}$):
 $$H_\ell = \left\{u \in \mathbb{R}^2 : |u \cdot \hat{e}_j| < \frac{\ell}{2} \text{ for } j = 1, 2, 3\right\}.$$
@@ -134,18 +137,20 @@ giving $C_{\rm hex}/(a-1)^2 < 4 C_{\rm hex}/\varepsilon^2$ (check `P10`). $\squa
 
 ---
 
-## 5. Theorem 4 (Unconditional): Configuration-Space Exchange Connectivity vs. Small-$n$ Jamming
+## 5. Theorem 4 (Proved): Configuration-Space Exchange Connectivity vs. Small-$n$ Jamming
 
 The problem statement observes that the order of limits ($n \to \infty$ at fixed $\varepsilon > 0$ first) is critical because small boxes jam while large boxes allow particle exchange. We establish explicit quantitative thresholds for both regimes.
 
-**Theorem 4 (Exact Connectivity and Jamming Thresholds).**
+**Theorem 4 (Connectivity and Jamming Thresholds).**
 1. *(Large-$n$ exchange connectivity)* *For any integer $n \ge 2$ and $\varepsilon \in (0, 1)$ satisfying*
-   $$n(a - 1) > \frac{4}{\sqrt{3}} - 1 \qquad \left(\text{in particular, whenever } n > \frac{8/\sqrt{3} - 2}{\varepsilon}\right),$$
-   *all $N!$ permutations of the triangular lattice $\mathcal{L}_a$ lie in a single connected component of $\Omega_n(\varepsilon)$.*
+   $$n(a - 1) > 2\sqrt{3} - 2 \qquad \left(\text{in particular, whenever } n > \frac{4\sqrt{3} - 4}{\varepsilon}\right),$$
+   *all $N!$ permutations of the triangular lattice $\mathcal{L}_a$ lie in a single connected component of $\Omega_n(\varepsilon)$.* *(Revision 2: revision 1 stated the weaker threshold $n(a-1) > 4/\sqrt{3} - 1$, but its proof was wrong, see below. For $4/\sqrt{3} - 1 < n(a-1) \le 2\sqrt{3} - 2$ we make no claim.)*
 2. *(Small-$n$ jamming for $n = 2$, $N = 4$)* *For $n = 2$ and every $\varepsilon \in (0, \tfrac{51}{676}]$ (equivalently $1 < a \le \tfrac{26}{25}$), the configuration space $\Omega_2(\varepsilon)$ is strictly disconnected and has at least $6$ distinct connected components: no continuous path in $\Omega_2(\varepsilon)$ connects the triangular lattice configuration $(0, M_1, M_2, M_3)$ (where $M_1 = a e_1$, $M_2 = a e_2$, $M_3 = a(e_1+e_2)$) to $(0, M_{\sigma(1)}, M_{\sigma(2)}, M_{\sigma(3)})$ for any $\sigma \in S_3 \setminus \{\mathrm{id}\}$.*
 
 **Proof.**
-*(1)* Choose $b \in (1, a)$ sufficiently close to $1$ that $W_\perp := \frac{\sqrt{3}}{2}(n(a-b) + b) > 2$, which is possible because $\lim_{b \to 1^+} W_\perp = \frac{\sqrt{3}}{2}(n(a-1) + 1) > 2 \iff n(a-1) > \frac{4}{\sqrt{3}} - 1$.
+*(1)* Since $n(a-b) + 2b \to n(a-1) + 2 > 2\sqrt{3}$ as $b \to 1^+$, we can choose $b \in (1, \min(a, 2/\sqrt{3}))$ with
+$$n(a - b) + 2b > 2\sqrt{3}. \qquad (4.1)$$
+Set $g := na - (n-1)b = n(a-b) + b > b$ and $W := \frac{\sqrt{3}}{2} g$. Then (4.1) reads $W + \frac{\sqrt{3}}{2} b > 3$. (Revision 1 asked only for $W > 2$; that is not enough, see Step 2.)
 
 *Step 1 (Contraction path).* For $t \in [b, a]$, set $R_{j,k}^{(t)} = t(j e_1 + k e_2) \in P_n$ ($0 \le j, k \le n-1$). Intra-parallelogram distances are $t|(j-j')e_1 + (k-k')e_2| \ge t \ge b > 1$. For any non-zero torus shift $(m_1, m_2) \in \mathbb{Z}^2 \setminus \{(0,0)\}$, write the shifted difference as $u_1 e_1 + u_2 e_2$ with $u_1 = t(j-j') + na m_1$ and $u_2 = t(k-k') + na m_2$, whose squared length is $u_1^2 + u_1 u_2 + u_2^2$.
 - If $m_1 \neq 0$ and $m_2 = 0$ (by symmetry assume $m_1 \ge 1$), then $u_1 \ge na - t(n-1) = t + n(a-t) \ge a$ and $u_2 = s t$ ($s \in \mathbb{Z}$). If $s \ge 0$, $u_1^2 + u_1 u_2 + u_2^2 \ge u_1^2 \ge a^2 > 1$. If $s = -1$, $u_1^2 - u_1 t + t^2 = (u_1 - t)^2 + u_1 t \ge u_1 t \ge ab > 1$. If $s \le -2$, $u_1^2 + u_1 u_2 + u_2^2 = (u_1 + \frac{1}{2}u_2)^2 + \frac{3}{4}u_2^2 \ge \frac{3}{4}(4t^2) = 3t^2 > 3 > 1$. The case $m_1 = 0, m_2 \neq 0$ is identical.
@@ -153,7 +158,35 @@ The problem statement observes that the order of limits ($n \to \infty$ at fixed
 
 Thus $t \mapsto (R_{j,k}^{(t)})$ stays strictly inside $\Omega_n(\varepsilon)$ for all $t \in [b, a]$ (check `P11`).
 
-*Step 2 (Edge transposition).* At $t = b$, the perpendicular strip between the column $j = n-1$ and the wrapped column $j = 0$ has width $W_\perp = \frac{\sqrt{3}}{2}(na - (n-1)b) = \frac{\sqrt{3}}{2}(n(a-b) + b) > 2$. Choose $s \in (1, W_\perp - 1)$ and let $\hat{n}_1 = (\tfrac{\sqrt{3}}{2}, -\tfrac{1}{2})$ be the unit vector orthogonal to $e_2$ with $\hat{n}_1 \cdot e_1 = \frac{\sqrt{3}}{2}$. To swap $p_1 = R_{n-1, 0}^{(b)}$ and $p_2 = R_{n-1, 1}^{(b)}$: (i) translate $p_1$ along $\hat{n}_1$ by distance $s$ (its distance to every other particle in column $n-1$ is $\sqrt{s'^2 + (kb)^2} \ge b > 1$, to columns $j \le n-2$ increases, and to column $j=0$ is $\ge W_\perp - s > 1$); (ii) slide $p_2$ along $-e_2$ by distance $b$ to $R_{n-1, 0}^{(b)}$ (maintaining perpendicular distance $s > 1$ from $p_1$ and spacing $\ge b$ from all other particles); (iii) translate $p_1$ along $+e_2$ by $b$ and then along $-\hat{n}_1$ by $s$ into $R_{n-1, 1}^{(b)}$; (iv) expand back to $t = a$ (check `P12`). By torus translation invariance (putting any column at $j = n-1$) and exchanging the roles of $e_1$ and $e_2$, every nearest-neighbor transposition of the $n \times n$ torus lattice is realized by a path in $\Omega_n(\varepsilon)$. Since nearest-neighbor transpositions on a connected graph generate $S_N$, all $N!$ permutations of $\mathcal{L}_a$ lie in one connected component.
+*Step 2 (Edge transposition; repaired in revision 2).* Work at $t = b$. Revision 1 moved $p_1$ out of the column and then slid $p_2$ along $-e_2$ inside the column. That slide is not valid near close packing: halfway down, $p_2$ is at distance $\frac{\sqrt{3}}{2} b$ from the fixed disc at $R^{(b)}_{n-2,1} = (n-2)b\,e_1 + b\,e_2$, and $\frac{\sqrt{3}}{2} b < 1$ for $b < 2/\sqrt{3}$ (negative control `N13`). The path below moves $p_2$ sideways first.
+
+*Coordinates.* Let $\hat{n}_1 = (\tfrac{\sqrt{3}}{2}, -\tfrac{1}{2})$, the unit vector orthogonal to $e_2$ with $\hat n_1 \cdot e_1 = \frac{\sqrt{3}}{2}$. For a point $x$ write $w = (x - R^{(b)}_{n-1,0}) \cdot \hat{n}_1$ and $v = (x - R^{(b)}_{n-1,0}) \cdot e_2$; these are orthonormal coordinates, so $|x - y|^2 = (\Delta w)^2 + (\Delta v)^2$. A point $s e_1 + t e_2$ has $w$-coordinate $\frac{\sqrt{3}}{2}(s - (n-1)b)$, and a torus shift $m_1 na\,e_1 + m_2 na\,e_2$ changes $w$ by $\frac{\sqrt{3}}{2} m_1 na$. Hence every image of every disc of $R^{(b)}$ has $w \in \{\frac{\sqrt{3}}{2}((j - (n-1))b + m_1 na)\}$, and:
+- (F1) the images with $w = 0$ are exactly the column $j = n-1$ ($m_1 = 0$), at $v \in \{kb + m_2 na\}$; relative to the moving pair $p_1 = R^{(b)}_{n-1,0}$ ($v = 0$) and $p_2 = R^{(b)}_{n-1,1}$ ($v = b$), the other ones have $v = kb$ ($2 \le k \le n-1$) or $v \le (n-1)b - na = -g$ or $v \ge na > 2b$;
+- (F2) all other images have $w \le -\frac{\sqrt{3}}{2} b$ (columns $j \le n-2$ with $m_1 = 0$, and all $m_1 \le -1$) or $w \ge W$ (all $m_1 \ge 1$);
+- (F3) the images with $w = -\frac{\sqrt{3}}{2} b$ are the column $j = n-2$ (for $n = 2$ this is column $0$), at $v \in \{-\frac{b}{2} + kb + m_2 na\}$; the only such $v$ in $(-\frac{b}{2}, \frac{3b}{2})$ is $v = \frac{b}{2}$. All images with $w < -\frac{\sqrt{3}}{2} b$ have $w \le -\sqrt{3}\,b$ or $w \le -\frac{\sqrt{3}}{2} na$, hence are at distance $> 1$ from every point with $w \ge 0$.
+
+*Parameters.* Choose $\delta, s_1$ with
+$$\delta > \max\!\left(0,\ 1 - \tfrac{\sqrt{3}}{2} b\right), \qquad s_1 - \delta > 1, \qquad W - s_1 > 1. \qquad (4.2)$$
+This is possible: since $b < 2/\sqrt{3}$, take $\delta = 1 - \frac{\sqrt{3}}{2} b + \eta$ and $s_1 = \delta + 1 + \eta$ with $\eta > 0$; then $W - s_1 = W + \frac{\sqrt{3}}{2} b - 2 - 2\eta$, which is $> 1$ for small $\eta$ by (4.1).
+
+*Path.* In $(w, v)$ coordinates, with all other discs fixed:
+1. move $p_1$ from $(0, 0)$ to $(s_1, 0)$;
+2. move $p_2$ from $(0, b)$ to $(\delta, b)$ (sideways first);
+3. slide $p_2$ from $(\delta, b)$ to $(\delta, 0)$ (along $-e_2$);
+4. move $p_2$ from $(\delta, 0)$ to $(0, 0)$;
+5. move $p_1$ from $(s_1, 0)$ to $(s_1, b)$;
+6. move $p_1$ from $(s_1, b)$ to $(0, b)$.
+
+At the end $p_1$ and $p_2$ have exchanged sites. During the whole path the moving disc has $0 \le w \le s_1$ and $0 \le v \le b$. Clearances (each strictly $> 1$):
+- *Images with $w \ge W$* (F2): distance $\ge W - s_1 > 1$ in every segment.
+- *Images with $w < -\frac{\sqrt{3}}{2} b$*: distance $> 1$ by (F3).
+- *Column $n-2$* (F3): in segments 1, 2, 4 and 6 the moving disc has $v \in \{0, b\}$, at $v$-distance $\ge \frac{b}{2}$ from every image of column $n-2$, and $w \ge 0$, so the squared distance is $\ge \frac{3}{4}b^2 + \frac{1}{4}b^2 = b^2 > 1$. In segment 3 (this is the repaired step) $w = \delta$, so the distance is $\ge \delta + \frac{\sqrt{3}}{2} b > 1$. In segment 5, $w = s_1 > 1$.
+- *Fixed discs of column $n-1$* (F1): their $v$ lies outside $(-g, 2b)$ with $g > b$, so for $0 \le v \le b$ the $v$-distance alone is $\ge b > 1$.
+- *The other moving disc.* Segment 1: $p_2$ sits at $(0, b)$, and $p_1$ is at $v = 0$, distance $\ge b$. Segment 2: $p_1$ sits at $(s_1, 0)$ and $p_2$ is at $v = b$, distance $\ge b$. Segments 3–4: $p_1$ sits at $(s_1, 0)$ and $p_2$ has $w \le \delta$, distance $\ge s_1 - \delta > 1$. Segment 5: $p_2$ sits at $(0, 0)$ and $p_1$ has $w = s_1 > 1$. Segment 6: $p_2$ sits at $(0, 0)$ and $p_1$ is at $v = b$, distance $\ge b$. Images of the other moving disc with $m_1 \neq 0$ or $m_2 \neq 0$ fall under (F1)/(F2) in the same way ($v$-distance $\ge na - b > b$ or $w$-distance $\ge W - s_1$).
+
+So the path stays in $\Omega_n(\varepsilon)$. Adding the three conditions in (4.2) gives $\frac{\sqrt{3}}{2}(g + b) > 3$, i.e. exactly (4.1); as $b \to 1^+$ this is the threshold $n(a - 1) > 2\sqrt{3} - 2$, which is the condition suggested in the review. Check `P12` builds this path for $(n, a) = (2, \tfrac74), (3, \tfrac{149}{100}), (5, \tfrac{13}{10}), (10, \tfrac{23}{20}), (37, \tfrac{26}{25})$ with $b = \tfrac{10001}{10000}$ and rational $\delta, s_1$ satisfying (4.2), and computes the exact minimum distance between the moving disc and every image of every other disc over each segment (a quadratic in the segment parameter, minimized exactly in $\mathbb{Q}$ in the coordinates $(\sigma, v)$ with $w = \frac{\sqrt3}{2}\sigma$). Every minimum is $> 1$. `N13` runs revision 1's path in the same way and finds the clash $\frac{3}{4}b^2 < 1$; `N14` shows that revision 1's thresholds do not satisfy (4.1).
+
+*From one swap to all permutations.* Then expand back to $t = a$ by Step 1. At $t = a$ the lattice is invariant under translation by $a e_1$ and $a e_2$, and rigid translations are paths in $\Omega_n(\varepsilon)$, so any vertical nearest-neighbor pair can be moved to the sites $(n-1, 0), (n-1, 1)$, swapped as above, and moved back. The reflection exchanging $e_1$ and $e_2$ is an isometry preserving $\Lambda_n$ and $\mathcal{L}_a$, so horizontal nearest-neighbor pairs are swapped the same way. The nearest-neighbor graph of the $n \times n$ torus grid is connected, so these transpositions generate $S_N$ and all $N!$ permutations of $\mathcal{L}_a$ lie in one connected component. The $\varepsilon$ form follows from $a - 1 > \varepsilon/2$ (check `P10`): $n > (4\sqrt3 - 4)/\varepsilon$ gives $n(a-1) > 2\sqrt3 - 2$ (check `P17`).
 
 *(2)* Fix $n = 2$ and $1 < a \le \frac{26}{25}$ (so $0 < \varepsilon = 1 - a^{-2} \le \frac{51}{676}$). Suppose for contradiction that a continuous path $t \mapsto (x_1(t), x_2(t), x_3(t), x_4(t)) \in \Omega_2(\varepsilon)$ connects $(0, M_1, M_2, M_3)$ to $(0, M_{\sigma(1)}, M_{\sigma(2)}, M_{\sigma(3)})$ with $\sigma \neq \mathrm{id}$. Subtracting $x_1(t)$ at every $t$ (an isometry of $T_2$) fixes $x_1(t) \equiv 0$, so $x_2(t), x_3(t), x_4(t) \in T_2 \setminus \overline{B(0, 1)}$.
 
@@ -176,7 +209,7 @@ Consequently, both $x_3(t_*)$ and $x_4(t_*)$ must lie in $B(C_-, 1/2)$, forcing 
 
 ---
 
-## 6. Theorem 5 (Unconditional): Dirichlet Torsional-Rigidity / Roomy-Cavity Decomposition and Neumann Contrast
+## 6. Theorem 5 (Proved): Dirichlet Torsional-Rigidity / Roomy-Cavity Decomposition and Neumann Contrast
 
 For any open subset $U \subset T_n$, let $\lambda_1(U) = \inf\{\int_U |\nabla v|^2 / \int_U v^2 : v \in H^1_0(U) \setminus \{0\}\}$ be its Dirichlet principal eigenvalue (with $\lambda_1(\emptyset) = +\infty$) and let $T(U)$ be its torsional rigidity:
 $$T(U) := \sup_{v \in H^1_0(U) \setminus \{0\}} \frac{\left(\int_U v\,dx\right)^2}{\int_U |\nabla v|^2\,dx}.$$
@@ -216,13 +249,13 @@ using $\int_{\Omega_{n, N-1}} |A(X)|\,dX = Z_N$. (Check `N01` on the exact 1D ha
 
 ---
 
-## 7. Theorem 6 (Exact Conditional Reduction): Reduction to the Milestone and Full Task
+## 7. Theorem 6 (Conditional): Sufficient Conditions for the Milestone and Full Task
 
-**Theorem 6 (Exact Conditional Reduction Theorem).** *Let $C_{\rm hex} = \frac{1955793861}{90781385}$ be the exact constant of Theorem 3.*
-1. *(Reduction to the Milestone)* *Fix an integer $k \ge 1$. Suppose there exist $\varepsilon_k > 0$ and $B_k > 0$ such that for $\Lambda_k(\varepsilon) := \varepsilon^{-(k+1)}$ and every $\varepsilon \in (0, \varepsilon_k)$,*
+**Theorem 6 (Conditional sufficient conditions).** *Let $C_{\rm hex} = \frac{1955793861}{90781385}$ be the exact constant of Theorem 3.*
+1. *(Sufficient condition for the Milestone)* *Fix an integer $k \ge 1$. Suppose there exist $\varepsilon_k > 0$ and $B_k > 0$ such that for $\Lambda_k(\varepsilon) := \varepsilon^{-(k+1)}$ and every $\varepsilon \in (0, \varepsilon_k)$,*
    $$\limsup_{n \to \infty} \sup_{\Psi_n \text{ g.s.}} \mathbb{E}_{|\Psi_n|^2}\!\left[\frac{|A_{<\Lambda_k(\varepsilon)}(X)|}{|T_n|}\right] \le B_k\,\varepsilon^k.$$
-   *Then $c(\varepsilon) \le \left(\sqrt{4 C_{\rm hex}} + \sqrt{B_k}\right)^2 \varepsilon^k$ for all $\varepsilon \in (0, \varepsilon_k)$. In particular, if this roomy-cavity suppression holds for every $k \ge 1$, the Milestone of `PC-90850` holds.*
-2. *(Reduction to the Full Task)* *Fix $\varepsilon \in (0, 1)$. Suppose the thermodynamic-limit ground states satisfy the vanishing roomy-cavity density condition*
+   *Then $c(\varepsilon) \le \left(\sqrt{4 C_{\rm hex}} + \sqrt{B_k}\right)^2 \varepsilon^k$ for all $\varepsilon \in (0, \varepsilon_k)$. In particular, if this roomy-cavity suppression holds for every $k \ge 1$, the Milestone of `PC-90850` holds.* *(This is a sufficient condition only.)*
+2. *(Sufficient condition for the Full Task)* *Fix $\varepsilon \in (0, 1)$. Suppose the thermodynamic-limit ground states satisfy the vanishing roomy-cavity density condition*
    $$\lim_{\Lambda \to \infty} \limsup_{n \to \infty} \sup_{\Psi_n \text{ g.s.}} \mathbb{E}_{|\Psi_n|^2}\!\left[\frac{|A_{<\Lambda}(X)|}{|T_n|}\right] = 0.$$
    *Then $c(\varepsilon) = 0$ identically (and hence, by Theorem 1(3), there is no Penrose–Onsager Bose–Einstein condensate at any momentum in any ground state). If this holds for all $\varepsilon \in (0, \varepsilon_0)$, then the full Task of `PC-90850` is solved affirmatively.*
 
@@ -235,17 +268,21 @@ Squaring both sides gives $c(\varepsilon) \le (\sqrt{4 C_{\rm hex}} + \sqrt{B_k}
 $$\sqrt{c(\varepsilon)} \le \sqrt{\frac{4 C_{\rm hex}}{\Lambda \varepsilon}} + \limsup_{n \to \infty} \sup_{\Psi_n \text{ g.s.}} \sqrt{\mathbb{E}_{|\Psi_n|^2}\!\left[\frac{|A_{<\Lambda}(X)|}{|T_n|}\right]}.$$
 Letting $\Lambda \to \infty$ drives the first term to $0$ (since $4 C_{\rm hex}/\varepsilon$ is finite and independent of $\Lambda$) and the second term to $0$ by hypothesis, forcing $c(\varepsilon) = 0$. $\square$
 
+**Remarks (revision 2).**
+- *Form of the hypothesis in (2).* Since $|A_{<\Lambda}(X)|$ is nondecreasing in $\Lambda$ for each $X$, the function $F(\Lambda) := \limsup_{n \to \infty} \sup_{\Psi_n} \mathbb{E}_{|\Psi_n|^2}[|A_{<\Lambda}(X)|/|T_n|]$ is nondecreasing, so $\lim_{\Lambda \to \infty} F(\Lambda) = 0$ holds if and only if $F(\Lambda) = 0$ for every fixed $\Lambda > 0$. The hypothesis of (2) therefore requires the expected density of $\Lambda$-roomy cavities to vanish in the large-$n$ limit for *every* fixed $\Lambda$, which is a strong requirement since $A_{<\Lambda}(X)$ grows with $\Lambda$ (check `P18`).
+- *No converse.* Theorem 6 gives sufficient conditions only. We do not prove that $c(\varepsilon) = 0$ (or $c(\varepsilon) = O(\varepsilon^k)$) implies the corresponding roomy-cavity hypothesis, and the underlying inequality of Theorem 5 is one-sided: a slice that vanishes on average over a roomy pocket contributes nothing to $f_0$ (negative control `N16`). So Theorem 6 does not identify the exact remaining gap; a proof of the Task could go through other routes.
+
 ---
 
-## 8. Exact Remaining Open Gap
+## 8. An Open Sufficient Condition
 
-Theorems 1–6 establish every kinematic, geometric, spectral-symmetry, variational-energy, configuration-space, and Dirichlet torsional-rigidity component of `PC-90850` unconditionally, and isolate the **exact remaining open gap**:
+Theorems 1–5 give kinematic, geometric, spectral-symmetry, variational-energy, configuration-space and Dirichlet torsional-rigidity statements on the exact model of `PC-90850`. Theorem 6 shows that the following would suffice; it is not known to be necessary.
 
-> **Open Gap (Thermodynamic Roomy-Cavity Suppression):** Prove (or refute) that for fixed small $\varepsilon \in (0, \varepsilon_0)$, the Dirichlet kinetic energy $H_n$ suppresses any positive thermodynamic density of $\Lambda$-roomy cavities $A_{<\Lambda}(X)$ as $n \to \infty$, i.e.,
-> $$\lim_{\Lambda \to \infty} \limsup_{n \to \infty} \sup_{\Psi_n \text{ g.s.}} \mathbb{E}_{|\Psi_n|^2}\!\left[\frac{|A_{<\Lambda}(X)|}{|T_n|}\right] = 0$$
-> (or, for the Milestone, $\le B_k \varepsilon^k$ at $\Lambda = \varepsilon^{-(k+1)}$).
+> **Open sufficient condition (thermodynamic roomy-cavity suppression):** Prove (or refute) that for fixed small $\varepsilon \in (0, \varepsilon_0)$ and every fixed $\Lambda > 0$,
+> $$\limsup_{n \to \infty} \sup_{\Psi_n \text{ g.s.}} \mathbb{E}_{|\Psi_n|^2}\!\left[\frac{|A_{<\Lambda}(X)|}{|T_n|}\right] = 0$$
+> (or, for the Milestone, that this quantity is $\le B_k \varepsilon^k$ at $\Lambda = \varepsilon^{-(k+1)}$).
 
-Physically, a $\Lambda$-roomy pocket $A_\alpha(X)$ with $\lambda_1(A_\alpha) < \Lambda$ corresponds to a vacancy or multi-particle void large enough to accommodate a low-kinetic-energy disc; compressing the remaining $N-1$ discs to open such voids should cost bulk Dirichlet energy of order $\varepsilon^{-3}$ per void (as discussed heuristically in `PC-90850` and in [4, 6, 13]), whereas a classical hard-disc solid (Neumann ground state $\Psi_c$) retains a small positive density $\sim e^{-2/\varepsilon}$ of such voids [10]. Proving a rigorous thermodynamic lower bound on the bulk energy cost of opening a positive density of $\Lambda$-roomy cavities — without assuming crystalline order or a spectral gap — remains the heart of `PC-90850`.
+Physically, a $\Lambda$-roomy pocket $A_\alpha(X)$ with $\lambda_1(A_\alpha) < \Lambda$ corresponds to a vacancy or multi-particle void large enough to accommodate a low-kinetic-energy disc; compressing the remaining $N-1$ discs to open such voids should cost bulk Dirichlet energy of order $\varepsilon^{-3}$ per void (as discussed heuristically in `PC-90850` and in [4, 6]), whereas a classical hard-disc solid (Neumann ground state $\Psi_c$) retains a small positive density of such voids. A rigorous thermodynamic lower bound on the energy cost of opening a positive density of $\Lambda$-roomy cavities, without assuming crystalline order or a spectral gap, would settle this condition; whether the Task can be solved without it is also open.
 
 ---
 

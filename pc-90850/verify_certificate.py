@@ -9,7 +9,6 @@ Uses exact rational (fractions.Fraction) and integer polynomial arithmetic.
 """
 
 import sys
-import time
 from fractions import Fraction
 
 # -O guard: fail immediately with exit code 2 if assertions are stripped
@@ -74,14 +73,132 @@ def integrate_hex_fundamental_triangle(p):
     return total
 
 
-def format_ns_as_sec(ns):
-    sec = ns // 1_000_000_000
-    ms = (ns % 1_000_000_000) // 1_000_000
-    return f"{sec}.{ms:03d}s"
+# ---------------------------------------------------------------------------
+# Theorem 4(a), revision 2: exact clearance certificate for the edge transposition
+# ---------------------------------------------------------------------------
+# Coordinates (sig, v) of a point s*e1 + t*e2: sig = s and v = s/2 + t, so that
+# w = (sqrt(3)/2)*sig is the component along nhat1 = (sqrt(3)/2, -1/2) and v the
+# component along e2. nhat1 and e2 are orthonormal, hence the squared Euclidean
+# length is (3/4)*sig^2 + v^2: exact rational arithmetic, no sqrt(3) needed.
+def _sq4(ds, dv):
+    # 4 * squared length (integers or Fractions)
+    return 3 * ds * ds + 4 * dv * dv
+
+
+def _seg_min_sq4(P0, P1, Q):
+    """Exact min over lam in [0,1] of 4*|P0 + lam*(P1-P0) - Q|^2 in the (3/4, 1) metric."""
+    d0s, d0v = P0[0] - Q[0], P0[1] - Q[1]
+    Ds, Dv = P1[0] - P0[0], P1[1] - P0[1]
+    A = 3 * Ds * Ds + 4 * Dv * Dv
+    B = 3 * d0s * Ds + 4 * d0v * Dv
+    C = _sq4(d0s, d0v)
+    if A == 0:
+        return Fraction(C)
+    lam = Fraction(-B, A)
+    if lam < 0:
+        lam = Fraction(0)
+    if lam > 1:
+        lam = Fraction(1)
+    return A * lam * lam + 2 * B * lam + C
+
+
+def edge_swap_min_clearance(n, a, b, Dl, S, old_path=False):
+    """
+    Exact minimum over the whole swap path of 4 * (squared torus distance) between
+    the moving disc and every other disc (all images), at contraction scale b.
+    New path (revision 2), with p1 = R_{n-1,0}, p2 = R_{n-1,1}, sigma0 = (n-1) b:
+      1. p1: (s0, v0)      -> (s0+S, v0)
+      2. p2: (s0, v0+b)    -> (s0+Dl, v0+b)      [sideways first]
+      3. p2: (s0+Dl, v0+b) -> (s0+Dl, v0)        [slide along -e2]
+      4. p2: (s0+Dl, v0)   -> (s0, v0)
+      5. p1: (s0+S, v0)    -> (s0+S, v0+b)
+      6. p1: (s0+S, v0+b)  -> (s0, v0+b)
+    Old path (revision 1): p1 out by S, p2 slides along -e2 at w = 0, p1 up and back in.
+    All inputs are Fractions; coordinates are scaled to integers by the common denominator.
+    Returns a lower bound for 4*(min squared distance) over the path, exact whenever it is <= 4
+    (pairs whose bounding-box bound already exceeds 4 contribute that bound instead).
+    """
+    den = 1
+    for q in (a, b, Dl, S, Fraction(1, 2)):
+        den = den * q.denominator // _gcd(den, q.denominator)
+    K = den
+    def I(q):
+        z = q * K
+        assert z.denominator == 1
+        return z.numerator
+    na = n * a
+    s0 = (n - 1) * b
+    v0 = s0 / 2
+    pos = {}
+    for j in range(n):
+        for k in range(n):
+            pos[(j, k)] = (j * b, Fraction(j) * b / 2 + k * b)
+    p1, p2 = (n - 1, 0), (n - 1, 1)
+    if old_path:
+        moves = [
+            (p1, (s0, v0), (s0 + S, v0)),
+            (p2, (s0, v0 + b), (s0, v0)),
+            (p1, (s0 + S, v0), (s0 + S, v0 + b)),
+            (p1, (s0 + S, v0 + b), (s0, v0 + b)),
+        ]
+    else:
+        moves = [
+            (p1, (s0, v0), (s0 + S, v0)),
+            (p2, (s0, v0 + b), (s0 + Dl, v0 + b)),
+            (p2, (s0 + Dl, v0 + b), (s0 + Dl, v0)),
+            (p2, (s0 + Dl, v0), (s0, v0)),
+            (p1, (s0 + S, v0), (s0 + S, v0 + b)),
+            (p1, (s0 + S, v0 + b), (s0, v0 + b)),
+        ]
+    # Image range: every point used has s in [0, na) and t = v - s/2 in (-na/2, na), so a shift
+    # with |m1| >= 3 or |m2| >= 3 leaves a coordinate of absolute value > 3na/2, and
+    # u1^2 + u1 u2 + u2^2 >= (3/4) max(|u1|,|u2|)^2 > (3/4)(3na/2)^2 > 1.
+    assert Fraction(3, 4) * (3 * na / 2) ** 2 > 1
+    for (_, P, Q) in moves:
+        for (sg, vv) in (P, Q):
+            assert 0 <= sg < na and -na / 2 < vv - sg / 2 < na
+    for (sg, vv) in pos.values():
+        assert 0 <= sg < na and -na / 2 < vv - sg / 2 < na
+    shifts = [(I(m1 * na), I(m1 * na / 2 + m2 * na)) for m1 in range(-2, 3) for m2 in range(-2, 3)]
+    cur = dict(pos)
+    best = None
+    FK2 = 4 * K * K  # threshold: 4*K^2*|d|^2 > 4*K^2  <=>  |d| > 1
+    for (who, P, Q) in moves:
+        assert cur[who] == P
+        P0 = (I(P[0]), I(P[1]))
+        P1 = (I(Q[0]), I(Q[1]))
+        lo_s, hi_s = min(P0[0], P1[0]), max(P0[0], P1[0])
+        lo_v, hi_v = min(P0[1], P1[1]), max(P0[1], P1[1])
+        for other, R in cur.items():
+            if other == who:
+                continue
+            Rs, Rv = I(R[0]), I(R[1])
+            for (hs, hv) in shifts:
+                qs, qv = Rs + hs, Rv + hv
+                ds = lo_s - qs if qs < lo_s else (qs - hi_s if qs > hi_s else 0)
+                dv = lo_v - qv if qv < lo_v else (qv - hi_v if qv > hi_v else 0)
+                lb = 3 * ds * ds + 4 * dv * dv
+                if lb > FK2:
+                    # bounding-box lower bound already exceeds 1; keep it as a (valid) lower bound
+                    if best is None or lb < best:
+                        best = Fraction(lb)
+                    continue
+                m = _seg_min_sq4(P0, P1, (qs, qv))
+                if best is None or m < best:
+                    best = m
+        cur[who] = Q
+    # final state: p1 and p2 exchanged
+    assert cur[p1] == pos[p2] and cur[p2] == pos[p1]
+    return best / (K * K)
+
+
+def _gcd(x, y):
+    while y:
+        x, y = y, x % y
+    return x
 
 
 def main():
-    t0 = time.perf_counter_ns()
     pos_passed = 0
     neg_passed = 0
 
@@ -96,7 +213,7 @@ def main():
     print("=== PC-90850 EXACT RATIONAL VERIFICATION CERTIFICATE ===")
 
     # -----------------------------------------------------------------------
-    # POSITIVE CHECKS (P01 - P16)
+    # POSITIVE CHECKS (P01 - P18)
     # -----------------------------------------------------------------------
 
     # P01: Rational brackets and torus density identity
@@ -191,7 +308,7 @@ def main():
     pos_passed += 1
     print("[PASS] P04: Theorem 2(a) — Cap-area ratio monotonicity and Voronoi minimum area sqrt(3)/2")
 
-    # P05: Theorem 2(b) — Sharp kinematic bound f_0 <= eps + (1-eps)/N improves (2*pi/sqrt(3)) by > 3.627
+    # P05: Theorem 2(2) — Kinematic bound f_0 <= eps + (1-eps)/N improves (2*pi/sqrt(3)) by > 3.627
     ratio_lo = (2 * PI_LO) / S3_HI
     ratio_hi = (2 * PI_HI) / S3_LO
     assert ratio_lo > Fraction(3627, 1000)
@@ -204,9 +321,10 @@ def main():
             assert sharp < old_lo
             assert sharp < 1
     pos_passed += 1
-    print("[PASS] P05: Theorem 2(b) — Sharp bound eps+(1-eps)/N beats (2*pi/sqrt(3)) by factor > 3.627")
+    print("[PASS] P05: Theorem 2(2) — Bound eps+(1-eps)/N improves (2*pi/sqrt(3))(eps+(1-eps)/N) by factor > 3.627")
 
-    # P06: Theorem 2(c) — Macroscopic close-packed slab witness achieves |A(X)|/|T_n| -> eps
+    # P06: Theorem 2(3) — close-packed slab witness achieves |A(X)|/|T_n| -> eps (cavity area of one
+    # configuration; this says nothing about sharpness of the f_0 or c(eps) bound)
     # For b = 1 + 1/n < a, lower bound is 1 - (1 - eps) * (1 + (4/sqrt(3))/n)^2
     for eps in (Fraction(1, 10), Fraction(1, 100)):
         # Check n = 10000: 1 - (1 - eps)*(1 + 4/(S3_LO*n))^2 > eps - 3/1000
@@ -218,7 +336,7 @@ def main():
         assert lb > eps - Fraction(5, 10000)
         assert lb < eps
     pos_passed += 1
-    print("[PASS] P06: Theorem 2(c) — Macroscopic slab witness certifies sharpness of constant 1")
+    print("[PASS] P06: Theorem 2(3) — Slab witness: constant 1 is optimal for the cavity-area bound (1) only")
 
     # P07: Theorem 3(a) — Hexagonal confining cell H_l pairwise separation & torus injectivity
     # For nearest neighbors: a - l = 1; for next-nearest (|w| >= sqrt(3)*a): sqrt(3)*a - 2*(a-1)/sqrt(3) = (a+2)/sqrt(3) > sqrt(3) > 1
@@ -316,21 +434,29 @@ def main():
     pos_passed += 1
     print("[PASS] P11: Theorem 4(a) — Contraction path torus-distance clearance > 1 for all wrap cases")
 
-    # P12: Theorem 4(a) — Edge-swap strip width W_perp > 2 whenever n*(a - 1) > 4/sqrt(3) - 1
-    # Check at eps = 1/10 (a > 1054/1000) with n = 25: n*(a-1) > 25*54/1000 = 1.35 > 4/S3_LO - 1
-    thresh_hi = Fraction(4, 1) / S3_LO - 1  # upper bound on 4/sqrt(3) - 1
-    a_lo = Fraction(1054, 1000)
-    assert a_lo * a_lo < Fraction(10, 9)  # (1 - 1/10)^{-1} = 10/9
-    n_test = 25
-    assert n_test * (a_lo - 1) > thresh_hi
-    # Choose explicit b = 1 + 1/1000 in (1, a_lo) and excursion s = 1 + 1/1000 > 1
-    b_ex = Fraction(1001, 1000)
-    s_ex = Fraction(1001, 1000)
-    W_perp_lo = (S3_LO / 2) * (n_test * (a_lo - b_ex) + b_ex)
-    assert W_perp_lo - s_ex > 1
-    assert s_ex > 1
+    # P12: Theorem 4(a), revised (revision 2) — six-segment edge transposition with exact clearance.
+    # Threshold n(a-1) > 2 sqrt(3) - 2  <=>  (n(a-1) + 2)^2 > 12 (both sides positive).
+    # c = 115471/100000 satisfies (3/4) c^2 > 1, i.e. (sqrt(3)/2) c > 1.
+    c_w = Fraction(115471, 100000)
+    assert Fraction(3, 4) * c_w * c_w > 1
+    b_sw = Fraction(10001, 10000)
+    P12_instances = [(2, Fraction(7, 4)), (3, Fraction(149, 100)), (5, Fraction(13, 10)),
+                     (10, Fraction(23, 20)), (37, Fraction(26, 25))]
+    p12_min = None
+    for (n_sw, a_sw) in P12_instances:
+        assert (n_sw * (a_sw - 1) + 2) ** 2 > 12  # n(a-1) > 2 sqrt(3) - 2
+        assert 1 < b_sw < a_sw
+        Dl = c_w - b_sw          # sideways move of p2: (sqrt3/2)(Dl + b) > 1
+        S = Dl + c_w             # p1 more than 1 further out: (sqrt3/2)(S - Dl) > 1
+        g = n_sw * a_sw - (n_sw - 1) * b_sw
+        assert Dl > 0 and Fraction(3, 4) * (Dl + b_sw) ** 2 > 1
+        assert Fraction(3, 4) * (S - Dl) ** 2 > 1
+        assert g - S > 0 and Fraction(3, 4) * (g - S) ** 2 > 1   # clearance to wrapped column 0
+        m4 = edge_swap_min_clearance(n_sw, a_sw, b_sw, Dl, S)
+        assert m4 > 4, (n_sw, a_sw, m4)  # every segment keeps every torus distance > 1
+        p12_min = m4 if p12_min is None else min(p12_min, m4)
     pos_passed += 1
-    print("[PASS] P12: Theorem 4(a) — Explicit contraction-exchange strip clearance W_perp - s > 1")
+    print("[PASS] P12: Theorem 4(a) — revised 6-segment edge swap: exact clearance > 1 on every segment (n = 2, 3, 5, 10, 37)")
 
     # P13: Theorem 4(b) — n=2 jamming Step 1: B(x2, 1) covers all of K_+(a) for a <= 26/25
     a_jam = Fraction(26, 25)
@@ -395,10 +521,44 @@ def main():
         Lam_big = Fraction(10 ** m, 1)
         assert (4 * C_hex) / (Lam_big * eps_fix) < Fraction(5000, 10 ** m)
     pos_passed += 1
-    print("[PASS] P16: Theorem 6 — Exact conditional reduction to Milestone (all k) and Full Task")
+    print("[PASS] P16: Theorem 6 — Conditional sufficient criteria: arithmetic of the Milestone and Full Task implications")
+
+    # P17: Theorem 4(a), revised epsilon form: n > (4 sqrt(3) - 4)/eps implies n(a-1) > 2 sqrt(3) - 2,
+    # using a - 1 > eps/2 (P10). Checked with exact rational upper bracket for sqrt(3).
+    for eps in (Fraction(1, 2), Fraction(1, 10), Fraction(51, 676), Fraction(1, 100), Fraction(1, 1000)):
+        n_req = (4 * S3_HI - 4) / eps
+        n_eps = n_req.numerator // n_req.denominator + 1
+        assert n_eps > n_req
+        assert n_eps * eps / 2 > 2 * S3_HI - 2
+        assert (n_eps * eps / 2 + 2) ** 2 > 12  # hence (n(a-1) + 2)^2 > 12
+    # and the constant: (4 sqrt(3) - 4)/eps * (eps/2) = 2 sqrt(3) - 2 exactly (rational part check)
+    assert Fraction(4, 2) == 2 and Fraction(-4, 2) == -2
+    pos_passed += 1
+    print("[PASS] P17: Theorem 4(a) — revised sufficient condition n > (4 sqrt(3) - 4)/eps implies n(a-1) > 2 sqrt(3) - 2")
+
+    # P18: Theorem 6(2) reformulated: |A_<Lambda(X)| is nondecreasing in Lambda, so
+    # lim_{Lambda -> inf} F(Lambda) = 0 iff F(Lambda) = 0 for every fixed Lambda > 0.
+    # Toy pocket family (1D intervals of length L, lambda_1 = pi^2/L^2 bracketed by PI_LO, PI_HI).
+    lengths = [Fraction(1, 10), Fraction(1, 5), Fraction(1, 2), Fraction(1), Fraction(3)]
+    def roomy_area(Lam):
+        tot = Fraction(0)
+        for Lp in lengths:
+            lam_hi = PI_HI * PI_HI / (Lp * Lp)
+            lam_lo = PI_LO * PI_LO / (Lp * Lp)
+            if lam_hi < Lam:
+                tot += Lp
+            else:
+                assert lam_lo >= Lam or lam_hi >= Lam
+        return tot
+    Lams = [Fraction(1), Fraction(5), Fraction(20), Fraction(50), Fraction(400), Fraction(2000)]
+    vals = [roomy_area(Lam) for Lam in Lams]
+    assert all(vals[i] <= vals[i + 1] for i in range(len(vals) - 1))
+    assert vals[-1] == sum(lengths) and vals[0] < vals[-1]
+    pos_passed += 1
+    print("[PASS] P18: Theorem 6(2) — roomy area nondecreasing in Lambda: hypothesis must hold for every fixed Lambda")
 
     # -----------------------------------------------------------------------
-    # NEGATIVE CONTROLS (N01 - N12)
+    # NEGATIVE CONTROLS (N01 - N16)
     # -----------------------------------------------------------------------
 
     # N01: Neumann constant state Psi_c has e_Neu = 0 and f_0(Psi_c) >= Z_N / (|T| * Z_{N-1}) > 0
@@ -477,11 +637,11 @@ def main():
     print("[PASS] N09: Negative control — Slow Lambda = 1/eps leaves Theorem 5 bound O(1)")
 
     # N10: Order-of-limits contrast at fixed eps = 51/676 (a = 26/25)
-    # n = 2 is jammed (Theorem 4(b)), whereas n = 34 satisfies n*(a-1) = 34/25 > 4/sqrt(3) - 1 (Theorem 4(a))
-    assert 2 * (a_jam - 1) < Fraction(4, 1) / S3_HI - 1
-    assert 34 * (a_jam - 1) > Fraction(4, 1) / S3_LO - 1
+    # n = 2 is jammed (Theorem 4(b)), whereas n = 37 satisfies n*(a-1) = 37/25 > 2 sqrt(3) - 2 (revised Theorem 4(a))
+    assert (2 * (a_jam - 1) + 2) ** 2 < 12
+    assert (37 * (a_jam - 1) + 2) ** 2 > 12
     neg_passed += 1
-    print("[PASS] N10: Negative control — Order-of-limits trap: n=2 jammed vs n=34 exchange-connected at eps=51/676")
+    print("[PASS] N10: Negative control — Order-of-limits trap: n=2 jammed vs n=37 exchange-connected at eps=51/676")
 
     # N11: Momentum-domination f_k(Psi) <= f_0(Psi) FAILS for sign-changing states (requires |Psi|)
     # 4-site ring Z_4, 1-particle state psi = [1/2, -1/2, 1/2, -1/2] (momentum k = pi):
@@ -503,12 +663,59 @@ def main():
     neg_passed += 1
     print("[PASS] N12: Negative control — Torsional rigidity bound fails if Lambda > lambda_1")
 
-    elapsed_ns = time.perf_counter_ns() - t0
+    # N13: The revision-1 edge swap (p2 slid along -e2 at w = 0) leaves Omega_n near close packing:
+    # its distance to R_{n-2,1} drops to (sqrt(3)/2) b < 1 for b < 2/sqrt(3).
+    m4_old = edge_swap_min_clearance(37, a_jam, b_sw, c_w - b_sw, 2 * c_w - b_sw, old_path=True)
+    assert m4_old == 3 * b_sw * b_sw  # 4 * (3/4) b^2: the clash with R_{n-2,1} at mid-slide
+    assert m4_old < 4
+    for b_t in (Fraction(10001, 10000), Fraction(11, 10), Fraction(115, 100)):
+        assert Fraction(3, 4) * b_t * b_t < 1
+    neg_passed += 1
+    print("[PASS] N13: Negative control — revision-1 swap step (ii) violates hard core: distance (sqrt(3)/2) b < 1")
+
+    # N14: The revision-1 thresholds are not covered by the revised construction.
+    # (a) n = 34, a = 26/25: n(a-1) = 34/25 > 4/sqrt(3) - 1 but (n(a-1)+2)^2 < 12. The three clearances
+    # (sqrt3/2)(Dl+b) > 1, (sqrt3/2)(S-Dl) > 1, (sqrt3/2)(g-S) > 1 sum to (sqrt3/2)(g+b) > 3, i.e.
+    # (n(a-b)+2b)^2 > 12, impossible since n(a-b)+2b <= n(a-1)+2 for n >= 2, b > 1.
+    assert 34 * (a_jam - 1) > Fraction(4, 1) / S3_LO - 1
+    assert (34 * (a_jam - 1) + 2) ** 2 < 12
+    # (b) old epsilon form n > (8/sqrt(3) - 2)/eps: eps = 1/100, n = 262 qualifies, yet a < 1 + 504/100000
+    # gives n(a-1) < 1.3205 < 2 sqrt(3) - 2.
+    eps14 = Fraction(1, 100)
+    assert 262 > (8 / S3_LO - 2) / eps14
+    a14_hi = 1 + Fraction(504, 100000)
+    assert a14_hi * a14_hi * (1 - eps14) > 1  # so a = (1-eps)^(-1/2) < a14_hi
+    assert (262 * (a14_hi - 1) + 2) ** 2 < 12
+    neg_passed += 1
+    print("[PASS] N14: Negative control — revision-1 thresholds (n=34 at a=26/25; n>(8/sqrt3-2)/eps) fail the revised condition")
+
+    # N15: Sharpness of the cavity constant does not transfer to f_0: equality in the Cauchy–Schwarz step
+    # of Theorem 2(2) needs psi constant on the cavity, which H^1_0 excludes. 1D slice psi = x(1-x) on [0,1]:
+    # (int psi)^2 / (|A| int psi^2) = (1/6)^2 / (1/30) = 5/6 < 1.
+    i1 = Fraction(1, 2) - Fraction(1, 3)
+    i2 = Fraction(1, 3) - Fraction(2, 4) + Fraction(1, 5)
+    assert i1 == Fraction(1, 6) and i2 == Fraction(1, 30)
+    assert i1 * i1 / i2 == Fraction(5, 6) and i1 * i1 / i2 < 1
+    neg_passed += 1
+    print("[PASS] N15: Negative control — Dirichlet slice gives (int psi)^2 = (5/6)|A| int psi^2: cavity sharpness is not f_0 sharpness")
+
+    # N16: Theorems 5/6 are one-sided (no converse): a slice psi = x(1-x)(1-2x) in H^1_0(0,1) has
+    # int psi = 0 (no condensate contribution) although the pocket (0,1) is Lambda-roomy for Lambda = 10
+    # (lambda_1 = pi^2 < 10). So positive roomy density does not force f_0 > 0.
+    # psi = x - 3x^2 + 2x^3 ; int = 1/2 - 1 + 1/2 = 0 ; int psi^2 = 1/210 > 0
+    c16 = {1: Fraction(1), 2: Fraction(-3), 3: Fraction(2)}
+    int_psi = sum(cf / (p + 1) for p, cf in c16.items())
+    int_psi2 = sum(c16[p] * c16[q] / (p + q + 1) for p in c16 for q in c16)
+    assert int_psi == 0 and int_psi2 == Fraction(1, 210)
+    assert PI_HI * PI_HI < 10
+    neg_passed += 1
+    print("[PASS] N16: Negative control — zero condensate slice on a Lambda-roomy pocket: Theorem 6 has no converse")
+
     print("------------------------------------------------------")
-    print(f"Positive checks passed: {pos_passed}/16")
-    print(f"Negative controls passed: {neg_passed}/12")
-    print(f"Total checks passed: {pos_passed + neg_passed}/28")
-    print(f"Elapsed: {format_ns_as_sec(elapsed_ns)}")
+    print(f"Positive checks passed: {pos_passed}/18")
+    print(f"Negative controls passed: {neg_passed}/16")
+    print(f"Total checks passed: {pos_passed + neg_passed}/34")
+    assert pos_passed == 18 and neg_passed == 16
     print("ALL_CHECKS_PASSED")
 
 
