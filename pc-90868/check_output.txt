@@ -1,6 +1,6 @@
 PC-90868 Pure-Rational Verification Certificate
 ============================================================
-Positive checks passed: 15/15
+Positive checks passed: 16/16
   [PASS] P01: BMS boost conformal identity and sharp p=4,5 bilateral distortion bounds
   [PASS] P02: NP spin-weight commutator [eth'_NP, eth_NP] = s and l=2 annihilation
   [PASS] P03: Exact 1/r Bondi-Sachs Bianchi reduction d_u Psi_0^1 = -eth'_NP(eth_NP Psi_0^0 + 4 sigma^0 Psi_1^0)
@@ -16,7 +16,8 @@ Positive checks passed: 15/15
   [PASS] P13: Exact O(r^{-5})-sourced counterexample W(u,r) with [r^{-3}]W=0 yet lim_{r->inf} W = u^{-3}
   [PASS] P14: Exact Teukolsky-Starobinsky positivity |C_{2,m}(0)|^2=576, |C_{3,m}(0)|^2=14400, |C_{4,m}(0)|^2=129600
   [PASS] P15: Exact rational Gaunt integrals for l=2 x l=2 -> l=0 (16/15), l=2 (-32/105), l=3 (0), l=4 (16/315)
-Negative controls passed: 12/12
+  [PASS] P16: Corrected Theorem 4(3): with R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) and c_0 = 0, Phi|_scri = O(u^{-4}), news O(u^{-5})
+Negative controls passed: 14/14
   [PASS] N01: Luminal/superluminal boost v >= 1 rejected by BMS distortion bound
   [PASS] N02: Wrong radial-angular sign (-2 instead of +2) breaks l=2 annihilation (-4 != 0)
   [PASS] N03: Perturbed nonlinear coefficient c != 4 breaks exact total eth'_NP-divergence
@@ -29,7 +30,8 @@ Negative controls passed: 12/12
   [PASS] N10: Counterexample W(u,r) fails homogeneous wave PDE L_2 W = 0 (nonzero O(r^{-5}) source)
   [PASS] N11: Sub-quadrupole mode l=1 has vanishing Teukolsky-Starobinsky constant |C_{1,m}(0)|^2 = 0
   [PASS] N12: Axisymmetric even-parity l=2 x l=2 -> l=3 quadratic coupling vanishes identically
+  [PASS] N13: Example W satisfies the superseded [r^{-3}] R_K hypothesis with c_0 = 0 yet Phi|_scri = u^{-3} (old 4(3) rejected)
+  [PASS] N14: Example W violates the new bounds R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) in Theorem 4(3) and (H3)
 ============================================================
-Total checks: 15 positive, 12 negative
-Runtime: 33.14 ms
+Total checks: 16 positive, 14 negative
 ALL_CHECKS_PASSED

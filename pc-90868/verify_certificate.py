@@ -8,10 +8,14 @@ Pure-rational verification certificate for PC-90868:
 Zero external dependencies, zero floats, zero math imports.
 Uses only exact rational arithmetic via fractions.Fraction (and Q[i] pairs).
 Must be run without -O (exits with code 2 under python3 -O).
+
+Revision 2 (2026-12-28): timing output removed (output is deterministic);
+added P16 (corrected Theorem 4(3) with an explicit remainder bound at null
+infinity) and negative controls N13, N14 (the example W satisfies the
+superseded r^{-3} hypothesis with c_0 = 0 but has null-infinity limit u^{-3}).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -117,7 +121,7 @@ def log_obstruction_eigenvalue(l):
 
 
 # ---------------------------------------------------------------------------
-# Bäckdahl / Geroch-Hansen NP multipole tensor I_{ab} = 2 C_a C_b - M Q_{ab}
+# Bäckdahl / Geroch-Hansen NP multipole tensor I_{ab} = 3 STF(C_a C_b) - M Q_{ab}
 # (symmetric trace-free part) over Q[i]
 # ---------------------------------------------------------------------------
 
@@ -540,6 +544,35 @@ def run_positive_checks():
         assert F(15, 4) + F(15, 8) == F(45, 8)
     passed.append("P13: Exact O(r^{-5})-sourced counterexample W(u,r) with [r^{-3}]W=0 yet lim_{r->inf} W = u^{-3}")
 
+    # P16 (Revision 2): corrected Theorem 4(3). Remainder R(u, r) = u^{-4} (1 + u/r)^{-5}:
+    #   [r^{-j}] R = comb_neg(5, j) u^{j-4};  [r^{-3}] R = -35/u -> 0  (hypothesis (i));
+    #   R_inf(u) = lim_{r->inf} R = u^{-4}  (hypothesis (ii)),  d/du R_inf = -4 u^{-5}  (hypothesis (iii)).
+    # Phi = c0 F_0 + c1 F_1 + c2 F_2 + R.
+    def rk(j, u):
+        return comb_neg(5, j) * (u ** (j - 4))
+    for c0, c1, c2 in [(F(0), F(2), F(-3)), (F(0), F(-7, 3), F(5, 11)), (F(3, 4), F(1), F(1, 2))]:
+        bound4 = abs(c1) + 1 + abs(c2)
+        bound5 = 4 * abs(c1) + 4 + 5 * abs(c2)
+        for u in [F(1), F(5, 2), F(13, 3), F(100), F(10**6)]:
+            assert rk(3, u) == F(-35) / u and u * rk(3, u) == F(-35)
+            r3_phi = (c0 * coeff_r_inv_k_of_Fk(2, 0, 3, u) + c1 * coeff_r_inv_k_of_Fk(2, 1, 3, u)
+                      + c2 * coeff_r_inv_k_of_Fk(2, 2, 3, u) + rk(3, u))
+            # (a) extraction: [r^{-3}] Phi = -(5/4) c0 + o(1), the o(1) term being exactly -35/u
+            assert r3_phi - F(-5, 4) * c0 == F(-35) / u
+            assert rk(0, u) == u ** (-4)
+            phi_inf = (c0 * coeff_r_inv_k_of_Fk(2, 0, 0, u) + c1 * coeff_r_inv_k_of_Fk(2, 1, 0, u)
+                       + c2 * coeff_r_inv_k_of_Fk(2, 2, 0, u) + rk(0, u))
+            assert phi_inf == c0 * u ** (-3) + c1 * u ** (-4) + c2 * u ** (-5) + u ** (-4)
+            if c0 == 0:
+                # (b) u^4 Phi|_scri bounded;  (c) u^5 d/du Phi|_scri bounded
+                assert abs(u ** 4 * phi_inf) <= bound4
+                news = -4 * c1 * u ** (-5) - 5 * c2 * u ** (-6) - 4 * u ** (-5)
+                assert abs(u ** 5 * news) <= bound5
+            else:
+                # u^3 Phi|_scri -> c0: the u^{-3} coefficient is exactly c0
+                assert u ** 3 * phi_inf - c0 == (c1 + 1) / u + c2 / (u ** 2)
+    passed.append("P16: Corrected Theorem 4(3): with R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) and c_0 = 0, Phi|_scri = O(u^{-4}), news O(u^{-5})")
+
     # P14: Exact Teukolsky-Starobinsky constant |C_{l,m}(omega)|^2
     expected_ts0 = {2: F(576), 3: F(14400), 4: F(129600)}
     for l in [2, 3, 4, 5]:
@@ -663,18 +696,37 @@ def run_negative_controls():
     assert poly_int_minus1_to_1(poly_mul(one_minus_x2_sq, P3)) == F(0)
     passed.append("N12: Axisymmetric even-parity l=2 x l=2 -> l=3 quadratic coupling vanishes identically")
 
+    # N13 (Revision 2): superseded Theorem 4(3) rejected. Phi = W, all c_k = 0, R_K = W:
+    # [r^{-3}] R_K = 0 for every u (old hypothesis holds) and c_0 = -(4/5) * 0 = 0,
+    # yet Phi|_scri = u^{-3}, so u^4 Phi|_scri = u is unbounded (not O(u^{-4})).
+    for K in [F(10), F(1000), F(10**6)]:
+        u = K + 1
+        w_r3 = coeff_r_inv_k_of_F0(2, 3, u) + F(5, 4) * comb_neg(3, 0)
+        assert w_r3 == F(0) and F(-4, 5) * w_r3 == F(0)
+        w_inf = coeff_r_inv_k_of_F0(2, 0, u) + F(0)  # (5/4)(r+u)^{-3} -> 0 as r -> inf
+        assert w_inf == u ** (-3)
+        assert u ** 4 * w_inf == u and u ** 4 * w_inf > K
+    passed.append("N13: Example W satisfies the superseded [r^{-3}] R_K hypothesis with c_0 = 0 yet Phi|_scri = u^{-3} (old 4(3) rejected)")
+
+    # N14 (Revision 2): W violates the new remainder bounds (ii)-(iii) of Theorem 4(3) / (H3):
+    # u^4 R_K|_scri = u and u^5 d_u R_K|_scri = -3u exceed every constant K.
+    for K in [F(10), F(1000), F(10**6)]:
+        u = K + 1
+        r_inf = u ** (-3)
+        d_r_inf = F(-3) * u ** (-4)
+        assert u ** 4 * r_inf > K and abs(u ** 5 * d_r_inf) > K
+    passed.append("N14: Example W violates the new bounds R_K|_scri = O(u^{-4}), d_u R_K|_scri = O(u^{-5}) in Theorem 4(3) and (H3)")
+
     return passed
 
 
 def main():
-    t0_ns = time.perf_counter_ns()
     pos = run_positive_checks()
     neg = run_negative_controls()
-    elapsed_ns = time.perf_counter_ns() - t0_ns
-    elapsed_ms_int, elapsed_ms_rem = divmod(elapsed_ns // 10000, 100)
 
     print("PC-90868 Pure-Rational Verification Certificate")
     print("=" * 60)
+    pos = sorted(pos, key=lambda s: int(s.split(":")[0][1:]))
     print(f"Positive checks passed: {len(pos)}/{len(pos)}")
     for line in pos:
         print(f"  [PASS] {line}")
@@ -683,7 +735,6 @@ def main():
         print(f"  [PASS] {line}")
     print("=" * 60)
     print(f"Total checks: {len(pos)} positive, {len(neg)} negative")
-    print(f"Runtime: {elapsed_ms_int}.{elapsed_ms_rem:02d} ms")
     print("ALL_CHECKS_PASSED")
 
 

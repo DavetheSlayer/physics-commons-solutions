@@ -29,3 +29,10 @@ Opened and inspected primary arXiv texts directly:
 ## 4. Final Verifier Execution
 - `python3 -I -B verify_certificate.py > check_output.txt`: exit code `0`, `15/15` positive checks, `12/12` negative controls, `ALL_CHECKS_PASSED`, runtime `33.14 ms`.
 - `python3 -O -I -B verify_certificate.py`: exit code `2` (verified).
+
+## 5. Revision 2 (2026-12-28, America/Chicago)
+Maintainer review (@Schuture, issue #8018) raised three points; each was checked independently. Startup: `rmpr4-alpha` 4.0.0-alpha.5, manifest `daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627` (via `scripts/activate.py --runtime-info`); hostile verification pass, no new project initialised.
+1. **Theorem 4(3) counterexample confirmed.** With all $c_k = 0$ and $R_K = W$: $[r^{-3}]W = -5/4 + 5/4 = 0$ for every $u$, so the old hypothesis holds and $c_0 = 0$, but $\lim_{r\to\infty} W = u^{-3}$. Fixed by adding remainder bounds (ii) $R_K|_{\mathscr{I}^+} = O(u^{-4})$ and (iii) $\partial_u R_K|_{\mathscr{I}^+} = O(u^{-5})$ to Theorem 4(3), to (H3), and to the proof of Theorem 5(3). Verifier: P16, N13, N14 added.
+2. **Conditional statements.** Theorem 1(b) and Theorem 2(1),(3) assume peeling; Theorem 3 assumes the term-by-term differentiable expansion and, for $\ell \ge 3$, bounded $\Psi_0^1$. "Unconditional" and "reducing the entire threshold to the quadrupole sector" were withdrawn in proof.md, RESULTS.md and the issue body; (H2) is listed as an open gap.
+3. **Credit.** Opened #7223 (read through the GitHub API) and arXiv:2612.11693 (Eq. (3): $\mathcal{F}_0$, $\mathcal{F}_1$ for $\ell = 2$). Credit and a list of additions are in proof.md, Section 8.
+4. **Verifier hygiene.** Removed the `time` import and the runtime line so that `check_output.txt` is reproducible byte for byte. Earlier runtime figures in Sections 1--4 are historical.
