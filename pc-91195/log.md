@@ -14,3 +14,10 @@
 - **Stage 4 (Cryptographic separations & standalone zero-float verification):**
   - Proved the continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation against uniform-in-$N$ equilibrium LSI via exact Schur-test bound $C_{\mathrm{Schur}} = \frac{11251}{50}$, and worst-case $\mathsf{OWF}$-hardness of conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS with exact ratio $E_{\mathrm{HC}}(+,+)/E_F(-) > 11.5$ (Theorem 4).
   - Wrote `verify_certificate.py` (pure `int`/`Fraction`, zero floats, fail-closed under `-O`). Verified `python3 -I -B` exits `0` (**94** positive checks + **7** negative controls = **101/101**) and `python3 -I -B -O` exits `2`.
+
+- **2026-12-28 — Revision 2 (response to maintainer review on issue #12169):**
+  - The claims in Stage 3 and Stage 4 above about an $M$-scaling 2D Peierls collapse, a uniform-in-$N$ $\mathsf{NC}^0$-$\mathsf{OWF}$ separation, worst-case MIS hardness, and the absence of unproved steps are superseded by this entry. Those entries are kept as history.
+  - Point 1: confirmed the shared-cage obstruction by exact arithmetic. Withdrew Theorem 3(3) and restricted Theorem 2(2) to local inequalities.
+  - Point 2: confirmed the decoding failure at fixed $\sigma=\frac1{10}$. Replaced Theorem 4(1) by an explicit construction with $\sigma_n=\frac1{40n}$ and a written decoding proof. Its LSI constant depends on $n$; the uniform-in-$N$ claim is withdrawn.
+  - Point 3: confirmed the stray interaction between a straight wire and an $x$-cage at distance $\frac13$. Withdrew Theorem 4(2).
+  - Extended \`verify_certificate.py\`: **195** positive checks + **23** negative controls = **218/218**.

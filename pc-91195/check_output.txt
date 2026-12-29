@@ -1,9 +1,9 @@
 ========================================================================
 PC-91195 EXACT RATIONAL CERTIFICATE VERIFIER: ALL CHECKS PASSED
 ========================================================================
-Positive exact rational checks passed : 94
-Adversarial negative controls passed  : 7
-Total checks passed                   : 101
+Positive exact rational checks passed : 195
+Adversarial negative controls passed  : 23
+Total checks passed                   : 218
 Floating-point operations used        : 0 (pure int / fractions.Fraction)
 ------------------------------------------------------------------------
 Key exact rational certificates:
@@ -13,6 +13,14 @@ Key exact rational certificates:
   T2 rc=1 zc=7/10 FM opp ub / same lb : 141411505433/200000000000 < 1 < 250768966969/250000000000
   T3a rc=3 double-well Delta_DW       : 132224264252161/6887475360000000000000000
   T3c rc=1 Peierls Delta_FM1          : 11782823052957935350276523219587045258865121/1600000000000000000000000000000000000000000000
-  T4a NC^0 Schur constant C_schur     : 11251/50
+  T4a former NC^0 Schur constant (superseded) : 11251/50
   T4b MIS ratio E_HC(+,+)/E_F(-)      : 222760990594140625/19281877051469922
+Revision 2:
+  Revision 2 positive checks          : 101
+  Revision 2 negative controls        : 16
+  R2 y-axis shared cage: own side / other side: 1150193/1149200 > 1 > 393073/1149200
+  R2 shared cage squared-norm upper bounds: x 565400608575886729/58330611952704000000; y 3793336457314919/576660030235380000
+  R2 corrected decoding: delta_n=1/(100n), sigma_n=1/(40n), success >= 117/200
+  R2 old sigma=1/10 disagreement      : > 1/972
+  R2 wire-cage squared distance upper : 172409/180000 < 9
 ========================================================================

@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91195: Exact Structural Bounds, Pair-Potential Ising/Hard-Core Gadgets, Conditional Fiber LSI Collapse, and Cryptographic Separation
+# Partial Progress on PC-91195: Structural Bounds, Pair-Potential Ising/Hard-Core Gadgets, Conditional Fiber LSI Collapse, and a Cryptographic Separation
 
 ## 0. Setup and Notation
 
@@ -69,12 +69,16 @@ $$\min_{c \in \{1,2\}} \|x - r_{j,c}\|_2^2 = \|x - R_j\|_2^2 + \frac{1}{4}\|b_j\
      - If $|u_{0,z}| \ge \frac{1}{4}$, then $s(b_0, c_z) \le 9 + \frac{(1+\delta)^2}{2} - (1-\delta)\cdot 3 \cdot \frac{1}{4} < 9$;
      - If $\max(|u_{0,x}|, |u_{0,y}|) \ge \frac{4}{5}$, then $\min(s(b_0, c_x), s(b_0, c_y)) \le \frac{100}{9} + \frac{(1+\delta)^2}{2} - (1-\delta)\cdot \frac{10}{3} \cdot \frac{4}{5} < 9$.
      Hence every zero-energy configuration lies in two disconnected $\mathbb{Z}_2$-symmetric cones $B_+, B_-$ where $|u_{0,z}| < \frac{1}{4}$ and $|u_{0,x}|, |u_{0,y}| \in (\frac{54}{100}, \frac{4}{5})$, separated by the hypersurface $\Sigma = \{b_{0,x} b_{0,y} = 0\}$ on which $v > 0$ unconditionally.
-   - *(Exact FM, Field, and HC gadgets at $r_c = 3$).* 
+   - *(Isolated FM, Field, and HC gadgets at $r_c = 3$; each is checked separately, without assembling them into a graph embedding.)* 
      - **FM edge** at $R_{\mathrm{FM}} = (\frac{11}{3}, 0, 0)$: $s(u_+, u_+) > 9$ (zero energy), $s(u_+, u_-) < 9$ (strict clash).
      - **Field cage** at $R_F = (-\frac{23}{10}, \frac{23}{10}, 0)$ with witness $b_F = (0,0,1)$ (on a host spin with cages $(\frac{10}{3},0,0), (0,-\frac{10}{3},0), (0,0,3)$, all at distance$^2 > \frac{160801}{10000}$ from $R_F$): $s(u_+, b_F) > 9$ (zero energy), while $u_-$ clashes unconditionally ($s \le \|-\frac{1}{2}u_- - R_F\|_2^2 + \frac{1}{4} < 9$).
      - **Hard-Core (MIS) edge** at $R_{\mathrm{HC}} = (\frac{5}{2}, \frac{5}{2}, 0)$ (at distance$^2 > \frac{160801}{10000}$ from $c_x, c_y, c_z$): $s(u_+, u_+) < 9$ (strict clash), while $s(u_+, u_-), s(u_-, u_+), s(u_-, u_-) > 9$ (exact zero energy). Moreover, $E_{\mathrm{HC}}(+,+) / E_F(-) = \frac{222760990594140625}{19281877051469922} > 11.5 > 10$.
 
-2. *(Compact shared-cage 2D slab at $r_c = 1$, $d = \frac{3}{2}$, $z_c = \frac{7}{10}$, $\delta = \frac{1}{500}$).* Place spins at $(id, jd, 0)$ and shared cages at $((i+\frac{1}{2})d, jd, +z_c)$ and $(id, (j+\frac{1}{2})d, -z_c)$ with exact Pythagorean witnesses $b_{c_x} = (\pm\frac{15}{17}, 0, -\frac{8}{17})$ and $b_{c_y} = (0, \pm\frac{15}{17}, \frac{8}{17})$ ($15^2 + 8^2 = 17^2$). Every spin with $\|b_v\|_2 \in [1-\delta, 1+\delta]$ and $\|b_c\|_2 \le 1+\delta$ outside the cones $B_+, B_-$ ($|u_z| < \frac{1}{20}$, $|u_x|,|u_y| \in (\frac{663}{1000}, \frac{56}{75})$) pays strict cage energy ($s < 1$). Across the **entire** product cones:
+2. *(Shared-cage 2D slab at $r_c = 1$, $d = \frac{3}{2}$, $z_c = \frac{7}{10}$, $\delta = \frac{1}{500}$: local inequalities only.)* Place spins at $(id, jd, 0)$ and shared cages at $((i+\frac{1}{2})d, jd, +z_c)$ and $(id, (j+\frac{1}{2})d, -z_c)$. The vectors $b_{c_x} = (\pm\frac{15}{17}, 0, -\frac{8}{17})$ and $b_{c_y} = (0, \pm\frac{15}{17}, \frac{8}{17})$ ($15^2 + 8^2 = 17^2$) are **one-sided** witnesses: each gives zero pair energy with both $u_+$ and $u_-$ for the spin on one side of that cage, but not for the spin on the other side. For the cage at $(\frac{3}{4},0,\frac{7}{10})$, the vector $(\frac{15}{17},0,-\frac{8}{17})$ gives $s = \frac{1152293}{1149200} > 1$ with the spin at $(0,0,0)$ and $s = \frac{395173}{1149200} < 1$ with the spin at $(\frac{3}{2},0,0)$, for both $u_+$ and $u_-$; the vector $(-\frac{15}{17},0,-\frac{8}{17})$ exchanges the two sides. For the cage at $(0,\frac34,-\frac7{10})$ between $(0,0,0)$ and $(0,\frac32,0)$, the corresponding values are $\frac{1150193}{1149200}>1$ and $\frac{393073}{1149200}<1$.
+
+   *No shared zero-energy cage.* Fix the cage at $C = (\frac{3}{4},0,\frac{7}{10})$. There is no unit vector $b_c$ for which this cage has zero pair energy with the spin at $(0,0,0)$ and with the spin at $(\frac{3}{2},0,0)$, when each of these spins is allowed to be either $u_+$ or $u_-$. The same holds for the cages between spins along $y$.
+
+   Every spin with $\|b_v\|_2 \in [1-\delta, 1+\delta]$ and $\|b_c\|_2 \le 1+\delta$ outside the cones $B_+, B_-$ ($|u_z| < \frac{1}{20}$, $|u_x|,|u_y| \in (\frac{663}{1000}, \frac{56}{75})$) pays strict cage energy ($s < 1$). Across the **entire** product cones, the spin-spin distances satisfy
    $$\sup_{b_u \in B_+,\, b_v \in B_-} s_{\mathrm{FM}}(b_u, b_v) \le \frac{141411505433}{200000000000} < 1 < \frac{250768966969}{250000000000} \le \inf_{b_u, b_v \in B_+} s_{\mathrm{FM}}(b_u, b_v).$$
 
 ### Proof of Theorem 2
@@ -82,7 +86,22 @@ Every inequality is an exact rational identity/inequality verified in `verify_ce
 
 ---
 
-## 3. Theorem 3: Exact Conditional Fiber Spectral-Gap & LSI Collapse
+### Shared-cage obstruction
+*Proof of the shared-cage obstruction.* Let $X = \frac{3}{4} - \frac{119}{338} = \frac{269}{676}$ and $Y = \frac{120}{338} = \frac{60}{169}$. Consider the four spin atoms, relative to $C$,
+   $$p_{\epsilon,\eta} = \left(\epsilon X,\ \eta Y,\ -\frac{7}{10}\right), \qquad \epsilon,\eta \in \{\pm 1\}.$$
+   The atoms with $\epsilon = -1$ belong to the spin at $(0,0,0)$ (take $+\frac12 u_+$ or $+\frac12 u_-$), and those with $\epsilon = +1$ belong to the spin at $(\frac32,0,0)$ (take $-\frac12 u_-$ or $-\frac12 u_+$). All four have $\|p_{\epsilon,\eta}\|_2^2 + \frac14 = \frac{69249}{67600}$. By Lemma 2.1, for a unit cage vector $b_c = (b_x,b_y,b_z)$, the cage atom closest to such a spin atom is at squared distance $\frac{69249}{67600} - |p_{\epsilon,\eta}\cdot b_c|$. Zero pair energy requires this distance to be at least $1$, hence $|p_{\epsilon,\eta}\cdot b_c| \le e := \frac{1649}{67600}$ for all four atoms. The linear combinations
+   $$\frac{p_{+,+}-p_{-,+}}{2} = (X,0,0),\qquad \frac{p_{+,+}-p_{+,-}}{2} = (0,Y,0),\qquad \frac{p_{+,+}+p_{-,-}}{2} = \left(0,0,-\frac{7}{10}\right)$$
+   therefore give
+   $$X|b_x| \le e,\qquad Y|b_y| \le e,\qquad \frac{7}{10}|b_z| \le e,$$
+   so
+   $$\|b_c\|_2^2 \le e^2\left(\frac{1}{X^2}+\frac{1}{Y^2}+\frac{100}{49}\right) = \frac{565400608575886729}{58330611952704000000} < \frac{1}{100} < 1,$$
+   a contradiction. For the cage at $(0,\frac34,-\frac7{10})$ between $(0,0,0)$ and $(0,\frac32,0)$, use the four inner atoms
+   $$\left(\eta\frac{119}{338},\ \epsilon\frac{267}{676},\ \frac7{10}\right),\qquad \epsilon,\eta\in\{\pm1\},$$
+   namely $+\frac12u_+$ and $-\frac12u_-$ of the first spin, and $-\frac12u_+$ and $+\frac12u_-$ of the second spin. Each has squared norm plus $\frac14$ equal to $1+\frac{1349}{67600}$. The same linear combinations give
+   $$\|b_c\|_2^2\le\left(\frac{1349}{67600}\right)^2\left(\left(\frac{338}{119}\right)^2+\left(\frac{676}{267}\right)^2+\frac{100}{49}\right)=\frac{3793336457314919}{576660030235380000}<\frac1{100}<1.$$
+   Hence no shared cage in this slab has the zero-energy balls that the former proof of Theorem 3(3) used. $\square$
+
+## 3. Theorem 3: Conditional Fiber Spectral-Gap & LSI Collapse
 
 Let $\lambda_{\mathrm{fiber}}(R)$ and $\rho_{\mathrm{fiber}}(R)$ denote the Poincaré (spectral-gap) and log-Sobolev constants of the conditional fiber $p_N(\cdot \mid R)$ with respect to the bond Dirichlet form $2\mathbb{E}[\|\nabla_b f\|_2^2]$; recall $\rho_{\mathrm{fiber}}(R) \le \lambda_{\mathrm{fiber}}(R)$ always.
 
@@ -92,31 +111,99 @@ Let $\lambda_{\mathrm{fiber}}(R)$ and $\rho_{\mathrm{fiber}}(R)$ denote the Poin
    where the exact rational barrier constant is
    $$\Delta_{\mathrm{DW}} = \frac{132224264252161}{6887475360000000000000000} > 1.919 \times 10^{-8}.$$
 2. *(Positive-measure open neighborhood of collapsed fibers).* Because $U_N(R, b)$ is $C^3$-smooth and all strict inequalities in Theorem 2(1) hold with explicit positive rational margins, there exists an explicit $\eta_0 > 0$ such that the same exponential collapse (with $\frac{1}{2}\Delta_{\mathrm{DW}}$) holds on the entire open ball $B(R_{\mathrm{DW}}, \eta_0) \subset (\mathbb{T}_m^3)^N$, which has strictly positive $p_{R,N}$-measure.
-3. *(Exact $M$-scaling 2D Peierls collapse on the fixed-cage spin fiber).* On the $M \times M$ shared-cage 2D slab $R_{\mathrm{slab}}$ of Theorem 2(2) ($r_c = 1, d = \frac{3}{2}, z_c = \frac{7}{10}$) conditioned on the cage orientations $b_{\mathrm{cage}}$ lying in their exact zero-energy witness balls $B(b_c^*, \epsilon_0)$, the spin-only conditional fiber $p_N(b_{\mathrm{spin}} \mid R_{\mathrm{slab}}, b_{\mathrm{cage}})$ has exact contour energy per boundary edge
-   $$\Delta_{\mathrm{FM},1} = \frac{11782823052957935350276523219587045258865121}{1600000000000000000000000000000000000000000000} > \frac{1}{1000}.$$
-   Hence for fixed $c_4 \ge 2000$ (so $c_4 \Delta_{\mathrm{FM},1} > 2 > \ln 3$) and sufficiently large fixed $\kappa$, the 2D Peierls contour bound yields
-   $$\rho_{\mathrm{spin}}(R_{\mathrm{slab}}, b_{\mathrm{cage}}) \le \lambda_{\mathrm{spin}}(R_{\mathrm{slab}}, b_{\mathrm{cage}}) \le C_1 M^2 e^{-c_0 M}$$
-   for a constant $c_0 > 0$ independent of $M$.
+3. *(Former 2D Peierls claim: withdrawn.)* The former claim of an $M$-scaling 2D Peierls collapse on the fixed-cage spin fiber of the shared-cage slab is withdrawn. By Theorem 2(2), the shared-cage zero-energy witness balls on which that claim conditioned do not exist. The local numerical inequality
+   $$\Delta_{\mathrm{FM},1} = \frac{11782823052957935350276523219587045258865121}{1600000000000000000000000000000000000000000000} > \frac{1}{1000},$$
+   where $\Delta_{\mathrm{FM},1} = (1 - s_{\mathrm{opp,ub}})^4$ and $s_{\mathrm{opp,ub}} = \frac{141411505433}{200000000000}$, remains valid only as a lower bound on the energy, divided by $c_4$, of one pair of neighboring spins lying in opposite cones. It does not establish a spectral-gap bound for the slab. No $M$-scaling collapse is claimed in this revision.
 
 ### Proof of Theorem 3
-1. Because the $N - 4$ spectators are at distance $> 2 r_c + 2$, the 4-molecule gadget factorizes from the spectators. By exact reflection symmetry $\mathcal{R}_y: (b_x, b_y, b_z) \mapsto (b_x, -b_y, b_z)$ (which preserves $c_x, c_z$, sends $c_y \mapsto -c_y$, and leaves $U_4$ invariant by local $\mathbb{Z}_2$ bond reversal $b_{c_y} \mapsto -b_{c_y}$), the two half-spaces $H_+ = \{b_{0,x} b_{0,y} > 0\}$ and $H_- = \{b_{0,x} b_{0,y} < 0\}$ have equal probability $\frac{1}{2}$. Choose a smooth odd test function $\psi(b_0) = \chi(b_{0,x} b_{0,y} / \eta)$ with $\chi(t) = \operatorname{sgn}(t)$ for $|t| \ge 1$, $|\chi'| \le 2$, and $\eta = \frac{1}{100}$. Then $\mathbb{E}[\psi] = 0$, $\operatorname{Var}(\psi) \ge \frac{1}{2}$ (since the open ball $B((u_+, b_{c_x}, b_{c_y}, b_{c_z}), \frac{1}{1000})$ has identically zero pair energy and lies in $\{b_{0,x} b_{0,y} > \frac{1}{4}\}$), while $\nabla_b \psi$ is supported in the strip $\{|b_{0,x} b_{0,y}| \le \eta\}$, where either some molecule has $|\|b_i\|_2 - 1| > \frac{1}{100}$ (paying $\ge \frac{39601}{400000000}\kappa$) or all molecules have $\|b_i\|_2 \in [\frac{99}{100}, \frac{101}{100}]$ and Theorem 2(1) forces pair energy $\ge c_4 \Delta_{\mathrm{DW}}$. Bounding the numerator over the strip by the energy barrier and the denominator from below by the zero-energy open ball $B((u_+, b_c), \frac{1}{1000})$ yields the exact exponential upper bound on $\lambda_{\mathrm{fiber}}(R_{\mathrm{DW}}) \ge \rho_{\mathrm{fiber}}(R_{\mathrm{DW}})$.
-2. Immediate from $C^3$-continuity of $U_N(R, b)$ and strictness of all inequalities in (1).
-3. Under fixed $b_{\mathrm{cage}} \in B(b_c^*, \epsilon_0)$, the spin Hamiltonian is an exact nearest-neighbor ferromagnetic model on $(\mathbb{Z}/M\mathbb{Z})^2$ with exact $\mathcal{R}_y$ symmetry. Partition configurations by the sign of the empirical magnetization $S = \sum_v \operatorname{sgn}(b_{v,x} b_{v,y})$. Any configuration with $|S| \le M^2/2$ either contains a Peierls contour $\gamma$ of length $L \ge M$ separating $B_+$ from $B_-$ (each edge of $\gamma$ paying $\ge c_4 \Delta_{\mathrm{FM},1}$ and dropping to exact zero upon reflecting the interior of $\gamma$), or contains $\Omega(M^2)$ bad spins outside $B_+ \cup B_-$ (each paying strict cage or bond energy). Since the number of rooted Peierls contours of length $L$ on $(\mathbb{Z}/M\mathbb{Z})^2$ is at most $M^2 3^L$, choosing $c_4 \ge 2000$ gives $c_4 \Delta_{\mathrm{FM},1} > 2 > \ln 3$, so the bottleneck probability $\mathbb{P}(|S| \le M^2/2) \le C_1 M^2 e^{-c_0 M}$. Testing the Poincaré inequality with a smooth odd cutoff of $S / M^2$ gives the claimed bound. $\square$
+1. Because the $N - 4$ spectators are at distance $> 2 r_c + 2$, the 4-molecule gadget factorizes from the spectators. By exact reflection symmetry $\mathcal{R}_y: (b_x, b_y, b_z) \mapsto (b_x, -b_y, b_z)$ (which preserves $c_x, c_z$, sends $c_y \mapsto -c_y$, and leaves $U_4$ invariant by local $\mathbb{Z}_2$ bond reversal $b_{c_y} \mapsto -b_{c_y}$), the two half-spaces $H_+ = \{b_{0,x} b_{0,y} > 0\}$ and $H_- = \{b_{0,x} b_{0,y} < 0\}$ have equal probability $\frac{1}{2}$. Choose a smooth odd test function $\psi(b_0) = \chi(b_{0,x} b_{0,y} / \eta)$ with $\chi(t) = \operatorname{sgn}(t)$ for $|t| \ge 1$, $|\chi'| \le 2$, and $\eta = \frac{1}{100}$. Then $\mathbb{E}[\psi] = 0$, $\operatorname{Var}(\psi) \ge \frac{1}{2}$ (since the open ball $B((u_+, b_{c_x}, b_{c_y}, b_{c_z}), \frac{1}{1000})$ has identically zero pair energy and lies in $\{b_{0,x} b_{0,y} > \frac{1}{4}\}$), while $\nabla_b \psi$ is supported in the strip $\{|b_{0,x} b_{0,y}| \le \eta\}$, where either some molecule has $|\|b_i\|_2 - 1| > \frac{1}{100}$ (paying $\ge \frac{39601}{400000000}\kappa$) or all molecules have $\|b_i\|_2 \in [\frac{99}{100}, \frac{101}{100}]$ and Theorem 2(1) forces pair energy $\ge c_4 \Delta_{\mathrm{DW}}$. Bounding the numerator over the strip by the energy barrier and the denominator from below by the zero-energy open ball $B((u_+, b_c), \frac{1}{1000})$ yields the exponential upper bound on $\lambda_{\mathrm{fiber}}(R_{\mathrm{DW}}) \ge \rho_{\mathrm{fiber}}(R_{\mathrm{DW}})$.
+2. Immediate from $C^3$-continuity of $U_N(R, b)$ and strictness of all inequalities in (1). $\square$
 
 ---
 
-## 4. Theorem 4: Exact $\mathsf{NC}^0$-$\mathsf{OWF}$ Uniform-LSI Separation and Worst-Case $\mathsf{OWF}$-Hardness in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$
+## 4. Theorem 4: Continuous-Space $\mathsf{NC}^0$-$\mathsf{OWF}$ Separation with Size-Dependent LSI; Withdrawn Planar-MIS Claim
 
 **Theorem 4.**
-1. *(Continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation against uniform-in-$N$ equilibrium LSI).* Assume there exists a length-preserving $\mathsf{NC}^0$ one-way function $f: \{0,1\}^n \to \{0,1\}^n$ with input locality $\le d_{\mathrm{in}}$ and output load $\le d_{\mathrm{out}}$ (e.g. $d_{\mathrm{in}} = d_{\mathrm{out}} = 5$). Then there exists a family of smooth joint probability laws $\pi_N^{\mathrm{NC}^0}$ on $(\mathbb{T}_m^3)^N \times (\mathbb{R}^3)^N$ with the **exact** same linear CG map $M(r) = R$ such that:
-   - $\pi_N^{\mathrm{NC}^0}$ satisfies **uniform-in-$N$** equilibrium $\mathrm{LSI}(\rho_*)$ (strictly stronger than $\mathrm{LSI}(\rho_0/m^2)$!), with $\rho_* \ge \rho_{\mathrm{base}} / C_{\mathrm{Schur}}$, where for $d_{\mathrm{in}} = d_{\mathrm{out}} = 5$, $L_g = \frac{3}{2}$, $\sigma = \frac{1}{10}$,
-     $$C_{\mathrm{Schur}} = 2\bigl(\sigma^2 + 2 d_{\mathrm{in}} d_{\mathrm{out}} L_g^2\bigr) = \frac{11251}{50};$$
-   - No polynomial-time algorithm can perform Boltzmann-consistent conditional backmapping of $p_N^{\mathrm{NC}^0}(\cdot \mid R)$ within TV $\le 1/8$ on $\ge 3/4$ of equilibrium draws $R \sim p_{R,N}^{\mathrm{NC}^0}$, as any such algorithm inverts $f(x)$ on uniform $x \sim \{0,1\}^n$ with probability $\ge 1/2$.
-2. *(Worst-case $\mathsf{OWF}$-hardness of conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$).* Assuming $\mathsf{OWF}$ (which implies $\mathrm{NP} \not\subseteq \mathrm{BPP}$), there is no polynomial-time algorithm that, given a worst-case CG configuration $\tilde R \in (\mathbb{T}_m^3)^N$ and rational parameters with $v(s) = c_4(1 - s/9)_+^4 \in \mathcal{V}_{\mathrm{rat}}(3, B_2)$ (either with $c_4 = \Theta(n)$ or, on the fixed-cage spin fiber, with fixed $c_4$ and $K \times K$ Peierls blocks of size $K = \Theta(n)$), samples within TV $\le 1/4$ of the conditional backmapping fiber $p_N^{(b)}(\cdot \mid \tilde R)$.
+1. *(Continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation with an explicit $n$-dependent equilibrium LSI.)* Assume there exists a length-preserving $\mathsf{NC}^0$ one-way function $f: \{0,1\}^n \to \{0,1\}^n$ with input locality $\le d_{\mathrm{in}}$ and output load $\le d_{\mathrm{out}}$ (for instance $d_{\mathrm{in}} = d_{\mathrm{out}} = 5$). For every integer $n \ge 1$ and every integer $m \ge 3$, set $N = n$,
+   $$\delta_n = \frac{1}{100 n}, \qquad \sigma_n = \frac{1}{40 n}.$$
+   The explicit $C^4$ joint probability law $\pi_N^{\mathrm{NC}^0}$ on $(\mathbb{T}_m^3)^N \times (\mathbb{R}^3)^N$ defined below uses the exact CG map $M(r) = R$ and satisfies:
+   - $\pi_N^{\mathrm{NC}^0}$ satisfies equilibrium $\mathrm{LSI}(1/C_n)$ in the atomic gradient, where
+     $$C_n = \max\left(1,\ 2\left(\sigma_n^2 + 2 d_{\mathrm{in}} d_{\mathrm{out}} L_n^2\right)\right), \qquad L_n = \frac{125}{2}\, n.$$
+     For $d_{\mathrm{in}} = d_{\mathrm{out}} = 5$, $C_n = 2\sigma_n^2 + 390625\, n^2$. This constant depends on $n$; the former claim of a uniform-in-$N$ constant is withdrawn.
+   - In the continuous-space model, no polynomial-time algorithm can perform Boltzmann-consistent conditional backmapping of $p_N^{\mathrm{NC}^0}(\cdot \mid R)$ within TV $\le 1/8$ on $\ge 3/4$ of equilibrium draws $R \sim p_{R,N}^{\mathrm{NC}^0}$, as any such algorithm inverts $f(x)$ on uniform $x \sim \{0,1\}^n$ with probability $\ge \frac{117}{200} > \frac12$.
+2. *(Former worst-case hardness claim in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$: withdrawn.)* The former claim that worst-case conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ is hard under $\mathsf{OWF}$, by reduction from 3-regular planar Maximum Independent Set, is withdrawn. The gadgets of Theorem 2(1) are retained only as isolated local gadgets. The ratio $E_{\mathrm{HC}}(+,+)/E_F(-) = \frac{222760990594140625}{19281877051469922} > 11.5$ is only a comparison of energies at the isolated witness orientations.
 
 ### Proof of Theorem 4
-1. Let $b = (b_1,\dots,b_N) \sim p_{\mathrm{base}}^{\otimes N}$ be i.i.d. smooth symmetric double-well bond vectors (satisfying uniform $\mathrm{LSI}(\rho_{\mathrm{base}})$ by Holley–Stroock) encoding $n \le N$ independent uniform bits $x_i = \mathbf{1}[b_{i,x} > 0]$, and let $z = (z_1,\dots,z_N) \sim \mathcal{N}(0, I_{3N})$ wrapped smoothly onto $(\mathbb{T}_m^3)^N$ (preserving $\mathrm{LSI}(1)$). Define a smooth $L_g$-Lipschitz local extension $g: (\mathbb{R}^3)^N \to (\mathbb{T}_m^3)^N$ of $f$ (each coordinate $g_j$ depends on at most $d_{\mathrm{in}}$ bond vectors, each bond vector influences at most $d_{\mathrm{out}}$ coordinates, and on the well cores $g_j(b) \in \{0, \frac{1}{2}\}$ encodes $f_j(x)$), and set $\Phi(z, b) = (g(b) + \sigma z \bmod m,\, b)$, $\pi_N^{\mathrm{NC}^0} := \Phi_*(\mu_z \otimes p_{\mathrm{base}}^{\otimes N})$.
-   By the chain rule, $\nabla_z (h \circ \Phi) = \sigma \nabla_R h$ and $\nabla_b (h \circ \Phi) = (Dg)^\top \nabla_R h + \nabla_b h$. By Schur's test, $\|Dg\|_{\mathrm{op}}^2 \le \|Dg\|_1 \|Dg\|_\infty \le d_{\mathrm{in}} d_{\mathrm{out}} L_g^2$. Hence
-   $$\|\nabla_z(h\circ\Phi)\|_2^2 + \|\nabla_b(h\circ\Phi)\|_2^2 \le (\sigma^2 + 2\|Dg\|_{\mathrm{op}}^2)\|\nabla_R h\|_2^2 + 2\|\nabla_b h\|_2^2 \le C_{\mathrm{Schur}}\!\left(\frac{1}{2}\|\nabla_R h\|_2^2 + 2\|\nabla_b h\|_2^2\right),$$
-   proving uniform $\mathrm{LSI}(\rho_{\mathrm{base}}/C_{\mathrm{Schur}})$. On the other hand, given $y = f(x)$, sampling $z \sim \mathcal{N}(0, I_{3N})$ and forming $R = \frac{1}{2} y + \sigma z \bmod m$ produces a draw within negligible TV of $p_{R,N}^{\mathrm{NC}^0}$; running a conditional backmapper on $R$ and decoding $\hat x_i = \mathbf{1}[b_{i,x} > 0]$ recovers $x' \in f^{-1}(y)$ with probability $\ge 1/2$, contradicting $\mathsf{NC}^0$-$\mathsf{OWF}$.
-2. Given any 3-regular planar graph $G = (V, E)$ with $|V| = n$ (for which Maximum Independent Set is NP-complete, Garey–Johnson 1977), embed $G$ in $\mathbb{T}_m^3$ using the zero-$U_{\mathrm{cc}}$ $r_c = 3$ gadget family of Theorem 2(1): each vertex $v \in V$ is represented by a spin with its 3 cages and a Field cage favoring $u_+$ (in $I$) over $u_-$ (not in $I$) by $E_F(-) > 0$, and each edge $(u, v) \in E$ is coupled via FM wires to an HC edge penalizing $(+,+)$ by $E_{\mathrm{HC}}(+,+) > 10\,E_F(-)$. Every non-independent set pays $\ge E_{\mathrm{HC}}(+,+) > 10 E_F(-)$ per violated edge, so the ground states are exact Maximum Independent Sets of $G$, separated from all sub-optimal configurations by $\ge c_4 E_F(-)$ (or $\Omega(K)$ via $K \times K$ Peierls blocks on the fixed-cage spin fiber). Choosing $c_4 = \Theta(n)$ (or $K = \Theta(n)$) concentrates $\ge 1 - 2^{-n}$ of the conditional fiber mass on Maximum Independent Sets. A polynomial-time backmapper achieving TV $\le 1/4$ on $\tilde R_G$ therefore solves 3-regular planar MIS in BPP, contradicting $\mathsf{OWF} \implies \mathrm{NP} \not\subseteq \mathrm{BPP}$. $\square$
+**Step 1: construction.** Let all $3n$ coordinates of $b$ be independent standard normal random variables, independently of $z \sim \mathcal{N}(0, I_{3n})$. Decode
+   $$X_i(b) = \mathbf{1}[b_{i,x} > 0], \qquad i = 1,\dots,n.$$
+   By symmetry, and since $b_{i,x} = 0$ has probability zero, $X(b)$ is uniform on $\{0,1\}^n$. Define
+   $$S(u) = \begin{cases} 0, & u \le 0,\\ 630 \displaystyle\int_0^u v^4 (1-v)^4\, dv, & 0 < u < 1,\\ 1, & u \ge 1. \end{cases}$$
+   Since $\int_0^1 v^4(1-v)^4\,dv = \frac{1}{630}$, $S$ is continuous and nondecreasing, with values in $[0,1]$. Its first four derivatives vanish at both endpoints of $[0,1]$, so $S$ is $C^4$. Also $v(1-v) \le \frac14$, hence
+   $$0 \le S'(u) \le \frac{630}{256} = \frac{315}{128} < \frac52.$$
+   Set
+   $$\alpha_i(b) = S\left(\frac{b_{i,x}+\delta_n}{2\delta_n}\right).$$
+   Then $\alpha_i(b) = 0$ if $b_{i,x} \le -\delta_n$, $\alpha_i(b) = 1$ if $b_{i,x} \ge \delta_n$, and $|\partial \alpha_i/\partial b_{i,x}| \le \frac{5}{4\delta_n}$.
+   Let $I_j$ be the set of inputs on which $f_j$ depends. Let $F_j(\alpha)$ be the multilinear extension of $f_j$: for independent Bernoulli variables with respective parameters $\alpha_i$, $F_j(\alpha)$ is the probability that $f_j$ equals $1$. Thus $0 \le F_j \le 1$, $F_j$ agrees with $f_j$ on $\{0,1\}^{I_j}$, and
+   $$\left|\partial_{\alpha_i} F_j\right| = \left|F_j|_{\alpha_i=1} - F_j|_{\alpha_i=0}\right| \le 1.$$
+   Define $g_j(b) = (\frac12 F_j(\alpha(b)), 0, 0) \in \mathbb{R}^3$, and set
+   $$\Phi(z,b) = \bigl(g(b)+\sigma_n z \bmod m,\ b\bigr), \qquad \pi_N^{\mathrm{NC}^0} := \Phi_*\bigl(\mathcal{N}(0,I_{3n}) \otimes \mathcal{N}(0,I_{3n})\bigr).$$
+   The joint density is the wrapped Gaussian density of $R$ centered at $g(b)$, multiplied by the Gaussian density of $b$, so it is strictly positive and $C^4$. For $y \in \{0,1\}^n$ write $E(y) = \bigl((\frac12 y_j,0,0)\bigr)_{j=1}^n$.
+
+**Step 2: LSI.** By the chain rule, $\nabla_z(h\circ\Phi) = \sigma_n\nabla_R h$ and $\nabla_b(h\circ\Phi) = (Dg)^\top\nabla_R h+\nabla_b h$. Every nonzero entry of $Dg$ has absolute value at most $\frac12\cdot\frac{5}{4\delta_n} = \frac{5}{8\delta_n} = \frac{125}{2}n = L_n$. Each row has at most $d_{\mathrm{in}}$ nonzero entries and each column at most $d_{\mathrm{out}}$, so Schur's test gives $\|Dg\|_{\mathrm{op}}^2 \le d_{\mathrm{in}}d_{\mathrm{out}}L_n^2$. Therefore
+$$\|\nabla_z(h\circ\Phi)\|_2^2+\|\nabla_b(h\circ\Phi)\|_2^2 \le (\sigma_n^2+2\|Dg\|_{\mathrm{op}}^2)\|\nabla_R h\|_2^2+2\|\nabla_b h\|_2^2 \le C_n\left(\frac12\|\nabla_R h\|_2^2+2\|\nabla_b h\|_2^2\right).$$
+The standard Gaussian on $(z,b)$ satisfies $\operatorname{Ent}(f^2)\le 2\,\mathbb E\|\nabla f\|_2^2$. Applying this to $h\circ\Phi$ proves $\mathrm{LSI}(1/C_n)$ for the pushforward.
+
+**Step 3: good events.** Let
+$$G = \bigl\{b:\ |b_{i,x}|>\delta_n \text{ for all } i=1,\dots,n\bigr\}.$$
+The standard normal density is at most $(2\pi)^{-1/2} < \frac12$, because $2\pi>4$. Hence $\mathbb P(|b_{i,x}|\le\delta_n)\le\delta_n$, and
+$$\mathbb P(G^c)\le n\delta_n=\frac1{100}.$$
+On $G$, $g(b)=E(f(X(b)))$. Define a reader $\operatorname{Read}:(\mathbb T_m^3)^n\to\{0,1\}^n\cup\{\bot\}$ by setting its $j$-th bit to $0$ if $d_{\mathbb T_m}(R_{j,x},0)<\frac14$, to $1$ if $d_{\mathbb T_m}(R_{j,x},\frac12)<\frac14$, and returning $\bot$ if some coordinate is in neither arc. These arcs are disjoint since $m\ge3$. Let
+$$H=\left\{z:\ |\sigma_n z_{j,x}|<\frac14 \text{ for all } j=1,\dots,n\right\}.$$
+By Chebyshev's inequality,
+$$\mathbb P(H^c)\le n\cdot16\sigma_n^2=\frac{16}{1600\,n}\le\frac1{100}.$$
+If $H$ holds, then $\operatorname{Read}(E(y)+\sigma_n z\bmod m)=y$ for every $y\in\{0,1\}^n$.
+
+**Step 4: decoding under the actual law.** Draw $(b,z)$ as above and let $R=g(b)+\sigma_n z\bmod m$. On $G\cap H$, $\operatorname{Read}(R)=f(X(b))$. Define a sample $b'$ to fail at $R$ if $\operatorname{Read}(R)=\bot$ or $f(X(b'))\ne\operatorname{Read}(R)$. Consequently,
+$$\mathbb E_{R\sim p_{R,N}^{\mathrm{NC}^0}}\left[\mathbb P_{b'\sim p_N^{\mathrm{NC}^0}(\cdot\mid R)}\bigl(b'\text{ fails at }R\mid R\bigr)\right]\le\frac1{50}.$$
+Let $\mathcal A$ be a polynomial-time backmapper whose output law is within TV $\le\frac18$ of $p_N^{\mathrm{NC}^0}(\cdot\mid R)$ on a set of $R$ of probability at least $\frac34$. Its additional failure probability is at most $\frac18$ on that set, and the failure probability on the complement is at most $1$. Thus
+$$\mathbb P_{R\sim p_{R,N}^{\mathrm{NC}^0},\ \mathcal A}\bigl[\mathcal A(R)\text{ fails at }R\bigr]\le\frac1{50}+\frac18+\frac14.$$
+
+**Step 5: inversion.** Given $y=f(x)$ for uniform $x$, draw $z\sim\mathcal N(0,I_{3n})$, form $R^*=E(y)+\sigma_n z\bmod m$, and output $X(\mathcal A(R^*))$. Couple this input with the actual one by drawing the same $(b,z)$ and setting $x=X(b)$, $y=f(X(b))$. Then $R^*=R$ on $G$, so
+$$\operatorname{TV}\bigl(\mathcal L(R^*),\ p_{R,N}^{\mathrm{NC}^0}\bigr)\le\frac1{100}.$$
+Also $\mathbb P[\operatorname{Read}(R^*)\ne y]\le\mathbb P(H^c)\le\frac1{100}$. If $\operatorname{Read}(R^*)=y$ and $\mathcal A(R^*)$ does not fail at $R^*$, the inverter succeeds. Therefore its failure probability is at most
+$$\frac1{50}+\frac18+\frac14+\frac1{100}+\frac1{100}=\frac{83}{200},$$
+and its success probability is at least $\frac{117}{200}>\frac12$, contradicting one-wayness. This argument compares decoded values through $f$, so it also covers the case in which the backmapper returns a different preimage of $y$. As a continuous-space statement, the reduction supplies real-valued $R^*$ to the backmapper; no separate finite-precision analysis is given here.
+
+**Lemma 4.1 (failure of the former fixed-noise decoding).** *Let $m\ge3$, and consider the length-preserving function $f'(x,w)=(f(x),w)$ with $x,w\in\{0,1\}^n$ (which is one-way if $f$ is). In the exact-encoding model, let $w$ be uniform and let each copied bit be observed as $R_{w_l}=\frac12 w_l+\frac1{10}z_l\bmod m$, with independent noise. An exact conditional sample differs from $w_l$ in each copied bit with the same probability $D>\frac1{972}$. The probability that it recovers all of $w$ is $(1-D)^n< (1-\frac1{972})^n\to0$. Every preimage under $f'$ must contain the same $w$.*
+
+*Proof.* For one bit, let $p_0$ and $p_1$ be the wrapped densities, on $\mathbb R/m\mathbb Z$, of $\frac1{10}z$ and $\frac12+\frac1{10}z$. If $w$ and an independent conditional copy $w'$ are generated given $t$, then
+$$D=\int_{\mathbb T_m}\frac{p_0(t)p_1(t)}{p_0(t)+p_1(t)}\,dt\ \ge\ \frac12\int_{\mathbb T_m}\min\bigl(p_0(t),p_1(t)\bigr)\,dt.$$
+On $I=[\frac15,\frac3{10}]$, both $t^2$ and $(t-\frac12)^2$ are at most $\frac9{100}$, so dividing either by $2\cdot\frac1{100}$ gives at most $\frac92$. Now $e<3$: indeed $k!\ge2^{k-1}$ for $k\ge2$, strictly for $k>2$, and $\sum_{k\ge2}2^{-(k-1)}=1$. Also $(2\pi)^{-1/2}>\frac13$, since $\pi<4$ and $\sqrt8<3$. Hence on $I$,
+$$p_0(t),\ p_1(t)\ \ge\ \frac{10}{\sqrt{2\pi}}e^{-9/2}\ >\ \frac{10}{3}\cdot 3^{-9/2}\ >\ \frac{10}{3\cdot162}=\frac5{243},$$
+because $3^{9/2}=81\sqrt3<162$. As $|I|=\frac1{10}$, $D>\frac12\cdot\frac1{10}\cdot\frac5{243}=\frac1{972}$. The copied bits and their observations are mutually independent, which gives the product $(1-D)^n$. $\square$
+
+**Lemma 4.2 (decreasing the noise costs a uniform LSI for this encoding).** *Apply the construction of Theorem 4(1) to $f'(x,w)=(f(x),w)$, taking $n$ input bits and $n$ copied bits, and allow any noise scale $\sigma>0$ in place of the chosen one. Let $\delta>0$ be the transition width. If*
+$$q:=\delta+64\sigma^2\le\frac1{16},$$
+*then the Poincaré constant $\lambda$ and the log-Sobolev constant $\rho$ of the resulting joint law satisfy*
+$$\rho\le\lambda\le128\,q.$$
+*With $\delta=\delta_{2n}$ and $\sigma=\sigma_{2n}$, this upper bound tends to zero as $n\to\infty$. The same argument with $\delta$ replaced by $0$ applies to exact encoding.*
+
+*Proof.* Fix one copied bit $w_l$, observed through its coordinate $t=R_{w_l,x}\in[0,m)$. Define a periodic Lipschitz test function by
+$$\psi(t)=\begin{cases}
+0,&0\le t\le\frac18,\\
+4(t-\frac18),&\frac18\le t\le\frac38,\\
+1,&\frac38\le t\le\frac58,\\
+1-4(t-\frac58),&\frac58\le t\le\frac78,\\
+0,&\frac78\le t\le m.
+\end{cases}$$
+If the copied bond is outside its transition interval and $|\sigma z_l|\le\frac18$, then $\psi(t)=w_l$. The probability of the complementary event is at most $q$, by Step 3 and Chebyshev. The gradient of $\psi$ vanishes outside the transition arcs and $|\psi'|\le4$, so
+$$\mathbb E\|\nabla_r\psi\|_2^2=\frac12\mathbb E[(\psi')^2]\le8q.$$
+Since $\|\psi-w_l\|_{L^2}\le\sqrt q\le\frac14$ and $\|w_l-c\|_{L^2}\ge\frac12$ for every constant $c$,
+$$\sqrt{\operatorname{Var}(\psi)}=\min_c\|\psi-c\|_{L^2}\ge\frac12-\frac14=\frac14.$$
+For $\mathrm{LSI}(\rho)$ one has $\rho\le\lambda$, where $\operatorname{Var}(\psi)\le\lambda^{-1}\mathbb E\|\nabla_r\psi\|_2^2$: apply the LSI to $1+\varepsilon h$ for bounded smooth $h$ with mean zero and let $\varepsilon\to0$, using $\operatorname{Ent}((1+\varepsilon h)^2)=2\varepsilon^2\operatorname{Var}(h)+O(\varepsilon^3)$; the Lipschitz function $\psi$ is obtained by approximation. Therefore $\rho\le\lambda\le8q\cdot16=128q$. $\square$
+
+Lemma 4.2 concerns the additive encoding used here. It does not exclude other auxiliary laws that might satisfy a uniform LSI.
+
+**Reason for withdrawing part 2.** Theorem 2(1) checks only isolated gadgets. If a straight wire along $x$ places a spin at $(-\frac{11}{3},0,0)$, next to the spin at $(0,0,0)$ whose cage is at $(-\frac{10}{3},0,0)$, the wire spin and that cage are $\frac{11}{3}-\frac{10}{3}=\frac13$ apart. For all bond lengths at most $\frac{101}{100}$, Lemma 2.1 gives, for either atom $x$ of the wire spin,
+$$\min_{c\in\{1,2\}}\|x-r_{c_x,c}\|_2^2\le\left(\frac13+\frac{101}{200}\right)^2+\left(\frac{101}{200}\right)^2<\frac{96}{100}<9.$$
+Thus the pair has positive energy for every choice of such bond vectors. No routing that avoids such interactions, and no bound on all stray interactions, was given. Moreover, the configurations used in that reduction are specially constructed; no argument shows that they occur under equilibrium draws of $R$, which is the distribution in PC-91195. The claim is therefore withdrawn, both for $c_4=\Theta(n)$ and for the proposed $K\times K$ blocks. $\square$

@@ -1,23 +1,23 @@
-<!-- Proposed title: [Partial progress] PC-91195: Exact LSI contraction/repulsive bounds, zero-U_cc pair-potential gadgets, conditional fiber collapse, and NC^0-OWF uniform-LSI separation -->
+<!-- Proposed title: [Partial progress] PC-91195: Exact LSI contraction/repulsive bounds, zero-U_cc pair-potential gadgets, conditional fiber collapse, and NC^0-OWF separation -->
 
 ### Problem
 PC-91195 (Issue #10319): Assuming one-way functions exist, does diffusive $O(1/m^2)$ equilibrium log-Sobolev ergodicity imply polynomial-time Boltzmann-consistent backmapping for 3D diatomic fluids?
 
 ### Which open part does this address?
-This submission provides certified **Partial progress** addressing four core structural, spectral, and complexity-theoretic fronts of PC-91195:
+This submission provides **Partial progress** addressing four core structural, spectral, and complexity-theoretic fronts of PC-91195:
 1. Exact symmetry, marginal/fiber LSI contraction-splitting, and unconstrained repulsive $k$-point correlation & bond-tail domination for $v \in \mathcal{V}_{\mathrm{rat}}(r_c, B_2)$.
 2. Explicit, exact rational Ising/Hard-Core gadget constructions inside $\mathcal{V}_{\mathrm{rat}}(r_c, B_2)$ (including a mutually non-interacting cage family with $U_{\mathrm{cc}} \equiv 0$ at $r_c = 3$).
-3. Unconditional exponential conditional fiber Poincaré/LSI collapse on a positive-measure open set of CG configurations $R$, plus an exact $M$-scaling 2D Peierls collapse on the fixed-cage spin fiber.
-4. Two complementary cryptographic barriers: (a) a continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation showing that even **uniform-in-$N$** equilibrium $\mathrm{LSI}(\rho_*)$ does not imply polynomial-time backmapping without exploiting translation-invariant pair-potential structure, and (b) worst-case $\mathsf{OWF}$-hardness of conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS.
+3. Exponential conditional fiber Poincaré/LSI collapse for a 4-molecule gadget on a positive-measure open set of CG configurations $R$. The former $M$-scaling 2D Peierls claim is withdrawn.
+4. One cryptographic barrier: a continuous-space $\mathsf{NC}^0$-$\mathsf{OWF}$ separation for an auxiliary law whose equilibrium LSI constant depends on $N$. The former worst-case $\mathsf{OWF}$-hardness claim in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS is withdrawn.
 
 ### Earlier submissions this builds on
-None (first certified partial-progress submission on PC-91195).
+None (first partial-progress submission on PC-91195).
 
 ### Result
 Partial progress
 
 ### Claim
-We prove four self-contained theorems, every algebraic identity, rational geometric inequality, Pythagorean witness, and Schur-test bound of which is independently verified by a standalone zero-float pure-Python rational checker (`101/101` checks: `94` positive + `7` adversarial negative controls):
+This submission contains Theorems 1, 2, 3(1)-(2) and the revised Theorem 4(1); Theorems 3(3) and 4(2) are withdrawn. A standalone zero-float pure-Python rational checker verifies the algebraic identities, rational geometric inequalities, witnesses, and constants used here (`218/218` checks: `195` positive + `23` adversarial negative controls); the remaining arguments are written out in proof.md:
 
 1. **Theorem 1 (Symmetries, LSI Contraction/Splitting, and Repulsive Correlation & Bond-Tail Domination):**
    - $U_N(R, \sigma \odot b) = U_N(R, b)$ for all $\sigma \in \{\pm 1\}^N$; all odd bond moments vanish identically under every fiber $p_N(\cdot \mid R)$.
@@ -26,18 +26,23 @@ We prove four self-contained theorems, every algebraic identity, rational geomet
 
 2. **Theorem 2 (Unconditional Cage-Repulsion Identity & Unified Pair-Potential Gadgets in $\mathcal{V}_{\mathrm{rat}}(r_c, B_2)$):**
    - $\min_{c \in \{1,2\}} \|x - r_{j,c}\|_2^2 = \|x - R_j\|_2^2 + \frac{1}{4}\|b_j\|_2^2 - |(x - R_j)\cdot b_j| \le \|x - R_j\|_2^2 + \frac{1}{4}\|b_j\|_2^2$, independent of the orientation of $b_j$.
-   - At $r_c = 3, \ell = 1$, we construct explicit Spin-Confiner, FM-edge, Field-cage, and Hard-Core (MIS) gadgets with $U_{\mathrm{cc}} \equiv 0$ (all non-bonded distances squared $> \frac{160801}{10000}$) and exact Pythagorean witnesses $u_\pm = (\frac{119}{169}, \pm\frac{120}{169}, 0)$, plus a compact shared-cage 2D slab at $r_c = 1, d = \frac{3}{2}, z_c = \frac{7}{10}$ with uniform cone-to-cone FM separation $\frac{141411505433}{200000000000} < 1 < \frac{250768966969}{250000000000}$.
+   - At $r_c = 3, \ell = 1$, we construct explicit Spin-Confiner, FM-edge, Field-cage, and Hard-Core (MIS) gadgets with $U_{\mathrm{cc}} \equiv 0$ (all non-bonded distances squared $> \frac{160801}{10000}$) and exact Pythagorean witnesses $u_\pm = (\frac{119}{169}, \pm\frac{120}{169}, 0)$, where the FM, Field and Hard-Core gadgets are isolated and are not assembled into a graph embedding; plus local inequalities for a compact shared-cage 2D slab at $r_c = 1, d = \frac{3}{2}, z_c = \frac{7}{10}$, in which no unit shared-cage vector gives both neighbouring spins zero pair energy at both $u_+$ and $u_-$, with uniform cone-to-cone spin-spin FM separation $\frac{141411505433}{200000000000} < 1 < \frac{250768966969}{250000000000}$.
 
 3. **Theorem 3 (Conditional Fiber Spectral-Gap & LSI Collapse):**
    - Unconditional $U_{\mathrm{cc}} \equiv 0$ 4-molecule double-well fiber collapse $\rho_{\mathrm{fiber}}(R_{\mathrm{DW}}) \le \lambda_{\mathrm{fiber}}(R_{\mathrm{DW}}) \le C(\kappa)\exp(-\min(c_4\Delta_{\mathrm{DW}}, \frac{39601}{400000000}\kappa))$ with exact rational $\Delta_{\mathrm{DW}} = \frac{132224264252161}{6887475360000000000000000}$, persisting on a positive-$p_{R,N}$-measure open ball $B(R_{\mathrm{DW}}, \eta_0)$.
-   - Exact $M$-scaling 2D Peierls collapse $\rho_{\mathrm{spin}}(R_{\mathrm{slab}}, b_{\mathrm{cage}}) \le C_1 M^2 e^{-c_0 M}$ on the fixed-cage spin fiber for $c_4 \ge 2000$ ($\Delta_{\mathrm{FM},1} > \frac{1}{1000}$, $c_4 \Delta_{\mathrm{FM},1} > 2 > \ln 3$).
+   - **Withdrawn:** the former $M$-scaling 2D Peierls collapse on the fixed-cage spin fiber. Only the local pair-energy inequality $\Delta_{\mathrm{FM},1} > \frac{1}{1000}$ remains.
 
-4. **Theorem 4 ($\mathsf{NC}^0$-$\mathsf{OWF}$ Uniform-LSI Separation & Worst-Case $\mathsf{OWF}$-Hardness in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$):**
-   - Assuming $\mathsf{NC}^0$-$\mathsf{OWF}$, there is a smooth joint law $\pi_N^{\mathrm{NC}^0}$ on $(\mathbb{T}_m^3)^N \times (\mathbb{R}^3)^N$ with the exact CG map $M(r) = R$ satisfying **uniform-in-$N$** $\mathrm{LSI}(\rho_*)$ (exact Schur constant $C_{\mathrm{Schur}} = \frac{11251}{50}$) whose equilibrium conditional backmapping is computationally hard.
-   - Assuming $\mathsf{OWF}$, worst-case conditional backmapping in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ is hard via 3-regular planar MIS (exact penalty ratio $E_{\mathrm{HC}}(+,+)/E_F(-) = \frac{222760990594140625}{19281877051469922} > 11.5$).
+4. **Theorem 4 ($\mathsf{NC}^0$-$\mathsf{OWF}$ Separation with Size-Dependent LSI; Withdrawn Worst-Case Hardness Claim):**
+   - Assuming $\mathsf{NC}^0$-$\mathsf{OWF}$, an explicit $C^4$ auxiliary joint law $\pi_N^{\mathrm{NC}^0}$ on $(\mathbb{T}_m^3)^N \times (\mathbb{R}^3)^N$ with the exact CG map $M(r) = R$, with noise $\sigma_n = \frac{1}{40n}$ and transition width $\delta_n=\frac1{100n}$, satisfies equilibrium $\mathrm{LSI}(1/C_n)$, where $C_n = 2\sigma_n^2+390625\,n^2$ for $d_{\mathrm{in}}=d_{\mathrm{out}}=5$. In the continuous-space model, a backmapper within TV $\le 1/8$ on $\ge 3/4$ of equilibrium draws would invert $f$ with probability $\ge \frac{117}{200}$. The former uniform-in-$N$ claim is withdrawn.
+   - **Withdrawn:** the former worst-case hardness claim in $\mathcal{V}_{\mathrm{rat}}(3, B_2)$ via 3-regular planar MIS. The ratio $E_{\mathrm{HC}}(+,+)/E_F(-) = \frac{222760990594140625}{19281877051469922} > 11.5$ compares only isolated witness energies.
 
 ### Checker verdict
-`python3 -I -B verify_certificate.py` exits `0` with **94/94** exact rational checks passed and **7/7** adversarial negative controls passed (**101/101** total, zero floating-point operations). `python3 -I -B -O verify_certificate.py` fails closed with exit code `2`.
+`python3 -I -B verify_certificate.py` exits `0` with **195/195** exact rational checks passed and **23/23** adversarial negative controls passed (**218/218** total, zero floating-point operations). `python3 -I -B -O verify_certificate.py` fails closed with exit code `2`.
+
+### Revision 2
+1. **Withdrawn:** Theorem 3(3). The shared-cage witness vectors work for only one of the two neighbouring spins, and no unit shared-cage vector works for both spins at both $u_+$ and $u_-$. Theorem 2(2) now retains only its local inequalities.
+2. **Weakened:** Theorem 4(1). At fixed $\sigma = \frac1{10}$, decoding fails as $n$ grows. The revised proof gives an explicit law with $\sigma_n = \frac1{40n}$ and proves the decoding step. Its LSI constant depends on $n$, and the former uniform-in-$N$ claim is withdrawn.
+3. **Withdrawn:** Theorem 4(2). No embedding with wires, routing and bounds on stray interactions was given; a straight wire along $x$ places a spin $\frac13$ from an $x$-cage. The former argument also concerned specially constructed configurations rather than equilibrium draws of $R$.
 
 ### Materials
 - [proof.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-91195/proof.md)
@@ -45,10 +50,11 @@ We prove four self-contained theorems, every algebraic identity, rational geomet
 - [check_output.txt](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-91195/check_output.txt)
 - [RESULTS.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-91195/RESULTS.md)
 - [log.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-91195/log.md)
+- [REVISIONS.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-91195/REVISIONS.md)
 
 ### Sources used
 - Physics Commons PC-91195 problem statement (Issue #10319).
-- M. R. Garey and D. S. Johnson, *The rectilinear Steiner tree problem is NP-complete*, SIAM J. Appl. Math. 32(4):826-834, 1977 (NP-completeness of Maximum Independent Set on 3-regular planar graphs).
+- M. R. Garey and D. S. Johnson, *The rectilinear Steiner tree problem is NP-complete*, SIAM J. Appl. Math. 32(4):826-834, 1977 (cited only for the withdrawn Theorem 4(2)).
 - B. Applebaum, Y. Ishai, and E. Kushilevitz, *Cryptography in $\mathsf{NC}^0$*, SIAM J. Comput. 36(4):845-888, 2006 (existence of $\mathsf{NC}^0$ one-way functions under standard cryptographic assumptions).
 - R. Holley and D. Stroock, *Logarithmic Sobolev inequalities and stochastic Ising models*, J. Stat. Phys. 46:1159-1194, 1987 (bounded-perturbation LSI stability).
 
@@ -56,7 +62,7 @@ We prove four self-contained theorems, every algebraic identity, rational geomet
 - Python 3 standard library (`fractions.Fraction`, `sys`) for exact rational certificate verification (zero third-party dependencies, zero floating-point operations).
 
 ### AI trajectory
-Developed under the RMPR4-alpha workflow (`4.0.0-alpha.5`): structural LSI/correlation analysis, exact rational gadget design, adversarial self-audit that eliminated shared-cage collar and intra-block $U_{\mathrm{cc}}$ pitfalls by separating unconditional $U_{\mathrm{cc}} \equiv 0$ collapse from fixed-cage $M$-scaling Peierls collapse, and full standalone zero-float rational verification.
+Developed under the RMPR4-alpha workflow (`4.0.0-alpha.5`): structural LSI/correlation analysis, exact rational gadget design, standalone zero-float rational verification, and Revision 2 in response to the maintainer's review.
 
 ### Contributors
 Haoyu Sun | SpaceX | | DavetheSlayer | solver

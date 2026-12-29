@@ -333,7 +333,7 @@ def main():
     record_check(s1_FM_opp_ub_p < rc1_2, f"T2(rc=1, zc=69/100): uniform FM opp clash across B+ x B- (s <= {s1_FM_opp_ub_p} < 1)")
     record_check(s1_FM_same_lb_p > rc1_2, f"T2(rc=1, zc=69/100): uniform FM same zero energy across B+ x B+ (s >= {s1_FM_same_lb_p} > 1)")
 
-    # Exact zero-energy cage witnesses at zc1_p = 69/100 for u_plus = (119/169, 120/169, 0):
+    # Exploration recorded before Revision 2; only one-sided witnesses are checked here.
     # Wait: check s(u_plus, (3/4, 0, 69/100)) with cage b_c = (0, 1, 0):
     # s = (3/4 - 119/338)^2 + (120/338 - 1/2)^2 + (69/100)^2 = 0.1583 + 0.0210 + 0.4761 = 0.655 < 1!
     # Check what b_c maximizes min_c ||x - r_{c}||^2: perpendicular to (x - R_c), which gives ||x - R_c||^2 + 1/4 =
@@ -393,8 +393,8 @@ def main():
     for idx, (Rc, bc) in enumerate(cages_1_q):
         sp = min_atom_dist2(O, u_plus, Rc, bc)
         sm = min_atom_dist2(O, u_minus, Rc, bc)
-        record_check(sp > rc1_2, f"T2(rc=1, zc=7/10): exact zero energy u_+ vs cage {idx} (s={sp} > 1)")
-        record_check(sm > rc1_2, f"T2(rc=1, zc=7/10): exact zero energy u_- vs cage {idx} (s={sm} > 1)")
+        record_check(sp > rc1_2, f"T2(rc=1, zc=7/10): one-sided zero energy u_+ vs cage {idx} (s={sp} > 1)")
+        record_check(sm > rc1_2, f"T2(rc=1, zc=7/10): one-sided zero energy u_- vs cage {idx} (s={sm} > 1)")
 
     # Negative controls for T2:
     # NC1: axis-aligned spin (1,0,0) MUST clash with c_x at rc=3 (and rc=1)
@@ -431,7 +431,7 @@ def main():
     eps0 = Fraction(1, 1000)
     record_check(min_margin_3 > 8 * eps0, "T3a: exact open ball B((u_+, bc), 1/1000) has IDENTICALLY ZERO pair energy")
 
-    # 3b. Exact 2D Peierls threshold for Theorem 3c (fixed-cage 2D slab at rc=1, d=3/2, zc=7/10):
+    # 3b. Local energy of one opposite-cone pair on the rc=1 slab (the former Peierls claim is withdrawn):
     Delta_FM1 = (Fraction(1, 1) - s1_FM_opp_ub_q / rc1_2) ** 4
     record_check(Delta_FM1 > Fraction(1, 1000), f"T3c: exact FM contour energy per edge Delta_FM1 = {Delta_FM1} > 1/1000")
     # For Peierls exponential decay on 2D square lattice (contour growth <= 3^L), need c4 * Delta_FM1 > ln(3) < 11/10.
@@ -502,6 +502,240 @@ def main():
     # NC2: if L_g = 0 (constant map), C_schur drops to 2*sigma^2 < 1 (no non-trivial coupling)
     record_neg(Fraction(2, 1) * (sigma ** 2) < Fraction(1, 1), "T4-NC2: L_g=0 gives trivial C_schur < 1")
 
+    # =========================================================================
+    # REVISION 2: corrections requested in the review of issue #12169
+    # =========================================================================
+    F = Fraction
+    rev2_pos_start = checks
+    rev2_neg_start = neg_controls
+
+    # --- Point 1: shared cages on the r_c = 1 slab ---
+    expected_one = F(1152293, 1149200)
+    expected_bad = F(395173, 1149200)
+    shared_sets = [
+        # axis x: spins O and (3/2,0,0), cage (3/4,0,7/10)
+        ((O, (F(3, 2), F(0), F(0))), (F(3, 4), F(0), F(7, 10)),
+         b_cx1, b_cx1_m),
+        # axis y: cage below the plane
+        ((O, (F(0), F(3, 2), F(0))), (F(0), F(3, 4), F(-7, 10)),
+         b_cy1, b_cy1_m),
+    ]
+    for axis_idx, (spins_sh, Csh, bc_a, bc_b) in enumerate(shared_sets):
+        if axis_idx == 0:
+            expected_one, expected_bad = F(1152293, 1149200), F(395173, 1149200)
+        else:
+            expected_one, expected_bad = F(1150193, 1149200), F(393073, 1149200)
+        for uname, u in (("u_+", u_plus), ("u_-", u_minus)):
+            s00 = min_atom_dist2(spins_sh[0], u, Csh, bc_a)
+            s10 = min_atom_dist2(spins_sh[1], u, Csh, bc_a)
+            s01 = min_atom_dist2(spins_sh[0], u, Csh, bc_b)
+            s11 = min_atom_dist2(spins_sh[1], u, Csh, bc_b)
+            record_check(s00 == expected_one and s11 == expected_one and s00 > 1,
+                         f"R2-1: axis {axis_idx}, {uname}: one-sided cage witnesses work on their own side")
+            record_neg(not (s10 >= 1) and s10 == expected_bad,
+                       f"R2-1: axis {axis_idx}, {uname}: former cage witness fails for the second spin")
+            record_neg(not (s01 >= 1) and s01 == expected_bad,
+                       f"R2-1: axis {axis_idx}, {uname}: mirrored cage witness fails for the first spin")
+
+    C_sh = (F(3, 4), F(0), F(7, 10))
+    X_sh = F(3, 4) - F(119, 338)
+    Y_sh = F(120, 338)
+    record_check(X_sh == F(269, 676) and Y_sh == F(60, 169), "R2-1: inner-atom coordinates X and Y")
+
+    # Identify each of the four inner atoms with an actual atom of one of the two spins.
+    inner = {}
+    half = F(1, 2)
+    chosen = {
+        (-1, 1): (O, u_plus, 1),
+        (-1, -1): (O, u_minus, 1),
+        (1, 1): ((F(3, 2), F(0), F(0)), u_minus, -1),
+        (1, -1): ((F(3, 2), F(0), F(0)), u_plus, -1),
+    }
+    for (ep, et), (Rsp, usp, sg) in chosen.items():
+        atom = vec_sub(vec_add(Rsp, vec_scale(sg * half, usp)), C_sh)
+        inner[(ep, et)] = atom
+        record_check(atom == (ep * X_sh, et * Y_sh, F(-7, 10))
+                     and vec_norm2(atom) + F(1, 4) == F(69249, 67600),
+                     f"R2-1: inner atom ({ep},{et}) identification and base squared distance")
+
+    e_sh = F(69249, 67600) - 1
+    record_check(e_sh == F(1649, 67600) and e_sh > 0, "R2-1: allowed absolute projection e")
+    combos = [
+        ((1, 1), (-1, 1), (X_sh, F(0), F(0))),
+        ((1, 1), (1, -1), (F(0), Y_sh, F(0))),
+    ]
+    for k1, k2, target in combos:
+        record_check(vec_scale(half, vec_sub(inner[k1], inner[k2])) == target,
+                     "R2-1: difference of inner atoms isolates an in-plane axis")
+    record_check(vec_scale(half, vec_add(inner[(1, 1)], inner[(-1, -1)])) == (F(0), F(0), F(-7, 10)),
+                 "R2-1: average of inner atoms isolates the z axis")
+    cage_norm_ub = e_sh ** 2 * (1 / X_sh ** 2 + 1 / Y_sh ** 2 + F(100, 49))
+    record_check(cage_norm_ub == F(565400608575886729, 58330611952704000000)
+                 and cage_norm_ub < F(1, 100),
+                 "R2-1: every shared cage vector giving all four zero energies has squared norm < 1/100")
+    record_neg(not (cage_norm_ub >= 1), "R2-1: no unit shared cage gives zero energy to both neighbours at u_+ and u_-")
+
+    # Shared cage along y: four nearest atoms have the form
+    # (eta * 119/338, eps * (3/4 - 120/338), 7/10).
+    C_shy = (F(0), F(3, 4), F(-7, 10))
+    X_y = F(119, 338)
+    Y_y = F(3, 4) - F(120, 338)
+    chosen_y = {
+        (-1, 1): (O, u_plus, 1),
+        (-1, -1): (O, u_minus, -1),
+        (1, -1): ((F(0), F(3, 2), F(0)), u_plus, -1),
+        (1, 1): ((F(0), F(3, 2), F(0)), u_minus, 1),
+    }
+    inner_y = {}
+    for (ep, et), (Rsp, usp, sg) in chosen_y.items():
+        atom = vec_sub(vec_add(Rsp, vec_scale(sg * half, usp)), C_shy)
+        inner_y[(ep, et)] = atom
+        record_check(atom == (et * X_y, ep * Y_y, F(7, 10)),
+                     f"R2-1: y-axis inner atom ({ep},{et}) identification")
+    e_y = vec_norm2(inner_y[(1, 1)]) + F(1, 4) - 1
+    record_check(e_y == F(1349, 67600) and e_y > 0
+                 and all(vec_norm2(at) + F(1, 4) - 1 == e_y for at in inner_y.values()),
+                 "R2-1: y-axis allowed absolute projection")
+    record_check(vec_scale(half, vec_sub(inner_y[(1, 1)], inner_y[(1, -1)])) == (X_y, F(0), F(0))
+                 and vec_scale(half, vec_sub(inner_y[(1, 1)], inner_y[(-1, 1)])) == (F(0), Y_y, F(0))
+                 and vec_scale(half, vec_add(inner_y[(1, 1)], inner_y[(-1, -1)])) == (F(0), F(0), F(7, 10)),
+                 "R2-1: y-axis linear combinations isolate the three axes")
+    cage_norm_ub_y = e_y ** 2 * (1 / X_y ** 2 + 1 / Y_y ** 2 + F(100, 49))
+    record_neg(not (cage_norm_ub_y >= 1) and cage_norm_ub_y < F(1, 100),
+               "R2-1: no unit shared cage along y gives zero energy to both neighbours at u_+ and u_-")
+
+    # --- Point 2: corrected noise scale and decoding for Theorem 4(1) ---
+    binom4 = [1, 4, 6, 4, 1]
+    poly_int = sum(F(binom4[k] * (-1) ** k, 5 + k) for k in range(5))
+    record_check(poly_int == F(1, 630), "R2-2: integral of v^4 (1-v)^4 on [0,1] is 1/630")
+    Smax = F(630, 256)
+    record_check(Smax == F(315, 128) and Smax < F(5, 2), "R2-2: max S' = 315/128 < 5/2")
+
+    coeffs = [F(0)] * 10
+    for k in range(5):
+        coeffs[5 + k] = F(630 * binom4[k] * (-1) ** k, 5 + k)
+
+    def peval(cs, x):
+        return sum(cf * x ** k for k, cf in enumerate(cs))
+
+    def pder(cs):
+        return [k * cs[k] for k in range(1, len(cs))]
+
+    record_check(peval(coeffs, F(0)) == 0 and peval(coeffs, F(1)) == 1,
+                 "R2-2: transition polynomial joins 0 and 1")
+    der = coeffs
+    for order in range(1, 5):
+        der = pder(der)
+        record_check(peval(der, F(0)) == 0 and peval(der, F(1)) == 0,
+                     f"R2-2: transition derivative {order} vanishes at both endpoints")
+
+    def S_eval(u):
+        if u <= 0:
+            return F(0)
+        if u >= 1:
+            return F(1)
+        return peval(coeffs, u)
+
+    def f_test(bits):
+        return (bits[0] * bits[1] + bits[2]) % 2
+
+    def multilinear(alpha):
+        total = F(0)
+        for mask in range(8):
+            bits = [(mask >> k) & 1 for k in range(3)]
+            term = F(f_test(bits))
+            for k in range(3):
+                term *= alpha[k] if bits[k] else (1 - alpha[k])
+            total += term
+        return total
+
+    ml_ok = True
+    for mask in range(8):
+        bits = [(mask >> k) & 1 for k in range(3)]
+        dn1 = F(1, 100)
+        alpha = [S_eval(((1 if bits[k] else -1) * F(1, 2) + dn1) / (2 * dn1)) for k in range(3)]
+        if multilinear(alpha) != f_test(bits):
+            ml_ok = False
+    record_check(ml_ok, "R2-2: multilinear extension agrees with a test Boolean function on the plateaus")
+
+    for n in range(1, 21):
+        dn = F(1, 100 * n)
+        sn = F(1, 40 * n)
+        Ln = F(5, 8) / dn
+        Cn = 2 * (sn ** 2 + 2 * 5 * 5 * Ln ** 2)
+        p_transition = n * dn
+        p_noise = n * 16 * sn ** 2
+        fail = 2 * p_transition + 2 * p_noise + F(1, 8) + F(1, 4)
+        record_check(Ln == F(125, 2) * n and Cn == 2 * sn ** 2 + 390625 * n ** 2 and Cn >= 1,
+                     f"R2-2: Lipschitz and LSI constants for n={n}")
+        record_check(p_transition == F(1, 100) and p_noise <= F(1, 100)
+                     and fail <= F(83, 200) and 1 - fail >= F(117, 200) > F(1, 2),
+                     f"R2-2: decoding failure budget for n={n}")
+        qn = dn + 64 * sn ** 2
+        record_check(qn <= F(1, 20) < F(1, 16) and 128 * qn == 128 * (F(1, 100 * n) + F(1, 25 * n ** 2)),
+                     f"R2-2: upper bound on LSI for the copied-bit encoding, n={n}")
+
+    failure_max = F(1, 50) + F(1, 8) + F(1, 4) + F(1, 100) + F(1, 100)
+    record_check(1 - failure_max == F(117, 200), "R2-2: inversion success at least 117/200")
+
+    record_check((F(3, 10)) ** 2 / (2 * F(1, 100)) == F(9, 2)
+                 and (F(1, 5) - F(1, 2)) ** 2 == F(9, 100),
+                 "R2-2: exponent bound on I=[1/5,3/10] at sigma=1/10")
+    dens_lb = F(10, 3 * 162)
+    D_lb = F(1, 2) * (F(3, 10) - F(1, 5)) * dens_lb
+    record_check(dens_lb == F(5, 243) and D_lb == F(1, 972) and 81 * 2 == 162,
+                 "R2-2: copied-bit disagreement at sigma=1/10 is greater than 1/972")
+
+    # (972/971)^971 >= 1 + 971/971 = 2 by Bernoulli, so (971/972)^971 <= 1/2.
+    record_check(F(972, 971) == 1 + F(1, 971) and 1 + 971 * F(1, 971) == 2,
+                 "R2-2: Bernoulli relation for geometric decay")
+    old_success_ub = (1 - D_lb) ** 3884
+    record_neg(not (old_success_ub >= F(1, 2)),
+               "R2-2: former claim of recovery probability >= 1/2 at fixed sigma=1/10 rejected")
+    record_neg(not (F(1, 4) + F(1, 8) + old_success_ub >= F(1, 2)),
+               "R2-2: former inversion bound also rejected for an approximate backmapper at fixed sigma=1/10")
+
+    def psi(t):
+        if t <= F(1, 8):
+            return F(0)
+        if t <= F(3, 8):
+            return 4 * (t - F(1, 8))
+        if t <= F(5, 8):
+            return F(1)
+        if t <= F(7, 8):
+            return 1 - 4 * (t - F(5, 8))
+        return F(0)
+
+    record_check([psi(F(k, 8)) for k in range(8)] == [F(0), F(0), F(1, 2), F(1), F(1), F(1), F(1, 2), F(0)]
+                 and F(1, 2) * 16 * 16 == 128,
+                 "R2-2: periodic test function values and Poincare factor")
+    record_neg(not all(
+        2 * (F(1, 40 * n) ** 2 + 2 * 5 * 5 * (F(125, 2) * n) ** 2) <= F(11251, 50)
+        for n in range(1, 21)),
+        "R2-2: former uniform constant C_Schur=11251/50 does not bound the corrected construction")
+    record_neg(not (128 * (F(1, 100 * 10000) + F(1, 25 * 10000 ** 2)) >= F(1, 1000)),
+               "R2-2: copied-bit encoding rejects a uniform LSI lower bound of 1/1000 at n=10000")
+
+    # --- Point 3: stray interaction along a straight wire ---
+    wire_R = (F(-11, 3), F(0), F(0))
+    wire_dist = F(11, 3) - F(10, 3)
+    record_check(wire_dist == F(1, 3) and vec_norm2(vec_sub(wire_R, cages_3[0])) == F(1, 9),
+                 "R2-3: straight wire spin is 1/3 from the neighbouring x-cage")
+    wire_ub = (F(1, 3) + F(101, 200)) ** 2 + (F(101, 200)) ** 2
+    record_check(wire_ub < F(96, 100) < 9, "R2-3: stray wire-cage clash for all bond lengths <= 101/100")
+    for uname, u in (("u_+", u_plus), ("u_-", u_minus)):
+        for cname, bc in (("x", (F(1), F(0), F(0))), ("y", (F(0), F(1), F(0))), ("z", (F(0), F(0), F(1)))):
+            sw = min_atom_dist2(wire_R, u, cages_3[0], bc)
+            record_check(sw <= wire_ub and pair_energy_c4(wire_R, u, cages_3[0], bc, F(9)) > 0,
+                         f"R2-3: positive stray energy, wire {uname}, cage axis {cname}")
+    record_neg(not (wire_dist > 3 + 1 + F(1, 100)),
+               "R2-3: former implicit separation of straight wires from neighbouring cages rejected")
+    record_neg(not (pair_energy_c4(wire_R, u_plus, cages_3[0], bc_x, F(9)) == 0),
+               "R2-3: former zero-energy isolation does not extend to an assembled straight wire")
+
+    rev2_pos = checks - rev2_pos_start
+    rev2_neg = neg_controls - rev2_neg_start
+
     print("========================================================================")
     print("PC-91195 EXACT RATIONAL CERTIFICATE VERIFIER: ALL CHECKS PASSED")
     print("========================================================================")
@@ -517,8 +751,16 @@ def main():
     print(f"  T2 rc=1 zc=7/10 FM opp ub / same lb : {s1_FM_opp_ub_q} < 1 < {s1_FM_same_lb_q}")
     print(f"  T3a rc=3 double-well Delta_DW       : {Delta_DW}")
     print(f"  T3c rc=1 Peierls Delta_FM1          : {Delta_FM1}")
-    print(f"  T4a NC^0 Schur constant C_schur     : {C_schur}")
+    print(f"  T4a former NC^0 Schur constant (superseded) : {C_schur}")
     print(f"  T4b MIS ratio E_HC(+,+)/E_F(-)      : {E_HC_pp / E_F_minus}")
+    print("Revision 2:")
+    print(f"  Revision 2 positive checks          : {rev2_pos}")
+    print(f"  Revision 2 negative controls        : {rev2_neg}")
+    print(f"  R2 y-axis shared cage: own side / other side: {expected_one} > 1 > {expected_bad}")
+    print(f"  R2 shared cage squared-norm upper bounds: x {cage_norm_ub}; y {cage_norm_ub_y}")
+    print("  R2 corrected decoding: delta_n=1/(100n), sigma_n=1/(40n), success >= 117/200")
+    print(f"  R2 old sigma=1/10 disagreement      : > {D_lb}")
+    print(f"  R2 wire-cage squared distance upper : {wire_ub} < 9")
     print("========================================================================")
 
 
