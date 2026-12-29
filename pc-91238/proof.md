@@ -23,7 +23,7 @@ Zhang and Cui (supporting analysis at commit `0eeeec02012fbd645c1d405fd328c63526
 2. The liminf is a true limit $L(K) = -2\mathcal{D}(K)$, where $\mathcal{D}(K) = \sum_{i \in \mathbb{Z}} (f_i(b^*) - f_\infty)$ is the excess log-response ($f_i = \log R_i$) of a single double-zero defect $b^*_0 = 0$, $b^*_i = (-1)^{i+1}$ ($i > 0$), $b^*_{-i} = -b^*_i$ in the alternating chain $b^\infty_i = (-1)^i$.
 3. $L(4.07703007124) < 0 < L(4.07703007125)$ (so $L$ has at least one zero in that interval, with no uniqueness or monotonicity claimed), and uniform strict ordering $W_{p/q}(K) < W_{r/q}(K)$ for all coprime pairs $0 < p < r < q/2$ at $K \ge 54$.
 
-In this work we prove three rigorous theorems, backed by a standalone, zero-float, pure-stdlib exact rational and dyadic-interval verifier (`verify_certificate.py`, 190 positive certificates + 8/8 adversarial negative controls):
+Building on these results of Zhang and Cui, we present three theorems, backed by a standalone, zero-float, pure-stdlib exact rational and dyadic-interval verifier (`verify_certificate.py`, 193 positive certificates + 10/10 adversarial negative controls):
 
 - **Theorem 1 (Global Sign Classification and Unique Zero of $L(K)$ on $[4, \infty)$).** The function $L(K) = -2\mathcal{D}(K)$ is continuously differentiable on $[4, \infty)$, strictly increasing on $[4, 4.1]$ with $L'(K) \ge 0.06041508 > 0$, strictly positive on $[4.1, \infty)$, and has a **unique zero**
   $$
@@ -34,7 +34,7 @@ In this work we prove three rigorous theorems, backed by a standalone, zero-floa
   L(K) \ge 0 \iff K \ge K_*.
   $$
 - **Theorem 2 (Sharpened Purely Analytic Strong-Pinning Ordering for $K \ge 34$).** For every real $K \ge 34$ and every integer triple $0 < p < r < q/2$ with $\gcd(p, q) = \gcd(r, q) = 1$, we have $\Xi(r/q; \ell, u, v) > \Xi(p/q; \ell, u, v)$ pointwise for all $\ell \ge 1$ and $(u, v) \in [0, 1]^2$, and hence $W_{p/q}(K) < W_{r/q}(K)$. This sharpens the purely analytic strong-pinning threshold from $K \ge 54$ to $K \ge 34$ via exact quartic-order ($[z^4]$) cancellation and a tightened analytic disk $|z| \le 1/12$.
-- **Theorem 3 (Uniform Strict Ordering for All $K \ge 17$).** Combining an $R_{\max}$ Green-decay discrete maximum principle on radius-$s$ Farey slopes with a bilinear Mixed-Derivative Superposition Lemma for endpoint corrections valid uniformly for all $d = \ell q \ge 5$, we prove $\Xi(r/q; \ell, u, v) > \Xi(p/q; \ell, u, v)$ pointwise for all $K \in [17, 34]$. Together with Theorem 2, this proves
+- **Theorem 3 (Uniform Strict Ordering for All $K \ge 17$).** Combining an $R_{\max}$ Green-decay discrete maximum principle on radius-$s$ Farey slopes with a bilinear Mixed-Derivative Superposition Lemma for endpoint corrections valid uniformly for all $d = \ell q \ge 5$, we prove $\Xi(r/q; \ell, u, v) > \Xi(p/q; \ell, u, v)$ pointwise for all $K \in [17, 34]$. Using the corrected tail formula and combining with Theorem 2, this gives
   $$
   W_{p/q}(K) < W_{r/q}(K)
   $$
@@ -225,7 +225,15 @@ Fix a compact interval $I = [K_a, K_b] \subset [17, 34]$ and window radius $s \g
    $$
    \left|\frac{d}{d\rho}\big(\bar{f}_K(\rho) - \bar{f}_K^{(s)}(\rho)\big)\right| \le \overline{\mathrm{tail}}_I^{(s)} := \sum_{k=s+1}^\infty 2(k+1)(k+2) \left(R_{\max}^{2k} + C_f R_{\max}^k\right),
    $$
-   evaluated in closed form. Multiplying by $d = \ell q$ gives, with zero period loss,
+   evaluated in closed form as follows. For an integer $s_0 \ge 0$ and $0 \le r < 1$, set $k = s_0 + j$. Then
+   $$
+   (s_0 + j + 1)(s_0 + j + 2) = (s_0 + 1)(s_0 + 2) + (2 s_0 + 3) j + j^2.
+   $$
+   Differentiating $\sum_{j \ge 0} r^j = 1/(1-r)$ gives $\sum_{j \ge 0} j r^j = r/(1-r)^2$ and $\sum_{j \ge 0} j^2 r^j = r(1+r)/(1-r)^3$, hence
+   $$
+   \sum_{k=s_0}^{\infty} (k+1)(k+2) r^k = r^{s_0}\left[\frac{(s_0+1)(s_0+2)}{1-r} + \frac{(2 s_0+3) r}{(1-r)^2} + \frac{r(1+r)}{(1-r)^3}\right].
+   $$
+   The verifier applies this identity with $s_0 = s+1$ to both $r = R_{\max}^2$ and $r = R_{\max}$. The previous version used $2r^2/(1-r)^3$ as the last term; that term sums only $j(j-1)r^j$, so the previous closed form fell short by $r^{s_0+1}/(1-r)^2$. Multiplying by $d = \ell q$ gives, with zero period loss,
    $$
    \ell \big(A_{r/q}(K) - A_{p/q}(K)\big) \ge \delta \left(\underline{m}_I^{(s)} - \overline{\mathrm{tail}}_I^{(s)}\right).
    $$
@@ -260,10 +268,10 @@ Because the admissible edge set $\{e_i \ge 0, \, e_i + e_{i+1} \le 1\}$ is conve
 ### Step 3: Interval Certification on $[17, 34]$
 `verify_certificate.py` partitions $[17, 34]$ into 76 exact rational subintervals (all with $s = 2$, $W = 16$, 64-bit dyadic intervals) and certifies on every subinterval that
 $$
-\underline{m}_I^{(2)} - \overline{\mathrm{tail}}_I^{(2)} - \overline{\Delta E}_I \ge 0.000471 > 0.
+\underline{m}_I^{(2)} - \overline{\mathrm{tail}}_I^{(2)} - \overline{\Delta E}_I \ge 0.000468 > 0.
 $$
 Since $\delta = \ell(r - p) \ge 1$, this implies
 $$
-\Xi(r/q; \ell, u, v) - \Xi(p/q; \ell, u, v) \ge \delta (\underline{m}_I^{(2)} - \overline{\mathrm{tail}}_I^{(2)}) - \overline{\Delta E}_I \ge 0.000471 > 0
+\Xi(r/q; \ell, u, v) - \Xi(p/q; \ell, u, v) \ge \delta (\underline{m}_I^{(2)} - \overline{\mathrm{tail}}_I^{(2)}) - \overline{\Delta E}_I \ge 0.000468 > 0
 $$
 pointwise for all $\ell \ge 1$, all $(u, v) \in [0, 1]^2$, and all $K \in [17, 34]$. Integrating $\exp(\Xi)$ over $[0, 1]^2$ and summing over $\ell \ge 1$ proves $W_{p/q}(K) < W_{r/q}(K)$ for all $K \in [17, 34]$. Combined with Theorem 2 ($K \ge 34$), uniform strict ordering holds for all **$K \ge 17$**. $\square$

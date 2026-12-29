@@ -17,15 +17,20 @@ PC-91238 EXACT CERTIFICATE VERIFIER (pure stdlib, zero floats)
   [PASS] At K >= 34 (z <= 1/36): total adverse = [35.875997, 35.875998] < tau^2, margin = [3.602420, 3.602421] > 0
 
 [Theorem 3] Uniform strict ordering on [17, 34] via local telescoping + mixed-derivative superposition
-  [PASS] K in [   17, 341/20] (s=2): slope>=[0.059095, 0.059096], tail<=[0.002435, 0.002436], ep<=[0.054887, 0.054888], margin>=[0.001772, 0.001773]
-  [PASS] K in [   18, 145/8] (s=2): slope>=[0.046598, 0.046599], tail<=[0.001841, 0.001842], ep<=[0.044210, 0.044211], margin>=[0.000546, 0.000547]
-  [PASS] K in [   20,  81/4] (s=2): slope>=[0.031496, 0.031497], tail<=[0.001101, 0.001102], ep<=[0.029924, 0.029925], margin>=[0.000471, 0.000472]
-  [PASS] K in [   26,  53/2] (s=2): slope>=[0.016080, 0.016081], tail<=[0.000306, 0.000307], ep<=[0.011805, 0.011806], margin>=[0.003969, 0.003970]
+  [PASS] K in [   17, 341/20] (s=2): slope>=[0.059095, 0.059096], tail<=[0.002442, 0.002443], ep<=[0.054887, 0.054888], margin>=[0.001765, 0.001766]
+  [PASS] K in [   18, 145/8] (s=2): slope>=[0.046598, 0.046599], tail<=[0.001846, 0.001847], ep<=[0.044210, 0.044211], margin>=[0.000541, 0.000542]
+  [PASS] K in [   20,  81/4] (s=2): slope>=[0.031496, 0.031497], tail<=[0.001103, 0.001104], ep<=[0.029924, 0.029925], margin>=[0.000468, 0.000469]
+  [PASS] K in [   26,  53/2] (s=2): slope>=[0.016080, 0.016081], tail<=[0.000307, 0.000308], ep<=[0.011805, 0.011806], margin>=[0.003968, 0.003969]
   [PASS] K in [ 67/2,    34] (s=2): slope>=[0.014604, 0.014605], tail<=[0.000088, 0.000089], ep<=[0.004999, 0.005000], margin>=[0.009516, 0.009517]
-  [PASS] All 76 subintervals covering [17, 34] certified! Min margin: [0.000471, 0.000472]
+  [PASS] All 76 subintervals covering [17, 34] certified! Min margin: [0.000468, 0.000469]
   [PASS] Combined Theorems 2 + 3 => W_{p/q}(K) < W_{r/q}(K) for ALL 0 < p < r < q/2 and ALL K >= 17 (and L(K) > 0 on [17, inf))
 
-[Negative Controls] Adversarial rejection tests (8/8 must fail)
+[Revision 2] Corrected Theorem 3 tail formula
+  [PASS] Shifted tail coefficients agree with the series (s0 = 0..5)
+  [PASS] sum_k1k2_rk encloses the independent exact sum in 24 rational cases
+  [PASS] Actual Theorem 3 tail on [20, 81/4] agrees with direct summation within 10^-14
+
+[Negative Controls] Adversarial rejection tests (10/10 must fail)
   [PASS NC1] Rejected false claim L(4.07703007124) > 0
   [PASS NC2] Rejected false claim L(4.07703007125) < 0
   [PASS NC3] Rejected false claim L'(8) > 0 (certified L'(8) in [-0.006179, -0.006178] < 0)
@@ -34,7 +39,9 @@ PC-91238 EXACT CERTIFICATE VERIFIER (pure stdlib, zero floats)
   [PASS NC6] Rejected Theorem 3 r=1 certificate at K = 14
   [PASS NC7] Rejected corrupted Farey word table at K = 20
   [PASS NC8] Rejected corrupted [z^4] log P_0 algebraic coefficient
+  [PASS NC9] Rejected superseded tail formula with c2 = 2 r^2 / (1-r)^3 (below direct partial sum)
+  [PASS NC10] Rejected superseded certified minimum margin 0.000471
 
 ========================================================================
-ALL CHECKS PASSED: 190 positive certificates + 8/8 negative controls in 78.55 s
+ALL CHECKS PASSED: 193 positive certificates + 10/10 negative controls
 ========================================================================

@@ -8,9 +8,33 @@ Fails closed with exit code 2 under python3 -O (if not __debug__: sys.exit(2)).
 """
 
 import sys
-import time
 from fractions import Fraction
-from math import gcd, isqrt
+
+
+def gcd(a: int, b: int) -> int:
+    a, b = abs(a), abs(b)
+    while b:
+        a, b = b, a % b
+    return a
+
+
+def isqrt(n: int) -> int:
+    # Exact floor square root of a nonnegative integer.
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    # Start from an upper estimate and use integer Newton iteration.
+    bits = n.bit_length()
+    x = 1 << ((bits + 1) // 2)
+    if bits > 32:
+        shift = ((bits - 16) // 2) * 2
+        small = isqrt(n >> shift) + 1
+        x = min(x, small << (shift // 2))
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            return x
+        x = y
 
 
 # =============================================================================
@@ -1153,6 +1177,22 @@ def farey_breakpoints(max_den: int):
     return sorted(bps)
 
 
+def sum_k1k2_rk(r_iv: Iv, s0: int) -> Iv:
+    # Enclose sum_{k>=s0} (k+1)(k+2) r^k for 0 <= r < 1.
+    p = r_iv.prec
+    one = Iv.from_int(1, p)
+    omr = one - r_iv
+    omr2 = omr.sqr()
+    omr3 = omr2 * omr
+    rs0 = r_iv.pow_int(s0)
+    # k = s0 + j: (k+1)(k+2) = (s0+1)(s0+2) + (2*s0+3) j + j^2.
+    # sum_j j^2 r^j = r(1+r)/(1-r)^3.
+    c0 = Iv.from_int((s0 + 1) * (s0 + 2), p) / omr
+    c1 = Iv.from_int(2 * s0 + 3, p) * r_iv / omr2
+    c2 = r_iv * (one + r_iv) / omr3
+    return rs0 * (c0 + c1 + c2)
+
+
 def certify_bulk_slope_lower_bound(K_iv: Iv, s: int, corrupt_word: bool = False):
     """
     Certify lower bound on min_{rho in (0, 1/2)} (d/drho) bar_f_K(rho) for all K in K_iv:
@@ -1257,16 +1297,6 @@ def certify_bulk_slope_lower_bound(K_iv: Iv, s: int, corrupt_word: bool = False)
     min_slope = Iv(min_sl_lo, min_sl_lo, p)
 
     # Exact closed-form R_max Green-decay bulk derivative tail:
-    def sum_k1k2_rk(r_iv: Iv, s0: int) -> Iv:
-        omr = one - r_iv
-        omr2 = omr.sqr()
-        omr3 = omr2 * omr
-        rs0 = r_iv.pow_int(s0)
-        c0 = Iv.from_int((s0 + 1) * (s0 + 2), p) / omr
-        c1 = Iv.from_int(2 * s0 + 3, p) * r_iv / omr2
-        c2 = two * r_iv.sqr() / omr3
-        return rs0 * (c0 + c1 + c2)
-
     R2 = R_max.sqr()
     R3 = R2 * R_max
     pref = R_max * K_hi * tau * sin_ym * y_max
@@ -1385,7 +1415,7 @@ def certify_mixed_endpoint_bound(K_iv: Iv, W: int = 20) -> Iv:
     # For i > W (i = W + m, m >= 1):
     #   ds_y_L(W+m) = ds_y_L[2W] * R_max^m  (exact since ds_b_L = 0 on j > 1!)
     #   ds_f_L(W+m) <= ds_f_L[2W] * R_max^{2m} + R_max * c_sin * ds_y_L[2W] * R_max^m / (1 - R_max)
-    #   Wait: even simpler & 100% rigorous! Since ds_y_L(W+m) <= ds_y_L[2W] * R_max^m,
+    #   A simpler bound: Since ds_y_L(W+m) <= ds_y_L[2W] * R_max^m,
     #   and for j > W: rhs_y_L(j) <= tail_rhs_R * R_max^{j-W}, so
     #   dsdt_y_L(W+m) <= dsdt_y_L[2W] * R_max^m + G0 * tail_rhs_R * (m + 1/(1-R2)) * R_max^m!
     #   Summing over m >= 1 gives an explicit tiny tail (~10^{-20} at W=16)!
@@ -1451,11 +1481,65 @@ def certify_mixed_endpoint_bound(K_iv: Iv, W: int = 20) -> Iv:
 # 7. Main Verification & Adversarial Negative Controls
 # =============================================================================
 
+def verify_tail_closed_forms():
+    """Independent exact checks of the Theorem 3 tail formula."""
+    # Coefficient identity: multiply the candidate series factors by (1-r)^3.
+    # (1-r)^3 = 1 - 3r + 3r^2 - r^3.
+    def coeff_check(coefs, s0, degree):
+        for j in range(degree):
+            v = coefs[j]
+            if j >= 1:
+                v -= 3 * coefs[j - 1]
+            if j >= 2:
+                v += 3 * coefs[j - 2]
+            if j >= 3:
+                v -= coefs[j - 3]
+            target = (s0 + 1) * (s0 + 2) if j == 0 else 0
+            if j == 1:
+                target = (s0 + 2) * (s0 + 3) - 3 * (s0 + 1) * (s0 + 2)
+            if j == 2:
+                target = (s0 + 3) * (s0 + 4) - 3 * (s0 + 2) * (s0 + 3) + 3 * (s0 + 1) * (s0 + 2)
+            assert v == target
+
+    for s0 in range(0, 6):
+        # Combine the three numerator terms over (1-r)^3:
+        # A (1-r)^2 + B r (1-r) + r (1+r), where A=(s0+1)(s0+2), B=2*s0+3.
+        A = (s0 + 1) * (s0 + 2)
+        B = 2 * s0 + 3
+        combined = [A, -2 * A + B + 1, A - B + 1]
+        assert combined == [A, (s0 + 2) * (s0 + 3) - 3 * A,
+                            (s0 + 3) * (s0 + 4) - 3 * (s0 + 2) * (s0 + 3) + 3 * A]
+        coeff_check([(s0 + j + 1) * (s0 + j + 2) for j in range(40)], s0, 40)
+
+    p = 80
+    one = 1 << p
+    for r in (Fraction(0), Fraction(1, 1024), Fraction(1, 35), Fraction(1, 17), Fraction(1, 3), Fraction(1, 2)):
+        for s0 in (0, 1, 3, 5):
+            full = 2 / (1 - r) ** 3
+            exact = full - sum((k + 1) * (k + 2) * r ** k for k in range(s0))
+            enc = sum_k1k2_rk(Iv.from_frac(r, p), s0)
+            assert Fraction(enc.lo, one) <= exact <= Fraction(enc.hi, one)
+            assert Fraction(enc.hi - enc.lo, one) < Fraction(1, 10 ** 15)
+
+    print("\n[Revision 2] Corrected Theorem 3 tail formula")
+    print("  [PASS] Shifted tail coefficients agree with the series (s0 = 0..5)")
+    print("  [PASS] sum_k1k2_rk encloses the independent exact sum in 24 rational cases")
+    return 2
+
+
+def old_sum_k1k2_rk(r: Fraction, s0: int) -> Fraction:
+    """Superseded, underestimated expression; used only by negative controls."""
+    return r ** s0 * (
+        Fraction((s0 + 1) * (s0 + 2)) / (1 - r)
+        + (2 * s0 + 3) * r / (1 - r) ** 2
+        + 2 * r ** 2 / (1 - r) ** 3
+    )
+
+
 def main():
     if not __debug__:
         sys.exit(2)
 
-    t0 = time.monotonic()
     checks = 0
     print("=" * 72)
     print("PC-91238 EXACT CERTIFICATE VERIFIER (pure stdlib, zero floats)")
@@ -1576,6 +1660,7 @@ def main():
         assert grid_t3[i][1] == grid_t3[i + 1][0]
 
     min_margin_t3 = None
+    min_margin_at = None
     for k1, k2, s_loc in grid_t3:
         K_iv = Iv.from_frac_range(k1, k2, 64)
         min_sl, tail_iv = certify_bulk_slope_lower_bound(K_iv, s=s_loc)
@@ -1585,8 +1670,10 @@ def main():
             f"Theorem 3 failed on [{k1}, {k2}] (s={s_loc}): "
             f"sl={min_sl.to_decimal_str(6)}, tail={tail_iv.to_decimal_str(6)}, ep={ep_iv.to_decimal_str(6)}"
         )
+        assert Fraction(margin_iv.lo, 1 << 64) >= Fraction(468, 10 ** 6)
         if min_margin_t3 is None or margin_iv.lo < min_margin_t3.lo:
             min_margin_t3 = margin_iv
+            min_margin_at = (k1, k2, min_sl, tail_iv, ep_iv, s_loc)
         checks += 1
         if k1 in (Fraction(17), Fraction(18), Fraction(20), Fraction(26), Fraction(67, 2)):
             print(
@@ -1599,10 +1686,53 @@ def main():
     print(f"  [PASS] All {len(grid_t3)} subintervals covering [17, 34] certified! Min margin: {Iv(min_margin_t3.lo, min_margin_t3.lo, 64).to_decimal_str(6)}")
     print("  [PASS] Combined Theorems 2 + 3 => W_{p/q}(K) < W_{r/q}(K) for ALL 0 < p < r < q/2 and ALL K >= 17 (and L(K) > 0 on [17, inf))")
 
+    checks += verify_tail_closed_forms()
+
+    # Independent enclosure of the actual tail on the interval with the smallest margin.
+    k1, k2, min_sl, tail_iv, ep_iv, s_loc = min_margin_at
+    p = min_sl.prec
+    scale = 1 << p
+    K_min_iv = Iv.from_frac_range(k1, k2, p)
+    y_max, D_min, R_max = box_constants(K_min_iv)
+    tau = iv_tau(p)
+    one = Iv.from_int(1, p)
+    R2 = R_max.sqr()
+    R3 = R2 * R_max
+    C_f = R_max * Iv.from_frac(k2, p) * tau * iv_sin(tau * y_max) * y_max * (
+        one / (one - R3) + one / (one - R_max)
+    )
+
+    def direct_bounds(r: Fraction, s0: int):
+        # Direct partial sum plus a geometric bound from successive term ratios.
+        M = s0 + 40
+        partial = sum(((k + 1) * (k + 2) * r ** k for k in range(s0, M)), Fraction(0))
+        rho = r * Fraction(M + 3, M + 1)
+        assert 0 <= rho < 1
+        rem = (M + 1) * (M + 2) * r ** M / (1 - rho)
+        return partial, partial + rem
+
+    s0 = s_loc + 1
+    rr = (Fraction(R_max.lo, scale), Fraction(R_max.hi, scale))
+    # The computed tail encloses the expression at the interval R_max; compare the
+    # expression built from the endpoints with a guaranteed wider enclosure.
+    d2_lo = direct_bounds(rr[0] ** 2, s0)[0]
+    d2_hi = direct_bounds(rr[1] ** 2, s0)[1]
+    d1_lo = direct_bounds(rr[0], s0)[0]
+    d1_hi = direct_bounds(rr[1], s0)[1]
+    cf_lo, cf_hi = Fraction(C_f.lo, scale), Fraction(C_f.hi, scale)
+    assert 0 <= cf_lo
+    direct_lo = 2 * (d2_lo + cf_lo * d1_lo)
+    direct_hi = 2 * (d2_hi + cf_hi * d1_hi)
+    tail_lo, tail_hi = Fraction(tail_iv.lo, scale), Fraction(tail_iv.hi, scale)
+    tol = Fraction(1, 10 ** 14)
+    assert abs(tail_lo - direct_lo) < tol and abs(tail_hi - direct_hi) < tol
+    checks += 1
+    print(f"  [PASS] Actual Theorem 3 tail on [{k1}, {k2}] agrees with direct summation within 10^-14")
+
     # -------------------------------------------------------------------------
-    # ADVERSARIAL NEGATIVE CONTROLS (all 8 MUST fail as expected)
+    # ADVERSARIAL NEGATIVE CONTROLS (all 10 MUST fail as expected)
     # -------------------------------------------------------------------------
-    print("\n[Negative Controls] Adversarial rejection tests (8/8 must fail)")
+    print("\n[Negative Controls] Adversarial rejection tests (10/10 must fail)")
     neg_passed = 0
 
     # NC1: Asserting L(4.07703007124) > 0 must fail
@@ -1670,10 +1800,27 @@ def main():
         neg_passed += 1
         print("  [PASS NC8] Rejected corrupted [z^4] log P_0 algebraic coefficient")
 
-    assert neg_passed == 8
-    dt = time.monotonic() - t0
+    # NC9: Superseded closed form is strictly below a finite partial sum of the series.
+    try:
+        old_all = 2 * (
+            old_sum_k1k2_rk(rr[1] ** 2, s0)
+            + cf_hi * old_sum_k1k2_rk(rr[1], s0)
+        )
+        assert old_all >= direct_lo
+    except AssertionError:
+        neg_passed += 1
+        print("  [PASS NC9] Rejected superseded tail formula with c2 = 2 r^2 / (1-r)^3 (below direct partial sum)")
+
+    # NC10: The corrected certificate does not support the superseded minimum margin.
+    try:
+        assert Fraction(min_margin_t3.hi, 1 << 64) >= Fraction(471, 10 ** 6)
+    except AssertionError:
+        neg_passed += 1
+        print("  [PASS NC10] Rejected superseded certified minimum margin 0.000471")
+
+    assert neg_passed == 10
     print("\n" + "=" * 72)
-    print(f"ALL CHECKS PASSED: {checks} positive certificates + {neg_passed}/8 negative controls in {dt:.2f} s")
+    print(f"ALL CHECKS PASSED: {checks} positive certificates + {neg_passed}/10 negative controls")
     print("=" * 72)
 
 

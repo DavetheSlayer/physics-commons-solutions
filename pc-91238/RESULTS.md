@@ -1,9 +1,9 @@
 # Results Summary: PC-91238
 
 ## Status
-**Partial progress** (substantive improvement on both open fronts of PC-91238: complete global sign classification and unique zero of $L(K)$ on $[4, \infty)$, plus reduction of the uniform strict ordering threshold from $K \ge 54$ down to $K \ge 17$).
+**Partial progress**, building on the supporting analysis of Zhang and Cui (PC-91238: global sign classification and unique zero of $L(K)$ on $[4, \infty)$, plus reduction of the uniform strict ordering threshold from $K \ge 54$ down to $K \ge 17$).
 
-## Proved Theorems
+## Theorems
 
 1. **Theorem 1 (Global Sign Classification and Unique Zero of $L(K)$ on $[4, \infty)$):**
    - $L(K) = -2\mathcal{D}(K)$ is $C^1$ on $[4, \infty)$ with $L'(K) \ge 0.06041508 > 0$ on $[4, 4.1]$ (35 certified subintervals).
@@ -16,12 +16,13 @@
    - Certifies pointwise $\Xi_r - \Xi_p > 0$ (adverse sum $\le 35.875998 < \tau^2$, margin $\ge 3.602420 > 0$) and hence $W_{p/q}(K) < W_{r/q}(K)$ for all coprime $0 < p < r < q/2$ and all **$K \ge 34$** (down from $K \ge 54$).
 
 3. **Theorem 3 (Uniform Strict Ordering for All $K \ge 17$):**
-   - Using the $R_{\max}$ Green-decay discrete maximum principle on radius-$2$ Farey slopes (21 admissible 6-edge words) and the bilinear Mixed-Derivative Superposition Lemma (uniform over all $d = \ell q \ge 5$), certifies pointwise $\Xi_r - \Xi_p \ge 0.000471 > 0$ across all 76 subintervals covering $[17, 34]$.
+   - Using the $R_{\max}$ Green-decay discrete maximum principle on radius-$2$ Farey slopes (21 admissible 6-edge words) and the bilinear Mixed-Derivative Superposition Lemma (uniform over all $d = \ell q \ge 5$), certifies pointwise $\Xi_r - \Xi_p \ge 0.000468 > 0$ across all 76 subintervals covering $[17, 34]$.
    - Combined with Theorem 2, proves $W_{p/q}(K) < W_{r/q}(K)$ for all coprime $0 < p < r < q/2$ and all **$K \ge 17$**, eliminating **74.1%** of the open coupling gap $[K_*, 54)$.
 
 ## Verification Summary
 - Verifier: `verify_certificate.py` (pure Python stdlib `int`/`Fraction`, zero floats, zero external dependencies).
-- Command: `python3 -I -B verify_certificate.py` -> exit code `0`, **190 positive certificates + 8/8 adversarial negative controls** passed in **40.27 s** (recorded verbatim in `check_output.txt`).
+- Command: `python3 verify_certificate.py` -> exit code `0`, **193 positive certificates + 10/10 adversarial negative controls** passed (recorded verbatim in `check_output.txt`).
+- Revision 2 corrected the closed form of the Theorem 3 tail and reduced the certified minimum margin from 0.000471 to 0.000468; see `REVISIONS.md`.
 - Fail-closed check: `python3 -I -B -O verify_certificate.py` -> exit code `2`.
 
 ## What Remains Open

@@ -30,3 +30,9 @@
   3. Newton early-exit threshold at 64-bit precision (`max_r <= 4` stalled on integer rounding; relaxing to `max_r <= 256` preserved $10^{-17}$ accuracy and sped up Theorem 3 by $>10\times$).
   4. Sign of adversarial negative control NC7 (adding $+1$ instead of $-1$ to `fmap[all_zeros]` so the corrupted Farey slope turns negative and is rejected).
 - Final run: `python3 -I -B verify_certificate.py` passed **190 positive certificates + 8/8 negative controls** in **40.27 s** (exit code `0`), and `python3 -I -B -O verify_certificate.py` failed closed with exit code `2`.
+
+## 5. 2026-12-28 Revision 2
+- Addressed the maintainer's review (@Schuture). Re-derived the shifted tail sum in Theorem 3: with $k = s_0 + j$, the quadratic term is $\sum_{j \ge 0} j^2 r^j = r(1+r)/(1-r)^3$. The previous code used $2r^2/(1-r)^3$, which misses $r/(1-r)^2$, and therefore underestimated the tail.
+- Corrected the code and recomputed all 76 subintervals on $[17, 34]$. The smallest certified margin is at least 0.000468 (previously reported as 0.000471). The threshold $K \ge 17$ remains unchanged.
+- Added three positive checks and two negative controls (NC9, NC10) for this correction. Replaced `math.gcd` and `math.isqrt` with integer implementations and removed timing output.
+- Current run: `python3 verify_certificate.py` exited 0 with **193 positive certificates + 10/10 adversarial negative controls**; `python3 -O verify_certificate.py` exited 2. Earlier entries are retained as history.
