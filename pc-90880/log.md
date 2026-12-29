@@ -19,4 +19,12 @@
    - Caught and fixed the 4-element vs. 8-element signed Pauli group unitary averaging in `T1.4` (requiring closure under $-I$ for exact vanishing on disjoint reps).
    - Ran `python3 -I -B verify_certificate.py > check_output.txt`: `ALL_CHECKS_PASSED` (**55 positive checks + 10/10 negative controls**, `0.0097s`).
    - Verified `python3 -O -I -B verify_certificate.py` exits with code `2`.
-5. **Deliverables finalized:** Wrote `proof.md`, `RESULTS.md`, `log.md`, and `issue_draft.md` with zero overclaiming and exact attribution.
+5. **Deliverables finalized:** Wrote `proof.md`, `RESULTS.md`, `log.md`, and `issue_draft.md`. (Revision 2 note: the attribution and several claims were later corrected; see below and `REVISIONS.md`.)
+
+## Revision 2 (2026-12-28, America/Chicago)
+
+- Read the review by @Schuture on issue #7981 (2026-12-26) and checked each point independently (rmpr4-alpha `4.0.0-alpha.5`, hostile verification and repair pass; audit notes kept outside the package).
+- Point 1 confirmed: the per-pair hypothesis of Theorem 2 is vacuous. Theorem 2 restated with one fixed representative per sector; missing-step-(1) and threshold claims withdrawn.
+- Point 2 confirmed: proper infiniteness does not follow from containing all matrix algebras (hyperfinite II$_1$). Theorem 3(2) weakened to quasi-equivalence (unitary equivalence only under properly infinite commutants); Theorem 3(4) hypothesis corrected to non-quasi-equivalence.
+- Point 3 confirmed by opening arXiv:2605.17171 (Thm 4.5, Cor 5.12), arXiv:2102.07707 (Thm 4.5, Cor 4.8) and #7305 (*Known cases*). Theorem 3(3), Theorem 4(2)-(3) and Theorem 5's splitting argument reattributed; overclaiming wording removed.
+- Verifier updated (T2.4, T2.5, T3.6, N11, N12; timing removed): 58 positive checks + 12/12 negative controls, byte-identical rerun, `-O` exits 2. Point-by-point summary in `REVISIONS.md`.

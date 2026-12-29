@@ -3,12 +3,17 @@
 Exact pure-rational certificate verifier for Physics Commons PC-90880
 (issue #7305: Finitely many anyon types, cone version).
 
-Uses ONLY Python 3 standard library (fractions.Fraction, sys, time).
-Zero floating-point arithmetic, zero math module, refuses -O (exit code 2).
+Revision 2 (2026-12-28): Theorem 2 restated with one fixed representative per
+sector (per-pair loophole certified as a negative control), Theorem 3(2)/(4)
+weakened to quasi-equivalence, Theorem 3(3), Theorem 4(2)-(3) and Theorem 5
+attributed to known results (see REVISIONS.md). Wall-clock timing removed so the
+output is deterministic.
+
+Uses ONLY Python 3 standard library (fractions.Fraction, sys).
+Exact rational arithmetic only, no math module, refuses -O (exit code 2).
 """
 
 import sys
-import time
 from fractions import Fraction
 
 if not __debug__:
@@ -288,7 +293,6 @@ def rank_mod_p(rows, p):
 
 
 def main() -> None:
-    t0 = time.perf_counter()
     print("=== PC-90880 Exact Pure-Rational Certificate Verifier ===")
 
     # -------------------------------------------------------------------------
@@ -346,7 +350,7 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # SECTION 2: Theorem 2 — Volumetric packing & Holevo-Fano bounds
     # -------------------------------------------------------------------------
-    print("\n[Theorem 2] Exact volumetric packing & Holevo-Fano bounds:")
+    print("\n[Theorem 2] Fixed-representative packing & Holevo-Fano bounds (conditional, Revision 2):")
     # Trace-1 Hermitian radius identity: for any pure state rho on C^N, ||rho - (1/N)I||_1 = 2(1 - 1/N)
     for N in [2, 4, 8, 16]:
         l1_norm = abs(F(1) - F(1, N)) + (N - 1) * abs(F(-1, N))
@@ -368,11 +372,42 @@ def main() -> None:
         check(f"T2.3 Orthogonal Holevo bound d={d_loc}, |F|={vol_F}", d_loc ** vol_F >= 1,
               f"K_max={d_loc ** vol_F}")
 
+    # T2.4 Per-pair loophole (Remark 2.1): on ONE qubit site, any K sectors admit per-pair
+    # representatives restricting to the orthogonal pure states diag(1,0), diag(0,1), so the
+    # per-pair hypothesis holds with delta = 2 for every K, e.g. K = 9 > 8.
+    P0 = [[F(1), F(0)], [F(0), F(0)]]
+    P1 = [[F(0), F(0)], [F(0), F(1)]]
+    def trace_norm_diag(A):
+        return sum(abs(A[i][i]) for i in range(len(A)))
+    K_loop = 9
+    pair_ok = True
+    for i_s in range(K_loop):
+        for j_s in range(i_s + 1, K_loop):
+            # per-pair choice: rep of i -> P0, rep of j -> P1 (depends on the pair)
+            if trace_norm_diag(mat_sub(P0, P1)) != F(2):
+                pair_ok = False
+    perpair_bound = (F(1) + 4 * (1 - F(1, 2)) / F(2)) ** 3
+    check("T2.4 Per-pair hypothesis holds with delta=2 on one qubit for K=9 sectors", pair_ok and perpair_bound == 8,
+          f"pairs={K_loop * (K_loop - 1) // 2}, per-pair 'bound'={perpair_bound} < K={K_loop}")
+
+    # T2.5 Fixed representatives: among diagonal qubit states diag(a, 1-a) (a in a grid of step 1/8),
+    # the largest family with pairwise trace distance 2 has exactly 2 members (= r), consistent with
+    # the fixed-representative packing bound 8 at r=2, delta=2.
+    grid = [F(k, 8) for k in range(9)]
+    best = 0
+    for a1 in grid:
+        fam = [b for b in grid if 2 * abs(a1 - b) == 2]
+        size = 1 + len(fam)
+        if size > best:
+            best = size
+    check("T2.5 Fixed-representative distance-2 family on a qubit has size <= 2 <= 8", best == 2 and best <= perpair_bound,
+          f"max family size={best}")
+
     # -------------------------------------------------------------------------
     # SECTION 3: Theorem 3 — E_unif(omega) half-plane exhaustion, wide cones,
     #            4-quadrant partition, FDQC scaling, #6843 violation
     # -------------------------------------------------------------------------
-    print("\n[Theorem 3] Uniform ball-distance local agreement E_unif(omega):")
+    print("\n[Theorem 3] Uniform ball-distance local agreement E_unif(omega) (Part 2 now quasi-equivalence):")
     # 3.1 Half-plane ball exhaustion with exact integer centers x in Z^2
     # Test rational unit vectors e = (p/q, r/q) with p^2 + r^2 = q^2
     test_dirs = [
@@ -446,13 +481,27 @@ def main() -> None:
     ratios = [F((1 + 2 * b) ** 4, (3 * b) ** 3) for b in [10, 100, 1000]]
     check("T3.5 #6843 diverges against E_unif at N=4",
           ratios[0] < ratios[1] < ratios[2] and ratios[2] > 500,
-          f"ratios={[float_free for float_free in ratios]}")
+          f"ratios={[q for q in ratios]}")
+
+    # 3.6 Ingredient of Remark 3.1: the Bell pair (|00>+|11>)/sqrt2 has reduced density matrix I/2
+    # (computed exactly from the rank-one projector with entries 1/2), and n Bell pairs give the
+    # tracial state I/2^n, compatible across n: such restrictions are tracial, not type I pure.
+    bell = [[F(0)] * 4 for _ in range(4)]
+    for a_i in (0, 3):
+        for b_i in (0, 3):
+            bell[a_i][b_i] = F(1, 2)
+    red = [[sum(bell[2 * i_a + k][2 * j_a + k] for k in range(2)) for j_a in range(2)] for i_a in range(2)]
+    pur = sum(red[i_a][j_a] * red[j_a][i_a] for i_a in range(2) for j_a in range(2))
+    pur_n = [pur ** n_b for n_b in range(1, 5)]
+    check("T3.6 Bell-pair restriction is tracial I/2 with purity 2^-n for n pairs",
+          red == [[F(1, 2), F(0)], [F(0), F(1, 2)]] and pur_n == [F(1, 2 ** n_b) for n_b in range(1, 5)],
+          f"rho_A={red}, purities={pur_n}")
 
     # -------------------------------------------------------------------------
     # SECTION 4: Theorem 4 — Finite-group quantum doubles D(G), Burnside
     #            commuting-triple formula, sharp 11/32 |G|^2 gap, Ising/Fib MTCs
     # -------------------------------------------------------------------------
-    print("\n[Theorem 4] Finite-group quantum doubles D(G) & fusion rings:")
+    print("\n[Theorem 4] Finite-group quantum doubles D(G) & fusion rings (Parts 2-3 known: arXiv:2605.17171 Thm 4.5, Cor 5.12):")
     groups = [
         ("Z_2", make_cyclic(2), 4, 4),
         ("Z_3", make_cyclic(3), 9, 9),
@@ -527,7 +576,7 @@ def main() -> None:
     # SECTION 5: Theorem 5 — Pure-cut triviality geometry (2D chains & 3D stack)
     #            and Z_p toric-code stabilizer homology
     # -------------------------------------------------------------------------
-    print("\n[Theorem 5] Pure-cut cone geometry & Z_p toric-code homology:")
+    print("\n[Theorem 5] Pure-cut cone geometry & Z_p toric-code homology (variant of arXiv:2102.07707 Thm 4.5):")
     # 5.1 2D decoupled chains: Lambda_+ = {y2 > |y1|}, Lambda_- = {1 - y2 > |y1|}
     ok_2d = True
     for y1 in range(-10, 11):
@@ -606,7 +655,7 @@ def main() -> None:
     # -------------------------------------------------------------------------
     # SECTION 6: 10 NEGATIVE CONTROLS (all false claims must be rejected)
     # -------------------------------------------------------------------------
-    print("\n[Negative Controls] Verifying 10 false claims are caught:")
+    print("\n[Negative Controls] Verifying 12 false claims are caught:")
     # Neg-1: Disjoint reps cannot have ||T - I|| < 1 (here T_disj = 0 so ||T_disj - I||_F^2 = 2, not < 1)
     neg_check("N1 Disjoint reps have ||T_disj - I|| < 1",
               mat_frob_sq(mat_sub(T_disj, I2)) < F(1),
@@ -662,9 +711,20 @@ def main() -> None:
     neg_check("N10 Z_2 toric code has GSD = 1",
               (2 ** 2) == 1, "GSD=4 != 1")
 
-    elapsed = time.perf_counter() - t0
-    print(f"\nSUMMARY: {PASSED} positive checks passed, {NEG_PASSED}/10 negative controls passed ({elapsed:.4f}s).")
-    assert NEG_PASSED == 10
+    # Neg-11 (superseded original Theorem 2): per-pair representatives with delta = 2 on one qubit
+    # site would force K <= 8, but the per-pair hypothesis holds for K = 9 (check T2.4).
+    neg_check("N11 Per-pair-representative hypothesis (delta=2, one qubit) forces K <= 8",
+              pair_ok and K_loop <= perpair_bound,
+              f"K={K_loop} satisfies per-pair hypothesis, 'bound'={perpair_bound}")
+
+    # Neg-12 (superseded original Theorem 3(2) step): 'a commutant containing every M_{2^n} is type I
+    # with a pure (purity 1) normal state'. The Bell-pair tracial restrictions have purity 2^-n -> 0.
+    neg_check("N12 Restriction containing all M_{2^n} from Bell pairs is pure (type I)",
+              any(p_v == F(1) for p_v in pur_n),
+              f"purities={pur_n}")
+
+    print(f"\nSUMMARY: {PASSED} positive checks passed, {NEG_PASSED}/12 negative controls passed.")
+    assert NEG_PASSED == 12
     print("ALL_CHECKS_PASSED")
 
 

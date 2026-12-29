@@ -7,7 +7,7 @@
   [PASS] T1.4 Haar average vanishes for disjoint reps
   [PASS] T1.5 Disjoint reps satisfy sup ||sigma_1(u)-sigma_2(u)|| >= 1 (here = 2) [max_norm_sq=4]
 
-[Theorem 2] Exact volumetric packing & Holevo-Fano bounds:
+[Theorem 2] Fixed-representative packing & Holevo-Fano bounds (conditional, Revision 2):
   [PASS] T2.1 Trace-norm radius N=2 [R=1]
   [PASS] T2.1 Trace-norm radius N=4 [R=3/2]
   [PASS] T2.1 Trace-norm radius N=8 [R=7/4]
@@ -18,8 +18,10 @@
   [PASS] T2.3 Orthogonal Holevo bound d=2, |F|=2 [K_max=4]
   [PASS] T2.3 Orthogonal Holevo bound d=2, |F|=4 [K_max=16]
   [PASS] T2.3 Orthogonal Holevo bound d=3, |F|=2 [K_max=9]
+  [PASS] T2.4 Per-pair hypothesis holds with delta=2 on one qubit for K=9 sectors [pairs=36, per-pair 'bound'=8 < K=9]
+  [PASS] T2.5 Fixed-representative distance-2 family on a qubit has size <= 2 <= 8 [max family size=2]
 
-[Theorem 3] Uniform ball-distance local agreement E_unif(omega):
+[Theorem 3] Uniform ball-distance local agreement E_unif(omega) (Part 2 now quasi-equivalence):
   [PASS] T3.1 Half-plane ball exhaustion e=(1,0) [x=(2000,0), |pts|=4]
   [PASS] T3.1 Half-plane ball exhaustion e=(0,1) [x=(0,2000), |pts|=4]
   [PASS] T3.1 Half-plane ball exhaustion e=(3/5,4/5) [x=(1200,1600), |pts|=4]
@@ -31,8 +33,9 @@
   [PASS] T3.3 4-quadrant exact disjoint partition L=5 [checked 644 exterior sites]
   [PASS] T3.4 FDQC distance-scaling inequality
   [PASS] T3.5 #6843 diverges against E_unif at N=4 [ratios=[Fraction(7203, 1000), Fraction(60453363, 1000000), Fraction(593778666963, 1000000000)]]
+  [PASS] T3.6 Bell-pair restriction is tracial I/2 with purity 2^-n for n pairs [rho_A=[[Fraction(1, 2), Fraction(0, 1)], [Fraction(0, 1), Fraction(1, 2)]], purities=[Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16)]]
 
-[Theorem 4] Finite-group quantum doubles D(G) & fusion rings:
+[Theorem 4] Finite-group quantum doubles D(G) & fusion rings (Parts 2-3 known: arXiv:2605.17171 Thm 4.5, Cor 5.12):
   [PASS] T4.1 D(Z_2) exact p', p_ab, Burnside [|G|=2, p'=4, p_ab=4, comm3/|G|=4, ref_bnd=4]
   [PASS] T4.2 D(Z_2) abelian equality p'=|G|^2
   [PASS] T4.1 D(Z_3) exact p', p_ab, Burnside [|G|=3, p'=9, p_ab=9, comm3/|G|=9, ref_bnd=9]
@@ -57,7 +60,7 @@
   [PASS] T4.4 Ising MTC fusion & sharp Jones-Naaijkens bound [D^2=4, p_ab=2, bound=3=p']
   [PASS] T4.5 Fibonacci MTC fusion & d_tau^2 > 5/2 > 2 [p(3/2)=-1/4 < 0 => phi > 3/2 => d_tau^2 = 1+phi > 5/2]
 
-[Theorem 5] Pure-cut cone geometry & Z_p toric-code homology:
+[Theorem 5] Pure-cut cone geometry & Z_p toric-code homology (variant of arXiv:2102.07707 Thm 4.5):
   [PASS] T5.1 2D decoupled-chain cone partition S_- subset Lambda_+^c, S_+ subset Lambda_-^c
   [PASS] T5.2 3D stack-of-layers cone partition S_- subset Lambda_+^c, S_+ subset Lambda_-^c
   [PASS] T5.3 Z_2 toric code on 3x3 torus [rkX=8, rkZ=8, k=2, GSD=4=p^2]
@@ -65,7 +68,7 @@
   [PASS] T5.3 Z_3 toric code on 3x3 torus [rkX=8, rkZ=8, k=2, GSD=9=p^2]
   [PASS] T5.3 Z_3 toric code on 4x4 torus [rkX=15, rkZ=15, k=2, GSD=9=p^2]
 
-[Negative Controls] Verifying 10 false claims are caught:
+[Negative Controls] Verifying 12 false claims are caught:
   [NEG-OK] N1 Disjoint reps have ||T_disj - I|| < 1 [||T_disj - I||_F^2 = 2]
   [NEG-OK] N2 Abelian Z_2 satisfies p' <= (11/32)|G|^2 [4 vs 11/8]
   [NEG-OK] N3 Strict inequality p' < (11/32)|G|^2 for D_4 [22 vs 22]
@@ -76,6 +79,8 @@
   [NEG-OK] N8 Fibonacci d_tau^2 - d_tau - 1 = 0 has a rational root
   [NEG-OK] N9 Integral bound floor((D^2+3p_ab)/4) holds for Ising MTC [p'=3 > floor(10/4)=2]
   [NEG-OK] N10 Z_2 toric code has GSD = 1 [GSD=4 != 1]
+  [NEG-OK] N11 Per-pair-representative hypothesis (delta=2, one qubit) forces K <= 8 [K=9 satisfies per-pair hypothesis, 'bound'=8]
+  [NEG-OK] N12 Restriction containing all M_{2^n} from Bell pairs is pure (type I) [purities=[Fraction(1, 2), Fraction(1, 4), Fraction(1, 8), Fraction(1, 16)]]
 
-SUMMARY: 55 positive checks passed, 10/10 negative controls passed (0.0097s).
+SUMMARY: 58 positive checks passed, 12/12 negative controls passed.
 ALL_CHECKS_PASSED
