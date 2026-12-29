@@ -96,6 +96,10 @@ Let $B_1, \dots, B_6$ be six orthonormal bases of $\mathbb{C}^8$, and $V = \sum_
    - $q \ge 3$ bases are entangled LU-stabilizer bases and the other $6-q$ are arbitrary entangled bases ($\dim(V \cap \mathcal{S}) \le 42 - 3q \le 33$); or
    - $q = 2$ bases are GHZ-type LU-stabilizer bases and the other $4$ are arbitrary entangled bases ($\dim(V \cap \mathcal{S}) \le 34$).
 
+   The first bound, $42 - 3q$, holds more generally whenever the $q$ decoupled bases satisfy $d(B_j) \ge 3$. It does **not** hold for general entangled $\mathcal{S}/\mathcal{T}$-decoupled bases (see the counterexample in the proof below). Every entangled basis is not a local unitary product basis, so it has $d(B) \ge 2$ by Theorem 1(3). Hence any 6-basis scheme with $q$ general entangled $\mathcal{S}/\mathcal{T}$-decoupled bases and $6-q$ arbitrary bases satisfies only
+   $$\dim(V \cap \mathcal{S}) \le 42 - 2q,$$
+   which gives $\dim(V \cap \mathcal{S}) \le 34 < 36$ for $q \ge 4$, but for $q = 3$ gives only the trivial bound $36$.
+
 4. **(Complete product + LU-stabilizer hybrid impossibility.)** If each of $B_1, \dots, B_6$ is either a product-vector basis or an LU-equivalent stabilizer basis, then $\dim(V \cap \mathcal{S}) \le 35 < 36$.
 
 ### Proof of Theorem 3
@@ -108,6 +112,33 @@ Let $B_1, \dots, B_6$ be six orthonormal bases of $\mathbb{C}^8$, and $V = \sum_
 $$\dim(V \cap \mathcal{S}) \le \dim P_{\mathcal{S}}(U_1) + \dim(S_2) \le 7p + \sum_{j=p+1}^6 (7 - d(B_j)) = 42 - \sum_{j=p+1}^6 d(B_j).$$
 Substituting $d(B_j) \ge 3$ for entangled LU-stabilizer bases and $d(B_j) = 4$ for GHZ-type bases gives the stated bounds.
 
+The same substitution with $d(B_j) \ge 2$ gives the bound $42 - 2q$ for general entangled decoupled bases.
+
+**Counterexample to the unrestricted $42 - 3q$ bound.** Let $B_*$ be the orthonormal basis given in the review,
+$$B_* = \left\{|00\rangle,\ |11\rangle,\ \tfrac{|01\rangle+|10\rangle}{\sqrt{2}},\ \tfrac{|01\rangle-|10\rangle}{\sqrt{2}}\right\} \otimes \{|0\rangle,\ |1\rangle\},$$
+which is entangled across qubits 1 and 2. The projectors onto the two-qubit vectors satisfy
+$$|00\rangle\langle 00| - |11\rangle\langle 11| = \tfrac12 (ZI + IZ), \qquad |00\rangle\langle 00| + |11\rangle\langle 11| = \tfrac12 (II + ZZ),$$
+$$\tfrac12\left(|01\rangle + |10\rangle\right)\left(\langle 01| + \langle 10|\right) - \tfrac12\left(|01\rangle - |10\rangle\right)\left(\langle 01| - \langle 10|\right) = \tfrac12 (XX + YY),$$
+and the sum of the last two projectors is $\tfrac12(II-ZZ)$. The operators diagonal in $\{|0\rangle,|1\rangle\}$ are $\mathrm{span}\{I,Z\}$. Therefore
+$$\mathcal{A}^0(B_*) \cap \mathcal{S} = \mathrm{span}_{\mathbb{R}}\{ZII+IZI,\ ZZI,\ XXI+YYI,\ IIZ,\ ZIZ+IZZ\},$$
+$$\mathcal{A}^0(B_*) \cap \mathcal{T} = \mathrm{span}_{\mathbb{R}}\{ZZZ,\ XXZ+YYZ\}.$$
+These seven operators are linearly independent, and together they span the space of real traceless operators diagonal in $B_*$, namely $\mathcal{A}^0(B_*)$. Thus $B_*$ is $\mathcal{S}/\mathcal{T}$-decoupled with $d(B_*) = 2 < 3$.
+
+Local rotations and permutations of the qubits preserve every weight subspace and therefore preserve decoupledness and $d(B)$. The following six rotated and relabelled copies have the indicated bases of $\mathcal{A}^0 \cap \mathcal{S}$ and $\mathcal{A}^0 \cap \mathcal{T}$:
+
+| Copy | Basis of $\mathcal{A}^0 \cap \mathcal{S}$ | Basis of $\mathcal{A}^0 \cap \mathcal{T}$ |
+| --- | --- | --- |
+| 1 | $\mathrm{IYI} + \mathrm{ZII},\ \mathrm{ZYI},\ \mathrm{XZI} + \mathrm{YXI},\ \mathrm{IIX},\ \mathrm{IYX} + \mathrm{ZIX}$ | $\mathrm{ZYX},\ \mathrm{XZX} + \mathrm{YXX}$ |
+| 2 | $\mathrm{IIX} + \mathrm{XII},\ \mathrm{XIX},\ \mathrm{YIY} + \mathrm{ZIZ},\ \mathrm{IZI},\ \mathrm{IZX} + \mathrm{XZI}$ | $\mathrm{XZX},\ \mathrm{YZY} + \mathrm{ZZZ}$ |
+| 3 | $\mathrm{IIY} + \mathrm{IYI},\ \mathrm{IYY},\ \mathrm{IXX} + \mathrm{IZZ},\ \mathrm{YII},\ \mathrm{YIY} + \mathrm{YYI}$ | $\mathrm{YYY},\ \mathrm{YXX} + \mathrm{YZZ}$ |
+| 4 | $\mathrm{IIZ} + \mathrm{YII},\ \mathrm{YIZ},\ \mathrm{XIY} + \mathrm{ZIX},\ \mathrm{IXI},\ \mathrm{IXZ} + \mathrm{YXI}$ | $\mathrm{YXZ},\ \mathrm{XXY} + \mathrm{ZXX}$ |
+| 5 | $\mathrm{IIY} + \mathrm{ZII},\ \mathrm{ZIY},\ \mathrm{XIZ} + \mathrm{YIX},\ \mathrm{IXI},\ \mathrm{IXY} + \mathrm{ZXI}$ | $\mathrm{ZXY},\ \mathrm{XXZ} + \mathrm{YXX}$ |
+| 6 | $\mathrm{IZI} + \mathrm{ZII},\ \mathrm{ZZI},\ \mathrm{XXI} + \mathrm{YYI},\ \mathrm{IIY},\ \mathrm{IZY} + \mathrm{ZIY}$ | $\mathrm{ZZY},\ \mathrm{XXY} + \mathrm{YYY}$ |
+
+Each row is obtained from $B_*$ by a permutation of the three qubits and a cyclic permutation of the Pauli axes $(X,Y,Z)$ on each qubit; such a cyclic permutation is a proper rotation and is implemented by a single-qubit unitary. Exact Gaussian elimination over $\mathbb{Q}$ (verifier Section 7) gives, for the sum $V$ of these six subspaces,
+$$\dim(V) = 39, \qquad \dim P_{\mathcal{T}}(V) = 12, \qquad \dim(V \cap \mathcal{S}) = 39 - 12 = 27 > 24 = 42 - 3\cdot 6.$$
+This agrees with the valid general bound $42 - 2\cdot 6 = 30$. This particular family still does not span $\mathcal{S}$.
+
 **(4)** Move any local-unitary product basis (stabilizer with $d = 1$) into the product-vector group, leaving $p$ product-vector bases and $q = 6 - p$ entangled LU-stabilizer bases. For $q \ge 3$ ($p \in \{0,1,2,3\}$), Part (3) gives $\dim(V \cap \mathcal{S}) \le 42 - 3q \le 33$. For $p = 6$ ($q = 0$), Theorem 2(2) gives $\le 33$. For $p = 5$ ($q = 1$), Part (2) gives $\le 35$ (sharpening to $\max_r \min(12+3r, 42-r) = 34$). For $p = 4$ ($q = 2$), since each LU-stabilizer basis has $\dim P_{\mathcal{S}_2}(\mathcal{A}^0(B_j)) = 3$, the two stabilizer bases contribute at most $6$ to $\mathcal{S}_2$, so $\dim(V \cap \mathcal{S}) \le \max_r \min(9 + 6 + 3r, 42 - r) = 35 < 36$. $\square$
 
 ---
@@ -116,7 +147,7 @@ Substituting $d(B_j) \ge 3$ for entangled LU-stabilizer bases and $d(B_j) = 4$ f
 
 Suppose $B_1, \dots, B_6$ are **any** six orthonormal bases of $\mathbb{C}^8$ (arbitrarily entangled) satisfying $\mathcal{S} \subseteq V = \sum_{i=1}^6 \mathcal{A}^0(B_i)$. Let $W = P_{\mathcal{T}}(V)$, $\Delta := 42 - \dim(V) \ge 0$, and let $M := \sum_{i=1}^6 \Pi_{\mathcal{A}^0(B_i)}$ be the frame operator on $V$. Then:
 
-1. **(3-body compression law.)** $\dim(W) + \Delta = 6$; in particular $\dim(W) \le 6$, and all 48 basis vectors $|\phi_{ia}\rangle$ must lie in the common real quadratic variety $\mathcal{X}_W = \{|\phi\rangle \in \mathbb{CP}^7 : P_{\mathcal{T}}(|\phi\rangle\langle\phi|) \in W\}$ cut out by $27 - \dim(W) \ge 21$ real quadratic equations in $\mathbb{CP}^7$ ($\dim_{\mathbb{R}}\mathbb{CP}^7 = 14$).
+1. **(3-body compression law.)** $\dim(W) + \Delta = 6$; in particular $\dim(W) \le 6$, and all 48 basis vectors $|\phi_{ia}\rangle$ must lie in the common real quadratic variety $\mathcal{X}_W = \{|\phi\rangle \in \mathbb{CP}^7 : P_{\mathcal{T}}(|\phi\rangle\langle\phi|) \in W\}$ cut out by $27 - \dim(W) \ge 21$ real quadratic equations in $\mathbb{CP}^7$ ($\dim_{\mathbb{R}}\mathbb{CP}^7 = 14$). These equations need not be independent as constraints on $\mathbb{CP}^7$; the number of equations is not a statement about the codimension of $\mathcal{X}_W$.
 
 2. **(Mandatory subspace overlap.)**
    $$\lambda_{\min}(\Pi_2 M \Pi_2) \le \frac{2}{3}, \qquad \lambda_{\max}(M) \ge \frac{24}{9 + \dim(W)} \ge \frac{8}{5},$$
@@ -130,6 +161,10 @@ Suppose $B_1, \dots, B_6$ are **any** six orthonormal bases of $\mathbb{C}^8$ (a
 ### Proof of Theorem 4
 
 **(1)** Since $\mathcal{S} \subseteq V$, $V \cap \mathcal{S} = \mathcal{S}$ has dimension 36. Rank-nullity for $P_{\mathcal{T}}|_V : V \to W$ gives $36 = \dim(V) - \dim(W) = (42 - \Delta) - \dim(W)$, i.e., $\dim(W) + \Delta = 6$.
+
+For every basis vector, $|\phi_{ia}\rangle\langle\phi_{ia}| - \tfrac18 I_8 \in V$, so $P_{\mathcal{T}}(|\phi_{ia}\rangle\langle\phi_{ia}|) \in W$. If $L_1, \dots, L_{27-\dim W}$ is a basis of the orthogonal complement of $W$ in $\mathcal{T}$, then in homogeneous coordinates $z \in \mathbb{C}^8 \setminus \{0\}$ the set $\mathcal{X}_W$ is the common zero set of the real homogeneous quadratic polynomials $\langle z|L_k|z\rangle$. The functionals $L_k$ are linearly independent on $\mathcal{T}$, but this does not imply that the resulting equations impose independent conditions on projective space. No codimension is claimed: a nonempty subset of $\mathbb{CP}^7$ has real dimension at least $0$, so its codimension cannot exceed $14$, and codimension $21$ is impossible.
+
+For an explicit example of redundant equations, let $W_0 = \mathrm{span}_{\mathbb{R}}\{XXX, YYY, ZZZ, XXY, XYX, YXX\} \subset \mathcal{T}$. (This is an illustrative 6-dimensional subspace, not asserted to arise from a sufficient six-basis scheme.) The 21 remaining weight-3 Pauli strings define equations that all eight computational-basis vectors satisfy. At $|000\rangle$, the differentials of these 21 equations have rank only 13 (verifier Section 7).
 
 **(2)** By Theorem 1(2), $\mathrm{Tr}(M \Pi_2) = \sum_{i=1}^6 3 = 18$, so the 27 eigenvalues of $\Pi_2 M \Pi_2$ on $\mathcal{S}_2$ have average $18/27 = 2/3$, giving $\lambda_{\min}(\Pi_2 M \Pi_2) \le 2/3$. Since $\mathrm{range}(M) = V = \mathcal{S}_1 \oplus \mathcal{S}_2 \oplus W$ and $\mathrm{Tr}(M) = 6 \times 7 = 42$, the trace on $\mathcal{S}_1 \oplus W$ (dimension $9 + \dim(W) \le 15$) is $\mathrm{Tr}(M(\Pi_1 + \Pi_W)) = 42 - 18 = 24$, whence $\lambda_{\max}(M) \ge 24 / (9 + \dim(W)) \ge 24/15 = 8/5$.
 
@@ -151,6 +186,7 @@ $$\|X\|_F^2 \ge \frac{9^2}{18} + \frac{27^2}{18} = \frac{9}{2} + \frac{81}{2} = 
 | 3-qubit Pauli decomposition ($\dim\mathcal{S}_1=9, \mathcal{S}_2=27, \mathcal{T}=27$) | Section 1 | Exact $\mathbb{Q}(i)$ orthogonality and dimensions |
 | Theorem 1 (pure-state and basis weight identities, $\alpha=6$, $d=1$ rigidity) | Section 2 | 8 pure states (product, biseparable, GHZ, W, generic), 5 basis families (local, FF, domino, entangled $d=2$, Householder), 6-commuting-Pauli witness |
 | Theorem 2 ($M_{\min}^{\mathrm{stab}}=9$, $M_{\min}^{\mathrm{prod}}=7$, ceiling $33$) | Section 3 | Exhaustive 135 Lagrangian census $(54,54,27)$, 6-stabilizer sharpness ($27$), 9-Pauli sufficiency, exhaustive $3375$ $K_8$ product covers ($186 = 178 + 8$), exact $\mathbb{Q}$ verification of proposer's 7-basis FF scheme and 6-basis subset ($30$) |
-| Theorem 3 (fixed-cut biseparable $\le 34$, $5+1 \le 35$, decoupled $\le 33$, hybrid $\le 35$) | Section 4 | Exact discrete maxima, exhaustive $p=0..6$ hybrid ceiling table, explicit 9-dim Contraction Lemma witness over $\mathbb{Q}$ |
+| Theorem 3 (fixed-cut biseparable $\le 34$, $5+1 \le 35$, LU-stabilizer or decoupled (d >= 3) $\le 33$, hybrid $\le 35$) | Section 4 | Exact discrete maxima, exhaustive $p=0..6$ hybrid ceiling table, explicit 9-dim Contraction Lemma witness over $\mathbb{Q}$ |
 | Theorem 4 ($\delta \ge 3/25$, $\|X\|_F^2 \ge 45$, 6-MUB and 7-basis exact norm) | Section 5 | Exact rational constants, explicit 6-MUB subset ($\delta=0$, $\dim\le 27$), exact Gauss-Jordan evaluation $\|X_{\mathrm{FF},7}\|_F^2 = 9 + 75 = 84$ |
-| Adversarial negative controls | Section 6 | 15 negative controls (mixed states, non-orthonormal set, entangled $d=2$, GHZ contraction escape, all 7 single-basis drops of the 7-basis scheme, 6-MUB failure, non-tree cover existence, corrupted 7-basis scheme) |
+| Revision 2: general decoupled counterexample and dependent equations in Theorem 4(1) | Section 7 | Review basis and six rotated, relabelled copies constructed exactly; $\dim(V)=39$, $\dim(W)=12$, $\dim(V \cap \mathcal{S})=27$; differential rank $13$ of $21$ equations at one point |
+| Original adversarial negative controls | Section 6 | 15 negative controls (mixed states, non-orthonormal set, entangled $d=2$, GHZ contraction escape, all 7 single-basis drops of the 7-basis scheme, 6-MUB failure, non-tree cover existence, corrupted 7-basis scheme) |

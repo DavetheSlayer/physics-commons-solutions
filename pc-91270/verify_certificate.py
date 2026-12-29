@@ -359,6 +359,79 @@ def neg_control(cond, msg=""):
     NEG_CONTROLS += 1
 
 
+
+# ---------------------------------------------------------------------------
+# Revision 2: counterexample for general decoupled bases and Theorem 4 equations
+# ---------------------------------------------------------------------------
+
+def rev2_apply_1q(vec, qubit, M):
+    out = [C0 for _ in range(8)]
+    shift = 2 - qubit
+    for idx in range(8):
+        bit = (idx >> shift) & 1
+        base = idx & ~(1 << shift)
+        for newbit in (0, 1):
+            out[base | (newbit << shift)] = out[base | (newbit << shift)] + M[newbit][bit] * vec[idx]
+    return out
+
+
+# Unnormalized cyclic rotation: R / 2 rotates the Bloch sphere by 120 degrees about (1,1,1).
+REV2_R = [
+    [CFrac(1, -1), CFrac(-1, -1)],
+    [CFrac(1, -1), CFrac(1, 1)],
+]
+
+
+def rev2_transform(vec, order, exps):
+    # Move qubit i to position order[i], then apply the local rotation(s).
+    out = [C0 for _ in range(8)]
+    for idx in range(8):
+        new = 0
+        for i in range(3):
+            bit = (idx >> (2 - i)) & 1
+            new |= bit << (2 - order[i])
+        out[new] = vec[idx]
+    for i in range(3):
+        for _ in range(exps[i] % 3):
+            out = rev2_apply_1q(out, order[i], REV2_R)
+    return out
+
+
+def rev2_row(expr):
+    row = [Fraction(0) for _ in range(63)]
+    for term in expr.split(" + "):
+        row[ALL_LABELS.index(term)] += 1
+    return row
+
+
+def rev2_split(rows):
+    ds = rank_exact_Q([r[:36] for r in rows])
+    dt = rank_exact_Q([r[36:] for r in rows])
+    dv = rank_exact_Q(rows)
+    return ds, dt, dv
+
+
+REV2_COPIES = [
+    ((1, 0, 2), (2, 0, 1),
+     ['IYI + ZII', 'ZYI', 'XZI + YXI', 'IIX', 'IYX + ZIX'],
+     ['ZYX', 'XZX + YXX']),
+    ((2, 0, 1), (1, 1, 0),
+     ['IIX + XII', 'XIX', 'YIY + ZIZ', 'IZI', 'IZX + XZI'],
+     ['XZX', 'YZY + ZZZ']),
+    ((2, 1, 0), (2, 2, 2),
+     ['IIY + IYI', 'IYY', 'IXX + IZZ', 'YII', 'YIY + YYI'],
+     ['YYY', 'YXX + YZZ']),
+    ((2, 0, 1), (0, 2, 1),
+     ['IIZ + YII', 'YIZ', 'XIY + ZIX', 'IXI', 'IXZ + YXI'],
+     ['YXZ', 'XXY + ZXX']),
+    ((2, 0, 1), (2, 0, 1),
+     ['IIY + ZII', 'ZIY', 'XIZ + YIX', 'IXI', 'IXY + ZXI'],
+     ['ZXY', 'XXZ + YXX']),
+    ((1, 0, 2), (0, 0, 2),
+     ['IZI + ZII', 'ZZI', 'XXI + YYI', 'IIY', 'IZY + ZIY'],
+     ['ZZY', 'XXY + YYY']),
+]
+
 def main():
     print("========================================================================")
     print("PC-91270 Exact Rational Verification Certificate")
@@ -654,7 +727,7 @@ def main():
     hyb42_max = max(min(15 + 3 * r, 42 - r) for r in range(10))
     check(hyb42_max == 35, "Theorem 3c 4 prod + 2 LU-stabilizer ceiling == 35")
     for q in range(3, 7):
-        check(42 - 3 * q <= 33, f"Theorem 3c q={q} decoupled entangled ceiling <= 33")
+        check(42 - 3 * q <= 33, f"Theorem 3c q={q} entangled LU-stabilizer or decoupled d>=3 ceiling <= 33")
     check(42 - 8 == 34, "Theorem 3c 2 GHZ + 4 arbitrary entangled ceiling == 34")
 
     # Exhaustive p=0..6 hybrid bound verification for p product + (6-p) LU-stabilizer bases
@@ -688,7 +761,7 @@ def main():
         row = [vecs_a[k][i] * C_mats[k][j] for i in range(3) for j in range(9)]
         T_rows.append(row)
     check(rank_exact_Q(C_mats) == 9 and rank_exact_Q(T_rows) == 9, "Contraction Lemma exact 9-dim witness")
-    print(f"[PASS] Section 4: Theorem 3 (fixed-cut biseparable<=34, 5+1<=35, decoupled<=33, full hybrid<=35).")
+    print(f"[PASS] Section 4: Theorem 3 (fixed-cut biseparable<=34, 5+1<=35, decoupled d>=3 bound 42-3q<=33, full hybrid<=35).")
 
     # ------------------------------------------------------------------
     # SECTION 5: Theorem 4 — Universal spectral overlap & reconstruction-norm floor + MUB + 7-basis benchmark
@@ -903,7 +976,95 @@ def main():
     rW_cor = rank_exact_Q([r[36:] for r in corrupt_rows])
     neg_control(rV_cor - rW_cor == 30 and rV_cor - rW_cor < 36, "NC8: corrupted 7-basis scheme fails sufficiency")
 
-    print(f"[PASS] Section 6: All {NEG_CONTROLS} adversarial negative controls behaved as expected.")
+    print(f"[PASS] Section 6: All 15 original adversarial negative controls behaved as expected.")
+
+    # ------------------------------------------------------------------
+    # SECTION 7: Revision 2 corrections to Theorems 3(3) and 4(1)
+    # ------------------------------------------------------------------
+    rev2_B = [
+        [1,0,0,0, 0,0,0,0],
+        [0,0,0,0, 0,0,1,0],
+        [0,0,1,0, 1,0,0,0],
+        [0,0,1,0,-1,0,0,0],
+        [0,1,0,0, 0,0,0,0],
+        [0,0,0,0, 0,0,0,1],
+        [0,0,0,1, 0,1,0,0],
+        [0,0,0,1, 0,-1,0,0],
+    ]
+    rev2_B = [[CFrac(x) for x in row] for row in rev2_B]
+    rev2_base = basis_coords_from_vectors(rev2_B)
+    rev2_s0 = [rev2_row(s) for s in ["ZII + IZI", "ZZI", "XXI + YYI", "IIZ", "ZIZ + IZZ"]]
+    rev2_t0 = [rev2_row(s) for s in ["ZZZ", "XXZ + YYZ"]]
+    check(rank_exact_Q(rev2_s0 + rev2_t0) == 7, "Rev2: seven independent diagonal operators")
+    check(rank_exact_Q(rev2_base + rev2_s0 + rev2_t0) == 7, "Rev2: listed operators span A0 of review basis")
+    check(rev2_split(rev2_base) == (5, 2, 7), "Rev2: review basis is decoupled with d(B)=2")
+    check(sum(r[k] * r[k] for r in [rev2_base[2]] for k in range(9)) < 3, "Rev2: review basis contains an entangled vector")
+    for a in (2, 3, 6, 7):
+        check(sum(rev2_base[a][k] ** 2 for k in range(9)) == 1, "Rev2: Bell-type vector has w1=1")
+
+    rev2_all = []
+    rev2_dims = []
+    for order, exps, ss, tt in REV2_COPIES:
+        vecs = [rev2_transform(vec, order, exps) for vec in rev2_B]
+        rows = basis_coords_from_vectors(vecs)
+        listed = [rev2_row(s) for s in ss + tt]
+        dims = rev2_split(rows)
+        rev2_dims.append(dims)
+        check(dims == (5, 2, 7), "Rev2: rotated copy is decoupled with d(B)=2")
+        check(rank_exact_Q(listed) == 7 and rank_exact_Q(rows + listed) == 7, "Rev2: rotated copy matches proof table")
+        rev2_all.extend(rows)
+
+    rev2_s, rev2_t, rev2_v = rev2_split(rev2_all)
+    rev2_inter = rev2_v - rev2_t
+    check((rev2_s, rev2_t, rev2_v) == (27, 12, 39), "Rev2: six-copy dimensions")
+    check(rev2_inter == 27, "Rev2: six copies have dim(V cap S)=27")
+    for q in range(0, 7):
+        sub = rev2_all[:8 * q]
+        _, st, sv = rev2_split(sub) if q else (0, 0, 0)
+        check(sv - st <= 42 - 2 * q, "Rev2: general decoupled bound 42-2q")
+    check([min(36, 42 - 2 * q) for q in range(3, 7)] == [36, 34, 32, 30], "Rev2: values of general decoupled bound")
+    check(all(42 - 2 * q < 36 for q in range(4, 7)) and not (42 - 2 * 3 < 36), "Rev2: general bound excludes only q>=4")
+
+    # Theorem 4: an explicit 6-dimensional W and the 21 quadratic equations it defines.
+    rev2_W = [ALL_LABELS.index(s) for s in ["XXX", "YYY", "ZZZ", "XXY", "XYX", "YXX"]]
+    rev2_L = [k for k in range(36, 63) if k not in rev2_W]
+    check(len(rev2_W) == 6 and len(rev2_L) == 27 - 6 == 21, "Rev2: 21 quadratic equations for a 6-dimensional W")
+
+    # The eight computational-basis vectors: compute homogeneous quadratic values directly.
+    rev2_comp = [[C1 if j == i else C0 for j in range(8)] for i in range(8)]
+
+    def rev2_quad(k, z):
+        Mz = mat_vec(ALL_MATS[k], z)
+        val = inner_vec(z, Mz)
+        assert val.im == 0
+        return val.re
+
+    # W_1 = span of six weight-3 Paulis including ZZZ. All computational vectors have
+    # vanishing expectation on every weight-3 Pauli other than ZZZ.
+    for z in rev2_comp:
+        check(all(rev2_quad(k, z) == 0 for k in rev2_L), "Rev2: computational vector satisfies the 21 equations")
+
+    # Differentials at |000>: d<z|L|z>[h] = 2 Re <h|L|z>.
+    # Evaluate on the 16 real coordinate directions of C^8.
+    rev2_jac = []
+    for k in rev2_L:
+        Lz = mat_vec(ALL_MATS[k], rev2_comp[0])
+        jac = []
+        for j in range(8):
+            jac.append(2 * Lz[j].re)
+            jac.append(2 * Lz[j].im)
+        rev2_jac.append(jac)
+    rev2_jac_rank = rank_exact_Q(rev2_jac)
+    check(rev2_jac_rank == 13, "Rev2: differentials of the 21 equations are dependent")
+    check(2 * (8 - 1) == 14 and 27 - 6 > 14, "Rev2: equation count exceeds real dimension of CP^7")
+
+    # Negative controls for superseded statements.
+    neg_control(not all(dims[1] >= 3 for dims in rev2_dims), "NC-Rev2: general decoupled entangled bases need not have d(B)>=3")
+    neg_control(not (rev2_inter <= 42 - 3 * 6), "NC-Rev2: superseded unrestricted bound 42-3q fails")
+    neg_control(not (27 - len(rev2_W) <= 2 * (8 - 1)), "NC-Rev2: 21 cannot be a codimension in real 14-dimensional CP^7")
+    neg_control(rev2_jac_rank != 21, "NC-Rev2: the 21 equations are not independent constraints")
+    print("[PASS] Section 7: Revision 2 (decoupled d(B)=2 counterexample, six copies dim(V cap S)=27, 21 dependent quadratic equations).")
+
     print("------------------------------------------------------------------------")
     print(f"SUMMARY: {CHECKS} exact theorem checks PASSED, {NEG_CONTROLS} adversarial negative controls PASSED.")
     print(f"7-basis feed-forward exact reconstruction norm^2: S1={norm2_prop7_S1}, S2={norm2_prop7_S2}, total={norm2_prop7}")

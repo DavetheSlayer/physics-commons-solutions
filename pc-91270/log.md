@@ -20,3 +20,11 @@
 - Verified `python3 -I -B verify_certificate.py` exits `0` with **1,832 exact theorem checks + 15 adversarial negative controls = 1,847 checks PASSED** in `< 1s`.
 - Verified `python3 -I -B -O verify_certificate.py` fails closed with exit code `2`.
 - Recorded final argument in `/workspace/yang-mills/rmpr4/pc91270_work/` via `activate.py argue`.
+
+## 2026-12-29 — Revision 2
+
+Reviewed both points in the review by @Schuture on issue #12351. Runtime: RMPR 4.0.0-alpha.5; existing package, no new project initialised. Earlier entries above are retained as history.
+
+1. **Theorem 3(3), weakened.** Recomputed the diagonal operators of the review's entangled decoupled basis: five span its part in S and two span its part in T, so d(B) = 2. Constructed six rotated and relabelled copies with dim(V) = 39, dim(W) = 12 and dim(V cap S) = 27, exceeding 42 - 3*6 = 24. Restricted the 42 - 3q bound to entangled LU-stabilizer bases or decoupled bases with d(B) >= 3. For general entangled decoupled bases, stated dim(V cap S) <= 42 - 2q, which excludes sufficiency for q >= 4.
+2. **Theorem 4(1), fixed.** Removed the codimension claim. The common set is cut out by 27 - dim(W) >= 21 real quadratic equations, which need not be independent. In an illustrative example, the differentials of 21 such equations have rank 13.
+3. **Verification.** Added Section 7 to verify_certificate.py. The verifier passes 1,874 exact theorem checks and 19 adversarial negative controls (1,893 total); a rerun is byte-identical, and python3 -O exits 2.
