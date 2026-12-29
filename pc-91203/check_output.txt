@@ -14,10 +14,11 @@
 [PASS P14] Strict gap E[tau_X] < E[tau_U] <= A(0)/2 + P(0)/8 on 2x3 and 3x3; equality on 2x2
 [PASS P15] Exact anisotropic area-decay integral 4*int_0^1 du/(1+u)^2 = 2 => dA/dt = -2, T = pi/2
 [PASS P16] Mobility upper bound uv/(u+v) <= (u+v)/4 and lower bound >= min(u,v)/2 verified
-[PASS P17] Sharpness of convex annulus mobility lower bound 4r - 2c verified on symmetric octagons
+[PASS P17] Annulus inequality oint mu dl >= 4r - 2sqrt(2)R on 65 convex rational polygons (65 with positive bound, 18 with off-axis topmost vertex)
 [PASS P18] Certified rational enclosure: 43/100 < V_low <= V(T) <= V_high < 241/100 (V(T)/4 in (43/400, 241/400))
 [PASS P19] Certified rational circle reference V_circ in (157/100, 158/100) strictly inside (V_low, V_high)
 [PASS P20] Exact Doob L^2 constant (32/3)*delta and scale-matching factor delta^(-3/4) = 8^k at delta=16^(-k)
+[PASS P21] Repaired Theorem 4(3) step: topmost-to-rightmost arc estimate verified on 260 arcs; 4 arcs sum to the full mobility
 [PASS N01] Negative control: omitting 2*K2_diag fails Gauss-Bonnet on diagonal pair
 [PASS N02] Negative control: omitting -N_bridge/2 fails area drift on 1x3 bar
 [PASS N03] Negative control: omitting +N_cleft/2 fails area drift on {(0,0),(2,0)}
@@ -32,5 +33,8 @@
 [PASS N12] Negative control: naive E[tau_1] = 2 refuted by exact E[tau_1] = 71/28
 [PASS N13] Negative control: corrupted tie rate 1/3 gives E[tau_1] != 71/28
 [PASS N14] Negative control: false bounds V(T) <= 43/100 and V(T) >= 241/100 rejected
+[PASS N15] Negative control: old 'equality octagon' vertex (sqrt2 R - r, r) lies outside B(0,R) whenever R < sqrt2 r
+[PASS N16] Negative control: at R = r the disk has mobility in (1.507, 1.508) r > bound 4r - 2sqrt2 r in (1.171, 1.172) r; 'attained' refuted
+[PASS N17] Negative control: tilted octagon (R < sqrt2 r) has a non-monotone arc from (0,b) to (a,0); old step invalid, repaired step (P21) holds
 
-ALL CHECKS PASSED: 20 positive certificates, 14 adversarial negative controls (34/34, 100%).
+ALL CHECKS PASSED: 21 positive certificates, 17 adversarial negative controls (38/38).

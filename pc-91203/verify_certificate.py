@@ -9,6 +9,7 @@ Pure Python 3 standard library. Uses ONLY int and fractions.Fraction
 (zero floating-point arithmetic in any check). Fails closed under -O.
 """
 
+import functools
 import sys
 from collections import deque, defaultdict
 from fractions import Fraction
@@ -439,6 +440,137 @@ def is_interval_shaped(cells) -> bool:
 # Run all 20 Positive Certificates and 14 Adversarial Negative Controls
 # ---------------------------------------------------------------------------
 
+# ---------------------------------------------------------------------------
+# Revision 2: exact rational convex-polygon test family for Theorem 4(3)
+# ---------------------------------------------------------------------------
+
+def _half(p) -> int:
+    x, y = p
+    return 0 if (y > 0 or (y == 0 and x > 0)) else 1
+
+
+def _ccw_sorted(points):
+    """Sort rational points by polar angle (counter-clockwise from +x), exact."""
+
+    def cmp(p, q):
+        hp, hq = _half(p), _half(q)
+        if hp != hq:
+            return hp - hq
+        c = p[0] * q[1] - p[1] * q[0]
+        return -1 if c > 0 else (1 if c < 0 else 0)
+
+    return sorted(points, key=functools.cmp_to_key(cmp))
+
+
+def rational_circle_points():
+    """Exact rational points on the unit circle from Pythagorean triples."""
+    pts = set()
+    for a, b, c in ((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25)):
+        for sx in (1, -1):
+            for sy in (1, -1):
+                pts.add((Fraction(sx * a, c), Fraction(sy * b, c)))
+                pts.add((Fraction(sx * b, c), Fraction(sy * a, c)))
+    for p in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        pts.add((Fraction(p[0]), Fraction(p[1])))
+    return _ccw_sorted(list(pts))
+
+
+def polygon_data(cw):
+    """For a clockwise rational polygon, return None if not strictly convex or
+    if the origin is not interior; otherwise (r2, R2): squared inradius about the
+    origin (min squared distance to edge lines) and squared max vertex norm."""
+    n = len(cw)
+    if n < 3:
+        return None
+    for i in range(n):
+        a, b, c = cw[i], cw[(i + 1) % n], cw[(i + 2) % n]
+        cr = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+        if cr >= 0:
+            return None
+    r2 = None
+    for i in range(n):
+        a, b = cw[i], cw[(i + 1) % n]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        cr = ex * (0 - a[1]) - ey * (0 - a[0])
+        if cr >= 0:
+            return None
+        d2 = (cr * cr) / (ex * ex + ey * ey)
+        r2 = d2 if r2 is None else min(r2, d2)
+    R2 = max(x * x + y * y for x, y in cw)
+    return r2, R2
+
+
+def polygon_mobility(cw) -> Fraction:
+    """Exact oint mu(theta) dl = sum over edges of |dx||dy|/(|dx|+|dy|)."""
+    tot = Fraction(0)
+    n = len(cw)
+    for i in range(n):
+        a, b = cw[i], cw[(i + 1) % n]
+        u, v = abs(b[0] - a[0]), abs(b[1] - a[1])
+        tot += (u * v) / (u + v)
+    return tot
+
+
+def top_to_right_arc(cw):
+    """Clockwise arc from a topmost vertex to the first rightmost vertex.
+    Returns (vertex list of the arc, mobility of the arc)."""
+    n = len(cw)
+    ymax = max(p[1] for p in cw)
+    xmax = max(p[0] for p in cw)
+    t = min(i for i in range(n) if cw[i][1] == ymax)
+    arc = [cw[t]]
+    i = t
+    while cw[i][0] != xmax:
+        i = (i + 1) % n
+        arc.append(cw[i])
+        assert len(arc) <= n + 1
+    mob = Fraction(0)
+    for j in range(len(arc) - 1):
+        a, b = arc[j], arc[j + 1]
+        u, v = abs(b[0] - a[0]), abs(b[1] - a[1])
+        mob += (u * v) / (u + v)
+    return arc, mob
+
+
+def rot90(cw):
+    """Rotate by -90 degrees: (x, y) -> (y, -x); preserves clockwise order."""
+    return [(y, -x) for x, y in cw]
+
+
+def annulus_test_family():
+    """Deterministic family of strictly convex rational polygons containing the
+    origin: sub-polygons of the rational circle points, plus radially perturbed
+    versions (non-convex candidates are discarded)."""
+    base = rational_circle_points()
+    m = len(base)
+    cands = []
+    for step in (1, 2, 3):
+        for off in range(step):
+            cands.append(base[off::step])
+    for drop in range(m):
+        cands.append([p for k, p in enumerate(base) if k % 5 != drop % 5])
+    for drop in range(0, m, 3):
+        cands.append([p for k, p in enumerate(base) if k != drop and k != (drop + 7) % m])
+    out = []
+    for c in cands:
+        for scales in ((1,), (1, Fraction(49, 50)), (1, Fraction(19, 20), Fraction(39, 40))):
+            pts = [(p[0] * scales[k % len(scales)], p[1] * scales[k % len(scales)]) for k, p in enumerate(c)]
+            cw = list(reversed(pts))
+            if polygon_data(cw) is not None:
+                out.append(cw)
+    return out
+
+
+# Asymmetric rational octagon inscribed in B(0,1) whose topmost vertex (5/13,12/13)
+# has x > 0, listed clockwise.
+TILTED_OCTAGON = [
+    (Fraction(5, 13), Fraction(12, 13)), (Fraction(4, 5), Fraction(3, 5)),
+    (Fraction(12, 13), Fraction(-5, 13)), (Fraction(3, 5), Fraction(-4, 5)),
+    (Fraction(-5, 13), Fraction(-12, 13)), (Fraction(-4, 5), Fraction(-3, 5)),
+    (Fraction(-12, 13), Fraction(5, 13)), (Fraction(-3, 5), Fraction(4, 5)),
+]
+
+
 def main():
     pos_passed = 0
     neg_passed = 0
@@ -615,20 +747,36 @@ def main():
     pos_passed += 1
     print("[PASS P16] Mobility upper bound uv/(u+v) <= (u+v)/4 and lower bound >= min(u,v)/2 verified")
 
-    # --- P17: Sharpness of Convex Annulus Lower Bound on Symmetric Octagons ---
-    # Octagon in 1st quadrant: (0, r) -> (c-r, r) -> (r, c-r) -> (r, 0), with r < c < 2r.
-    # Diagonal segment has dx = 2r - c, dy = 2r - c, so uv/(u+v) = (2r-c)/2.
-    # Sum over 4 quadrants = 4*(2r-c)/2 = 4r - 2c, which equals 4r - 2*sqrt(2)*R when c = sqrt(2)*R.
-    for r_num, c_num in ((10, 15), (10, 16), (10, 18), (10, 19)):
-        r_val = Fraction(r_num, 10)
-        c_val = Fraction(c_num, 10)
-        dx = 2 * r_val - c_val
-        dy = 2 * r_val - c_val
-        mob_quad = (dx * dy) / (dx + dy)
-        mob_total = 4 * mob_quad
-        assert mob_total == 4 * r_val - 2 * c_val
+    # --- P17 (Revision 2): annulus mobility INEQUALITY on a convex rational polygon family ---
+    # Revision 2 withdraws the sharpness/attainment claim (see N15, N16). Only the
+    # inequality oint mu dl >= 4r - 2 sqrt(2) R is kept. For each strictly convex
+    # rational polygon D with B(0,r_lo) inside D inside B(0,R_hi) (r_lo, R_hi exact
+    # rational under/over-estimates of the true radii) we certify
+    # mob(D) >= 4 r_lo - 2 s2_lo R_hi >= 4 r_lo - 2 sqrt(2) R_hi.
+    s2_lo_a, _s2_hi_a = isqrt_bounds(2, 1)
+    family = annulus_test_family() + [list(TILTED_OCTAGON)]
+    n_poly = 0
+    n_positive = 0
+    n_tilted = 0
+    poly_radii = []
+    for cw in family:
+        r2, R2 = polygon_data(cw)
+        r_lo, _ = isqrt_bounds(r2.numerator, r2.denominator)
+        _, R_hi = isqrt_bounds(R2.numerator, R2.denominator)
+        assert r_lo <= R_hi
+        mob = polygon_mobility(cw)
+        bound_upper = 4 * r_lo - 2 * s2_lo_a * R_hi
+        assert mob >= bound_upper
+        n_poly += 1
+        if bound_upper > 0:
+            n_positive += 1
+        ymax = max(p[1] for p in cw)
+        if any(p[1] == ymax and p[0] != 0 for p in cw) and not any(p[1] == ymax and p[0] == 0 for p in cw):
+            n_tilted += 1
+        poly_radii.append((cw, r_lo, R_hi, mob))
+    assert n_poly >= 40 and n_positive >= 20 and n_tilted >= 10
     pos_passed += 1
-    print("[PASS P17] Sharpness of convex annulus mobility lower bound 4r - 2c verified on symmetric octagons")
+    print(f"[PASS P17] Annulus inequality oint mu dl >= 4r - 2sqrt(2)R on {n_poly} convex rational polygons ({n_positive} with positive bound, {n_tilted} with off-axis topmost vertex)")
 
     # --- P18: Certified Pure-Rational Enclosure for V_low <= V(T) <= V_high ---
     s2_lo, s2_hi = isqrt_bounds(2, 1)
@@ -692,8 +840,48 @@ def main():
     pos_passed += 1
     print("[PASS P20] Exact Doob L^2 constant (32/3)*delta and scale-matching factor delta^(-3/4) = 8^k at delta=16^(-k)")
 
+    # --- P21 (Revision 2): repaired proof step of Theorem 4(3), arc by arc ---
+    # For every polygon and each of its 4 rotations by 90 degrees, the clockwise arc
+    # from a topmost point T to the first rightmost point Rt is monotone (dx >= 0,
+    # dy <= 0), its slopes |dy|/|dx| are non-decreasing, and with the split vertex
+    # (x0, y0) (first vertex after which |dy| > |dx|):
+    #   mob(arc) >= (y_T - y0)/2 + (x_R - x0)/2,  y_T >= r,  x_R >= r,
+    #   x0 + y0 <= sqrt(2) R  (checked as (x0+y0)^2 <= 2 R^2 when x0+y0 >= 0),
+    # hence mob(arc) >= r - R/sqrt(2); the 4 arcs partition the boundary.
+    n_arcs = 0
+    for cw, r_lo, R_hi, mob in poly_radii:
+        cur = list(cw)
+        total = Fraction(0)
+        for _k in range(4):
+            arc, amob = top_to_right_arc(cur)
+            yT = arc[0][1]
+            xR = arc[-1][0]
+            steps = [(arc[j + 1][0] - arc[j][0], arc[j + 1][1] - arc[j][1]) for j in range(len(arc) - 1)]
+            for dx, dy in steps:
+                assert dx >= 0 and dy <= 0
+            for j in range(len(steps) - 1):
+                (dx1, dy1), (dx2, dy2) = steps[j], steps[j + 1]
+                assert (-dy1) * dx2 <= (-dy2) * dx1
+            split = len(arc) - 1
+            for j, (dx, dy) in enumerate(steps):
+                if -dy > dx:
+                    split = j
+                    break
+            x0, y0 = arc[split]
+            assert amob >= Fraction(1, 2) * (yT - y0) + Fraction(1, 2) * (xR - x0)
+            assert yT >= r_lo and xR >= r_lo
+            s = x0 + y0
+            assert s < 0 or s * s <= 2 * (x0 * x0 + y0 * y0) <= 2 * R_hi * R_hi
+            assert amob >= r_lo - s2_lo_a * R_hi / 2
+            total += amob
+            n_arcs += 1
+            cur = rot90(cur)
+        assert total == mob
+    pos_passed += 1
+    print(f"[PASS P21] Repaired Theorem 4(3) step: topmost-to-rightmost arc estimate verified on {n_arcs} arcs; 4 arcs sum to the full mobility")
+
     # =======================================================================
-    # 14 Adversarial Negative Controls (N01-N14)
+    # 17 Adversarial Negative Controls (N01-N17)
     # =======================================================================
 
     # --- N01: Omitting 2*K2_diag breaks Gauss-Bonnet on diagonal pair ---
@@ -791,8 +979,45 @@ def main():
     neg_passed += 1
     print("[PASS N14] Negative control: false bounds V(T) <= 43/100 and V(T) >= 241/100 rejected")
 
-    assert pos_passed == 20 and neg_passed == 14
-    print(f"\nALL CHECKS PASSED: {pos_passed} positive certificates, {neg_passed} adversarial negative controls (34/34, 100%).")
+    # --- N15 (Revision 2): the claimed equality octagon is NOT inside B(0,R) ---
+    # Old P17 used the octagon (0,r)->(c-r,r)->(r,c-r)->(r,0) with c = sqrt(2) R, r < c < 2r.
+    # |(c-r, r)|^2 - R^2 = (c-2r)^2/2 > 0, i.e. R^2 + (R - sqrt(2) r)^2 > R^2.
+    for r_num, c_num in ((10, 15), (10, 16), (10, 18), (10, 19)):
+        r_val = Fraction(r_num, 10)
+        c_val = Fraction(c_num, 10)
+        R2 = c_val * c_val / 2
+        vx, vy = c_val - r_val, r_val
+        assert vx * vx + vy * vy - R2 == (c_val - 2 * r_val) ** 2 / 2
+        assert vx * vx + vy * vy > R2
+    neg_passed += 1
+    print("[PASS N15] Negative control: old 'equality octagon' vertex (sqrt2 R - r, r) lies outside B(0,R) whenever R < sqrt2 r")
+
+    # --- N16 (Revision 2): at R = r the bound is not attained ---
+    # Only admissible body is the disk B(0,r), with mobility r(4 - 2sqrt2 ln(1+sqrt2)) ~ 1.507 r,
+    # while 4r - 2sqrt2 r ~ 1.172 r.
+    _s2_lo_b, s2_hi_b = isqrt_bounds(2, 1)
+    bound_hi_R_eq_r = 4 - 2 * s2_lo_a
+    bound_lo_R_eq_r = 4 - 2 * s2_hi_b
+    assert Fraction(1171, 1000) < bound_lo_R_eq_r < bound_hi_R_eq_r < Fraction(1172, 1000)
+    assert Fraction(1507, 1000) < C_circ_lo < C_circ_hi < Fraction(1508, 1000)
+    assert C_circ_lo > bound_hi_R_eq_r
+    neg_passed += 1
+    print("[PASS N16] Negative control: at R = r the disk has mobility in (1.507, 1.508) r > bound 4r - 2sqrt2 r in (1.171, 1.172) r; 'attained' refuted")
+
+    # --- N17 (Revision 2): old proof step 'first-quadrant arc (0,b)->(a,0) is monotone' fails ---
+    # TILTED_OCTAGON lies in an annulus with R < sqrt(2) r, yet its clockwise boundary crosses
+    # the positive y-axis on an edge with dy > 0 (the topmost point has x = 5/13 > 0).
+    r2_t, R2_t = polygon_data(TILTED_OCTAGON)
+    assert 2 * r2_t > R2_t
+    a_t, b_t = TILTED_OCTAGON[-1], TILTED_OCTAGON[0]
+    assert a_t[0] < 0 < b_t[0] and b_t[1] - a_t[1] > 0
+    ymax_t = max(p[1] for p in TILTED_OCTAGON)
+    assert ymax_t == Fraction(12, 13) and TILTED_OCTAGON[0] == (Fraction(5, 13), Fraction(12, 13))
+    neg_passed += 1
+    print("[PASS N17] Negative control: tilted octagon (R < sqrt2 r) has a non-monotone arc from (0,b) to (a,0); old step invalid, repaired step (P21) holds")
+
+    assert pos_passed == 21 and neg_passed == 17
+    print(f"\nALL CHECKS PASSED: {pos_passed} positive certificates, {neg_passed} adversarial negative controls ({pos_passed + neg_passed}/38).")
 
 
 if __name__ == "__main__":

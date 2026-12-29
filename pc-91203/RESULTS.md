@@ -5,7 +5,7 @@
 
 ---
 
-## Unconditional Theorems Proved
+## Theorems Proved
 
 1. **Lemma 1 (Exact Initial Disk Perimeter):** For every integer $L \ge 1$, the discrete Euclidean disk $X_L(0) \subset (\mathbb{Z}+1/2)^2$ is interval-shaped, occupies exactly $2L$ rows and $2L$ columns, and has exact perimeter $P(X_L(0)) = 8L$.
 2. **Theorem 1 (Exact Topological-Geometric Generator Identities for Actual Glauber Dynamics):** For EVERY finite subset $S \subset (\mathbb{Z}+1/2)^2$ (arbitrary topology, holes, splits, bridges, clefts, pinches):
@@ -21,7 +21,7 @@
    $$
    with unconditional uniform Doob $L^2$ bound $\mathbb{E}[\sup_{s \le u \le (T+\delta)L^2} ((M_A(u)-M_A(s))/(2 L^{3/2}))^2] \le \frac{32}{3}\delta$, and exact expected extinction identity $\mathbb{E}[\tau_L] = \frac{A(0)}{2} - \frac{1}{2}\mathbb{E}[\int_0^{\tau_L} \Delta(X_u)\, du] \le \frac{A(0)}{2} + L$.
 4. **Theorem 3 (Exact Conditional Reduction Theorem):** Given [1, Theorems 2.1--2.2] and [6, Sections 19--22], the full Gaussian extinction CLT (1) holds **if and only if** the integrated topological defect $\int_{(T-\delta)L^2}^{\tau_L} \Delta(X_u)\, du$ has vanishing positive tail at scale $L^{3/2}$ as $L \to \infty$ then $\delta \downarrow 0$. Two explicit sufficient criteria are proved: (i) an $L^1$ expectation bound on the three-defect functional $\Delta_{\mathrm{acc}}(X_u)$ directly on the actual process $X$, and (ii) uniform lower-tail tightness at the residual droplet's own scale $\tilde{L}^{3/2} = (\sqrt{\delta} L)^{3/2}$.
-5. **Theorem 4 (Exact Analytical Properties & Certified Rational Enclosure for $V(T)$):** Proves $\frac{dA}{dt} = -2$, $B(0, \sqrt{1-t}) \subseteq D_t \subseteq B(0, \sqrt{1-t/2})$, the sharp convex annulus mobility lower bound $\oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2}R$, the universal upper bound $\le \frac{1}{4} P_1(D) \le 2R$, and the certified pure-rational enclosure
+5. **Theorem 4 (Exact Analytical Properties & Certified Rational Enclosure for $V(T)$):** Proves $\frac{dA}{dt} = -2$, $B(0, \sqrt{1-t}) \subseteq D_t \subseteq B(0, \sqrt{1-t/2})$, the convex annulus mobility lower bound $\oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2}R$ (inequality only; Revision 2 withdraws the earlier claim that it is sharp and attained on symmetric octagons, and repairs its proof), the universal upper bound $\le \frac{1}{4} P_1(D) \le 2R$, and the certified pure-rational enclosure
    $$
    \frac{43}{100} < \frac{8}{3}\!\left(1 + \frac{1}{\sqrt{3}} - \sqrt{2}\right) \le V(T) \le \frac{8}{3}\!\left(1 - \left(1 - \frac{\pi}{4}\right)^{3/2}\right) < \frac{241}{100},
    \qquad
@@ -41,4 +41,14 @@ Controlling the integrated three-defect functional $\int_{(T-\delta)L^2}^{\tau_L
 ## Verification Status
 
 - Script: `verify_certificate.py` (pure Python 3 stdlib, `int`/`fractions.Fraction` only, zero floats, fails closed under `-O` with exit code `2`).
-- Output: `check_output.txt` -- **20/20 positive certificates** and **14/14 adversarial negative controls** passed (**34/34, 100%**).
+- Output: `check_output.txt` -- **21/21 positive certificates** and **17/17 adversarial negative controls** passed (**38/38**).
+
+---
+
+## Revision 2 (2026-12-28)
+
+In response to the maintainer review on issue #11334 (point-by-point record in `REVISIONS.md`):
+
+1. **Withdrawn:** the claim that the annulus bound $4r - 2\sqrt{2}R$ is sharp and attained on symmetric octagons. The proposed equality octagon has the vertex $(\sqrt{2}R - r, r)$ of squared norm $R^2 + (R - \sqrt{2}r)^2 > R^2$, so it is not admissible when $R < \sqrt{2}r$; at $R = r$ the only admissible body is the disk, with mobility about $1.507r$ against the bound of about $1.172r$. The inequality is kept, and the $V(T)$ enclosure, which uses only the inequality, is unchanged.
+2. **Repaired:** the proof of the inequality no longer assumes that the first-quadrant arc from $(0, b)$ to $(a, 0)$ is monotone; the estimate now runs between a topmost point and the next rightmost point (and the three rotated arcs).
+3. **Verifier:** old P17 (sharpness on octagons) replaced by an inequality check on 65 convex rational polygons; new P21 (repaired proof step, 260 arcs); new negative controls N15 (equality octagon not in $B(0,R)$), N16 (no attainment at $R = r$) and N17 (the old monotone-arc step fails on a tilted octagon).

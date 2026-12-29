@@ -1,6 +1,8 @@
 # Exact Topological-Geometric Defect Decomposition, Certified Mobility Bounds, and Conditional Reduction for Zero-Temperature 2D Ising Disk Extinction (PC-91203)
 
-**Status:** Partial progress (five unconditional theorems + Exact Conditional Reduction Theorem; full Gaussian extinction CLT remains open pending mesoscopic non-fragmentation / lower-tail tightness at scale $L^{3/2}$).
+**Status:** Partial progress (five theorems + Exact Conditional Reduction Theorem; full Gaussian extinction CLT remains open pending mesoscopic non-fragmentation / lower-tail tightness at scale $L^{3/2}$).
+
+**Revision 2 (2026-12-28):** In Theorem 4(3) the claim that the annulus bound $4r - 2\sqrt{2}R$ is sharp and attained on symmetric octagons is withdrawn (Remark 4.1), and the proof of the inequality is repaired (it no longer assumes that the first-quadrant boundary arc is monotone). The inequality itself, and hence the $V(T)$ enclosure in Theorem 4(5), is unchanged. See `REVISIONS.md`.
 
 ---
 
@@ -249,11 +251,11 @@ For the anisotropic curve-shortening flow $D_t$ starting from $D_0 = B(0, 1)$ wi
    B\big(0, \sqrt{1 - t}\big) \subseteq D_t \subseteq B\big(0, \sqrt{1 - t/2}\big),
    $$
    where the inner inclusion holds for $t \in [0, 1]$ and the outer inclusion holds for all $t \in [0, \pi/2]$.
-3. **Sharp Convex Annulus Mobility Lower Bound:** For any convex body $D \subset \mathbb{R}^2$ satisfying $B(0, r) \subseteq D \subseteq B(0, R)$ with $R < \sqrt{2} r$,
+3. **Convex Annulus Mobility Lower Bound:** For any convex body $D \subset \mathbb{R}^2$ satisfying $B(0, r) \subseteq D \subseteq B(0, R)$,
    $$
-   \oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2} R > 0.
+   \oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2} R,
    $$
-   Moreover, this bound is sharp: it is attained with equality by symmetric octagons with $4$ axis-aligned edges and $4$ diagonal edges along $|x| + |y| = \sqrt{2} R$.
+   which is positive when $R < \sqrt{2} r$. (Revision 2: the earlier claim that this bound is sharp and attained with equality by symmetric octagons is withdrawn; see Remark 4.1. Part (5) uses only the inequality.)
 4. **Universal $\ell^1$-Perimeter Mobility Upper Bound:** For any convex body $D \subseteq B(0, R)$,
    $$
    \oint_{\partial D} \mu(\theta)\, d\ell \le \frac{1}{4} P_1(D) \le 2 R,
@@ -278,11 +280,13 @@ $$
 $$
 **(2)** Immediate from $\frac{\kappa}{4} \le v_n \le \frac{\kappa}{2}$ and the exact circular solutions $R(t) = \sqrt{1 - t}$ (for $v_n = \kappa/2$) and $R(t) = \sqrt{1 - t/2}$ (for $v_n = \kappa/4$).
 
-**(3)** Restrict to the first-quadrant boundary arc of $D$ running clockwise from $(0, b)$ to $(a, 0)$, where $a, b \ge r$ since $B(0, r) \subseteq D$. Writing $u = dx \ge 0$ and $v = -dy \ge 0$, we have $\mu(\theta)\, d\ell = \frac{u v}{u + v}$. By convexity of $D$, the slope $v/u$ is non-decreasing from $0$ to $+\infty$, so there exists a point $(x_0, y_0)$ on the arc separating the region $0 \le v \le u$ (from $(0, b)$ to $(x_0, y_0)$) from the region $0 \le u \le v$ (from $(x_0, y_0)$ to $(a, 0)$). On the first subarc, $\frac{uv}{u+v} \ge \frac{v}{2}$; on the second, $\frac{uv}{u+v} \ge \frac{u}{2}$. Integrating gives
+**(3)** (Revision 2: repaired. The previous version ran the estimate on the arc from $(0, b)$ to $(a, 0)$ and assumed it is monotone; this fails when a topmost point of $D$ has $x \ne 0$, e.g. for the tilted octagon of certificate N17. The estimate is now run between extreme points.) Parametrize the closed convex curve $\partial D$ clockwise by arclength; $x$ and $y$ are Lipschitz and, with $u = |dx|$, $v = |dy|$, we have $\mu(\theta)\, d\ell = \frac{u v}{u + v}$ (corners carry no length). Choose a topmost point $T = (x_T, y_T)$ of $D$, let $E = (x_E, y_E)$ be the first rightmost point met clockwise after $T$, let $S$ be the first bottommost point after $E$ and $W$ the first leftmost point after $S$. The four clockwise arcs $T \to E$, $E \to S$, $S \to W$, $W \to T$ cover $\partial D$ and overlap only at their endpoints (an arc may degenerate to a point).
+
+Consider the arc $\Gamma$ from $T$ to $E$. Moving clockwise along a convex curve, the outward normal angle is non-increasing; it starts at $\pi/2$ (a supporting line at $T$ is horizontal) and ends at $0$ (a supporting line at $E$ is vertical). Hence every outward normal $(n_1, n_2)$ along $\Gamma$ has $n_1, n_2 \ge 0$, so along $\Gamma$ we have $dx \ge 0$, $dy \le 0$, and the ratio $v/u = n_1/n_2$ is non-decreasing. So there is a point $(x_0, y_0) \in \Gamma$ with $v \le u$ on the part of $\Gamma$ before it and $u \le v$ after it. Using $\frac{uv}{u+v} \ge \frac{1}{2}\min(u, v)$ on each part and integrating,
 $$
-\int_{\text{1st quad}} \mu(\theta)\, d\ell \ge \frac{1}{2}(b - y_0) + \frac{1}{2}(a - x_0) = \frac{1}{2}(a + b) - \frac{1}{2}(x_0 + y_0).
+\int_{\Gamma} \mu(\theta)\, d\ell \ge \frac{1}{2}(y_T - y_0) + \frac{1}{2}(x_E - x_0) = \frac{1}{2}(y_T + x_E) - \frac{1}{2}(x_0 + y_0).
 $$
-Since $(x_0, y_0) \in D \subseteq B(0, R)$, Cauchy-Schwarz yields $x_0 + y_0 \le \sqrt{2} R$, while $a + b \ge 2r$. Summing over the $4$ quadrants gives $\oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2} R$. Equality holds when the first-quadrant arc consists of $(0, r) \to (\sqrt{2}R - r, r) \to (r, \sqrt{2}R - r) \to (r, 0)$.
+Since $B(0, r) \subseteq D$, we have $y_T \ge r$ and $x_E \ge r$; since $(x_0, y_0) \in D \subseteq B(0, R)$, Cauchy-Schwarz gives $x_0 + y_0 \le \sqrt{2} R$. Hence $\int_{\Gamma} \mu\, d\ell \ge r - R/\sqrt{2}$. (If $\Gamma$ is a single point, then $(x_0, y_0) = T = E$ and the same chain reads $0 \ge r - R/\sqrt{2}$, which holds because $T$ then satisfies $x_T, y_T \ge r$ and $|T| \le R$.) Rotation by $-\pi/2$ about the origin maps $D$ to a convex body in the same annulus, preserves clockwise order and $\mu$ (since $\mu(\theta + \pi/2) = \mu(\theta)$), and maps the arcs $E \to S$, $S \to W$, $W \to T$ successively to arcs of the same type (from a topmost point to the first rightmost point after it); so each of the four arcs contributes at least $r - R/\sqrt{2}$. Summing gives $\oint_{\partial D} \mu(\theta)\, d\ell \ge 4r - 2\sqrt{2} R$. Certificate P21 checks every step of this argument (monotonicity, slope order, the split estimate, $y_T, x_E \ge r$, $x_0 + y_0 \le \sqrt{2}R$, and that the four arcs sum to the full mobility) on 65 convex rational polygons and their rotations; P17 checks the final inequality on the same polygons.
 
 **(4)** Since $(|\cos\theta| + |\sin\theta|)^2 - 4|\cos\theta\sin\theta| = (|\cos\theta| - |\sin\theta|)^2 \ge 0$, we have $\mu(\theta) \le \frac{1}{4}(|\cos\theta| + |\sin\theta|)$. For any convex $D \subseteq B(0, R)$, its horizontal and vertical widths are at most $2R$, so $P_1(D) \le 8R$ and $\oint_{\partial D} \mu(\theta)\, d\ell \le \frac{1}{4} P_1(D) \le 2R$.
 
@@ -301,6 +305,8 @@ $$
 8 \int_0^{\pi/4} \frac{\cos\theta\sin\theta}{\cos\theta + \sin\theta}\, d\theta = 2\sqrt{2} \int_0^{\pi/4} \frac{2\cos^2\phi - 1}{\cos\phi}\, d\phi = 2\sqrt{2}\big[2\sin\phi - \ln(\sec\phi + \tan\phi)\big]_0^{\pi/4} = 4 - 2\sqrt{2}\ln(\sqrt{2} + 1).
 $$
 Since $\ln(\sqrt{2}+1) = \mathrm{atanh}(1/\sqrt{2}) = \frac{1}{\sqrt{2}}\sum_{k=0}^\infty \frac{1}{(2k+1) 2^k}$, multiplying by $2\sqrt{2}$ eliminates $\sqrt{2}$ identically. Integrating $R(t) = \sqrt{1 - 2t/\pi}$ over $[0, \pi/2]$ gives $\pi/3$. $\square$
+
+**Remark 4.1 (Revision 2: sharpness withdrawn).** The earlier version claimed that the bound in (3) is sharp and attained by the symmetric octagon with first-quadrant vertices $(0, r), (\sqrt{2}R - r, r), (r, \sqrt{2}R - r), (r, 0)$. This is false, as the maintainer pointed out: the vertex $(\sqrt{2}R - r, r)$ has squared norm $(\sqrt{2}R - r)^2 + r^2 = R^2 + (R - \sqrt{2} r)^2$, which exceeds $R^2$ whenever $R \ne \sqrt{2} r$, so the octagon is not contained in $B(0, R)$ in the range $R < \sqrt{2} r$ where the bound is positive (certificate N15). At $R = r$ the only admissible body is the disk $B(0, r)$, whose mobility is $r(4 - 2\sqrt{2}\ln(\sqrt{2}+1)) \in (1.507r, 1.508r)$ by (6), while $4r - 2\sqrt{2}r \in (1.171r, 1.172r)$ (certificate N16). We make no claim about the optimal constant in (3). Parts (5) and (6) use only the inequality and are unchanged.
 
 ---
 
@@ -337,7 +343,7 @@ Why this remains genuinely open:
 
 ## 4. Verification Summary
 
-All algebraic identities, exhaustive combinatorial checks (all $4095$ nonempty subsets of the $3 \times 4$ grid), exact rational CTMC linear solves, and pure-rational enclosures for $V_{\mathrm{low}}, V_{\mathrm{high}}, V_{\mathrm{circ}}$ are independently verified in `verify_certificate.py` using pure Python 3 `int` and `fractions.Fraction` arithmetic (zero floating-point operations; fails closed under `-O`). All **20 positive certificates** and **14 adversarial negative controls** pass ($34/34$, $100\%$).
+All algebraic identities, exhaustive combinatorial checks (all $4095$ nonempty subsets of the $3 \times 4$ grid), exact rational CTMC linear solves, and pure-rational enclosures for $V_{\mathrm{low}}, V_{\mathrm{high}}, V_{\mathrm{circ}}$ are independently verified in `verify_certificate.py` using pure Python 3 `int` and `fractions.Fraction` arithmetic (zero floating-point operations; fails closed under `-O`). All **21 positive certificates** and **17 adversarial negative controls** pass ($38/38$). Revision 2 replaced the old sharpness certificate P17 by an inequality check on a convex rational polygon family, added P21 (the repaired proof step of Theorem 4(3)), and added negative controls N15--N17 rejecting the withdrawn sharpness claim and the old monotone-arc step.
 
 ---
 
