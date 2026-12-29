@@ -9,16 +9,17 @@ Certifies:
      exact power-dual moment identity, and strict L^1 wall-slip gap on reversing witnesses.
   3. Theorem 3: Exact spherical Laplacian identity for psi_n, certified far-field majorants,
      explicit far-field bound J <= (57/10) P^{1/3} + (4/(3 sqrt(3))) P |B_2|,
-     and explicit uniform ceiling limsup M(P)/sqrt(P) <= 61.
+     and explicit uniform ceiling limsup M(P)/sqrt(P) <= 2 sqrt(910) < 60.34 < 61.
   4. Theorem 4: Exact closed-form 2-mode dividing-streamline integrals A_open, A_eddy, A_div
      (verified by exact symbolic differentiation), certified global rational interval bounds
      sup_{s>=1} C_var^{pol}(s) < 0.8945 < C_{2,4} and sup_{s>=1} C_var^{eq}(s) < 0.7020 < C_{2,4},
-     and certified failure of naive T_hat|_{Gamma_div} = 1 comparison (> 1.149 > C_*).
+     and certified value of the unproven T_hat = 1 boundary-layer model coefficient (> 1.149 > C_*).
   5. Proposition 5: Exact pure-rational brackets 0.91453891 < C_* < 0.91453892
      and 0.90277066 < C_{2,4} < 0.90277067.
-  6. Adversarial negative controls (all 6 must be rejected).
+  6. Revision 2: corrected ceiling estimate and boundary-layer model identities.
+  7. Adversarial negative controls (all 9 must be rejected).
 
-Uses Python standard library ONLY (fractions.Fraction, int, math.isqrt, sys, time).
+Uses Python standard library ONLY (fractions.Fraction, int, sys).
 Zero floating-point numbers are used anywhere in verification logic.
 """
 import sys
@@ -26,8 +27,20 @@ if not __debug__:
     sys.exit(2)
 
 from fractions import Fraction
-import math
-import time
+def integer_sqrt(n: int) -> int:
+    """Return the exact integer floor of sqrt(n) for integer n >= 0 (Newton iteration)."""
+    assert isinstance(n, int) and n >= 0
+    if n < 2:
+        return n
+    x = 1 << ((n.bit_length() + 1) // 2)
+    while True:
+        y = (x + n // x) // 2
+        if y >= x:
+            break
+        x = y
+    assert x * x <= n and (x + 1) * (x + 1) > n
+    return x
+
 
 
 # ---------------------------------------------------------------------------
@@ -45,7 +58,7 @@ def isqrt_frac_bounds(x: Fraction, prec_bits: int = 120) -> tuple[Fraction, Frac
     # We want sqrt(num / den) = sqrt(num * den * 4^k) / (den * 2^k)
     scale_shift = prec_bits
     M = (num * den) << (2 * scale_shift)
-    s = math.isqrt(M)
+    s = integer_sqrt(M)
     denom = den << scale_shift
     lo = Fraction(s, denom)
     if s * s == M:
@@ -435,7 +448,7 @@ def verify_theorem_4(pi_iv: Interval, C24_lo: Fraction, Cstar_hi: Fraction) -> i
     """
     Certify exact closed-form 2-mode dividing-streamline integrals and
     global rational interval bounds sup_{s>=1} C_var^{pol}(s) < 0.8945 < C_{2,4}
-    and sup_{s>=1} C_var^{eq}(s) < 0.7020 < C_{2,4}, plus naive T=1 obstruction > 1.149 > C_*.
+    and sup_{s>=1} C_var^{eq}(s) < 0.7020 < C_{2,4}, plus the value > 1.149 > C_* of the unproven T=1 boundary-layer model.
     """
     checks = 0
 
@@ -561,7 +574,7 @@ def verify_theorem_4(pi_iv: Interval, C24_lo: Fraction, Cstar_hi: Fraction) -> i
     assert eq_upper < C24_lo
     checks += 4
 
-    # 3. Certify naive T_hat|_{Gamma_div} = 1 obstruction as s -> infty:
+    # 3. Certify the limiting value of the unproven T_hat = 1 boundary-layer model as s -> infty:
     # A_open(0) + A_div(0) = 13 sqrt(5) / 28, C(T=1) = (2/sqrt(pi)) * sqrt(13 sqrt(5) / 28) > 1.149 > C_*
     s5_iv = Interval(5).sqrt(80)
     A_sum_iv = Interval(Fraction(13, 28)) * s5_iv
@@ -650,6 +663,89 @@ def verify_proposition_5(pi_iv: Interval) -> tuple[int, Fraction, Fraction, Frac
     return checks, K_iv.lo, K_iv.hi, C24_iv.lo, Cstar_iv.hi
 
 
+def fourth_root_iv(x: Fraction) -> Interval:
+    return Interval(x).sqrt(100).sqrt(100)
+
+
+def ceiling_iv(t: int, eps: Fraction) -> Interval:
+    """Normalized upper estimate for P = t**8 and rational epsilon.
+    E/sqrt(P) = (2 + eps) sqrt(910) + 14 (14/65)**(1/4) (1 + 1/eps) / t**2.
+    """
+    sq = Interval(910).sqrt(100)
+    rad = Interval(14) * fourth_root_iv(Fraction(14, 65))
+    return Interval(2 + eps) * sq + rad * Interval(1 + 1 / eps) * Interval(Fraction(1, t * t))
+
+
+def direct_ceiling_iv(t: int, eps: Fraction) -> Interval:
+    """Same estimate assembled directly from (65/delta, 14 P delta, 14/sqrt(delta))."""
+    P = t ** 8
+    delta = Interval(Fraction(65, 14 * P)).sqrt(100)
+    val = (Interval(65) * Interval(1 + eps) / delta
+           + Interval(14 * P) * delta
+           + Interval(14) * Interval(1 + 1 / eps) / delta.sqrt(100))
+    return val / Interval(t ** 4)
+
+
+def verify_revision_2() -> int:
+    checks = 0
+    sq = Interval(910).sqrt(100)
+    rad = Interval(14) * fourth_root_iv(Fraction(14, 65))
+
+    # Review point 1: corrected choice epsilon = P**(-1/8), compared with the direct estimate.
+    for t in (2, 3, 4):
+        for eps in (Fraction(1, t), Fraction(1, t * t), Fraction(3, 7)):
+            a = direct_ceiling_iv(t, eps)
+            b = ceiling_iv(t, eps)
+            assert a.lo <= b.hi and b.lo <= a.hi
+            assert a.hi - a.lo < Fraction(1, 10 ** 12)
+            assert b.hi - b.lo < Fraction(1, 10 ** 12)
+    checks += 1
+
+    # Exponents of P for the corrected remainder.
+    assert Fraction(-1, 8) + Fraction(1, 2) == Fraction(3, 8)
+    assert Fraction(1, 4) + Fraction(1, 8) == Fraction(3, 8)
+    assert Fraction(1, 4) < Fraction(3, 8) < Fraction(1, 2)
+    checks += 1
+
+    # The balanced terms and the assembled constants for the streamline energy.
+    assert Fraction(65) ** 2 * Fraction(14, 65) == 910
+    assert Fraction(47, 12) == Fraction(5, 3) + Fraction(9, 4)
+    assert Fraction(55, 2) == Fraction(17, 2) + 15 + 4
+    checks += 1
+
+    # Weighted Young identity (scalar form).
+    for X, Y, eps in ((Fraction(3), Fraction(-2), Fraction(1, 3)),
+                      (Fraction(5, 7), Fraction(4, 9), Fraction(11, 5))):
+        gap = (1 + eps) * X * X + (1 + 1 / eps) * Y * Y - (X + Y) ** 2
+        assert gap == eps * (X - Y / eps) ** 2 and gap >= 0
+    checks += 1
+
+    # Exact brackets for the repaired and the original limiting constants.
+    lim_new = Interval(2) * sq
+    lim_old = Interval(2) * sq + rad
+    assert Fraction(6033, 100) < lim_new.lo and lim_new.hi < Fraction(6034, 100) < 61
+    assert Fraction(6986, 100) < lim_old.lo and lim_old.hi < Fraction(6988, 100)
+    checks += 2
+
+    # Explicit finite consequence: for every P >= 64**8, the corrected estimate is < 61 sqrt(P),
+    # because its normalized remainder decreases with P.
+    assert ceiling_iv(64, Fraction(1, 64)).hi < 61
+    checks += 1
+
+    # Review point 2: minimizing identity internal to the unproven boundary-layer model.
+    for alpha, beta in ((Fraction(1, 2), Fraction(2, 3)), (Fraction(3), Fraction(1, 5)),
+                        (Fraction(2, 7), Fraction(2, 7))):
+        c = 2 * alpha / (2 * alpha + beta)
+        minimum = 2 * alpha * beta / (2 * alpha + beta)
+        assert 0 < c < 1
+        for cc in (Fraction(0), Fraction(1, 3), c, Fraction(1)):
+            f = (1 - cc) ** 2 * 2 * alpha + cc ** 2 * beta
+            assert f - minimum == (2 * alpha + beta) * (cc - c) ** 2
+    checks += 1
+
+    return checks
+
+
 def verify_negative_controls(P: list[list[Fraction]], pi_iv: Interval, K_lo: Fraction, Cstar_hi: Fraction) -> int:
     """Adversarial negative controls: every false claim must be rejected."""
     rejected = 0
@@ -681,7 +777,7 @@ def verify_negative_controls(P: list[list[Fraction]], pi_iv: Interval, K_lo: Fra
     assert not (Cpol_1.hi < Fraction(8930, 10000))
     rejected += 1
 
-    # Control 4: False claim that naive T_hat|_{Gamma_div} = 1 stays <= C_* must fail
+    # Control 4: False claim that the T_hat = 1 boundary-layer model coefficient stays <= C_* must fail
     s5_iv = Interval(5).sqrt(80)
     C_T1_iv = two_over_sqrt_pi * (Interval(Fraction(13, 28)) * s5_iv).sqrt(80)
     assert not (C_T1_iv.lo <= Cstar_hi)
@@ -696,11 +792,54 @@ def verify_negative_controls(P: list[list[Fraction]], pi_iv: Interval, K_lo: Fra
     assert not (l1_sq_n4 >= K_lo * K_lo)
     rejected += 1
 
+    # Control 7 (Review point 1): reject the superseded claim that the old radial term is O(P**(1/4)).
+    # With epsilon = P**(-1/4), radial term / P**(1/4) = 14 (14/65)**(1/4) (1 + P**(1/4)).
+    rad = Interval(14) * fourth_root_iv(Fraction(14, 65))
+    def old_remainder_over_quarter(t: int) -> Interval:
+        return rad * Interval(1 + t * t)
+    assert (old_remainder_over_quarter(16) / old_remainder_over_quarter(2)).lo > 50
+    # After dividing by sqrt(P) it still stays above 9, matching the sqrt(P) order.
+    for t in (16, 64):
+        assert (old_remainder_over_quarter(t) / Interval(t * t)).lo > 9
+    assert Fraction(1, 4) + Fraction(1, 4) == Fraction(1, 2)
+    rejected += 1
+
+    # Control 8 (Review point 1): reject the claim that the old written estimate yields <= 61.
+    sq = Interval(910).sqrt(100)
+    old_limit = Interval(2) * sq + rad
+    assert not (old_limit.lo <= 61)
+    for t in (4, 16, 64):
+        old = direct_ceiling_iv(t, Fraction(1, t * t))
+        assert old.lo > old_limit.lo
+    rejected += 1
+
+    # Control 9 (Review point 2): reject the inference from model coefficients alone to a bound on flux.
+    # Below, two arbitrary candidate coefficients share the same certified model data.
+    # This demonstrates a logical non-implication only; neither candidate is asserted to be a PDE flux.
+    t1 = two_over_sqrt_pi * (Interval(Fraction(13, 28)) * s5_iv).sqrt(80)
+    sm = Fraction(100)
+    B2 = Interval(Fraction(60, 10 + 3 * sm ** 4)).sqrt(80)
+    Ao = B2 * Interval((3*sm**2 + 4)**2 * (9*sm**2 - 2) / (1176*sm**4))
+    Ae = B2 * Interval(4 * (sm - 1)**3 * (sm + 1)**3 / (147*sm**4))
+    Ad = B2 * Interval(8 * (sm - 1)**3 * (3*sm + 1) / (147*sm**2))
+    ae, ad = Ae.sqrt(80), Ad.sqrt(80)
+    cvar = two_over_sqrt_pi * (Ao.sqrt(80) + ae * ad / (Interval(2) * ae + ad))
+    model_facts = (cvar.hi < Fraction(8945, 10000) < Cstar_hi
+                   and t1.lo > Fraction(1149, 1000) > Cstar_hi)
+    assert model_facts
+    # A model coefficient can exceed C_* while C_var for the same geometry is below C_*.
+    # Hence the model data leave an unrelated candidate coefficient undetermined.
+    candidates = [Interval(2), cvar]
+    assert candidates[0].lo > Cstar_hi and candidates[1].hi < Cstar_hi
+    inferred = lambda v: model_facts and v.hi <= cvar.hi
+    assert inferred(candidates[1]) and not inferred(candidates[0])
+    assert not all(inferred(v) for v in candidates)
+    rejected += 1
+
     return rejected
 
 
 def main() -> None:
-    t0 = time.monotonic()
     pi_lo, pi_hi = pi_bounds(120)
     pi_iv = Interval(pi_lo, pi_hi)
     P = legendre_polys(18)
@@ -710,10 +849,10 @@ def main() -> None:
     c2 = verify_theorem_2(P, K_lo, K_hi)
     c3 = verify_theorem_3(P)
     c4 = verify_theorem_4(pi_iv, C24_lo, Cstar_hi)
+    c7 = verify_revision_2()
     c6 = verify_negative_controls(P, pi_iv, K_lo, Cstar_hi)
 
-    total = c1 + c2 + c3 + c4 + c5 + c6
-    elapsed = time.monotonic() - t0
+    total = c1 + c2 + c3 + c4 + c5 + c6 + c7
 
     print("PC-91259 EXACT PURE-RATIONAL VERIFICATION CERTIFICATE")
     print("=" * 60)
@@ -722,18 +861,20 @@ def main() -> None:
     print(f"Theorem 3 (Delta(psi_n), far-field & ceiling):     {c3:3d} checks PASSED")
     print(f"Theorem 4 (2-mode closed forms & global bounds):   {c4:3d} checks PASSED")
     print(f"Prop.   5 (Exact rational brackets C_*, C_{{2,4}}):  {c5:3d} checks PASSED")
+    print(f"Revision 2 (corrected ceiling & model identities): {c7:3d} checks PASSED")
     print(f"Adversarial negative controls (rejected):          {c6:3d} checks PASSED")
     print("-" * 60)
     print(f"TOTAL EXACT CHECKS PASSED: {total}")
     print(f"Verified brackets:")
     print(f"  0.91453891 < C_*     < 0.91453892")
     print(f"  0.90277066 < C_{{2,4}} < 0.90277067")
-    print(f"  sup_{{s>=1}} C_var^{{pol}}(s) < 0.8945 < C_{{2,4}}")
-    print(f"  sup_{{s>=1}} C_var^{{eq}}(s)  < 0.7020 < C_{{2,4}}")
-    print(f"  Naive T=1 outer bound limit > 1.149  > C_*")
+    print(f"  Unproven boundary-layer model: sup_{{s>=1}} C_var^{{pol}}(s) < 0.8945 < C_{{2,4}}")
+    print(f"  Unproven boundary-layer model: sup_{{s>=1}} C_var^{{eq}}(s)  < 0.7020 < C_{{2,4}}")
+    print(f"  Unproven T=1 boundary-layer model limit > 1.149  > C_*")
     print(f"  Explicit far-field bound: J <= (57/10) P^(1/3) + (4/(3 sqrt(3))) P |B_2|")
-    print(f"  Explicit uniform ceiling: limsup M(P)/sqrt(P) <= 61")
-    print(f"Elapsed time: {elapsed:.3f} s")
+    print(f"  Explicit uniform ceiling: limsup M(P)/sqrt(P) <= 2 sqrt(910) < 60.34 < 61")
+    print(f"  Repaired limiting constant: 60.33 < 2 sqrt(910) < 60.34 (epsilon = P^(-1/8))")
+    print(f"  Superseded estimate limit: 69.86 < old limit < 69.88 (epsilon = P^(-1/4))")
     print("VERDICT: ALL CHECKS PASSED (ZERO FLOATS USED IN VERIFICATION LOGIC)")
 
 

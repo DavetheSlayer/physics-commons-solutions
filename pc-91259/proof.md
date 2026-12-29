@@ -53,11 +53,11 @@ $$
 
 ### Scope of Results
 
-This document establishes four rigorous theorems and one pure-rational numerical certification for PC-91259:
+Revision 2 (2026-12-28) repairs the choice of $\epsilon$ in Theorem 3(4) and restates Theorem 4(2)-(3) as properties of an unproven boundary-layer model; see REVISIONS.md. This document presents four theorems and one pure-rational numerical certification for PC-91259, building on the pinned baseline analysis of Xinglang Zhang and Zhiqing Cui:
 1. **Theorem 1** (PDE theorem): Exact symmetrized variational principle for $4\pi J(P, B)$, exact $L^2(\Omega)$ orthogonality of the Stokes modes with $\|u_n\|_{L^2(\Omega)}^2 = \frac{16\pi}{(2n-3)(2n+1)} b_n^2$, universal $L^2$-Lipschitz stability of $\sqrt{J(P, B)}$, and a universal high-mode truncation bound proving that modes $n > N(P)$ with $N(P)/P^{3/4} \to \infty$ contribute uniformly $o(\sqrt{P})$ to $M(P)$.
 2. **Theorem 2** (Harmonic analysis / PDE theorem): Exact $\mathbb{R}^5$ exterior harmonic representation of $-\psi/(r^2(r^2-1)w)$ (ruling out interior closed eddies for all one-way slips, including non-strict ones), exact positivity of the even-mode wall-slip Gram kernel $\mathcal{K}(\mu, \nu) > 0$ on $(0, 1)^2$ via the $\mathbb{R}^5$ zonal Poisson kernel, and the sharp all-mode $L^1$ wall-slip bound $\int_0^1 |\zeta(\mu)|\,d\mu \le K$ (strictly $< K$ whenever $\zeta$ changes sign).
-3. **Theorem 3** (PDE theorem): Exact spherical Laplacian formula for $\psi_n$, certified far-field majorants on $r \ge 2$, an explicit far-field bound $J(P, B) \le \frac{57}{10} P^{1/3} + \frac{4}{3\sqrt{3}} P |B_2|$ for all $P \ge 2$, and an explicit uniform ceiling $\limsup_{P\to\infty} M(P)/\sqrt{P} \le 61$.
-4. **Theorem 4** (Exact geometric / boundary-layer theorem): Exact closed-form rational formulas in $s = r_{\max} > 1$ for the 2-mode $(B_2, B_4)$ dividing-streamline integrals $A_{\mathrm{open}}, A_{\mathrm{eddy}}, A_{\mathrm{div}}$ on both polar-eddy and equatorial-eddy branches; certified global interval bounds showing that the 3-layer Prandtl-Batchelor boundary-layer functional satisfies $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4}$ and $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4}$; and a rigorous obstruction proving that the naive outer-domain comparison $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$ exceeds $C_*$ (reaching $\frac{2}{\sqrt{\pi}}\sqrt{13\sqrt{5}/28} > 1.149 > C_*$ as $B_2 \to 0^+$).
+3. **Theorem 3** (PDE theorem): Exact spherical Laplacian formula for $\psi_n$, certified far-field majorants on $r \ge 2$, an explicit far-field bound $J(P, B) \le \frac{57}{10} P^{1/3} + \frac{4}{3\sqrt{3}} P |B_2|$ for all $P \ge 2$, and an explicit uniform ceiling $\limsup_{P\to\infty} M(P)/\sqrt{P} \le 2\sqrt{910} < 60.34 < 61$. The adaptive cutoff construction and the existence of a uniform $\sqrt{P}$ ceiling are due to the baseline analysis; Theorem 3(3)-(4) make the constants explicit.
+4. **Theorem 4** (Exact geometry and properties of an unproven boundary-layer model): Exact closed-form rational formulas in $s = r_{\max} > 1$ for the 2-mode $(B_2, B_4)$ dividing-streamline integrals $A_{\mathrm{open}}, A_{\mathrm{eddy}}, A_{\mathrm{div}}$ on both polar-eddy and equatorial-eddy branches. For the formal 3-layer Prandtl-Batchelor boundary-layer model, certified global interval bounds give $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4}$ and $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4}$. In the alternative formal model with $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$, the coefficient $\frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}} + A_{\mathrm{div}}}$ tends to $\frac{2}{\sqrt{\pi}}\sqrt{13\sqrt{5}/28} > 1.149 > C_*$ as $B_2 \to 0^+$. Parts (2) and (3) are not derived from the exterior PDE and give no bound on the flux $J$.
 5. **Proposition 5** (Exact certification): Pure-rational brackets $0.91453891 < C_* < 0.91453892$ and $0.90277066 < C_{2,4} < 0.90277067$ with zero floating-point arithmetic.
 
 **What remains open:** The full sharp all-mode upper bound $\limsup_{P\to\infty} M(P)/\sqrt{P} \le C_*$ (in particular, controlling modes $n \lesssim P^{3/4}$ with arbitrary sign reversals and rigorously passing from the exterior PDE to the closed-eddy boundary-layer functional for reversing profiles) remains open.
@@ -319,7 +319,7 @@ where the final equality uses $\int_0^1 (1-\mu^2) P_n'(\mu)\,d\mu = -\frac{\lamb
 
 4. **(Explicit uniform $\sqrt{P}$ ceiling)** Uniformly over all admissible profiles $B$,
    $$
-   \limsup_{P \to \infty} \frac{M(P)}{\sqrt{P}} \le 61.
+   \limsup_{P \to \infty} \frac{M(P)}{\sqrt{P}} \le 2\sqrt{910} < 60.34 < 61.
    $$
 
 ### Proof of Theorem 3
@@ -376,15 +376,38 @@ since $\frac{1}{R}\int_R^{2R} 2 r^{-2}\,dr = \frac{1}{R^2}$. Choosing $R = (144 
   $$
   \frac{2P}{4\pi} \int |u \cdot \nabla\Phi|\,dV \le 14 P \delta.
   $$
-- **Optimization:** Using $|\nabla\Phi|^2 \le (1 + \epsilon) g_R^2 |\nabla\psi|^2 / \delta^2 + (1 + \epsilon^{-1}) |\nabla g_R|^2$ with $\epsilon = P^{-1/4}$ and $\delta = \sqrt{65 / (14 P)}$ gives
+- **Optimization:** Let $\Phi = g_R (1 - |\psi|/\delta)_+$. Away from a null set, $\nabla\Phi = X + Y$ with $X = -\operatorname{sgn}(\psi)\, g_R \nabla\psi / \delta$ on $\{|\psi| < \delta\}$ (and $X = 0$ elsewhere) and $Y = (1 - |\psi|/\delta)_+ \nabla g_R$. For every $\epsilon > 0$,
   $$
-  J(P, B) \le (1 + P^{-1/4}) \frac{65}{\delta} + 14 P \delta + (1 + P^{1/4}) \frac{7}{3} \frac{6}{\sqrt{\delta}} = 2\sqrt{910}\,\sqrt{P} + O(P^{1/4}).
+  (1 + \epsilon)|X|^2 + (1 + \epsilon^{-1})|Y|^2 - |X + Y|^2 \ge \epsilon |X|^2 - 2|X||Y| + \epsilon^{-1}|Y|^2 = \left(\sqrt{\epsilon}\,|X| - \epsilon^{-1/2}|Y|\right)^2 \ge 0.
   $$
-  Since $4 \cdot 910 = 3640 < 3721 = 61^2$, $\limsup_{P\to\infty} M(P)/\sqrt{P} \le 61$. $\square$
+  Integrating and using $|Y| \le |\nabla g_R|$ gives the weighted estimate. Also $R = 6/\sqrt{\max(\delta, |B_2|)} \le 6/\sqrt{\delta}$, and $\frac{1}{4\pi}\int |\nabla g_R|^2\,dV = \frac{7}{3}R$, so for $P > 65/14$ (ensuring $\delta < 1$),
+  $$
+  J(P, B) \le (1 + \epsilon)\frac{65}{\delta} + 14 P \delta + (1 + \epsilon^{-1})\frac{7}{3}\frac{6}{\sqrt{\delta}}.
+  $$
+  With $\delta = \sqrt{65/(14P)}$, the individual terms are
+  $$
+  \frac{65}{\delta} = 14 P \delta = \sqrt{910}\,\sqrt{P},
+  \qquad
+  \frac{7}{3}\frac{6}{\sqrt{\delta}} = 14 \left(\frac{14}{65}\right)^{1/4} P^{1/4}.
+  $$
+  The earlier choice $\epsilon = P^{-1/4}$ made the last term $\Theta(\sqrt{P})$: that estimate, divided by $\sqrt{P}$, tends to $2\sqrt{910} + 14(14/65)^{1/4}$, which lies between $69.86$ and $69.88$, and therefore did not prove the claimed ceiling.
+
+  Now choose $\epsilon = P^{-1/8}$. Then every admissible $B$ satisfies
+  $$
+  \begin{aligned}
+  J(P, B)
+  &\le (1 + P^{-1/8}) \frac{65}{\delta} + 14 P \delta + (1 + P^{1/8}) \frac{7}{3} \frac{6}{\sqrt{\delta}} \\
+  &= 2\sqrt{910}\,\sqrt{P}
+  + \left[\sqrt{910} + 14\left(\frac{14}{65}\right)^{1/4}\right] P^{3/8}
+  + 14\left(\frac{14}{65}\right)^{1/4} P^{1/4} \\
+  &= 2\sqrt{910}\,\sqrt{P} + O(P^{3/8}),
+  \end{aligned}
+  $$
+  with the implied constant independent of $B$. Taking the supremum over $B$, dividing by $\sqrt{P}$, and letting $P \to \infty$ gives the limit superior at most $2\sqrt{910}$. Since $60.33^2 < 4 \cdot 910 = 3640 < 60.34^2$, this is less than $60.34 < 61$. The normalized remainder is positive and decreasing in $P$; exact evaluation at $P = 64^8$ in verify_certificate.py shows that it is below $61 - 2\sqrt{910}$ there, so the same estimate also gives $M(P) < 61\sqrt{P}$ for every $P \ge 64^8$. This threshold is a coarse sufficient one. $\square$
 
 ---
 
-## 5. Theorem 4: Exact 2-Mode Dividing-Streamline Geometry and Certified Boundary-Layer Eddy-Dominance
+## 5. Theorem 4: Exact 2-Mode Dividing-Streamline Geometry and Properties of an Unproven Boundary-Layer Model
 
 Consider the 2-mode family $B = (B_2, B_4)$ with $B_2^2/6 + B_4^2/20 = 1$ and $B_2 > 0$ (by adjoint symmetry $B \mapsto -B$, $B_2 < 0$ is identical; $B_2 = 0$ has $J \le \frac{57}{10} P^{1/3}$ by Theorem 3). Here
 $$
@@ -394,7 +417,7 @@ The slip is a one-way conveyor ($\zeta \ge 0$ on $[0, 1]$) if and only if $-B_2 
 - **Polar-eddy branch** ($B_4 < -B_2$): set $K_r := -B_4 / (4 B_2) > 1/4$ and $s := \sqrt{4 K_r} > 1$. Then $\Gamma_{\mathrm{div}}$ is given by $r^2 = K_r(7\mu^2 - 3)$ for $\mu \in [\mu_*, 1]$, where $\mu_*^2 = (3 + 1/K_r)/7$, reaching $r_{\max} = s$ at the pole $\mu = 1$, and $B_2 = \sqrt{60 / (10 + 3 s^4)}$.
 - **Equatorial-eddy branch** ($B_4 > \frac{4}{3} B_2$): set $K_r := B_4 / (4 B_2) > 1/3$ and $s := \sqrt{3 K_r} > 1$. Then $\Gamma_{\mathrm{div}}$ is given by $r^2 = K_r(3 - 7\mu^2)$ for $\mu \in [0, \mu_*]$, where $\mu_*^2 = (3 - 1/K_r)/7$, reaching $r_{\max} = s$ at the equator $\mu = 0$, and $B_2 = \sqrt{90 / (15 + 8 s^4)}$.
 
-Define the three streamline-coordinate boundary-layer integrals
+Define the three streamline-coordinate integrals
 $$
 A_{\mathrm{open}} := \int_{\Gamma_{\mathrm{open}}} \zeta(\mu)\,d\mu,
 \qquad
@@ -402,10 +425,16 @@ A_{\mathrm{eddy}} := \int_{\Gamma_{\mathrm{eddy}}} (-\zeta(\mu))\,d\mu,
 \qquad
 A_{\mathrm{div}} := \int_{\Gamma_{\mathrm{div}}} r\sqrt{w}\,|\nabla\psi|\,ds,
 $$
-and the 3-layer Prandtl-Batchelor variational boundary-layer functional (obtained by optimizing a constant eddy core temperature $c \in [0, 1]$ in $(1-c)^2 \frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{eddy}}} + c^2 \frac{1}{\sqrt{\pi}}\sqrt{A_{\mathrm{div}}}$ and adding the fresh-inlet open-wall contribution $\frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}}}$):
+and define the formal 3-layer Prandtl-Batchelor boundary-layer model functional (obtained by minimizing, over a model parameter $c \in [0, 1]$ representing a constant eddy core temperature, the expression $(1-c)^2 \frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{eddy}}} + c^2 \frac{1}{\sqrt{\pi}}\sqrt{A_{\mathrm{div}}}$, and adding the open-wall model term $\frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}}}$):
 $$
 C_{\mathrm{var}}(B_2, B_4) := \frac{2}{\sqrt{\pi}} \left( \sqrt{A_{\mathrm{open}}} + \frac{\sqrt{A_{\mathrm{eddy}}}\sqrt{A_{\mathrm{div}}}}{2\sqrt{A_{\mathrm{eddy}}} + \sqrt{A_{\mathrm{div}}}} \right).
 $$
+
+Define also the formal $\widehat{T} = 1$ model coefficient
+$$
+C_{\mathrm{T1}}(s) := \frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}}(s) + A_{\mathrm{div}}(s)}.
+$$
+**Status of the model.** Both $C_{\mathrm{var}}$ and $C_{\mathrm{T1}}$ are functionals of the geometric integrals. We have not shown that either is a limit, an upper bound, or a lower bound of the normalized flux $J(P, B)/\sqrt{P}$ of the exterior PDE. The statement of the formal model assumes a constant eddy core temperature and separate boundary-layer contributions with prescribed inlet data; these assumptions have not been justified for $T$. The baseline derivation of limiting fluxes is only for fixed strict one-way profiles. Only Part 1 below concerns the geometry of the streamfunction directly; Parts 2 and 3 are exact statements about the two model functionals.
 
 ### Theorem 4
 1. **(Exact closed-form dividing-streamline integrals)** On the polar-eddy branch ($s > 1$):
@@ -425,14 +454,14 @@ $$
    \frac{A_{\mathrm{div}}}{B_2} = \frac{(s - 1)^2 (32s^2 + 37s - 6)}{147\, s^2}.
    $$
 
-2. **(Certified global eddy-dominance inequality)** Uniformly over all reversing 2-mode profiles ($s \ge 1$):
+2. **(Certified bounds for the unproven boundary-layer model)** Uniformly over all reversing 2-mode profiles ($s \ge 1$), the formal model functional $C_{\mathrm{var}}$ satisfies:
    $$
    \sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4} < C_*,
    \qquad
    \sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4} < C_*.
    $$
 
-3. **(Failure of naive outer-domain comparison $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$)** On the polar-eddy branch as $s \to \infty$ ($B_2 \to 0^+$),
+3. **(Limiting value of the unproven $\widehat{T} = 1$ boundary-layer model)** On the polar-eddy branch as $s \to \infty$ ($B_2 \to 0^+$),
    $$
    A_{\mathrm{open}}(s) \to \frac{27\sqrt{5}}{196},
    \qquad
@@ -440,10 +469,12 @@ $$
    \qquad
    A_{\mathrm{open}}(s) + A_{\mathrm{div}}(s) \to \frac{13\sqrt{5}}{28} > 1.038 > K,
    $$
-   and consequently the outer-domain maximum-principle bound with $\widehat{T} = 1$ on $\Gamma_{\mathrm{open}} \cup \Gamma_{\mathrm{div}}$ has limiting coefficient
+   and consequently the formal model coefficient $C_{\mathrm{T1}}$ associated with $\widehat{T} = 1$ on $\Gamma_{\mathrm{open}} \cup \Gamma_{\mathrm{div}}$ satisfies
    $$
    \frac{2}{\sqrt{\pi}} \sqrt{A_{\mathrm{open}} + A_{\mathrm{div}}} \to \frac{2}{\sqrt{\pi}} \sqrt{\frac{13\sqrt{5}}{28}} > 1.149 > C_*.
    $$
+
+These two model results carry no conclusion about $J(P, B)$ or about the reversing 2-mode profiles' contribution to $M(P)$. We withdraw the earlier statements that Part 2 establishes eddy-dominance for the exterior problem, that Part 3 is an obstruction for the exterior PDE, and that any sharp all-mode upper bound must retain the closed-eddy thermal balance. Part 3 shows only that this particular formal $\widehat{T} = 1$ model expression is larger than $C_*$.
 
 ### Proof of Theorem 4
 
@@ -455,13 +486,19 @@ r\sqrt{w}\,|\nabla\psi|\,ds
 $$
 Setting $t = r \in [1, s]$ (so $u = t^2$, $\mu\,d\mu = \pm \frac{t\,dt}{7 K_r}$) converts the integrand into an explicit Laurent polynomial in $t$ with no $t^{-1}$ term, whose exact integral over $[1, s]$ gives the stated formulas (verified symbolically in verify_certificate.py).
 
-**Part 2.** Setting $u = 1/s \in [0, 1]$ maps $[1, \infty)$ to $[0, 1]$. The singular factors $(1 - u)^3$ (polar branch) and $(1 - u)^2$ (equatorial branch) cancel identically in the ratio $r(u) := \sqrt{A_{\mathrm{div}} / A_{\mathrm{eddy}}}$, yielding smooth strictly positive expressions on all of $[0, 1]$:
+**Part 2.** First record the minimization inside the model. For $s > 1$, put $\alpha = \sqrt{A_{\mathrm{eddy}}} > 0$ and $\beta = \sqrt{A_{\mathrm{div}}} > 0$. Completing the square gives, for every real $c$,
+$$
+2\alpha (1 - c)^2 + \beta c^2 - \frac{2\alpha\beta}{2\alpha + \beta} = (2\alpha + \beta)\left(c - \frac{2\alpha}{2\alpha + \beta}\right)^2,
+$$
+so the displayed formula for $C_{\mathrm{var}}$ is the minimum of the formal model expression. This identity does not involve $T$.
+
+Setting $u = 1/s \in [0, 1]$ maps $[1, \infty)$ to $[0, 1]$. The singular factors $(1 - u)^3$ (polar branch) and $(1 - u)^2$ (equatorial branch) cancel identically in the ratio $r(u) := \sqrt{A_{\mathrm{div}} / A_{\mathrm{eddy}}}$, yielding smooth strictly positive expressions on all of $[0, 1]$:
 $$
 r_{\mathrm{pol}}(u) = \sqrt{\frac{2(3 + u)}{(1 + u)^3}},
 \qquad
 r_{\mathrm{eq}}(u) = \sqrt{\frac{4(32 + 37u - 6u^2)}{9(1 + u)^2(6 + u^2)}}.
 $$
-Subdividing $[0, 1]$ into $1024$ subintervals and evaluating $C_{\mathrm{var}}$ in pure exact rational interval arithmetic (verify_certificate.py) certifies $\sup_{u \in [0, 1]} C_{\mathrm{var}}^{\mathrm{pol}}(u) < 0.8945 < C_{2,4}$ and $\sup_{u \in [0, 1]} C_{\mathrm{var}}^{\mathrm{eq}}(u) < 0.7020 < C_{2,4}$.
+Subdividing $[0, 1]$ into $1024$ subintervals and evaluating $C_{\mathrm{var}}$ in pure exact rational interval arithmetic (verify_certificate.py) certifies $\sup_{u \in [0, 1]} C_{\mathrm{var}}^{\mathrm{pol}}(u) < 0.8945 < C_{2,4}$ and $\sup_{u \in [0, 1]} C_{\mathrm{var}}^{\mathrm{eq}}(u) < 0.7020 < C_{2,4}$. At $s = 1$ the values are understood by continuous extension.
 
 **Part 3.** As $s \to \infty$, $B_2 s^2 = \sqrt{60 / (10 s^{-4} + 3)} \to \sqrt{20} = 2\sqrt{5}$. Substituting into Part 1 gives $A_{\mathrm{open}} \to 2\sqrt{5} \cdot \frac{81}{1176} = \frac{27\sqrt{5}}{196}$ and $A_{\mathrm{div}} \to 2\sqrt{5} \cdot \frac{24}{147} = \frac{16\sqrt{5}}{49} = \frac{64\sqrt{5}}{196}$, so $A_{\mathrm{open}} + A_{\mathrm{div}} \to \frac{91\sqrt{5}}{196} = \frac{13\sqrt{5}}{28}$. Exact rational interval arithmetic certifies $\frac{2}{\sqrt{\pi}}\sqrt{\frac{13\sqrt{5}}{28}} > 1.149 > C_*$. $\square$
 

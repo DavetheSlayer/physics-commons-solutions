@@ -1,6 +1,6 @@
-# Summary of Proved Results for PC-91259
+# Summary of Results for PC-91259 (Revision 2)
 
-**Result type:** Partial progress (rigorous PDE theorems, exact harmonic-analysis bounds, explicit uniform constants, exact 2-mode dividing-streamline geometry, and pure-rational verification).
+**Result type:** Partial progress (rigorous PDE theorems, exact harmonic-analysis bounds, explicit uniform constants, exact 2-mode dividing-streamline geometry, properties of an unproven boundary-layer model, and pure-rational verification).
 
 ## Proved Theorems and Exact Constants
 
@@ -19,18 +19,24 @@
    - Exact spherical Laplacian identity: $\Delta\psi_n = \frac{B_n}{\lambda_n}[(6(n-1)r^{-n} - 2n r^{-n-2}) w P_n' - 2\lambda_n(r^{-n}-r^{-n-2})\mu P_n]$.
    - Certified far-field majorants on $r \ge 2$: $|\psi_{\mathrm{hi}}| \le \frac{103}{100} r^{-2}$, $|\partial_\mu\psi_{\mathrm{hi}}| \le \frac{24}{5} r^{-2}$, $|\partial_r\psi_{\mathrm{hi}}| \le \frac{23}{10} r^{-3}$, $|\Delta\psi_{\mathrm{hi}}| \le 30 r^{-4}$.
    - Explicit far-field bound for all $P \ge 2$ and all admissible $B$: $J(P, B) \le \frac{57}{10} P^{1/3} + \frac{4}{3\sqrt{3}} P |B_2|$.
-   - Explicit uniform ceiling: $\limsup_{P\to\infty} M(P)/\sqrt{P} \le 61$.
+   - Explicit uniform ceiling: $\limsup_{P\to\infty} M(P)/\sqrt{P} \le 2\sqrt{910} < 60.34 < 61$ (with $\epsilon = P^{-1/8}$).
 
-4. **Theorem 4 (Exact 2-Mode Dividing-Streamline Geometry & Certified Eddy-Dominance / Obstruction):**
+4. **Theorem 4 (Exact 2-Mode Dividing-Streamline Geometry & Properties of an Unproven Boundary-Layer Model):**
    - Exact closed-form rational formulas in $s = r_{\max} > 1$ for $A_{\mathrm{open}}/B_2$, $A_{\mathrm{eddy}}/B_2$, and $A_{\mathrm{div}}/B_2$ on both polar-eddy and equatorial-eddy branches.
-   - Certified global interval bounds on $s \in [1, \infty)$: $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4} < C_*$ and $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4} < C_*$.
-   - Rigorous obstruction for naive outer-domain comparison $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$: as $s \to \infty$ ($B_2 \to 0^+$ on the polar-eddy branch), $A_{\mathrm{open}} + A_{\mathrm{div}} \to \frac{13\sqrt{5}}{28} > 1.038 > K$ and $\frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}} + A_{\mathrm{div}}} \to \frac{2}{\sqrt{\pi}}\sqrt{\frac{13\sqrt{5}}{28}} > 1.149 > C_*$.
+   - For the unproven boundary-layer model functional $C_{\mathrm{var}}$, certified global interval bounds on $s \in [1, \infty)$: $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{pol}}(s) < 0.8945 < C_{2,4} < C_*$ and $\sup_{s \ge 1} C_{\mathrm{var}}^{\mathrm{eq}}(s) < 0.7020 < C_{2,4} < C_*$.
+   - Limiting value of the unproven $\widehat{T}|_{\Gamma_{\mathrm{div}}} = 1$ boundary-layer model: as $s \to \infty$ ($B_2 \to 0^+$ on the polar-eddy branch), $A_{\mathrm{open}} + A_{\mathrm{div}} \to \frac{13\sqrt{5}}{28} > 1.038 > K$ and $C_{\mathrm{T1}} := \frac{2}{\sqrt{\pi}}\sqrt{A_{\mathrm{open}} + A_{\mathrm{div}}} \to \frac{2}{\sqrt{\pi}}\sqrt{\frac{13\sqrt{5}}{28}} > 1.149 > C_*$.
+
+   - Neither of the two preceding model calculations is derived from the exterior PDE. Neither gives a bound on $J(P, B)$. The earlier conclusion that any sharp all-mode upper bound must retain the closed-eddy thermal balance is withdrawn.
 
 5. **Proposition 5 (Pure-Rational Exact Brackets):**
    - $0.91453891 < C_* < 0.91453892$ and $0.90277066 < C_{2,4} < 0.90277067$.
 
+The adaptive cutoff construction underlying Theorem 3(4), and the existence of some uniform $\sqrt{P}$ ceiling, come from the baseline analysis of Xinglang Zhang and Zhiqing Cui. Theorem 3(3)-(4) add explicit constants.
+
 ## Verification Summary
 
-- Standalone verifier: `verify_certificate.py` (Python stdlib only, zero floats anywhere in verification logic).
-- Normal run (`python3 -I -B verify_certificate.py`): exit code `0`, **175/175** exact checks passed (including 6 adversarial negative controls rejected) in **2.691 s**.
-- Optimized run (`python3 -I -B -O verify_certificate.py`): fails closed with exit code `2`.
+- Standalone verifier: `verify_certificate.py` (Python stdlib only: `fractions`, `sys`; integer Newton iteration for square roots; no floating-point arithmetic or timing output).
+- Normal run (`GOMAXPROCS=1 python3 verify_certificate.py`): exit code `0`, **186/186** exact checks passed (177 positive checks, including 8 new Revision 2 checks, and 9 negative controls, including 3 new ones).
+- Optimized run (`python3 -O verify_certificate.py`): fails closed with exit code `2`.
+
+See `REVISIONS.md` for the record of Revision 2.
