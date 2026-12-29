@@ -662,7 +662,209 @@ def main() -> int:
     za_toy = Fraction(1, 1 + q22) * (1 - q21 / (1 - q11))
     ok(z0_toy == Fraction(16, 25) and za_toy == Fraction(8, 15) and za_toy < z0_toy,
        "2x2 Volterra barrier witness: |E_ij| <= 1 and ||Q_0|| < 5/9 do not alone force |Z_a| >= Z_0")
-    print(f"[PASS] Theorem 4: Exact adjoint indicial transition at f_crit = {f_crit}; 2x2 Volterra barrier Z_a={za_toy} < Z_0={z0_toy}")
+    print(f"[PASS] Theorem 4: Exact collisionless indicial transition at f_crit = {f_crit}; 2x2 Volterra barrier Z_a={za_toy} < Z_0={z0_toy}")
+
+    # =========================================================================
+    # SECTION 7b: Revision 2 — Lemma 2.0 and Lemma 2.1(1); Theorem 4 indicial logic
+    # =========================================================================
+    rev_start = checks
+
+    # Multivariate polynomials with rational coefficients; symbols are named below.
+    def pmul(P1, P2):
+        R = {}
+        for m1, c1 in P1.items():
+            for m2, c2 in P2.items():
+                m = dict(m1)
+                for k, e in m2:
+                    m[k] = m.get(k, 0) + e
+                key = tuple(sorted((k, e) for k, e in m.items() if e))
+                R[key] = R.get(key, Fraction(0)) + c1 * c2
+        return {k: v for k, v in R.items() if v}
+
+    def padd(*Ps):
+        R = {}
+        for PP in Ps:
+            for k, v in PP.items():
+                R[k] = R.get(k, Fraction(0)) + v
+        return {k: v for k, v in R.items() if v}
+
+    def pc(c):
+        c = Fraction(c)
+        return {(): c} if c else {}
+
+    def pv(name):
+        return {((name, 1),): Fraction(1)}
+
+    def ps(c, PP):
+        return pmul(pc(c), PP)
+
+    def ppow(PP, n):
+        R = pc(1)
+        for _ in range(n):
+            R = pmul(R, PP)
+        return R
+
+    I = pv("i")
+
+    def red(PP):
+        # Reduce i^2 = -1.
+        R = {}
+        for k, v in PP.items():
+            m = dict(k)
+            e = m.pop("i", 0)
+            sign = -1 if (e // 2) % 2 else 1
+            if e % 2:
+                m["i"] = 1
+            key = tuple(sorted(m.items()))
+            R = padd(R, {key: sign * v})
+        return R
+
+    def prod(*Ps):
+        R = pc(1)
+        for PP in Ps:
+            R = red(pmul(R, PP))
+        return R
+
+    # Local contraction constant on |z| <= 1/2:
+    c_h = Fraction(1, 4) * Fraction(1, 2) * Fraction(1, 5)
+    c_mem = 24 * Fraction(2, 15) * Fraction(1, 3) * Fraction(1, 2)
+    kappa_local = c_h + c_mem
+    ok(c_h == Fraction(1, 40), "Lemma 2.0 local h coefficient")
+    ok(c_mem == Fraction(8, 15), "Lemma 2.0 local memory coefficient")
+    ok(kappa_local == Fraction(67, 120) and kappa_local < 1, "Lemma 2.0 local contraction < 1")
+    # e < 11/4 < 3, since e = 2 + sum_{n>=2} 1/n! and n! >= 2*3^(n-2) for n >= 2.
+    ok(2 + Fraction(1, 2) / (1 - Fraction(1, 3)) == Fraction(11, 4)
+       and Fraction(11, 4)**2 / 15 < 1, "Lemma 2.0 bound e^2/15 < 1")
+    # Kernel constant: for |w| >= 1, (1+|w|)^3 <= 8 |w|^3; for |w| <= 1, (1+|w|)^3 <= 8.
+    ok(7 * 2**3 == 56 and (1 + 3 + 3) == 7, "Lemma 2.0 kernel constant 56")
+    ok((1 + 1)**3 <= 56, "Lemma 2.0 small-w kernel constant")
+
+    # Decomposition of w^5 K(w) into e^{iw} and e^{-iw} parts.
+    # S = sin(w), C = cos(w); Ep = e^{iw}, Em = e^{-iw}.
+    w_ = pv("w")
+    S_, C_ = pv("S"), pv("C")
+    KW = padd(prod(padd(pc(3), ps(-1, ppow(w_, 2))), S_), ps(-3, prod(w_, C_)))
+
+    def subst_sum(expr, table):
+        # Evaluate a polynomial by substituting polynomials for symbols.
+        R = {}
+        for k, v in expr.items():
+            term = pc(v)
+            for name, e in k:
+                term = prod(term, ppow(table.get(name, pv(name)), e))
+            R = padd(R, term)
+        return R
+
+    # Multiply by 2i to clear denominators: 2i*sin = Ep-Em, 2*cos = Ep+Em.
+    # Use 2i*S = Ep-Em and S -> (Ep-Em)/(2i) = -i(Ep-Em)/2.
+    Ep, Em = pv("Ep"), pv("Em")
+    sin_sub = prod(ps(Fraction(-1, 2), I), padd(Ep, ps(-1, Em)))
+    cos_sub = ps(Fraction(1, 2), padd(Ep, Em))
+    KW_exp = subst_sum(KW, {"S": sin_sub, "C": cos_sub})
+    three_w = padd(pc(3), ps(-1, ppow(w_, 2)))
+    # 1/(2i) = -i/2
+    KW_split = padd(
+        prod(Ep, padd(prod(ps(Fraction(-1, 2), I), three_w), ps(Fraction(-3, 2), w_))),
+        prod(Em, padd(prod(ps(Fraction(1, 2), I), three_w), ps(Fraction(-3, 2), w_))),
+    )
+    ok(KW_exp == KW_split, "Lemma 2.0 exponential decomposition of K")
+
+    # Radial equation: z = omega*t, Y = omega*U.
+    # omega*t * (U''/omega) + omega*t*omega*U = t*U'' + t*omega^2*U.
+    om, tt = pv("omega"), pv("t")
+    U0, U1, U2 = pv("U0"), pv("U1"), pv("U2")
+    omi = pv("omi")
+    def reduce_inv(PP):
+        # omega * omi = 1, applied once to each term where both occur.
+        R = {}
+        for k, v in PP.items():
+            m = dict(k)
+            n = min(m.get("omega", 0), m.get("omi", 0))
+            m["omega"] = m.get("omega", 0) - n
+            m["omi"] = m.get("omi", 0) - n
+            key = tuple(sorted((a_, e_) for a_, e_ in m.items() if e_))
+            R = padd(R, {key: v})
+        return R
+    lhs_rad = reduce_inv(padd(prod(om, tt, omi, U2), prod(om, tt, om, U0)))
+    ok(lhs_rad == padd(prod(tt, U2), prod(tt, om, om, U0)), "Lemma 2.0 radial second-order equation")
+
+    # Derivative identities for A and B.
+    # e^{iw...}: d/dt [e^{-i omega t}(U' + i omega U)] =
+    # e^{-i omega t} [ -i omega (U' + i omega U) + U'' + i omega U' ].
+    dA = padd(prod(ps(-1, I), om, padd(U1, prod(I, om, U0))), U2, prod(I, om, U1))
+    dB = padd(prod(I, om, padd(U1, ps(-1, prod(I, om, U0)))), U2, ps(-1, prod(I, om, U1)))
+    target_wave = padd(U2, prod(om, om, U0))
+    ok(dA == target_wave, "Lemma 2.0 identity for derivative of A")
+    ok(dB == target_wave, "Lemma 2.0 identity for derivative of B")
+
+    # Scaled derivative (10d). Use symbols:
+    # zi = 1/z, and multiply the relation by z to clear it.
+    # Let Us = e^{-iz} U, U1s = e^{-iz} U'.
+    # Multiply everything by i*omega, with z = omega*t:
+    #  2*i*omega*U1s = i*omega*(A+Bt)
+    #  2*i*omega*Us  = A-Bt
+    # 2*t^2*q = 2*t*U1s - 2*Us.
+    A_, Bt_ = pv("A"), pv("Bt")
+    two_i_om_U1 = prod(I, om, padd(A_, Bt_))
+    two_i_om_U0 = padd(A_, ps(-1, Bt_))
+    # Check reconstruction:
+    eU1 = ps(Fraction(1, 2), padd(A_, Bt_))
+    # e^{-iz}(U' + i omega U) should be A; i omega Us = (A-Bt)/2
+    ok(padd(eU1, ps(Fraction(1, 2), padd(A_, ps(-1, Bt_)))) == A_, "Lemma 2.0 reconstruction of A")
+    ok(padd(eU1, ps(Fraction(-1, 2), padd(A_, ps(-1, Bt_)))) == Bt_, "Lemma 2.0 reconstruction of B")
+    # Multiply claimed (10d) by t * i*omega = i*z:
+    # i*z * 2*t*q = i*z*A - A + i*z*Bt + Bt.
+    zz = prod(om, tt)
+    claimed_10d = padd(
+        prod(I, zz, A_), ps(-1, A_),
+        prod(I, zz, Bt_), Bt_,
+    )
+    # i*omega*(2*t^2*q) = t*i*omega*2*U1s - i*omega*2*Us
+    derived_10d = padd(prod(tt, two_i_om_U1), ps(-1, two_i_om_U0))
+    ok(claimed_10d == derived_10d, "Lemma 2.0 scaled derivative identity (10d)")
+
+    # Exponent identity: -2*z + z_tau = -2*(z-z_tau) - z_tau.
+    zt = pv("zt")
+    ok(padd(ps(-2, pv("z")), zt) == padd(ps(-2, padd(pv("z"), ps(-1, zt))), ps(-1, zt)),
+       "Lemma 2.0 exponent identity for transformed B")
+    # Real part: -i*(x+i*y) = y - i*x.
+    xx, yy = pv("x"), pv("y")
+    ok(prod(ps(-1, I), padd(xx, prod(I, yy))) == padd(yy, ps(-1, prod(I, xx))),
+       "Lemma 2.0 decay exponent in the lower half-plane")
+
+    # Convolution inequality: (1+d)(1+s) - (1+d+s) = d*s.
+    dd, ss = pv("d"), pv("s")
+    ok(padd(prod(padd(pc(1), dd), padd(pc(1), ss)), ps(-1, padd(pc(1), dd, ss))) == prod(dd, ss),
+       "Lemma 2.0 convolution weight inequality")
+    ok(Fraction(56) * Fraction(1, 2) == 28, "Lemma 2.0 small-t memory constant")
+    ok(96 * 28 == 2688 and 96 * 56 == 5376, "Lemma 2.0 Gronwall constants")
+
+    # Contour factors on z = -i*tau:
+    # -i * 1/(-i) = 1, and 24/2 = 12.
+    ok(prod(ps(-1, I), I) == pc(1), "Lemma 2.1(1) rotation factor: 1/(-i) = i, times -i")
+    ok(Fraction(24, 2) == 12, "Lemma 2.1(1) amplitude coefficient 12")
+    # On omega=-i, i*omega=1, so exp(i z)=exp(t).
+    ok(prod(I, ps(-1, I)) == pc(1), "Lemma 2.1(1) normalization on the imaginary axis")
+
+    # Real-axis amplitude: Im((cos+i sin)(X+i W)) = X sin + W cos.
+    cc, sn, XX, WW = pv("c"), pv("sn"), pv("X"), pv("W")
+    expanded = prod(padd(cc, prod(I, sn)), padd(XX, prod(I, WW)))
+    imag_part = {tuple((n_, e_) for n_, e_ in k if n_ != "i"): v
+                 for k, v in expanded.items() if dict(k).get("i", 0) == 1}
+    ok(imag_part == padd(prod(XX, sn), prod(WW, cc)), "Lemma 2.1(1) real-axis amplitude convention")
+
+    # Theorem 4: the constant function tau -> 1 is a solution? Use the following
+    # model showing that complex indicial roots do not force every function to oscillate.
+    # For f=1, roots -1/2 +/- i*omega, with omega^2 = (32/5-1)/4 = 27/20.
+    om2 = (Fraction(32, 5) - 1) / 4
+    ok(om2 == Fraction(27, 20) and om2 > 0, "Theorem 4 frequency at f=1")
+    # Write tau^(1/2) * tau^(r) ...; apply Euler operator to tau^{-1/2} cos(omega log tau)
+    # in the basis cos, sin. Let r = -1/2 + i*omega.
+    # (r^2+r+8/5) = 1/4 - omega^2 - i*omega -1/2 + i*omega + 8/5.
+    ok(Fraction(1, 4) - om2 - Fraction(1, 2) + Fraction(8, 5) == 0,
+       "Theorem 4 complex indicial root satisfies Euler equation at f=1")
+    rev_count = checks - rev_start
+    print(f"[PASS] Revision 2: Lemma 2.0 / Lemma 2.1(1) continuation and rotation identities; Theorem 4 indicial check ({rev_count} checks)")
 
     # =========================================================================
     # SECTION 8: Adversarial Negative Controls (must detect violations!)
@@ -701,6 +903,45 @@ def main() -> int:
     except AssertionError:
         raised = True
     neg_ok(raised, "NC8: inverted interval rejected")
+
+    # NC9: Extending |E_a| <= 1 beyond the fourth quadrant fails at p=1.
+    # z=-1-i, v=z/2: Re(-1/z)=1/2 > 0, so |E_1(v,z)|=exp(1/2)>1.
+    re_neg_inv = -Fraction(-1) / (Fraction(-1)**2 + Fraction(-1)**2)
+    neg_ok(re_neg_inv == Fraction(1, 2) and re_neg_inv > 0,
+           "NC9: |E| <= 1 does not extend outside the fourth quadrant at p=1")
+
+    # NC10: The kernel bound (10c) fails on the positive imaginary axis.
+    # At w=4i, e^{-iw} K(w) = e^8 K_I(4), using that K is even.
+    fact10 = 1
+    e8_lo = Fraction(1)
+    for n10 in range(1, 13):
+        fact10 *= n10
+        e8_lo += Fraction(8)**n10 / fact10
+    y10 = Fraction(4)
+    ki10_lo = ((y10**2 - 3*y10 + 3) - (y10**2 + 3*y10 + 3) / 1000) / (2*y10**5)
+    neg_ok(e8_lo > 1000 and e8_lo * ki10_lo > Fraction(56, 5**3),
+           "NC10: scaled kernel bound rejected in the upper half-plane")
+
+    # NC11: Reversing the direction of rotation changes the sign in (11).
+    correct_factor = prod(pc(-24), ps(-1, I), I, pc(Fraction(1, 2)))
+    reversed_factor = prod(pc(-24), I, I, pc(Fraction(1, 2)))
+    neg_ok(correct_factor == pc(-12) and reversed_factor == pc(12) and reversed_factor != correct_factor,
+           "NC11: reversed contour orientation rejected in (11)")
+
+    # NC12: The first-order-in-f expression is not the full solution.
+    # lim_{z->0} h'(z)/z = b0 with b0 = -1/3 - (4f/15) b0.
+    # At f=1, b0=-5/19, whereas b0 through first order in f equals -11/45.
+    b0_full = Fraction(-1, 3) / (1 + Fraction(4, 15))
+    b0_first = Fraction(-1, 3) + Fraction(4, 45)
+    neg_ok(b0_full == Fraction(-5, 19) and b0_first == Fraction(-11, 45) and b0_full != b0_first,
+           "NC12: first-order-in-f truncation differs from the full solution")
+
+    # NC13: Complex indicial roots do not by themselves force oscillation.
+    # For f=1, t^2 V'' + 2t V' + (8/5) V = 8/5 has the same indicial equation,
+    # but the constant solution V=1 is positive for every t>0.
+    c13 = Fraction(8, 5)
+    neg_ok(1 - Fraction(32, 5) < 0 and c13 * 1 == c13,
+           "NC13: indicial roots alone do not imply oscillation of a given solution")
 
     print(f"[PASS] Adversarial negative controls: {neg_controls}/{neg_controls} passed")
     print("=" * 60)

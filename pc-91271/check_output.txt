@@ -8,7 +8,8 @@ PC-91271 Exact Rational-Interval Certificate Verifier
        Explicit thresholds: p=1 => a >= 660; p=1/2 => a >= 960; general p => a >= (228/p)(2*18^p/(15p) + 97/100)
 [PASS] Theorem 3a: 0 < p < 1, all a > 0 => P_a > P_0 for 0 < f <= (1/64) 4^-p (2^p-1) cos(pi p/2) (box >= [0.040803, 0.040804])
 [PASS] Theorem 3b: p = 1, all a >= 1 => P_a > P_0 for 0 < f <= 1/3000 (24*m_1 >= [0.0007265, 0.0007266])
-[PASS] Theorem 4: Exact adjoint indicial transition at f_crit = 5/32; 2x2 Volterra barrier Z_a=8/15 < Z_0=16/25
-[PASS] Adversarial negative controls: 8/8 passed
+[PASS] Theorem 4: Exact collisionless indicial transition at f_crit = 5/32; 2x2 Volterra barrier Z_a=8/15 < Z_0=16/25
+[PASS] Revision 2: Lemma 2.0 / Lemma 2.1(1) continuation and rotation identities; Theorem 4 indicial check (24 checks)
+[PASS] Adversarial negative controls: 13/13 passed
 ============================================================
-ALL CHECKS PASSED: 354 theorem checks + 8 negative controls = 362 total
+ALL CHECKS PASSED: 378 theorem checks + 13 negative controls = 391 total

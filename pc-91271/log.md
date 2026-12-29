@@ -1,5 +1,7 @@
 # RMPR Research & Verification Log — PC-91271
 
+Sections 1-5 record the original submission and are retained as history. Where they differ from Section 6 (Revision 2), Section 6 describes the current package.
+
 ## 1. Startup & Runtime Binding
 - **Runtime:** RMPR `4.0.0-alpha.5` (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`)
 - **Project workspace:** `/workspace/yang-mills/rmpr4/pc91271_work/`
@@ -32,3 +34,10 @@
   - `python3 -I -B verify_certificate.py`: exit `0`, **354 theorem checks + 8 adversarial negative controls = 362 total** (~2.1 s CPU).
   - `python3 -I -B -O verify_certificate.py`: fail-closed exit `2`.
   - AST audit: 0 float literals, 0 `float` references, 0 tabs, 0 guillemets.
+
+## 6. 2026-12-29 — Revision 2 (response to maintainer review)
+
+- **Runtime:** RMPR `4.0.0-alpha.5` (`manifest_sha256: daafd06fbc9c2e38e8cfe054d60d728158f5157ac1e3eaf255bfaa9e15e1f627`), the same version as the original project. Revision work was kept in a separate copy of the package.
+- **Point 1 (fixed):** The original Lemma 2.1(1) rotated the amplitude integral without proving continuation and decay for the full solution; the proposers' baseline rotation covered only the first-order-in-$f$ term. Added Lemma 2.0: Picard iteration constructs $h_a$ holomorphically in $-\pi/2 < \arg z < 0$, continuously up to both boundary rays away from $0$, and a Gronwall estimate along each ray gives $|h_a'(z)| \le C e^{|\Im z|}/(1+|z|)$ uniformly in the angle. Reproved (11) by showing that both circular arcs vanish.
+- **Point 2 (weakened):** Withdrew the claim in Section 4 and in the original Theorem 4 that the indicial transition forces an adjoint Green's function $\Psi_0(\tau)$ to oscillate. Theorem 4 now states only the indicial transition and the $2\times2$ barrier. The oscillation is recorded as a heuristic observation in `proof.md`.
+- **Verification:** `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`: exit `0`, **378 theorem checks + 13 negative controls = 391 total**. A rerun was byte-identical, and `python3 -O verify_certificate.py` exited `2`.

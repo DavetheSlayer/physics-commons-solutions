@@ -1,4 +1,4 @@
-# Certified Partial Progress on PC-91271: Global Wick-Rotated Volterra Contraction, Explicit Large-Opacity and Small-Abundance Thresholds, and the Collisionless Adjoint Phase Transition
+# Certified Partial Progress on PC-91271: Global Wick-Rotated Volterra Contraction, Explicit Large-Opacity and Small-Abundance Thresholds, and the Collisionless Indicial Phase Transition
 
 ## 1. Problem Setup and Notation
 
@@ -22,11 +22,11 @@ x h_a(x) = \Re(Z_a)\sin x + \Im(Z_a)\cos x + o(1) \quad (x \to +\infty),
 $$
 The baseline $a = 0$ has real amplitude $Z_0 = Z_0(f) \in (0, 1)$ and power $\mathcal{P}_0 = Z_0(f)^2$. The open question asks whether $\mathcal{P}_a \ge \mathcal{P}_0$ holds for all $(f, p, a) \in (0, 1] \times (0, 1] \times (0, \infty)$.
 
-### Summary of Main Unconditional Theorems
+### Summary of Main Theorems
 
-We establish four unconditional theorems verified by the standalone pure-stdlib integer/rational-interval checker `verify_certificate.py` (354 theorem checks + 8 adversarial negative controls = 362 total, zero floating-point literals or references):
+We prove four theorems below. The standalone pure-stdlib integer/rational-interval checker `verify_certificate.py` verifies the algebraic identities and numerical inequalities used in these proofs (378 theorem checks + 13 adversarial negative controls = 391 total, zero floating-point literals or references).
 
-- **Theorem 1 (Global Wick-Rotated Volterra Contraction & Exact $Z_0(f)$ Enclosures).** On the negative imaginary axis $x = -i t$ ($t > 0$), the scaled derivative $g_a(t) = 2 t e^{-t} \frac{d}{dt} h_a(-i t)$ solves $(I + \mathcal{Q}_a) g_a = g_{\mathrm{free}}$ with $\lim_{t\to\infty} g_a(t) = Z_a$. The collisionless operator $\mathcal{Q}_0$ has strictly positive kernel and exact operator norm
+- **Theorem 1 (Global Wick-Rotated Volterra Contraction & Exact $Z_0(f)$ Enclosures).** On the negative imaginary axis $x = -i t$ ($t > 0$), the scaled derivative $g_a(t) = 2 t e^{-t} \frac{d}{dt} h_a(-i t)$ solves $(I + \mathcal{Q}_a) g_a = g_{\mathrm{free}}$ with $\lim_{t\to\infty} g_a(t) = Z_a$ (Lemma 2.0 and Lemma 2.1(1)). The collisionless operator $\mathcal{Q}_0$ has strictly positive kernel and exact operator norm
   $$
   \|\mathcal{Q}_0\|_{g_{\mathrm{free}}} = \frac{5}{9} f \le \frac{5}{9} < 1 \qquad \forall f \in (0, 1],
   $$
@@ -53,7 +53,7 @@ We establish four unconditional theorems verified by the standalone pure-stdlib 
     $$
     we have $\Re(Z_a) > Z_0(f) > 0$ and hence $\mathcal{P}_a > \mathcal{P}_0$.
   - **(3b)** At the critical exponent $p = 1$, for every $a \ge 1$ and every $0 < f \le \frac{1}{3000}$, we have $\Re(Z_a) > Z_0(f) > 0$ and hence $\mathcal{P}_a > \mathcal{P}_0$.
-- **Theorem 4 (Exact Adjoint Indicial Phase Transition at $f_{\mathrm{crit}} = \frac{5}{32}$ and $2 \times 2$ Volterra Barrier).** The collisionless equation has small-$t$ indicial polynomial $r^2 + r + \frac{8f}{5} = 0$ with exact discriminant $1 - \frac{32f}{5}$, transitioning from real roots ($0 < f \le \frac{5}{32}$) to complex-conjugate roots $-\frac{1}{2} \pm i \omega(f)$ ($\frac{5}{32} < f \le 1$, including the physical neutrino abundance $f = 0.40523$). Thus the collisionless adjoint Green's function $\Psi_0(\tau)$ oscillates infinitely often as $\tau \to 0^+$ for all $f > \frac{5}{32}$, ruling out pointwise adjoint-positivity proofs there. Moreover, an explicit $2 \times 2$ Volterra matrix witness with $\|Q_0\|_\infty = \frac{1}{2} < \frac{5}{9}$ and $|E_{ij}| = 1$ achieves $Z_a = \frac{8}{15} < \frac{16}{25} = Z_0$, proving that $|E_a| \le 1$ and $\|\mathcal{Q}_0\| \le \frac{5}{9}$ alone do not force $|Z_a| \ge Z_0$ without using the multiplicative/oscillatory structure of $E_a$.
+- **Theorem 4 (Exact Collisionless Indicial Phase Transition at $f_{\mathrm{crit}} = \frac{5}{32}$ and $2 \times 2$ Volterra Barrier).** The collisionless equation has small-$t$ indicial polynomial $r^2 + r + \frac{8f}{5} = 0$ with exact discriminant $1 - \frac{32f}{5}$, transitioning from real roots ($0 < f \le \frac{5}{32}$) to complex-conjugate roots $-\frac{1}{2} \pm i \omega(f)$ ($\frac{5}{32} < f \le 1$, including the physical neutrino abundance $f = 0.40523$). The transition concerns these roots only; it does not establish that an adjoint Green's function oscillates (see the heuristic remark in Section 6). Moreover, an explicit $2 \times 2$ Volterra matrix witness with $\|Q_0\|_\infty = \frac{1}{2} < \frac{5}{9}$ and $|E_{ij}| = 1$ achieves $Z_a = \frac{8}{15} < \frac{16}{25} = Z_0$, proving that $|E_a| \le 1$ and $\|\mathcal{Q}_0\| \le \frac{5}{9}$ alone do not force $|Z_a| \ge Z_0$ without using the multiplicative/oscillatory structure of $E_a$.
 
 ---
 
@@ -105,13 +105,222 @@ M(t, \tau) := \frac{(t - 1) + (t + 1) e^{-2(t - \tau)}}{2 t \tau} > 0.
 \tag{10}
 $$
 
+#### Lemma 2.0 (Analytic Continuation and Uniform Sector Bounds for the Full Solution)
+Fix $0 < f \le 1$, $0 < p \le 1$, and $a \ge 0$. Let
+$$
+\Sigma := \{z \in \mathbb{C} : z \ne 0,\ -\pi/2 \le \arg z \le 0\},
+\qquad
+\Sigma^{\circ} := \{z \in \mathbb{C} : z \ne 0,\ -\pi/2 < \arg z < 0\},
+$$
+with the branch of $z^{-p} = \exp(-p\,\mathrm{Log}\,z)$ that is real and positive on the positive real axis. The unique regular solution $h_a$ of (1) extends to a function holomorphic on $\Sigma^{\circ}$, and $h_a$ and $h_a'$ are continuous on $\Sigma$ (on the boundary rays, $h_a'$ denotes this continuous extension, which agrees with the derivative along the ray). The limits $h_a(z) \to 1$ and $h_a'(z) \to 0$ hold as $z \to 0$ in $\Sigma$. There is a constant $C = C(f, p, a) < \infty$, independent of $\arg z$, such that for every $z \in \Sigma$
+$$
+|h_a'(z)| \le C\,\frac{e^{|\Im z|}}{1 + |z|},
+\qquad
+|\mathcal{I}_a(z)| \le C\min\!\left(|z|,\ \frac{1}{|z|^2}\right),
+\tag{10a}
+$$
+where
+$$
+\mathcal{I}_a(z) := \frac{e^{-iz}}{z}\int_0^z K(z-v)\,E_a(v,z)\,h_a'(v)\,dv,
+\qquad E_a(v,z)=\exp\!\big(-a(v^{-p}-z^{-p})\big),
+$$
+the integral being taken along the straight segment from $0$ to $z$.
+
+*Proof.* Write $\omega = e^{-i\theta}$ and $z = \omega t$, with $t > 0$ and $\theta \in [0, \pi/2]$. For $0 < \rho \le 1$,
+$$
+\left|\exp\!\big(-a(z\rho)^{-p}(\sigma^{-p}-1)\big)\right| \le 1 \qquad (0 < \sigma \le 1),
+$$
+because $(z\rho)^{-p} = (t\rho)^{-p}e^{ip\theta}$ and $\Re e^{ip\theta} = \cos(p\theta) \ge 0$. $K$ is entire, and (2) gives $|K(w)| \le e^{|w|}/15$ for all $w \in \mathbb{C}$.
+
+**1. Construction and analyticity.** Since $x^2h'' + 2xh' = (x^2h')'$, integrating (1) once from $0$ and writing $h'(z) = z\,b(z)$ yields the equivalent system
+$$
+\begin{aligned}
+h(w) &= 1 + w^2\int_0^1 u\,b(wu)\,du,\\
+(\mathcal{T}b)(z) &= -\int_0^1 \rho^2 h(z\rho)\,d\rho
+-24f\int_0^1\rho^2\int_0^1 K\!\big(z\rho(1-\sigma)\big)\,
+\exp\!\big[-a(z\rho)^{-p}(\sigma^{-p}-1)\big]\,
+\sigma\,b(z\rho\sigma)\,d\sigma\,d\rho .
+\end{aligned}
+\tag{10b}
+$$
+(Here the outer variable is $\zeta = z\rho$ and the inner one is $v = z\rho\sigma$, so that $v^{-p}-\zeta^{-p} = (z\rho)^{-p}(\sigma^{-p}-1)$.) Set $b_0 = 0$ and $b_{n+1} = \mathcal{T}b_n$. Then $b_1 = -1/3$. Suppose $b_n$ is holomorphic on $\Sigma^{\circ}$, continuous on $\Sigma$, and bounded on every bounded subset of $\Sigma$. The same holds for $b_{n+1}$. Indeed, continuity follows by dominated convergence, using $|\exp(\cdots)| \le 1$ and the bound on $K$. For holomorphy, integrate over any closed triangle in $\Sigma^{\circ}$: for each fixed $\rho, \sigma \in (0,1]$ the integrand is holomorphic in $z$, and Fubini's theorem and Morera's theorem give the claim.
+
+For $0 < |z| \le 1/2$, $|K| \le e^{1/2}/15 < 2/15$ throughout the integrals. The difference of two values is therefore bounded by
+$$
+|\mathcal{T}b - \mathcal{T}\tilde b|(z)
+\le \left(\frac{|z|^2}{2}\int_0^1\rho^4\,d\rho + 24f\cdot\frac{2}{15}\cdot\frac13\cdot\frac12\right)
+\sup_{0<|w|\le 1/2}|b-\tilde b|
+\le \left(\frac1{40}+\frac8{15}\right)\sup_{0<|w|\le 1/2}|b-\tilde b|
+= \frac{67}{120}\sup_{0<|w|\le 1/2}|b-\tilde b| .
+$$
+Hence, with $\kappa = 67/120$ and $\varepsilon_n := \sup_{\Sigma,\ |z|\le 1/2}|b_n-b_{n-1}|$, we have $\varepsilon_n \le \frac13\kappa^{n-1}$ for $n \ge 1$. This uses causality: the value of $\mathcal{T}b$ at $z$ depends only on values at points $z\rho$ with $0 < \rho \le 1$.
+
+Now fix $R \ge 1$ and consider $1/2 \le t = |z| \le R$. Let $\Delta = b-\tilde b$, $m(t) := \sup_{\Sigma,\ 0<|w|\le t}|\Delta(w)|$, and $L_R := e^R/15$. Changing to radial variables $\tau = t\rho$ and $v = \tau\sigma$, the modulus of the linear difference satisfies, for $t > 0$,
+$$
+\begin{aligned}
+|\mathcal{T}b(z)-\mathcal{T}\tilde b(z)|
+&\le \int_0^1\rho^2\left(\int_0^{t\rho}v\,m(v)\,dv\right)d\rho
++\frac{24fL_R}{t^3}\int_0^t\int_0^\tau v\,m(v)\,dv\,d\tau\\
+&\le \int_0^t v\,m(v)\,dv+\frac{24fL_R}{t^2}\int_0^t v\,m(v)\,dv .
+\end{aligned}
+$$
+Splitting at $1/2$, if $\epsilon := m(1/2)$, then for $1/2 \le t \le R$
+$$
+\int_0^t v\,m(v)\,dv \le \frac18\epsilon + R\int_{1/2}^t m(v)\,dv,
+\qquad
+\frac1{t^2}\int_0^t v\,m(v)\,dv \le \frac12\epsilon + 2\int_{1/2}^t m(v)\,dv .
+$$
+Thus with $C_R := 48L_R + R + 1$, the quantities $m_n(t) := \sup_{\Sigma,\ 0<|w|\le t}|b_n-b_{n-1}|$ satisfy, for $1/2 \le t \le R$,
+$$
+m_{n+1}(t) \le \varepsilon_{n+1}+C_R\varepsilon_n+C_R\int_{1/2}^t m_n(v)\,dv .
+$$
+The partial sums $\mathcal{S}_N(t) := \sum_{n=1}^N m_n(t)$ consequently obey
+$$
+\mathcal{S}_N(t)\le \frac13+\sum_{n\ge1}\left(\varepsilon_{n+1}+C_R\varepsilon_n\right)+C_R\int_{1/2}^t\mathcal{S}_N(v)\,dv .
+$$
+Gronwall's inequality bounds $\mathcal{S}_N$ independently of $N$. Since $R$ is arbitrary, $b_n$ converges uniformly on every bounded subset of $\Sigma$ to a fixed point $b$ of $\mathcal{T}$, holomorphic on $\Sigma^{\circ}$ and continuous on $\Sigma$. Define $h_a$ by (10b). Differentiating $h_a(\omega t) = 1+\omega^2\int_0^t s\,b(\omega s)\,ds$ along rays shows that $h_a'(z)=z\,b(z)$ in the sense stated. Substituting back and differentiating $z^3b(z)$ along each ray recovers (1). Boundedness of $b$ near $0$ gives $h_a(z)=1+O(|z|^2)$ and $h_a'(z)=O(|z|)$.
+
+On the positive axis, any regular solution with $h(0)=1$ and $h'(x)=O(x)$ has $x^2h'(x)\to0$, hence satisfies (10b). By the contraction it agrees with $h_a$ on $(0,1/2]$. The difference beyond $1/2$ satisfies $m(t)\le C_R\int_{1/2}^tm(v)\,dv$, so Gronwall's inequality gives uniqueness on every $(0,R]$. All iterates are real on the positive axis, so $h_a$ is real there. Taking $\theta=\pi/2$, this identifies the function used in (5)-(10) with the continuation of the physical solution.
+
+**2. Kernel estimate.** For $w\in\Sigma\cup\{0\}$,
+$$
+\left|e^{-iw}K(w)\right|\le 56\,(1+|w|)^{-3}.
+\tag{10c}
+$$
+For $w\ne0$, the closed form in (2) gives
+$$
+e^{-iw}K(w)=\frac1{w^5}\left[
+\frac{3-w^2}{2i}-\frac{3w}{2}
++e^{-2iw}\left(-\frac{3-w^2}{2i}-\frac{3w}{2}\right)\right].
+$$
+Here $|e^{-2iw}|=e^{2\Im w}\le1$. If $|w|\ge1$, the modulus is at most $(|w|^2+3|w|+3)/|w|^5\le7/|w|^3\le56/(1+|w|)^3$. If $|w|\le1$, it is at most $e^2/15<1\le8/(1+|w|)^3$; the case $w=0$ follows directly from $K(0)=1/15$.
+
+**3. Scaled equations along each ray.** Fix $\theta$ and put $H(t):=h_a(\omega t)$ and $U(t):=tH(t)$. Since $z(Y''+Y)=z^2h''+2zh'+z^2h$ for $Y=zh$, and $Y(\omega t)=\omega U(t)$, equation (1) becomes
+$$
+U''(t)+\omega^2U(t)=F_\theta(t):=-\frac{24f}{t}\int_0^tK\big(\omega(t-s)\big)E_a(\omega s,\omega t)H'(s)\,ds .
+$$
+Near $t=0$, $H'(t)=O(t)$ and $F_\theta(t)=O(t)$, while $U(t)\to0$ and $U'(t)=H(t)+tH'(t)\to1$. Define
+$$
+\mathcal{A}_\theta(t):=e^{-i\omega t}\big(U'+i\omega U\big),
+\qquad
+\mathcal{B}_\theta(t):=e^{i\omega t}\big(U'-i\omega U\big).
+$$
+Differentiating gives
+$$
+\mathcal{A}_\theta(t)=1+\int_0^t e^{-i\omega\tau}F_\theta(\tau)\,d\tau,
+\qquad
+\mathcal{B}_\theta(t)=1+\int_0^t e^{i\omega\tau}F_\theta(\tau)\,d\tau .
+$$
+Solving for $U$ and $U'$,
+$$
+U'=\frac{e^{iz}\mathcal{A}_\theta+e^{-iz}\mathcal{B}_\theta}{2},
+\qquad
+U=\frac{e^{iz}\mathcal{A}_\theta-e^{-iz}\mathcal{B}_\theta}{2i\omega}.
+$$
+Therefore, with $q_\theta(t):=e^{-i\omega t}H'(t)$ and $\widetilde{\mathcal B}_\theta(t):=e^{-2i\omega t}\mathcal B_\theta(t)$,
+$$
+2t\,q_\theta(t)
+=\mathcal A_\theta(t)\left(1-\frac1{iz}\right)
++\widetilde{\mathcal B}_\theta(t)\left(1+\frac1{iz}\right),
+\tag{10d}
+$$
+$$
+\widetilde{\mathcal B}_\theta(t)
+=e^{-2i\omega t}+\int_0^t e^{-2i\omega(t-\tau)}\,e^{-i\omega\tau}F_\theta(\tau)\,d\tau .
+$$
+The factors $e^{-2i\omega(t-\tau)}$ for $0\le\tau\le t$ have modulus $\exp(-2\sin\theta\,(t-\tau))\le1$.
+
+**4. Gronwall estimate uniform in the angle.** Set
+$$
+N_\theta(t):=e^{-i\omega t}\int_0^tK\big(\omega(t-s)\big)E_a(\omega s,\omega t)H'(s)\,ds
+=\int_0^t e^{-i\omega(t-s)}K\big(\omega(t-s)\big)E_a(\omega s,\omega t)q_\theta(s)\,ds .
+$$
+Then $|e^{-i\omega t}F_\theta(t)|=24f\,|N_\theta(t)|/t$ and $|\mathcal I_a(\omega t)|=|N_\theta(t)|/t$. By (4) and (10c),
+$$
+|N_\theta(t)|\le56\int_0^t(1+t-s)^{-3}|q_\theta(s)|\,ds .
+$$
+Let
+$$
+\mathfrak M(t):=\sup_{\theta\in[0,\pi/2]}\ \sup_{0<s\le t}(1+s)|q_\theta(s)|,
+$$
+which is finite for each $t$ by step 1, and let $B_1<\infty$ be a bound for $|b|$ on $\Sigma\cap\{|z|\le1\}$, so that $|q_\theta(s)|\le B_1s$ for $0<s\le1$. For $0<t\le1$,
+$$
+|N_\theta(t)|\le28B_1t^2,\qquad |\mathcal I_a(\omega t)|\le28B_1t .
+$$
+For every $t>0$, the inequalities $(1+t)\le(1+t-s)(1+s)$ and $\int_0^\infty(1+u)^{-2}du=1$ give
+$$
+|N_\theta(t)|\le\frac{56\,\mathfrak M(t)}{1+t}\int_0^t(1+t-s)^{-2}\,ds
+\le\frac{56\,\mathfrak M(t)}{1+t}.
+$$
+For $t\ge1$, (10d) and $1+t\le2t$ imply
+$$
+\begin{aligned}
+(1+t)|q_\theta(t)|
+&\le 2t|q_\theta(t)|
+\le2\big(|\mathcal A_\theta(t)|+|\widetilde{\mathcal B}_\theta(t)|\big)
+\le4+96\int_0^t\frac{|N_\theta(\tau)|}{\tau}\,d\tau\\
+&\le4+2688B_1+5376\int_1^t\frac{\mathfrak M(\tau)}{\tau^2}\,d\tau .
+\end{aligned}
+$$
+The right-hand side increases with $t$. Enlarging the constant by $\mathfrak M(1)$ to cover $0<s\le1$, we obtain
+$$
+\mathfrak M(t)\le C_0+5376\int_1^t\frac{\mathfrak M(\tau)}{\tau^2}\,d\tau,
+\qquad C_0:=\mathfrak M(1)+4+2688B_1 .
+$$
+By Gronwall's inequality,
+$$
+\mathfrak M(t)\le C_0\exp\left(5376\int_1^t\tau^{-2}\,d\tau\right)\le C_0e^{5376}=:C_*.
+$$
+Since $|h_a'(z)|=e^{|\Im z|}|q_\theta(t)|$, this proves the first bound in (10a), and $|\mathcal I_a(z)|\le56C_*/[t(1+t)]$ for all $t>0$. Combining with the small-$t$ estimate proves the second bound. $\square$
+
 ### Lemma 2.1 (Amplitude Extraction and Elementary Kernel Identities)
-1. **Amplitude limit:** Rotating the variation-of-parameters formula $Z_a = 1 + \int_0^\infty e^{-i x} S_a(x)\,dx$ across $Q_4$ (the circular arc vanishes by the exponential cancellation $|e^{-i z} K(z - \zeta) E_a(\zeta, z)| \le C (1 + |z - \zeta|)^{-3} e^{-|\Im \zeta|}$, as established in the problem's baseline analysis) gives
+1. **Amplitude limit:** By Lemma 2.0, $\mathcal I_a$ is holomorphic on $\Sigma^{\circ}$ and continuous on $\Sigma$. On the positive real axis, $\theta=0$, $Y=xh_a$ is real, and
+   $$
+   \mathcal A_0(x)=e^{-ix}(Y'+iY),\qquad \mathcal B_0(x)=\overline{\mathcal A_0(x)},\qquad
+   \mathcal A_0'(x)=-24f\,\mathcal I_a(x).
+   $$
+   By (10a), $\mathcal I_a$ is absolutely integrable on $(0,\infty)$, so $\mathcal A_0(x)$ converges to $1-24f\int_0^\infty\mathcal I_a(x)\,dx$. Since
+   $$
+   Y(x)=\frac{e^{ix}\mathcal A_0(x)-e^{-ix}\overline{\mathcal A_0(x)}}{2i},
+   $$
+   passing to the limit and comparing with (3) (the two coefficients of $\sin x$ and $\cos x$ in such an expansion are unique) gives
+   $$
+   Z_a=1-24f\int_0^\infty\mathcal I_a(x)\,dx.
+   $$
+
+   Integrate $\mathcal I_a$ over the quarter-annulus $0<\varepsilon\le|z|\le R$, $-\pi/2\le\arg z\le0$. The integral over its boundary is zero. To see this, apply Cauchy's theorem to the reduced contours with radii $\varepsilon+\eta$, $R-\eta$ and angles $-\eta$, $-\pi/2+\eta$, which lie in $\Sigma^{\circ}$, and let $\eta\to0^+$; uniform continuity of $\mathcal I_a$ on the closed quarter-annulus gives the limit. By (10a),
+   $$
+   \left|\int_{|z|=R,\ z\in\Sigma}\mathcal I_a(z)\,dz\right|\le\frac{\pi}{2}\frac{C}{R}\longrightarrow0,
+   \qquad
+   \left|\int_{|z|=\varepsilon,\ z\in\Sigma}\mathcal I_a(z)\,dz\right|\le\frac{\pi}{2}C\varepsilon^2\longrightarrow0.
+   $$
+   The bound in (10a) also gives absolute convergence on the negative imaginary ray. Therefore
+   $$
+   \int_0^\infty\mathcal I_a(x)\,dx=-i\int_0^\infty\mathcal I_a(-i\tau)\,d\tau.
+   $$
+   On that ray, $H_a'(s)=e^sg_a(s)/(2s)$, and
+   $$
+   -24f\,(-i)\mathcal I_a(-i\tau)
+   =-\frac{12f}{\tau}\int_0^\tau K_I(\tau-s)\,E_a(-is,-i\tau)\,\frac{g_a(s)}{s}\,ds.
+   $$
+   The same quantity equals $e^{-\tau}F_a(\tau)$, so $\mathcal A_{\pi/2}(\infty)=Z_a$. On $\theta=\pi/2$, (10d) reads
+   $$
+   g_a(t)=\mathcal A_{\pi/2}(t)\left(1-\frac1t\right)
+   +\widetilde{\mathcal B}_{\pi/2}(t)\left(1+\frac1t\right).
+   $$
+   The second term tends to zero: $e^{-2t}\to0$, and splitting the remaining integral at $t/2$,
+   $$
+   \left|\int_0^t e^{-2(t-\tau)}e^{-\tau}F_a(\tau)\,d\tau\right|
+   \le e^{-t}\int_0^{t/2}e^{-\tau}|F_a(\tau)|\,d\tau
+   +\int_{t/2}^\infty e^{-\tau}|F_a(\tau)|\,d\tau\longrightarrow0,
+   $$
+   because $e^{-\tau}F_a(\tau)$ is absolutely integrable. Hence
    $$
    Z_a = 1 - 12 f \int_0^\infty \frac{1}{\tau} \int_0^\tau K_I(\tau - s)\, E_a(-i s, -i \tau)\, \frac{g_a(s)}{s}\,ds\,d\tau
        = \lim_{t \to \infty} g_a(t).
    \tag{11}
    $$
+   This rotation applies to the full solution $h_a$ for every $0<f\le1$, $0<p\le1$ and $a\ge0$. The decay of $K$ in the fourth quadrant was used by the proposers, Zhang and Cui, in the section "Small abundance at any fixed interaction strength" of their analysis ([pinned version](https://github.com/DelicateNorman/tensor-damping-overshoot/blob/dd0732332d129e65821e46ea4a3e49f16e8711b2/proof.md)); there the contour rotation concerns the first-order-in-$f$ term. The argument above establishes the continuation and the bounds needed for the full solution.
 2. **Exact integral and monotonicity of $K_I$:** For all $w \ge 0$, $K_I(w)$ is strictly decreasing with $K_I(0) = \frac{1}{15}$,
    $$
    \int_0^\infty K_I(w)\,dw = \frac{1}{8} \int_0^1 (1 - \mu^2)^2 \cdot \frac{1}{1 - \mu^2}\,d\mu = \frac{1}{8} \cdot \frac{2}{3} = \frac{1}{12},
@@ -332,7 +541,7 @@ Hence $\Re \Delta(\infty) \ge (1 - \frac{5}{9} f) \cdot 24 m_1 f$. Section 6 of 
 
 ---
 
-## 6. Proof of Theorem 4 (Adjoint Indicial Phase Transition and $2 \times 2$ Barrier)
+## 6. Proof of Theorem 4 (Indicial Phase Transition and $2 \times 2$ Barrier)
 
 1. **Exact indicial phase transition at $f_{\mathrm{crit}} = \frac{5}{32}$:** As $t \to 0^+$, $K(-i(t - s)) = \frac{1}{15} + O((t-s)^2)$, so the leading small-$t$ collisionless operator in (5) is
    $$
@@ -342,7 +551,9 @@ Hence $\Re \Delta(\infty) \ge (1 - \frac{5}{9} f) \cdot 24 m_1 f$. Section 6 of 
    $$
    r_\pm(f) = \frac{-1 \pm \sqrt{1 - 32f/5}}{2}.
    $$
-   The discriminant $1 - \frac{32 f}{5}$ vanishes at $f_{\mathrm{crit}} = \frac{5}{32} = 0.15625$. For $f > \frac{5}{32}$ (including $f = 0.40523$ and $f = 1$), $r_\pm(f) = -\frac{1}{2} \pm i \omega(f)$ with $\omega(f) = \frac{1}{2}\sqrt{32f/5 - 1} > 0$. Although these singular modes are excluded from the regular $g_{\mathrm{free}}$-space (which is why $\|\mathcal{Q}_0\|_{g_{\mathrm{free}}} = \frac{5}{9} f < 1$ persists up to $f = 1$), a localized forcing $\delta(t - \tau)$ in the adjoint representation $Z_a - Z_0 = \int_0^\infty \Psi_0(\tau) \cdot (\text{forcing at }\tau)\,d\tau$ excites both homogeneous modes, so $\Psi_0(\tau)$ oscillates like $\tau^{-1/2} \cos(\omega(f) \log \tau + \phi_0)$ as $\tau \to 0^+$ and cannot be pointwise nonnegative for $f > \frac{5}{32}$.
+   The discriminant $1 - \frac{32 f}{5}$ vanishes at $f_{\mathrm{crit}} = \frac{5}{32} = 0.15625$. For $f > \frac{5}{32}$ (including $f = 0.40523$ and $f = 1$), $r_\pm(f) = -\frac{1}{2} \pm i \omega(f)$ with $\omega(f) = \frac{1}{2}\sqrt{32f/5 - 1} > 0$. $\square$
+   *Heuristic remark (not part of Theorem 4 or of the proved results):* The previous version asserted that a collisionless adjoint Green's function $\Psi_0(\tau)$ oscillates infinitely often as $\tau\to0^+$ for every $f>\frac5{32}$. The indicial roots do not imply this: they only show that the leading Euler equation admits oscillatory modes, not that a particular adjoint Green's function contains a nonzero multiple of them. That function was not defined there, and whether it oscillates can depend on the choice of forcing. The oscillation is retained here only as an unproved heuristic observation and is withdrawn as a proved result. This withdrawal does not affect Theorems 1-3 or the matrix witness below.
+
 2. **Exact $2 \times 2$ Volterra barrier witness:** Take $Q_0 = \begin{pmatrix} 1/4 & 0 \\ 1/4 & 1/4 \end{pmatrix}$ (so $\|Q_0\|_\infty = \frac{1}{2} < \frac{5}{9}$) and $Q_a = \begin{pmatrix} -1/4 & 0 \\ 1/4 & 1/4 \end{pmatrix}$ (so $|(Q_a)_{ij}| = (Q_0)_{ij}$). With $g_{\mathrm{free}} = (1, 1)^\top$, the second component of $(I + Q)^{-1} g_{\mathrm{free}}$ gives
    $$
    Z_0 = \frac{1}{1 + 1/4}\left(1 - \frac{1/4}{1 + 1/4}\right) = \frac{16}{25},
@@ -364,5 +575,6 @@ Hence $\Re \Delta(\infty) \ge (1 - \frac{5}{9} f) \cdot 24 m_1 f$. Section 6 of 
 | Theorem 2 (Large-$a$ uniform in $f$) | Section 5: $\log 18 < 29/10$, $p=1$ ($a \ge 660$), $p=1/2$ ($a \ge 960$), general $p \in (0, 1]$ | 7 |
 | Theorem 3a & 3b (Small-$f$ explicit) | Section 6: 2D dyadic box lower bound ($> 1/25$), remainder $= 2$, $f_*(p)$, $24 m_1 > 7/10000$, $f_*(1) = 1/3000$ | 6 |
 | Theorem 4 (Indicial $f_{\mathrm{crit}} = 5/32$ & $2\times 2$ barrier) | Section 7: exact discriminant sign + $8/15 < 16/25$ witness | 6 |
-| Adversarial negative controls | Section 8: NC1–NC8 (perturbed $\kappa_0$, $t=12$ tail, $p=3/2 > 1$, $u < 0$, $a=100$, $f=1/100$, barrier control, inverted interval) | 8 |
-| **Total** | **354 theorem checks + 8 negative controls** | **362** |
+| Lemma 2.0 and Lemma 2.1(1) (Continuation and amplitude identity) | Section 7b: local contraction, kernel decomposition, radial and amplitude identities, rotation factors | 24 |
+| Adversarial negative controls | Section 8: NC1–NC13 (perturbed $\kappa_0$, $t=12$ tail, $p=3/2 > 1$, $u < 0$, $a=100$, $f=1/100$, barrier control, inverted interval, and Revision 2 controls NC9-NC13) | 13 |
+| **Total** | **378 theorem checks + 13 negative controls** | **391** |
