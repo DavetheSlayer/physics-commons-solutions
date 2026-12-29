@@ -34,7 +34,7 @@ Together these cover the nearest-neighbour results of this package: $V = 0$ and 
 
 ---
 
-## 2. Theorem 1: Exact Convexity, Particle-Hole Duality, Non-Saturated Window, and Ferromagnetic Phase-Separation Exclusion
+## 2. Theorem 1: Exact Convexity, Particle-Hole Duality, Non-Saturated Window, and Saturated Density on the Ferromagnetic Cone
 
 **Theorem 1.** *Let $R \ge 1$ and $V \in \mathcal{V}_R$.*
 1. *(Joint concavity and particle-hole duality)* $f : \mathcal{V}_R \times \mathbb{R} \to \mathbb{R}$ is jointly concave and Lipschitz continuous, and satisfies the exact identity
@@ -50,7 +50,11 @@ Together these cover the nearest-neighbour results of this package: $V = 0$ and 
    $$\mathcal{C}_{\mathrm{FM}}(R) := \{ V \in \mathcal{V}_R : V(\pm e_j) \le -2 \text{ and } V(r) \le 0 \text{ for all } |r| > 1 \}.$$
    For every $V \in \mathcal{C}_{\mathrm{FM}}(R)$ and every $\mu \in \mathbb{R}$,
    $$f(V, \mu) = \min\Big(0,\, \frac{1}{2} V_{\mathrm{tot}} - \mu\Big).$$
-   The unique ground state is the empty state $\omega_0$ ($\rho = 0$) for $\mu < \frac{1}{2}V_{\mathrm{tot}}$ and the filled state $\omega_1$ ($\rho = 1$) for $\mu > \frac{1}{2}V_{\mathrm{tot}}$; at $\mu = \frac{1}{2}V_{\mathrm{tot}}$, $f$ is non-differentiable in $\mu$ (density jumps from $0$ to $1$). Consequently, **no Bose metal phase $(R, O)$ can intersect $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$**.
+   The unique ground state is the empty state $\omega_0$ ($\rho = 0$) for $\mu < \frac{1}{2}V_{\mathrm{tot}}$ and the filled state $\omega_1$ ($\rho = 1$) for $\mu > \frac{1}{2}V_{\mathrm{tot}}$; at $\mu = \frac{1}{2}V_{\mathrm{tot}}$, $f$ is non-differentiable in $\mu$ (density jumps from $0$ to $1$). Consequently, if $(R, O)$ is a Bose metal phase, then:
+   - (a) no point of $O \cap (\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R})$ lies on the kink $\mu = \frac{1}{2}V_{\mathrm{tot}}$, and $\rho \in \{0, 1\}$ at every point of $O \cap (\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R})$. In particular, **no point of $O$ with irrational density (where Condition 2 has content) lies in $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$**;
+   - (b) $O$ is not contained in $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$.
+
+   *(Revision 3: the earlier claim that no Bose metal phase can intersect $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$ is withdrawn. Condition 1 only requires $\rho$ to be non-constant on all of $O$, so density $0$ or $1$ on the part of $O$ inside the cone does not exclude a connected $O$ whose density varies elsewhere. For $R = 1$, the connected open region $\{\mu < \min(-4, 2K)\}$, on which $\rho = 0$, meets the cone ($K \le -2$) and reaches up to the non-saturated window of $K > -2$. We do not know whether a Bose metal phase can meet $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$.)*
 
 ### Proof of Theorem 1
 1. Since $h_{V,\mu}$ is affine in $(V, \mu)$, $f(V, \mu) = \inf_{\omega \in \mathcal{S}_{\mathrm{TI}}} \omega(h_{V,\mu})$ is the infimum of affine functions of $(V, \mu)$, hence jointly concave. Because $|\omega(n_0)| \le 1$ and $|\omega(n_0 n_r)| \le 1$, $f$ is Lipschitz continuous. Let $\alpha_{\mathrm{ph}}$ be the particle-hole $^*$-automorphism of $\mathcal{A}$ defined locally by $\alpha_{\mathrm{ph}}(b_x) = b_x^\dagger$, $\alpha_{\mathrm{ph}}(n_x) = 1 - n_x$. For any $\omega \in \mathcal{S}_{\mathrm{TI}}(\mathcal{A})$, $\omega \circ \alpha_{\mathrm{ph}} \in \mathcal{S}_{\mathrm{TI}}(\mathcal{A})$ and $\omega(n_r) = \omega(n_0)$, so
@@ -74,7 +78,11 @@ Together these cover the nearest-neighbour results of this package: $V = 0$ and 
 
 4. If $V \in \mathcal{C}_{\mathrm{FM}}(R)$, then $\tilde{V}(r) \le 0$ for every $r \ne 0$. Since $0 \le n_0 n_r \le n_0$, we have $\tilde{V}(r)\omega(n_0 n_r) \ge \tilde{V}(r)\rho$ for every $r \ne 0$. Summing over $r \ne 0$ in Part 2 gives
    $$\omega(h_{V,\mu}) \ge -(4+\mu)\rho + \frac{1}{2}(V_{\mathrm{tot}} + 8)\rho = \Big(\frac{1}{2}V_{\mathrm{tot}} - \mu\Big)\rho \ge \min\Big(0,\, \frac{1}{2}V_{\mathrm{tot}} - \mu\Big),$$
-   since $\rho \in [0, 1]$. Equality is attained by $\omega_0$ ($\rho = 0$, energy $0$) and $\omega_1$ ($\rho = 1$, energy $\frac{1}{2}V_{\mathrm{tot}} - \mu$). Hence $f(V,\mu) = \min(0, \frac{1}{2}V_{\mathrm{tot}} - \mu)$ identically (Check `P3`); any open set $O$ intersecting $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$ either has constant density ($0$ or $1$) on that intersection or crosses the non-differentiable kink $\mu = \frac{1}{2}V_{\mathrm{tot}}$, violating Condition 1. $\square$
+   since $\rho \in [0, 1]$. Equality is attained by $\omega_0$ ($\rho = 0$, energy $0$) and $\omega_1$ ($\rho = 1$, energy $\frac{1}{2}V_{\mathrm{tot}} - \mu$). Hence $f(V,\mu) = \min(0, \frac{1}{2}V_{\mathrm{tot}} - \mu)$ identically (Check `P3`).
+
+   For the consequences, let $(R, O)$ be a Bose metal phase and let $(V, \mu) \in O$ with $V \in \mathcal{C}_{\mathrm{FM}}(R)$. By Condition 1, $f(V, \cdot)$ is differentiable at $\mu$. Since $f(V, \cdot) = \min(0, \frac{1}{2}V_{\mathrm{tot}} - \cdot)$ has one-sided derivatives $0$ (left) and $-1$ (right) at $\frac{1}{2}V_{\mathrm{tot}}$, we get $\mu \ne \frac{1}{2}V_{\mathrm{tot}}$, and $\rho(V, \mu) = 0$ if $\mu < \frac{1}{2}V_{\mathrm{tot}}$, $\rho(V, \mu) = 1$ if $\mu > \frac{1}{2}V_{\mathrm{tot}}$. This is (a); since $0, 1 \in \mathbb{Q}$, no irrational-density point of $O$ lies in the cone (Check `P20`). For (b), suppose $O \subset \mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$. Because $V \mapsto V_{\mathrm{tot}}$ is linear, $O_- := O \cap \{\mu < \frac{1}{2}V_{\mathrm{tot}}\}$ and $O_+ := O \cap \{\mu > \frac{1}{2}V_{\mathrm{tot}}\}$ are open and disjoint, and by (a) $O = O_- \cup O_+$ with $\rho = 0$ on $O_-$ and $\rho = 1$ on $O_+$. Since $O$ is connected, one of them is empty, so $\rho$ is constant on $O$, contradicting Condition 1.
+
+   The argument gives nothing about points of $O$ outside the cone, which is why the earlier "no intersection" claim is withdrawn. For $R = 1$ (so $V(\pm e_j) = K$, $V_{\mathrm{tot}} = 4K$), let $O' := \{\mu < \min(-4, 2K)\} \cup \{K > -2,\ \mu < -3\}$. It is open and connected (a union of two convex sets that share the point $(K, \mu) = (-1, -5)$). It meets the cone only inside the first set, where $\mu < 2K$ and $\rho = 0$, so it avoids the kink; yet $0 < \rho < 1$ at $(K, \mu) = (-1, -\frac{7}{2})$ by Part 3. So the density is constant on the cone part of $O'$ but not on $O'$ (Check `N18`). We do not claim that $O'$, or any set meeting the cone, is a Bose metal phase: differentiability of $f$ and Condition 2 in the non-saturated window are not established here. $\square$
 
 ---
 

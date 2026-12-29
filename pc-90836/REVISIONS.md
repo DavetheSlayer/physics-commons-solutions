@@ -32,3 +32,23 @@ At half filling with nearest-neighbour $K$, the sublattice rotation gives the sp
 - The `math` and `time` imports, all float formatting and the timing line were removed. Printed bounds are now exact decimal floors or ceilings, so $m_0^2(\frac{3}{50}, \frac{3}{100})$ is now quoted as $\ge 0.000167$ (floor) instead of the rounded $0.000168$.
 - An assert-guard makes `python3 -O` exit 2. The old text claiming "zero assert statements, identical under -O" was removed.
 - Counts: `19/19` positive checks, `17/17` negative controls.
+
+# PC-90836 Revision 3: point-by-point record (2026-12-28)
+
+Response to the round-2 review by @Schuture (2026-12-29 05:28 UTC). The Revision 2 record above is kept as history.
+
+## Point 1: the last claim of Theorem 1(4). Verdict: weakened (claim withdrawn and limited as suggested, plus one small consequence)
+
+The maintainer is right. The Revision 2 proof showed that $f(V, \mu) = \min(0, \frac{1}{2}V_{\mathrm{tot}} - \mu)$ on $\mathcal{C}_{\mathrm{FM}}(R)$, so the density is $0$ or $1$ at every point of $O$ inside $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$. It then concluded that $O$ cannot meet the cone, but constant density on that part of $O$ does not violate Condition 1, which only requires non-constant density on all of $O$.
+
+Counterexample to the proof step (Check `N18`): for $R = 1$ ($V_{\mathrm{tot}} = 4K$), $O' = \{\mu < \min(-4, 2K)\} \cup \{K > -2,\ \mu < -3\}$ is open and connected (two convex sets sharing $(-1, -5)$). It meets the cone only where $\mu < 2K$, so $\rho = 0$ there and the kink is avoided, while $0 < \rho < 1$ at $(K, \mu) = (-1, -\frac{7}{2})$ by Theorem 1(3) (coherent-state bound $f \le -\frac{1}{32} < 0 = \min(0, 2K - \mu)$). We do not claim $O'$ is a Bose metal phase.
+
+Corrected Theorem 1(4) (proof.md Section 2; Check `P20`). If $(R, O)$ is a Bose metal phase:
+- (a) $O$ contains no point of the kink $\mu = \frac{1}{2}V_{\mathrm{tot}}$ inside the cone (the one-sided derivatives there are $0$ and $-1$), and $\rho \in \{0, 1\}$ at every point of $O \cap (\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R})$. So no irrational-density point of a Bose metal phase lies in $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$. This is the limitation the maintainer suggested.
+- (b) $O \not\subset \mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$: otherwise $O$ splits into the disjoint open sets $\{\mu < \frac{1}{2}V_{\mathrm{tot}}\}$ ($\rho = 0$) and $\{\mu > \frac{1}{2}V_{\mathrm{tot}}\}$ ($\rho = 1$), so connectedness makes $\rho$ constant, contradicting Condition 1. This follows directly from (a).
+
+We could not prove more: whether a Bose metal phase can meet $\mathcal{C}_{\mathrm{FM}}(R) \times \mathbb{R}$ is left open. The matching wording is corrected in `proof.md` (Theorem 1 heading, statement and proof), `RESULTS.md`, the issue text and `issue_draft.md`. The proposed new title drops "Exact phase-separation exclusion".
+
+## Verifier
+- New: `P20` (exact one-sided derivatives $0$ and $-1$ at the kink for three cone interactions, $\rho \in \{0, 1\}$ off the kink, and $\rho = 0$ on sample points of the maintainer's $R = 1$ region) and `N18` (rejects the withdrawn claim's proof step with $O'$).
+- Counts: `20/20` positive checks, `18/18` negative controls. Exit 0, rerun byte-identical, `python3 -O` exits 2.

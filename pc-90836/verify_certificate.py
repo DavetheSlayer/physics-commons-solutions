@@ -9,7 +9,10 @@ arithmetic only (no floats, no math/time/random imports, no timing output).
 Revision 2 (2026-12-28): adds checks P17-P19 and negative controls N13-N17 for the
 maintainer's review (symmetry hypotheses for the kinetic bound, corrected
 thin-torus bound, Theorem 5(1) Legendre duality, XXZ dictionary Delta = K/2).
-Runs 19 positive checks and 17 adversarial negative-control checks.
+Revision 3 (2026-12-28): adds check P20 and negative control N18 for the round-2 review
+(Theorem 1(4): density 0 or 1 at points of a Bose metal phase inside the ferromagnetic cone;
+the claim that no Bose metal phase meets the cone is withdrawn).
+Runs 20 positive checks and 18 adversarial negative-control checks.
 Exits 0 on ALL_CHECKS_PASSED, exits 2 on any check failure or --tamper-test.
 Refuses to run under python3 -O (assertions disabled) and exits 2 there.
 """
@@ -960,8 +963,38 @@ def run_suite(tamper=False):
     check_pos("P19", "Point 3 dictionary: half-filling bond = XXZ antiferromagnet with Delta = K/2; K in [0,1/10] and K >= 5 lie in the cited ranges",
               map_ok and cover_ok, "K<0.26 (Kubo-Kishi), K<0.40 or K>3.44 (Ozeki-Nishimori-Tomita), K>3.34 (Nishimori-Ozeki)")
 
+    # --- P20: Revision 3, corrected Theorem 1(4) consequence ---
+    #   On C_FM(R), f(V, .) = min(0, V_tot/2 - .): one-sided derivatives 0 and -1 at the kink mu = V_tot/2
+    #   (so the kink is never in O by Condition 1), and rho in {0, 1} at every other mu (no irrational density).
+    def f_cone(Vt, m):
+        return min(Fraction(0), Vt / 2 - m)
+    p20_ok = True
+    hk = Fraction(1, 1000)
+    for K1_c, K2_c in ((Fraction(-2), Fraction(0)), (Fraction(-3), Fraction(-1, 2)), (Fraction(-5, 2), Fraction(-1, 4))):
+        Vt = 4 * K1_c + 4 * K2_c
+        kink = Vt / 2
+        left = (f_cone(Vt, kink) - f_cone(Vt, kink - hk)) / hk
+        right = (f_cone(Vt, kink + hk) - f_cone(Vt, kink)) / hk
+        if not (left == 0 and right == -1):
+            p20_ok = False
+        for m in (kink - 3, kink - Fraction(1, 7), kink + Fraction(1, 7), kink + 3):
+            rho_m = -(f_cone(Vt, m + hk) - f_cone(Vt, m - hk)) / (2 * hk)
+            if rho_m not in (Fraction(0), Fraction(1)) or (m < kink) != (rho_m == 0):
+                p20_ok = False
+    # Maintainer's R = 1 region {mu < min(-4, 2K)}: rho = 0 on it (cone part by Theorem 1(4), K > -2 part by Theorem 1(3)).
+    for K_r, mu_r in ((Fraction(-3), Fraction(-7)), (Fraction(-2), Fraction(-9, 2)), (Fraction(-1), Fraction(-5)), (Fraction(1), Fraction(-41, 10))):
+        if not mu_r < min(Fraction(-4), 2 * K_r):
+            p20_ok = False
+        if K_r <= -2:
+            if not mu_r < 2 * K_r:
+                p20_ok = False
+        elif not (K_r + 2 >= 0 and 4 * K_r > -8 and mu_r <= -4):
+            p20_ok = False
+    check_pos("P20", "Revision 3 Theorem 1(4): kink excluded from O, rho in {0,1} at every point of O in C_FM(R) x R; rho = 0 on the maintainer's R = 1 region",
+              p20_ok, "exact one-sided derivatives 0 and -1 at mu = V_tot/2")
+
     # =======================================================================
-    # Adversarial Negative-Control Suite (17 checks: ALL must be rejected!)
+    # Adversarial Negative-Control Suite (18 checks: ALL must be rejected!)
     # =======================================================================
 
     # N1: Tamper two-site inequality (2 -> 5/2)
@@ -1054,10 +1087,31 @@ def run_suite(tamper=False):
     check_neg("N17", "Wrong XXZ dictionary Delta = K rejected (exact 4x4 bond identity fails)",
               not xxz_map_ok(Fraction(1, 10), Fraction(1, 10)) and not xxz_map_ok(Fraction(5), Fraction(5)))
 
+    # --- Revision 3 negative control N18 (rejects the superseded Revision 2 Theorem 1(4) claim) ---
+    # N18: 'no Bose metal phase can intersect C_FM(R) x R' rested on the step 'an open connected O meeting the cone
+    #   has constant density there or crosses the kink, violating Condition 1'. For R = 1,
+    #   O' = {mu < min(-4, 2K)} u {K > -2, mu < -3} is open and connected (two convex sets sharing (-1, -5)),
+    #   meets the cone only inside the first set (rho = 0, mu < 2K, so the kink is avoided), and has
+    #   0 < rho < 1 at (K, mu) = (-1, -7/2) by Theorem 1(3): constant density on the cone part does not violate Condition 1.
+    def in_A(K, m):
+        return m < min(Fraction(-4), 2 * K)
+
+    def in_B(K, m):
+        return K > -2 and m < -3
+    shared = in_A(Fraction(-1), Fraction(-5)) and in_B(Fraction(-1), Fraction(-5))
+    cone_K, cone_mu = Fraction(-3), Fraction(-7)
+    cone_rho0 = in_A(cone_K, cone_mu) and cone_K <= -2 and cone_mu < 2 * cone_K
+    win_K, win_mu = Fraction(-1), Fraction(-7, 2)
+    in_win = in_B(win_K, win_mu) and Fraction(-4) < win_mu < 4 + 4 * win_K and win_K + 2 >= 0
+    coh_win = -(4 + win_mu) ** 2 / (4 * (4 + 2 * win_K))
+    strict_win = coh_win < min(Fraction(0), 2 * win_K - win_mu)
+    check_neg("N18", "Rev-2 claim 'no Bose metal phase meets C_FM(R) x R' rejected: connected open O' meets the cone with rho = 0 there, yet 0 < rho < 1 elsewhere in O'",
+              shared and cone_rho0 and in_win and strict_win, "f(-1,-7/2) <= " + dec_ceil(coh_win) + " < 0")
+
     print("-" * 72)
-    print("Positive checks: " + str(passed_pos) + "/19")
-    print("Negative controls: " + str(passed_neg) + "/17")
-    if failures or passed_pos != 19 or passed_neg != 17:
+    print("Positive checks: " + str(passed_pos) + "/20")
+    print("Negative controls: " + str(passed_neg) + "/18")
+    if failures or passed_pos != 20 or passed_neg != 18:
         print("CERTIFICATE_FAILED")
         for f in failures:
             print("  FAILURE:", f)

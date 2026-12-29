@@ -17,6 +17,7 @@
 [PASS] P17: Revised Thm 3(2)/5(2)/5(3): |kappa|<=1 universally; star bound is 2(t1+t2)<=sqrt(6)/2 (8a<=sqrt(6)/2 needs D4); Delta E <= 2 pi^2 M/L (exact 2-site PSD, 32x32 operator identity, sqrt6-sqrt2 <= 2pi^2/12, 12-ring trial R=7.727397 <= 2(sqrt6+sqrt2))
 [PASS] P18: Revised Thm 5(1): Legendre duality (kink of f <=> affine piece of e_V; plateau of f <=> kink of e_V) on exact toy pairs (f1 C^1 with plateau rho=1/2 on [-1,1]; f2 kink at 0 from flat piece of e2 on [1/4,3/4])
 [PASS] P19: Point 3 dictionary: half-filling bond = XXZ antiferromagnet with Delta = K/2; K in [0,1/10] and K >= 5 lie in the cited ranges (K<0.26 (Kubo-Kishi), K<0.40 or K>3.44 (Ozeki-Nishimori-Tomita), K>3.34 (Nishimori-Ozeki))
+[PASS] P20: Revision 3 Theorem 1(4): kink excluded from O, rho in {0,1} at every point of O in C_FM(R) x R; rho = 0 on the maintainer's R = 1 region (exact one-sided derivatives 0 and -1 at mu = V_tot/2)
 [PASS-NEG] N1: Tampered two-site bound (2 -> 5/2) fails PSD
 [PASS-NEG] N2: Tampered particle-hole axis V_tot/4 fails conjugation
 [PASS-NEG] N3: Tampered FM cone K1=-1 fails H >= 0 (not phase separated)
@@ -34,7 +35,8 @@
 [PASS-NEG] N15: Rev-1 kappa <= sqrt(6)/4 on rectangular tori rejected (12 x 1 torus, half filling) (kappa >= 0.643949)
 [PASS-NEG] N16: Rev-1 claim 'Condition 1 => e_V continuously differentiable' rejected by exact toy pair
 [PASS-NEG] N17: Wrong XXZ dictionary Delta = K rejected (exact 4x4 bond identity fails)
+[PASS-NEG] N18: Rev-2 claim 'no Bose metal phase meets C_FM(R) x R' rejected: connected open O' meets the cone with rho = 0 there, yet 0 < rho < 1 elsewhere in O' (f(-1,-7/2) <= -0.031250 < 0)
 ------------------------------------------------------------------------
-Positive checks: 19/19
-Negative controls: 17/17
+Positive checks: 20/20
+Negative controls: 18/18
 ALL_CHECKS_PASSED
