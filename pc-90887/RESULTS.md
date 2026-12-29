@@ -2,7 +2,9 @@
 
 **Problem:** Is the pair-density operator $T_\Psi = S''_\Psi - 1$ compact on $L^2(\mathbb{R}^3)$ for every exact $N$-electron molecular Coulombic ground state? (Physics Commons Issue #7726)
 
-**Classification:** `Partial progress` — **Complete unconditional resolution for all $N = 2$ neutral molecules (and positive two-electron ions $\sum_{A=1}^M Z_A > 1$)**, universal symmetric Agmon $\mathcal{H}^2$-decay and weighted $L^p$ ($1 \le p \le 3$) pair-density regularity for all $N \ge 2$, an **Exact Conditional Reduction Theorem** isolating the sharp remaining analytic obstructions for $N \ge 3$, a smooth $\mathcal{H}^\infty$ non-compactness obstruction for non-ground-state wave functions, and sharp pointwise bounds for Chandrasekhar radially correlated singlets.
+**Classification:** `Partial progress` — **Complete unconditional resolution for all $N = 2$ neutral molecules (and positive two-electron ions $\sum_{A=1}^M Z_A > 1$)**, universal symmetric Agmon $\mathcal{H}^2$-decay and weighted $L^p$ ($1 \le p \le 3$) pair-density regularity for all $N \ge 2$, an **Exact Conditional Reduction Theorem** isolating the sharp remaining analytic obstructions for $N \ge 3$, a smooth $\mathcal{H}^\infty$ version (with $\rho_\Psi > 0$ a.e.) of the non-compactness example of Cancès et al. [CDGLLOT26, App. D] for non-ground-state wave functions, and a pointwise pair-density bound for Chandrasekhar radially correlated singlets with an exact characterization of when its constant is attained.
+
+**Revision 2 (2026-12-28):** Theorem 6's sharpness claim is restricted (not true for every singlet) and Theorem 5 is repaired so that $\rho_\Psi > 0$ a.e. holds; see `REVISIONS.md`.
 
 ---
 
@@ -21,10 +23,14 @@
 4. **Theorem 4 (Exact Conditional Reduction Theorem for $N \ge 3$):**
    - For $N \ge 3$, $T_\Psi$ is Hilbert-Schmidt (hence compact) if either (a) $\rho_\Psi(\mathbf{r}) \ge c(1+|\mathbf{r}|)^{-m} e^{-2\beta|\mathbf{r}|}$ a.e. for some $\beta < \sqrt{2}\kappa_1$ (a factor of $\sqrt{2}$ headroom beyond the ionization rate $\kappa_1$), or (b) $e^{-2\sqrt{2}\alpha|\mathbf{r}|}\rho_\Psi^{-1} \in L^r(\mathbb{R}^3)$ for some $\alpha \in (0, \kappa_1)$ and $r \in [3, \infty]$ (tolerating isolated zeros of $\rho_\Psi$ of order $|\mathbf{r}-\mathbf{r}_0|^{2\gamma}$ with $\gamma < 1/2$).
    - Whenever $\rho_\Psi > 0$ everywhere on $\mathbb{R}^3$, $T_\Psi$ is compact if and only if $\lim_{R\to\infty}\|\mathbf{1}_{B_R^c} T_\Psi\|_{L^2\to L^2} = 0$.
-5. **Theorem 5 (Smooth $\mathcal{H}^\infty$ Super-Exponentially Decaying Non-Compactness Obstruction):**
-   - Strengthens Cancès et al. [CDGLLOT26, App. D] from discontinuous $\Psi \notin \mathcal{H}^1$ to $\Psi \in \bigcap_{k\ge 0}\mathcal{H}^k$ with $\rho_\Psi \in C^\infty(\mathbb{R}^3)$ decaying faster than any prescribed rate $w(R) \to 0$, showing that smoothness and rapid density decay alone never imply compactness of $T_\Psi$.
-6. **Theorem 6 (Sharp Pointwise Bound for Chandrasekhar Radially Correlated Singlets):**
-   - Proves the exact algebraic identity $(1+2su+u^2)(1+2sv+v^2)-(u+v)^2 = (1-uv)^2 + 2s(u+v)(1+uv) + 4s^2 uv \ge 0$, establishing the sharp pointwise bound $\rho_{2,\Psi}(\mathbf{r}_1,\mathbf{r}_2) \le (1 + s^2)\rho_\Psi(\mathbf{r}_1)\rho_\Psi(\mathbf{r}_2)$ and $\|T_\Psi\|_{\mathrm{HS}}^2 \le 4(1 + s^2)^2$.
+5. **Theorem 5 (Smooth $\mathcal{H}^\infty$ Non-Compactness Example with $\rho_\Psi > 0$ a.e.; repaired in Revision 2):**
+   - For every $N \ge 2$ and every positive nonincreasing profile $w$, there is $\Psi \in \bigcap_{k\ge 0}\mathcal{H}^k$ with $\rho_\Psi \in C^\infty(\mathbb{R}^3)$, $\rho_\Psi > 0$ a.e. and $\rho_\Psi \le C w(|\mathbf{r}|)$ such that $T_\Psi$ is not compact. The cubes tile $\mathbb{R}^3$ and the orbitals are smooth, positive on the two halves (or $N$ slabs) of each cube and flat on their boundaries (the maintainer's suggested repair).
+   - This is a smooth version of [CDGLLOT26, App. D], whose orbitals are indicator functions ($\Psi \notin \mathcal{H}^1$). The tiling, the insensitivity to the weights $p_n$, the $2\times 2$ block (their eq. (313)) and the extension to general $N$ are theirs; only the smoothness is new. The Revision 1 construction (compact bumps in non-tiling cubes) had $\rho_\Psi = 0$ on open sets and is withdrawn.
+6. **Theorem 6 (Pointwise Bound for Chandrasekhar Radially Correlated Singlets; sharpness restricted in Revision 2):**
+   - (a) The exact identity $(1+2su+u^2)(1+2sv+v^2)-(u+v)^2 = (1-uv)^2 + 2s(u+v)(1+uv) + 4s^2 uv \ge 0$ gives $\rho_{2,\Psi}(\mathbf{r}_1,\mathbf{r}_2) \le (1 + s^2)\rho_\Psi(\mathbf{r}_1)\rho_\Psi(\mathbf{r}_2)$ and $\|T_\Psi\|_{\mathrm{HS}}^2 \le 4(1 + s^2)^2$, with $s \in (0,1]$.
+   - (b) $1+s^2$ is the supremum of the ratio if and only if $\phi_2/\phi_1$ has essential infimum $0$ and essential supremum $\infty$ (e.g. equal-width Gaussians with different centres, which give every $s \in (0,1)$). For identical orbitals ($s=1$) the ratio is identically $1/2$.
+   - (c) For the $1s$ pair ($\alpha > \beta$) the exact supremum is $(1+s^2)/(1+2sm+m^2)$ with $m = (\beta/\alpha)^{3/2}$, strictly below $1+s^2$.
+   - The Revision 1 claim that the bound is sharp for every such singlet is withdrawn.
 
 ---
 
@@ -39,6 +45,6 @@ By Theorem 4, proving compactness of $T_\Psi$ for neutral molecular Coulombic gr
 ## Verification Status
 
 - Script: `verify_certificate.py` (pure Python 3 stdlib `int`/`fractions.Fraction`, zero floating-point arithmetic, fail-closed exit code `2` under `-O`).
-- Command: `python3 -I -B /workspace/yang-mills/rmpr4/pc90887/verify_certificate.py`
-- Result: **20/20 positive certificates passed; 14/14 adversarial negative controls passed; TOTAL 34/34 (100%)** in `0.079s`.
-- Fail-closed check: `python3 -I -B -O verify_certificate.py` exited with code `2`.
+- Command: `GOMAXPROCS=1 python3 verify_certificate.py > check_output.txt`
+- Result (Revision 2): **25/25 positive certificates passed; 17/17 adversarial negative controls passed; TOTAL 42/42**. New: P21-P23 (Theorem 6(b)-(c)), P24-P25 (repaired Theorem 5), N15-N16 (reject the withdrawn sharpness claim), N17 (rejects the Revision 1 Theorem 5 density, which vanishes on a set of positive measure).
+- Fail-closed check: `python3 -O verify_certificate.py` exits with code `2`.

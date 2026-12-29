@@ -2,7 +2,8 @@
 """Exact rational/integer certificate verifier for Physics Commons PC-90887.
 
 Verifies all algebraic, spectral, Agmon-Sobolev, Coulomb-screening, Slater-determinant,
-Chandrasekhar-singlet, and smooth non-compactness certificates for the pair-density
+Chandrasekhar-singlet (corrected Theorem 6, Revision 2), and smooth tiled non-compactness
+(repaired Theorem 5, Revision 2) certificates for the pair-density
 operator T_Psi = S''_Psi - 1 using pure Python 3 stdlib (int and fractions.Fraction).
 
 Zero floating-point arithmetic is used anywhere in this script.
@@ -381,7 +382,7 @@ def cert_P10():
 
 
 def cert_P11():
-    """Exact algebraic identity proving sharp pointwise bound rho_2 <= (1+s^2) rho*rho for Chandrasekhar singlets (Theorem 6)."""
+    """Exact algebraic identity proving the pointwise bound rho_2 <= (1+s^2) rho*rho for Chandrasekhar singlets (Theorem 6(a))."""
     # Identity: (1 + 2su + u^2)(1 + 2sv + v^2) - (u + v)^2 == (1 - uv)^2 + 2s(u + v)(1 + uv) + 4 s^2 u v >= 0
     for s in [Fraction(0), Fraction(1, 3), Fraction(1, 2), Fraction(4, 5), Fraction(1)]:
         for u in [Fraction(1, 10), Fraction(1, 2), Fraction(1), Fraction(3), Fraction(10)]:
@@ -418,7 +419,7 @@ def cert_P12():
 
 
 def cert_P13():
-    """Smooth H^infty block-diagonal non-compactness 2x2 block exact spectrum (Theorem 5)."""
+    """Block-diagonal non-compactness: exact 2x2 block spectrum (Theorem 5; same block as [CDGLLOT26, eq. (313)])."""
     for t in [Fraction(0), Fraction(1, 6), Fraction(1, 4), Fraction(1, 3), Fraction(1, 2), Fraction(3, 4), Fraction(1)]:
         a = 2 * t * (1 - t)
         b = t * t + (1 - t) ** 2
@@ -694,7 +695,7 @@ def neg_N10():
     bounded_by_1 = (R <= 1)
     assert not bounded_by_1
     assert R < 1 + s * s
-    return f"REJECTED C=1 at s=1/2, (u,v)=(1/100,100): R={R} > 1 (sharp bound 5/4)"
+    return f"REJECTED C=1 at s=1/2, (u,v)=(1/100,100): R={R} > 1 (upper bound 5/4)"
 
 
 def neg_N11():
@@ -761,6 +762,247 @@ def neg_N14():
     return f"REJECTED corrupted T: ||T||_HS^2={frob_sq(T)} != 1 + ||T_perp||_HS^2={1 + frob_sq(T_perp)}"
 
 
+# ---------------------------------------------------------------------------
+# Revision 2 (2026-12-28): certificates for the corrected Theorems 5 and 6.
+# ---------------------------------------------------------------------------
+
+
+def chandra_f(s, u, v):
+    """f(u,v) = (u+v)^2 / ((1+2su+u^2)(1+2sv+v^2)); the pair ratio is (1+s^2) f(u,v)."""
+    return (u + v) ** 2 / ((1 + 2 * s * u + u * u) * (1 + 2 * s * v + v * v))
+
+
+def chandra_discrete(phi1, phi2):
+    """Exact rho, rho_2 of the Chandrasekhar singlet built from positive unit vectors (unit cell volumes)."""
+    s = dot(phi1, phi2)
+    n = len(phi1)
+    rho = [(phi1[i] ** 2 + 2 * s * phi1[i] * phi2[i] + phi2[i] ** 2) / (1 + s * s) for i in range(n)]
+    rho2 = [[(phi1[i] * phi2[j] + phi2[i] * phi1[j]) ** 2 / (1 + s * s) for j in range(n)] for i in range(n)]
+    return s, rho, rho2
+
+
+def cert_P21():
+    """Theorem 6(b): the bound 1+s^2 is a supremum only if phi_2/phi_1 has essential infimum 0 and supremum infinity."""
+    # If u, v >= m > 0 then (1+uv)/(u+v) >= m/2, hence f <= 1/(1+s m) < 1; if u, v <= Mx then f <= 1/(1+s/Mx).
+    cnt = 0
+    for s in [Fraction(1, 4), Fraction(1, 2), Fraction(64, 125), Fraction(1)]:
+        for m in [Fraction(1, 8), Fraction(1, 3), Fraction(1), Fraction(2)]:
+            pts = [m, m + Fraction(1, 7), 2 * m, m + 3, m + 50, m + 1000]
+            for u in pts:
+                for v in pts:
+                    assert (1 + u * v) / (u + v) >= m / 2
+                    assert chandra_f(s, u, v) <= 1 / (1 + s * m)
+                    cnt += 1
+        for Mx in [Fraction(1, 2), Fraction(2), Fraction(8)]:
+            pts = [Fraction(1, 1000), Fraction(1, 7), Mx / 2, Mx]
+            for u in pts:
+                for v in pts:
+                    assert (1 + u * v) / (u + v) >= 1 / (2 * Mx)
+                    assert chandra_f(s, u, v) <= 1 / (1 + s / Mx)
+                    cnt += 1
+    # Identical orbitals (s = 1): the ratio is identically 1/2, far below 1 + s^2 = 2.
+    phi = [Fraction(1, 2)] * 4
+    s1, rho, rho2 = chandra_discrete(phi, phi)
+    assert s1 == 1
+    assert all(rho2[i][j] == Fraction(1, 2) * rho[i] * rho[j] for i in range(4) for j in range(4))
+    # Bounded ratio set {3/4, 4/3}: maximal ratio is strictly below 1 + s^2.
+    p1 = [Fraction(3, 5), Fraction(4, 5)]
+    p2 = [Fraction(4, 5), Fraction(3, 5)]
+    s2, rho_b, rho2_b = chandra_discrete(p1, p2)
+    assert s2 == Fraction(24, 25)
+    rmax = max(rho2_b[i][j] / (rho_b[i] * rho_b[j]) for i in range(2) for j in range(2))
+    assert rmax < 1 + s2 * s2
+    return (f"f <= 1/(1+s m) and f <= 1/(1+s/M) on {cnt} exact grid points; identical orbitals: ratio == 1/2 "
+            f"everywhere (not 2); ratio set {{3/4,4/3}} at s=24/25: max ratio {rmax} < 1+s^2={1 + s2 * s2}")
+
+
+def cert_P22():
+    """Theorem 6(c): exact supremum (1+s^2)/(1+2sm+m^2), m=(beta/alpha)^{3/2}, for the 1s pair."""
+    # cases (alpha, beta, sqrt(beta/alpha)); u = phi_beta/phi_alpha = m e^{(alpha-beta)|r|} ranges over [m, inf).
+    cases = [
+        (Fraction(4), Fraction(1), Fraction(1, 2)),
+        (Fraction(9), Fraction(1), Fraction(1, 3)),
+        (Fraction(9), Fraction(4), Fraction(2, 3)),
+        (Fraction(16), Fraction(9), Fraction(3, 4)),
+    ]
+    out = []
+    for alpha, beta, r in cases:
+        assert r * r == beta / alpha
+        m = r ** 3
+        s = 8 * (alpha * beta) * r * alpha / (alpha + beta) ** 3  # 8 (alpha beta)^{3/2}/(alpha+beta)^3
+        assert s == 8 * m / (1 + r * r) ** 3
+        assert 0 < m < s <= 1 and s * m < 1
+        c = 1 + 2 * s * m + m * m
+        p = 2 * (s + m)
+        K = c * (c - 4 * m * m)
+        L = 2 * c * (s - m)
+        M = p * p - 2 * c
+        # Bidegree-(2,2) identity in (a,b) = (u-m, v-m), checked on a 3x3 grid (determines it) plus extra points.
+        pts = [(Fraction(i), Fraction(j)) for i in range(3) for j in range(3)]
+        pts += [(Fraction(1, 3), Fraction(7, 2)), (Fraction(11), Fraction(2, 9))]
+        for a, b in pts:
+            u = m + a
+            v = m + b
+            lhs = (1 + 2 * s * u + u * u) * (1 + 2 * s * v + v * v) - c * (u + v) ** 2
+            rhs = K + L * (a + b) + M * a * b + p * a * b * (a + b) + a * a * b * b
+            assert lhs == rhs
+        # Nonnegativity for a, b >= 0: K + M x + x^2 >= 0 (x = ab) and L, p >= 0.
+        assert K > 0 and L >= 0 and p > 0
+        assert M >= 0 or M * M <= 4 * K
+        # Approach along u = m, v -> infinity: 1/c - f(m, v) = (1 + 2(s-m)v - m^2)/(c(1+2sv+v^2)) -> 0.
+        prev = None
+        for e in range(1, 7):
+            v = Fraction(10) ** e
+            gap = 1 / c - chandra_f(s, m, v)
+            assert gap == (1 + 2 * (s - m) * v - m * m) / (c * (1 + 2 * s * v + v * v))
+            assert gap > 0
+            if prev is not None:
+                assert gap < prev
+            prev = gap
+        assert prev < Fraction(1, 10 ** 5)
+        sup_ratio = (1 + s * s) / c
+        assert sup_ratio < 1 + s * s
+        out.append(f"({alpha},{beta}): m={m}, s={s}, sup ratio={sup_ratio} < 1+s^2={1 + s * s}")
+    return "; ".join(out)
+
+
+def cert_P23():
+    """Theorem 6(b), Gaussian example: if phi_2/phi_1 has range (0, inf), the ratio tends to 1+s^2."""
+    # f(e, 1/e) = ((1+e^2)/(1+2se+e^2))^2 exactly, and 1 - f(e,1/e) <= 4 s e.
+    for s in [Fraction(1, 4), Fraction(1, 2), Fraction(3, 4), Fraction(9, 10)]:
+        for k in range(1, 6):
+            e = Fraction(1, 10 ** k)
+            f = chandra_f(s, e, 1 / e)
+            assert f == ((1 + e * e) / (1 + 2 * s * e + e * e)) ** 2
+            assert 0 < 1 - f <= 4 * s * e
+    return "1 - f(e,1/e) <= 4 s e for s in {1/4,1/2,3/4,9/10}, e = 10^-1..10^-5: constant 1+s^2 optimal for each s<1"
+
+
+def tiled_T(blocks):
+    """Exact discretized T on a union of cubes; blocks = list of (p_n, chi_a, chi_b, t_n), cells of unit volume."""
+    dim = sum(len(ca) + len(cb) for _, ca, cb, _ in blocks)
+    T = [[Fraction(0)] * dim for _ in range(dim)]
+    rho = [Fraction(0)] * dim
+    off = 0
+    spans = []
+    for p, ca, cb, t in blocks:
+        chi1 = list(ca) + [Fraction(0)] * len(cb)  # positive on half 1 only
+        chi2 = [Fraction(0)] * len(ca) + list(cb)  # positive on half 2 only
+        d = len(chi1)
+        q1 = [t * chi1[i] ** 2 + (1 - t) * chi2[i] ** 2 for i in range(d)]
+        q2 = [(1 - t) * chi1[i] ** 2 + t * chi2[i] ** 2 for i in range(d)]
+        sq = [chi1[i] + chi2[i] for i in range(d)]  # sqrt(rho/p) exactly (disjoint supports)
+        for i in range(d):
+            rho[off + i] = p * (chi1[i] ** 2 + chi2[i] ** 2)
+            for j in range(d):
+                rho2 = p * (q1[i] * q2[j] + q2[i] * q1[j])
+                T[off + i][off + j] = rho2 / (p * sq[i] * sq[j])
+        spans.append((off, d, chi1, chi2, t))
+        off += d
+    return T, rho, spans
+
+
+def cert_P24():
+    """Repaired Theorem 5 (N=2): tiled cubes, smooth half-cube orbitals, rho > 0 a.e., p_n-independent 2x2 blocks."""
+    ca = [Fraction(1, 3), Fraction(2, 3), Fraction(2, 3)]
+    cb = [Fraction(2, 3), Fraction(1, 3), Fraction(2, 3)]
+    assert dot(ca, ca) == 1 and dot(cb, cb) == 1
+    ts = [Fraction(0), Fraction(1, 4), Fraction(1, 3), Fraction(3, 4)]
+    for raw in ([Fraction(1, 1 << (n * n)) for n in range(4)], [Fraction(1, 4)] * 4):
+        Z = sum(raw)
+        ps = [x / Z for x in raw]
+        T, rho, spans = tiled_T([(ps[n], ca, cb, ts[n]) for n in range(4)])
+        assert all(x > 0 for x in rho)  # every cell of every half carries density: rho > 0 a.e.
+        for off, d, chi1, chi2, t in spans:
+            for i in range(len(T)):
+                for j in range(len(T)):
+                    if (off <= i < off + d) != (off <= j < off + d) and (off <= i < off + d):
+                        assert T[i][j] == 0 and T[j][i] == 0  # no coupling between different cubes
+            e1 = [Fraction(0)] * len(T)
+            e2 = [Fraction(0)] * len(T)
+            for i in range(d):
+                e1[off + i] = chi1[i]
+                e2[off + i] = chi2[i]
+            vp = [e1[i] + e2[i] for i in range(len(T))]
+            vm = [e1[i] - e2[i] for i in range(len(T))]
+            lam = -((1 - 2 * t) ** 2)
+            assert mat_vec(T, vp) == vp
+            assert mat_vec(T, vm) == [lam * x for x in vm]
+            blk = [row[off:off + d] for row in T[off:off + d]]
+            assert frob_sq(blk) == 1 + lam * lam  # rank 2: T vanishes on the rest of L^2(Q_n)
+    return "4 tiled cubes, 2 decay profiles: rho>0 on every cell, eigenpairs (1, -(1-2t)^2) per cube, ||block||_HS^2 = 1+(1-2t)^4, no cross-cube coupling"
+
+
+def cert_P25():
+    """Repaired Theorem 5 (N=3): three slabs per cube, Slater determinant, T sqrt(rho_n) = 2 sqrt(rho_n) per cube."""
+    N = 3
+    chis = [[Fraction(3, 5), Fraction(4, 5)], [Fraction(4, 5), Fraction(3, 5)], [Fraction(5, 13), Fraction(12, 13)]]
+    d = 2 * N
+    orbs = []
+    for j in range(N):
+        v = [Fraction(0)] * d
+        v[2 * j] = chis[j][0]
+        v[2 * j + 1] = chis[j][1]
+        orbs.append(v)
+    for a in range(N):
+        for b in range(N):
+            assert dot(orbs[a], orbs[b]) == (1 if a == b else 0)
+    sq = [sum(o[i] for o in orbs) for i in range(d)]  # sqrt(rho_n) exactly (disjoint slabs)
+    rho_n = [sum(o[i] ** 2 for o in orbs) for i in range(d)]
+    assert all(sq[i] ** 2 == rho_n[i] > 0 for i in range(d))
+    gam = [[sum(o[i] * o[j] for o in orbs) for j in range(d)] for i in range(d)]
+    rho2_n = [[rho_n[i] * rho_n[j] - gam[i][j] ** 2 for j in range(d)] for i in range(d)]  # same-spin Slater determinant
+    assert all(sum(rho2_n[i][j] for j in range(d)) == (N - 1) * rho_n[i] for i in range(d))
+    ps = [Fraction(1, 2), Fraction(1, 3), Fraction(1, 6)]
+    dim = 3 * d
+    T = [[Fraction(0)] * dim for _ in range(dim)]
+    for n, p in enumerate(ps):
+        for i in range(d):
+            for j in range(d):
+                T[n * d + i][n * d + j] = (p * rho2_n[i][j]) / (p * sq[i] * sq[j])
+    for n in range(3):
+        v = [Fraction(0)] * dim
+        for i in range(d):
+            v[n * d + i] = sq[i]
+        assert mat_vec(T, v) == [(N - 1) * x for x in v]
+    return "N=3: rho_n > 0 on all slab cells, T sqrt(rho_n) = 2 sqrt(rho_n) in each of 3 cubes, independent of p_n"
+
+
+def neg_N15():
+    """Reject the old sharpness claim of Theorem 6 at s = 1 (identical orbitals)."""
+    phi = [Fraction(1, 2)] * 4
+    s, rho, rho2 = chandra_discrete(phi, phi)
+    sup_ratio = max(rho2[i][j] / (rho[i] * rho[j]) for i in range(4) for j in range(4))
+    old_claim = (sup_ratio == 1 + s * s)
+    assert not old_claim
+    return f"REJECTED sup ratio = 1+s^2 = 2 at s=1: actual ratio is {sup_ratio} everywhere"
+
+
+def neg_N16():
+    """Reject the old sharpness claim for the 1s pair (alpha,beta)=(4,1): u >= m = 1/8 forbids u -> 0."""
+    m = Fraction(1, 8)
+    s = Fraction(64, 125)
+    c = 1 + 2 * s * m + m * m
+    certified_sup = (1 + s * s) / c
+    old_claim = (certified_sup == 1 + s * s)
+    assert not old_claim
+    assert m > 0
+    return f"REJECTED sup = 1+s^2 = {1 + s * s} for 1s pair (4,1): certified sup = {certified_sup}"
+
+
+def neg_N17():
+    """Reject the Revision-1 Theorem 5 construction: compact bumps leave rho = 0 on a set of positive measure."""
+    # Model of the old cube (0,2)^3 cut into 4 cells: chi_1 on cell 0, chi_2 on cell 2, cells 1 and 3 empty;
+    # plus the gap between non-tiling translates. Then rho_Psi > 0 a.e. (needed to define T_Psi) fails.
+    chi1 = [Fraction(1), Fraction(0), Fraction(0), Fraction(0)]
+    chi2 = [Fraction(0), Fraction(0), Fraction(1), Fraction(0)]
+    rho = [chi1[i] ** 2 + chi2[i] ** 2 for i in range(4)]
+    zero_measure = sum(Fraction(2) for x in rho if x == 0)  # each cell has volume 2
+    positive_ae = (zero_measure == 0)
+    assert not positive_ae
+    return f"REJECTED old Theorem 5 density: rho = 0 on cells of total volume {zero_measure} > 0 (rho > 0 a.e. fails)"
+
+
 def main():
     positives = [
         ("P01", cert_P01),
@@ -783,6 +1025,11 @@ def main():
         ("P18", cert_P18),
         ("P19", cert_P19),
         ("P20", cert_P20),
+        ("P21", cert_P21),
+        ("P22", cert_P22),
+        ("P23", cert_P23),
+        ("P24", cert_P24),
+        ("P25", cert_P25),
     ]
     negatives = [
         ("N01", neg_N01),
@@ -799,6 +1046,9 @@ def main():
         ("N12", neg_N12),
         ("N13", neg_N13),
         ("N14", neg_N14),
+        ("N15", neg_N15),
+        ("N16", neg_N16),
+        ("N17", neg_N17),
     ]
 
     print("=== PC-90887 EXACT RATIONAL/INTEGER CERTIFICATE VERIFIER ===")

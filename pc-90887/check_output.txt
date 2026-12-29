@@ -21,6 +21,11 @@ Arithmetic: pure Python 3 stdlib int/Fraction (zero floats); fail-closed on -O.
 [PASS P18] Schur bound ||Tv||^2 <= (N-1)^2 ||v||^2 verified for N in {2,3,5,10}
 [PASS P19] 3-site correlated singlet (s=8/9): g_S > 1/2 certified via exact Sylvester minors
 [PASS P20] Exact attainment ||T||_HS^2 = (N-1)^2 at C=(N-1)/N and strict upper bound C^2 N^2 verified
+[PASS P21] f <= 1/(1+s m) and f <= 1/(1+s/M) on 768 exact grid points; identical orbitals: ratio == 1/2 everywhere (not 2); ratio set {3/4,4/3} at s=24/25: max ratio 625/1201 < 1+s^2=1201/625
+[PASS P22] (4,1): m=1/8, s=64/125, sup ratio=1262144/1143625 < 1+s^2=19721/15625; (9,1): m=1/27, s=27/125, sup ratio=5961033/5794250 < 1+s^2=16354/15625; (9,4): m=8/27, s=1728/2197, sup ratio=5695526097/5467711249 < 1+s^2=7812793/4826809; (16,9): m=27/64, s=13824/15625, sup ratio=1782757789696/1924474515625 < 1+s^2=435243601/244140625
+[PASS P23] 1 - f(e,1/e) <= 4 s e for s in {1/4,1/2,3/4,9/10}, e = 10^-1..10^-5: constant 1+s^2 optimal for each s<1
+[PASS P24] 4 tiled cubes, 2 decay profiles: rho>0 on every cell, eigenpairs (1, -(1-2t)^2) per cube, ||block||_HS^2 = 1+(1-2t)^4, no cross-cube coupling
+[PASS P25] N=3: rho_n > 0 on all slab cells, T sqrt(rho_n) = 2 sqrt(rho_n) in each of 3 cubes, independent of p_n
 
 [PASS N01 (adversarial negative control)] REJECTED alpha/kappa_1=11/10: (alpha/kappa_1)^2=121/100 >= 1
 [PASS N02 (adversarial negative control)] REJECTED beta/kappa_1=3/2: (beta/kappa_1)^2=9/4 >= 2
@@ -31,10 +36,13 @@ Arithmetic: pure Python 3 stdlib int/Fraction (zero floats); fail-closed on -O.
 [PASS N07 (adversarial negative control)] REJECTED S'' with det=-5/4 < 0 (violates T >= -1)
 [PASS N08 (adversarial negative control)] REJECTED gap claim at t=0: g_S=0 == 0
 [PASS N09 (adversarial negative control)] REJECTED compactness: ||T e_n||^2 = 1/16 > 0 uniformly in n
-[PASS N10 (adversarial negative control)] REJECTED C=1 at s=1/2, (u,v)=(1/100,100): R=500100005/408120804 > 1 (sharp bound 5/4)
+[PASS N10 (adversarial negative control)] REJECTED C=1 at s=1/2, (u,v)=(1/100,100): R=500100005/408120804 > 1 (upper bound 5/4)
 [PASS N11 (adversarial negative control)] REJECTED rank <= 2 for m=2 closed-shell Slater determinant: exact rank=3
 [PASS N12 (adversarial negative control)] REJECTED C=1/3 for N=2: C*N^2=4/3 < N(N-1)=2
 [PASS N13 (adversarial negative control)] REJECTED H^- (Z=1, N=2) screening at r=100: -1/r + 1/(r-1) = 1/9900 > 0
 [PASS N14 (adversarial negative control)] REJECTED corrupted T: ||T||_HS^2=142/125 != 1 + ||T_perp||_HS^2=26/25
+[PASS N15 (adversarial negative control)] REJECTED sup ratio = 1+s^2 = 2 at s=1: actual ratio is 1/2 everywhere
+[PASS N16 (adversarial negative control)] REJECTED sup = 1+s^2 = 19721/15625 for 1s pair (4,1): certified sup = 1262144/1143625
+[PASS N17 (adversarial negative control)] REJECTED old Theorem 5 density: rho = 0 on cells of total volume 4 > 0 (rho > 0 a.e. fails)
 
-SUMMARY: 20/20 positive certificates passed; 14/14 adversarial negative controls passed; TOTAL 34/34 (100%).
+SUMMARY: 25/25 positive certificates passed; 17/17 adversarial negative controls passed; TOTAL 42/42 (100%).
