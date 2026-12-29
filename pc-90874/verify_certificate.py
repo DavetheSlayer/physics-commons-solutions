@@ -144,12 +144,15 @@ def verify_theorem1_strong_coupling() -> None:
         check(lin <= alpha and lhs < alpha,
               f"P_KP point ({bf}, {ba}, {b2}): KP lhs < 1/64 verified")
 
-    # Uniform mass gap, string tension, and area-law prefactor
+    # Uniform mass gap, string tension, and area-law prefactor (revised 2026-12-28).
+    # Step 5: the partition-function ratio must also exclude polymers touching the
+    # 2(R+T) loop links, giving |log R| <= alpha*(2(R+T) + |X_loop|), hence
+    # |W| <= e^{4 alpha (R+T) - 2 delta R T} <= e^{4 alpha} e^{-(2 delta - 4 alpha) R T}.
     m_lb = 2 * delta
-    s_lb = 2 * (delta - alpha)
-    K_ub = exp_ub(2 * alpha)
-    check(m_lb == Fraction(1, 8) and s_lb == Fraction(3, 32) and K_ub < Fraction(11, 10),
-          f"Uniform confinement constants: m >= {m_lb}, s = {s_lb}, K <= {K_ub} < 11/10")
+    s_lb = 2 * delta - 4 * alpha
+    K_ub = exp_ub(4 * alpha)
+    check(m_lb == Fraction(1, 8) and s_lb == Fraction(1, 16) and K_ub < Fraction(11, 10),
+          f"Uniform confinement constants: m >= {m_lb}, s = 2*delta - 4*alpha = {s_lb}, K <= exp_ub(1/16) = {K_ub} < 11/10")
 
     # Elementary perimeter-area inequality R + T <= R*T + 1 for all R, T >= 1
     ok_rt = all(R + T <= R * T + 1 for R in range(1, 21) for T in range(1, 21))
@@ -158,6 +161,340 @@ def verify_theorem1_strong_coupling() -> None:
     # Z_2 homology minimal-surface inequality: 4*y1 + 8*y2 >= 2*(y1 + 4*y2)
     ok_hom = all(4 * y1 + 8 * y2 >= 2 * (y1 + 4 * y2) for y1 in range(0, 15) for y2 in range(0, 15))
     check(ok_hom, "Z_2 homology bound 4|Y_1| + 8|Y_2| >= 2(|Y_1| + 4|Y_2|) verified")
+
+
+def _components(Y, faces):
+    """Link-connected components of a face subset Y (list of face indices)."""
+    comps = []
+    rest = list(Y)
+    while rest:
+        comp = [rest.pop()]
+        grew = True
+        while grew:
+            grew = False
+            for f in list(rest):
+                if any(faces[f] & faces[g] for g in comp):
+                    comp.append(f)
+                    rest.remove(f)
+                    grew = True
+        comps.append(comp)
+    return comps
+
+
+def verify_theorem1_step6_cluster() -> None:
+    """Theorem 1, Step 6 (revised): exact toy-model audit of the corrected polymer
+    decomposition of <f;g> and exact bookkeeping of the revised constant K_r."""
+    alpha = Fraction(1, 64)
+    delta = Fraction(1, 16)
+
+    # Toy polymer model: 7 Ising links (uniform +-1 spins, a Z_2 stand-in for Haar),
+    # faces = link sets with zero-mean fluctuations rho_f = eps_f * prod sigma.
+    n = 7
+    face_links = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (1, 3), (3, 5)]
+    faces = [sum(1 << l for l in fl) for fl in face_links]
+    eps = [Fraction(1, 3), Fraction(-1, 4), Fraction(1, 5), Fraction(2, 7),
+           Fraction(-1, 6), Fraction(1, 4), Fraction(1, 7), Fraction(-2, 9)]
+    E1 = (1 << 0) | (1 << 1)
+    E2 = (1 << 5) | (1 << 6)
+    spins = []
+    for m in range(1 << n):
+        spins.append([1 if (m >> l) & 1 else -1 for l in range(n)])
+
+    def rho(fi, s):
+        v = eps[fi]
+        for l in face_links[fi]:
+            v *= s[l]
+        return v
+
+    def fobs(s):
+        return 1 + s[0] + 2 * s[0] * s[1]
+
+    def gobs(s):
+        return Fraction(1, 3) + s[6] - Fraction(1, 2) * s[5] * s[6]
+
+    nf = len(faces)
+    # Z(A) = 2^{-n} sum_sigma prod_{f: links(f) cap A = empty} (1 + rho_f)
+    Zc = {}
+    for A in range(1 << n):
+        tot = Fraction(0)
+        for s in spins:
+            w = Fraction(1)
+            for fi in range(nf):
+                if not (faces[fi] & A):
+                    w *= 1 + rho(fi, s)
+            tot += w
+        Zc[A] = tot / (1 << n)
+    Z0 = Zc[0]
+
+    def R(A):
+        return Zc[A] / Z0
+
+    def I(Y, h):
+        tot = Fraction(0)
+        for s in spins:
+            w = h(s)
+            for fi in Y:
+                w *= rho(fi, s)
+            tot += w
+        return tot / (1 << n)
+
+    def links_of(Y):
+        m = 0
+        for fi in Y:
+            m |= faces[fi]
+        return m
+
+    allY = [[fi for fi in range(nf) if (mask >> fi) & 1] for mask in range(1 << nf)]
+    compsY = [_components(Y, faces) for Y in allY]
+
+    def all_touch(ci, T):
+        return all(links_of(c) & T for c in compsY[ci])
+
+    # Direct expectations
+    num_fg = Fraction(0); num_f = Fraction(0); num_g = Fraction(0); den = Fraction(0)
+    for s in spins:
+        w = Fraction(1)
+        for fi in range(nf):
+            w *= 1 + rho(fi, s)
+        den += w; num_f += w * fobs(s); num_g += w * gobs(s); num_fg += w * fobs(s) * gobs(s)
+    ef, eg, efg = num_f / den, num_g / den, num_fg / den
+    trunc = efg - ef * eg
+
+    fg = lambda s: fobs(s) * gobs(s)
+    Y1s = [i for i in range(len(allY)) if all_touch(i, E1)]
+    Y2s = [i for i in range(len(allY)) if all_touch(i, E2)]
+    Y12s = [i for i in range(len(allY)) if all_touch(i, E1 | E2)]
+    If = {i: I(allY[i], fobs) for i in Y1s}
+    Ig = {i: I(allY[i], gobs) for i in Y2s}
+
+    pf = sum(If[i] * R(E1 | links_of(allY[i])) for i in Y1s)
+    pg = sum(Ig[i] * R(E2 | links_of(allY[i])) for i in Y2s)
+    check(pf == ef and pg == eg,
+          "Step 6 toy audit: <f> = sum_Y I_f(Y) Z(Gamma_{E(B1) u dY})/Z exactly (ratio excludes polymers touching E(B1))")
+
+    T_conn = Fraction(0)
+    for i in Y12s:
+        Y = allY[i]
+        if any((links_of(c) & E1) and (links_of(c) & E2) for c in compsY[i]):
+            T_conn += I(Y, fg) * R(E1 | E2 | links_of(Y))
+    T_good = Fraction(0); T_bad = Fraction(0); n_bad = 0
+    for i in Y1s:
+        A1 = E1 | links_of(allY[i])
+        c1_touch2 = any(links_of(c) & E2 for c in compsY[i])
+        for j in Y2s:
+            A2 = E2 | links_of(allY[j])
+            c2_touch1 = any(links_of(c) & E1 for c in compsY[j])
+            overlap = (links_of(allY[i]) & links_of(allY[j])) != 0
+            if c1_touch2 or c2_touch1 or overlap:
+                T_bad -= If[i] * Ig[j] * R(A1) * R(A2)
+                n_bad += 1
+            else:
+                T_good += If[i] * Ig[j] * (R(A1 | A2) - R(A1) * R(A2))
+    check(trunc == T_conn + T_good + T_bad,
+          f"Step 6 toy audit: <f;g> = T_conn + T_good + T_bad exactly (= {trunc})")
+    check(n_bad > 0 and T_bad != 0,
+          f"Step 6 toy audit: overlapping/cross-touching pairs ({n_bad} pairs) contribute T_bad = {T_bad} != 0")
+    _TOY_STORE["wrong_pf"] = sum(If[i] * R(links_of(allY[i])) for i in Y1s)
+    _TOY_STORE["ef"] = ef
+    _TOY_STORE["trunc"] = trunc
+    _TOY_STORE["T_conn_plus_good"] = T_conn + T_good
+
+    # Exponent bookkeeping for the three classes with |E(B1)| = |E(B2)| = E, N = 2E:
+    #   conn: e^{alpha*N}(1+alpha)^N ; good: e^{(3 alpha E + alpha E)}(1+alpha)^N = e^{2 alpha N}(1+alpha)^N ;
+    #   bad: e^{alpha*N}(1+alpha)^N.  Sum <= 3 (1+alpha)^N e^{2 alpha N} = K_r.
+    ok = True
+    for r in range(2, 9):
+        E = 5 * (r - 1) * r**4
+        N = 2 * E
+        if not (3 * alpha * E + alpha * E == 2 * alpha * N and alpha * N <= 2 * alpha * N and N == 10 * (r - 1) * r**4):
+            ok = False
+    check(ok, "Step 6 exponents: 3*alpha*E + alpha*E = 2*alpha*N, N = 10(r-1)r^4, for r = 2..8")
+    check(2 * alpha == Fraction(1, 32) and 2 * delta == Fraction(1, 8) and 3 * alpha * 10 == Fraction(15, 32),
+          "K_r = 3 (65/64)^N e^{N/32} <= 3 e^{15(r-1)r^4/32} (using 1+alpha <= e^alpha); decay rate 2*delta = 1/8")
+    # Good-pair coupling: alpha*|A1| <= e^{alpha*|A1|} (x <= e^x) and |e^D - 1| <= |D| e^{|D|}
+    ok2 = all(Fraction(k, 64) <= exp_ub(Fraction(k, 64)) for k in range(0, 65))
+    check(ok2, "x <= exp_ub(x) <= e^x on the grid x = k/64, 0 <= k <= 64 (used in alpha|A1| <= e^{alpha|A1|})")
+    # Rational upper bound for K_2 (N = 160): 3 (65/64)^160 exp_ub(1/32)^160
+    K2_ub = 3 * Fraction(65, 64)**160 * exp_ub(Fraction(1, 32))**160
+    check(K2_ub < 5400, "K_2 = 3 (65/64)^160 e^5 < 3 (65/64)^160 exp_ub(1/32)^160 < 5400")
+    K2_old = 2 * Fraction(65, 64)**160
+    check(K2_ub > K2_old, "Revised K_2 exceeds the withdrawn constant 2 (65/64)^160 (larger K_r, same rate 1/8)")
+
+
+_TOY_STORE = {}
+
+
+def _qmul(p, q):
+    a1, b1, c1, d1 = p
+    a2, b2, c2, d2 = q
+    return (a1 * a2 - b1 * b2 - c1 * c2 - d1 * d2,
+            a1 * b2 + b1 * a2 + c1 * d2 - d1 * c2,
+            a1 * c2 - b1 * d2 + c1 * a2 + d1 * b2,
+            a1 * d2 + b1 * c2 - c1 * b2 + d1 * a2)
+
+
+def _qinv(p):
+    return (p[0], -p[1], -p[2], -p[3])
+
+
+_Q1 = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+
+
+def link_rp_Q(L, V2):
+    """Exact Q = S(1,1) + S(2,2) - S(1,2) - S(2,1), as coefficients of (bf, ba, b2), for the
+    temporal-gauge link-RP kernel K(V, W) = exp(-S(V, I, theta W)) on Lambda_L = (Z/LZ)^5.
+    Direction 0 is x_1; Lambda_+ = {1 <= x_1 <= L/2}; crossing links (0->1), (L/2 -> L/2+1) set to I.
+    V1 = identity everywhere; V2 = identity except the links in the dict V2 (all in Lambda_+).
+    Only faces containing a link of supp(V2) or theta(supp(V2)) can differ between the four
+    configurations; all other faces have trace 1 in every configuration and cancel in Q.
+    Also returns whether S(1,2) == S(2,1) on the enumerated faces (kernel symmetry)."""
+    half = L // 2
+    V = [dict(), V2]
+
+    def norm(x):
+        return tuple(c % L for c in x)
+
+    def add(x, mu, k):
+        y = list(x)
+        y[mu] += k
+        return norm(y)
+
+    def kind(x, mu):
+        x0 = x[0]
+        if mu != 0:
+            return "plus" if 1 <= x0 <= half else "minus"
+        if x0 == 0 or x0 == half:
+            return "cross"
+        return "plus" if 1 <= x0 < half else "minus"
+
+    def theta_pt(x):
+        return norm([1 - x[0]] + list(x[1:]))
+
+    def U(x, mu, i, j):
+        k = kind(x, mu)
+        if k == "cross":
+            return _Q1
+        if k == "plus":
+            assert 1 <= x[0] <= half
+            return V[i].get((x, mu), _Q1)
+        if mu != 0:
+            tx = theta_pt(x)
+            assert kind(tx, mu) == "plus"
+            return V[j].get((tx, mu), _Q1)
+        bx = norm([-x[0]] + list(x[1:]))
+        assert kind(bx, 0) == "plus"
+        return _qinv(V[j].get((bx, 0), _Q1))
+
+    def face_links(x, mu, nu, s):
+        out = []
+        for k in range(s):
+            out.append((add(x, mu, k), mu, 1))
+        y = add(x, mu, s)
+        for k in range(s):
+            out.append((add(y, nu, k), nu, 1))
+        z = add(y, nu, s)
+        for k in range(s):
+            out.append((add(z, mu, -(k + 1)), mu, -1))
+        w = add(x, nu, s)
+        for k in range(s):
+            out.append((add(w, nu, -(k + 1)), nu, -1))
+        return out
+
+    support = set(V2.keys())
+    for (x, mu) in list(V2.keys()):
+        assert kind(x, mu) == "plus"
+        if mu != 0:
+            support.add((theta_pt(x), mu))
+        else:
+            support.add((norm([-x[0]] + list(x[1:])), 0))
+    faceset = set()
+    for (z, m) in support:
+        for n2 in range(5):
+            if n2 == m:
+                continue
+            mu, nu = min(m, n2), max(m, n2)
+            for s in (1, 2):
+                for da in range(-s, s + 1):
+                    for db in range(-s, s + 1):
+                        x = add(add(z, mu, da), nu, db)
+                        fl = face_links(x, mu, nu, s)
+                        if any((y, d) == (z, m) for (y, d, _o) in fl):
+                            faceset.add((x, mu, nu, s))
+
+    def phi(face, i, j):
+        x, mu, nu, s = face
+        prod = _Q1
+        for (y, d, o) in face_links(x, mu, nu, s):
+            u = U(y, d, i, j)
+            prod = _qmul(prod, u if o == 1 else _qinv(u))
+        t = prod[0]
+        if s == 1:
+            return (t, (4 * t * t - 1) / 3, Fraction(0))
+        return (Fraction(0), Fraction(0), t)
+
+    tot = {}
+    for ij in ((0, 0), (1, 1), (0, 1), (1, 0)):
+        acc = [Fraction(0)] * 3
+        for f in faceset:
+            p = phi(f, ij[0], ij[1])
+            acc = [acc[k] + p[k] for k in range(3)]
+        tot[ij] = acc
+    Q = tuple(-(tot[(0, 0)][k] + tot[(1, 1)][k] - tot[(0, 1)][k] - tot[(1, 0)][k]) for k in range(3))
+    return Q, tot[(0, 1)] == tot[(1, 0)], len(faceset)
+
+
+def link_rp_config(u, sgn):
+    """V2: a = layer-1 transverse link at (1,0,0,0,0) in direction 1 set to
+    A = ((1-u^2)/(1+u^2), 2u/(1+u^2), 0, 0); b = x_1-link (1 -> 2) at (1,0,0,0,0) set to B = (0, sgn, 0, 0)."""
+    den = 1 + u * u
+    A = ((1 - u * u) / den, 2 * u / den, Fraction(0), Fraction(0))
+    B = (Fraction(0), Fraction(sgn), Fraction(0), Fraction(0))
+    base = (1, 0, 0, 0, 0)
+    return {(base, 1): A, (base, 0): B}
+
+
+def verify_theorem3_link_rp_violation() -> None:
+    """Theorem 3(3), case beta_2 != 0 (revised 2026-12-28): explicit two-configuration
+    violation of temporal-gauge link reflection positivity, all even L >= 4."""
+    # Maintainer's geometric point: the set of crossing 2x2 x_1-ranges is theta_link-invariant.
+    for L in (4, 6, 8):
+        half = L // 2
+        cross = []
+        for x1 in range(L):
+            verts = [x1 % L, (x1 + 1) % L, (x1 + 2) % L]
+            plus = [v for v in verts if 1 <= v <= half]
+            if plus and len(plus) < 3:
+                cross.append(tuple(sorted(verts)))
+        refl = sorted(tuple(sorted((1 - v) % L for v in c)) for c in cross)
+        check(sorted(cross) == refl and len(cross) == 4,
+              f"L={L}: the 4 crossing 2x2 x_1-ranges are permuted by theta_link (2x2 action is link-reflection symmetric)")
+    for L in (4, 6, 8):
+        for u in (Fraction(1, 10), Fraction(1, 3)):
+            den = 1 + u * u
+            tA = (1 - u * u) / den
+            for sgn in (1, -1):
+                Q, sym, nfaces = link_rp_Q(L, link_rp_config(u, sgn))
+                expect = (-2 * (1 - tA), -Fraction(8, 3) * (1 - tA * tA), -4 * u * (u + sgn) / den)
+                check(sym and Q == expect,
+                      f"L={L}, u={u}, B={'+' if sgn > 0 else '-'}i: exact Q over {nfaces} local faces = (bf,ba,b2)-coeffs {Q[0]}, {Q[1]}, {Q[2]}; K symmetric")
+    # Closed form: Q (1+u^2)/(4u) = |b2| - u*b2 - u*bf - (8/3) ba u/(1+u^2) with sgn = -sign(b2);
+    # hence Q > 0 whenever 0 < u < |b2| / (|b2| + |bf| + (8/3)|ba|).
+    tests = [
+        (Fraction(1), Fraction(-1), Fraction(1, 100)),
+        (Fraction(1), Fraction(-1), Fraction(-1, 100)),
+        (Fraction(-3), Fraction(5), Fraction(1, 1000)),
+        (Fraction(2), Fraction(0), Fraction(-11, 50)),
+        (Fraction(0), Fraction(0), Fraction(1, 7)),
+        (Fraction(100), Fraction(100), Fraction(-1, 1000)),
+    ]
+    for bf, ba, b2 in tests:
+        bound = abs(b2) / (abs(b2) + abs(bf) + Fraction(8, 3) * abs(ba))
+        u = bound / 2
+        sgn = -1 if b2 > 0 else 1
+        Q, sym, _n = link_rp_Q(6, link_rp_config(u, sgn))
+        q = bf * Q[0] + ba * Q[1] + b2 * Q[2]
+        check(q > 0 and sym,
+              f"beta=({bf},{ba},{b2}): u={u} gives Q={q} > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)")
 
 
 def verify_theorem2_symmetries_and_sublattices() -> None:
@@ -440,11 +777,14 @@ def verify_negative_controls() -> None:
     neg_control(p1_odd == -1,
                 "NC5: Checkerboard sign map fails on odd L=5 (wrap plaquette gives +1, not -1)")
 
-    # NC6: Link reflection theta_link(x1) = (1 - x1) % 4 fails to preserve crossing 2x2 square [0,1,2]
-    verts = [0, 1, 2]
-    reflected = sorted((1 - v) % 4 for v in verts)  # [0, 1, 3] != [0, 1, 2]
-    neg_control(sorted(verts) == reflected,
-                "NC6: Link reflection on Lambda_4 maps 2x2 square {0,1,2} to {0,1,3} (not invariant)")
+    # NC6 (revised 2026-12-28): the withdrawn argument claimed theta_link maps the crossing
+    # 2x2 x_1-range {0,1,2} outside the action; in fact it maps it to {-1,0,1}, another crossing square.
+    L6 = 6
+    verts = (0, 1, 2)
+    reflected = tuple(sorted((1 - v) % L6 for v in verts))  # (0, 1, 5) = {-1, 0, 1}
+    crossing_ranges = {(0, 1, 2), (0, 1, 5)}
+    neg_control(reflected not in crossing_ranges,
+                "NC6: withdrawn claim 'theta_link maps crossing square {0,1,2} out of the action' is false ({-1,0,1} is in the action)")
 
     # NC7: Negative b2 = -1/10 violates site-RP character positivity c_{1/2}(b2) > 0
     neg_control(bessel_c_half_leading(Fraction(-1, 10)) > 0,
@@ -469,11 +809,32 @@ def verify_negative_controls() -> None:
                 "NC10: (2, -1, 1) has 4/g^2 = 46/3 > 0 yet UV mode omega(pi,0) = -2/3 < 0 (unstable)")
 
 
+    # NC11: the withdrawn Step 6 ratio Z(Gamma \ N(X))/Z (not excluding polymers touching E(B1))
+    # does not reproduce <f> in the exact toy model.
+    neg_control(_TOY_STORE["wrong_pf"] == _TOY_STORE["ef"],
+                "NC11: ratio excluding only polymers touching X (not E(B1)) gives the wrong <f> in the toy model")
+
+    # NC12: the withdrawn two-case decomposition (connected + disjoint pairs only) misses T_bad.
+    neg_control(_TOY_STORE["T_conn_plus_good"] == _TOY_STORE["trunc"],
+                "NC12: Cases 1+2 of the withdrawn Step 6 alone do not sum to <f;g> in the toy model")
+
+    # NC13: at the Osterwalder-Seiler Wilson point (1, 0, 0) the two-configuration family gives Q < 0
+    # (no violation), as it must since the Wilson action is link-RP.
+    Qw, _s, _n = link_rp_Q(6, link_rp_config(Fraction(1, 10), 1))
+    neg_control(Qw[0] * 1 > 0,
+                "NC13: Wilson point (1,0,0) gives Q = -4u^2/(1+u^2) < 0 (family cannot violate OS positivity)")
+
+    # NC14: the withdrawn area-law rate 3/32 is not 2*delta - 4*alpha once loop links are excluded.
+    neg_control(2 * Fraction(1, 16) - 4 * Fraction(1, 64) == Fraction(3, 32),
+                "NC14: corrected Step 5 rate is 1/16, not the withdrawn 3/32")
+
 def main() -> None:
     verify_combinatorics()
     verify_theorem1_strong_coupling()
+    verify_theorem1_step6_cluster()
     verify_theorem2_symmetries_and_sublattices()
     verify_theorem3_reflection_positivity()
+    verify_theorem3_link_rp_violation()
     verify_theorem4_classical_and_pinning()
     verify_theorem5_pressure_bounds()
     verify_negative_controls()

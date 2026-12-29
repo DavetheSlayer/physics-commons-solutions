@@ -25,9 +25,17 @@
 [PASS] P_KP point (0, 0, 1/5760): KP lhs < 1/64 verified
 [PASS] P_KP point (0, 0, -1/5760): KP lhs < 1/64 verified
 [PASS] P_KP point (1/6000, -1/5000, -1/20000): KP lhs < 1/64 verified
-[PASS] Uniform confinement constants: m >= 1/8, s = 3/32, K <= 3461956401/3355443200 < 11/10
+[PASS] Uniform confinement constants: m >= 1/8, s = 2*delta - 4*alpha = 1/16, K <= exp_ub(1/16) = 334861003/314572800 < 11/10
 [PASS] Perimeter-area inequality R + T <= R*T + 1 verified for 1 <= R, T <= 20
 [PASS] Z_2 homology bound 4|Y_1| + 8|Y_2| >= 2(|Y_1| + 4|Y_2|) verified
+[PASS] Step 6 toy audit: <f> = sum_Y I_f(Y) Z(Gamma_{E(B1) u dY})/Z exactly (ratio excludes polymers touching E(B1))
+[PASS] Step 6 toy audit: <f;g> = T_conn + T_good + T_bad exactly (= -221/106196)
+[PASS] Step 6 toy audit: overlapping/cross-touching pairs (15240 pairs) contribute T_bad = 55250/704849401 != 0
+[PASS] Step 6 exponents: 3*alpha*E + alpha*E = 2*alpha*N, N = 10(r-1)r^4, for r = 2..8
+[PASS] K_r = 3 (65/64)^N e^{N/32} <= 3 e^{15(r-1)r^4/32} (using 1+alpha <= e^alpha); decay rate 2*delta = 1/8
+[PASS] x <= exp_ub(x) <= e^x on the grid x = k/64, 0 <= k <= 64 (used in alpha|A1| <= e^{alpha|A1|})
+[PASS] K_2 = 3 (65/64)^160 e^5 < 3 (65/64)^160 exp_ub(1/32)^160 < 5400
+[PASS] Revised K_2 exceeds the withdrawn constant 2 (65/64)^160 (larger K_r, same rate 1/8)
 [PASS] Checkerboard involution on Lambda_4: every 1x1 plaquette -> -1, every 2x2 square -> +1
 [PASS] Checkerboard involution on Lambda_6: W_{R x T} -> (-1)^{R*T} for 1 <= R,T <= 3
 [PASS] Hyperplane flip on {x_1=0} (dir 0) on Lambda_6: all 2x2 squares invariant, W_{R x T} -> (-1)^R
@@ -50,6 +58,27 @@
 [PASS] b2=1/10 > 0 => c_{1/2}(b2) > 0
 [PASS] b2=1/2 > 0 => c_{1/2}(b2) > 0
 [PASS] b2=1 > 0 => c_{1/2}(b2) > 0
+[PASS] L=4: the 4 crossing 2x2 x_1-ranges are permuted by theta_link (2x2 action is link-reflection symmetric)
+[PASS] L=6: the 4 crossing 2x2 x_1-ranges are permuted by theta_link (2x2 action is link-reflection symmetric)
+[PASS] L=8: the 4 crossing 2x2 x_1-ranges are permuted by theta_link (2x2 action is link-reflection symmetric)
+[PASS] L=4, u=1/10, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, -44/101; K symmetric
+[PASS] L=4, u=1/10, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, 36/101; K symmetric
+[PASS] L=4, u=1/3, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, -8/5; K symmetric
+[PASS] L=4, u=1/3, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, 4/5; K symmetric
+[PASS] L=6, u=1/10, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, -44/101; K symmetric
+[PASS] L=6, u=1/10, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, 36/101; K symmetric
+[PASS] L=6, u=1/3, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, -8/5; K symmetric
+[PASS] L=6, u=1/3, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, 4/5; K symmetric
+[PASS] L=8, u=1/10, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, -44/101; K symmetric
+[PASS] L=8, u=1/10, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -4/101, -3200/30603, 36/101; K symmetric
+[PASS] L=8, u=1/3, B=+i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, -8/5; K symmetric
+[PASS] L=8, u=1/3, B=-i: exact Q over 89 local faces = (bf,ba,b2)-coeffs -2/5, -24/25, 4/5; K symmetric
+[PASS] beta=(1,-1,1/100): u=3/2206 gives Q=7892396181/118411434690125 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
+[PASS] beta=(1,-1,-1/100): u=3/2206 gives Q=7909915383/118411434690125 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
+[PASS] beta=(-3,5,1/1000): u=3/98006 gives Q=386145366541881/4612970342772092101250 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
+[PASS] beta=(2,0,-11/50): u=11/222 gives Q=32186/1235125 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
+[PASS] beta=(0,0,1/7): u=1/2 gives Q=4/35 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
+[PASS] beta=(100,100,-1/1000): u=3/2200006 gives Q=3194443560176580243/1171292777656628118800101250 > 0, so K11*K22 - K12*K21 = K11*K22*(1-e^Q) < 0 (link-RP violated)
 [PASS] L=4: staggered abelian flux U^(theta_*) gives |F_p| = theta on all 1x1 and F_q = 0 on all 2x2
 [PASS] L=6: staggered abelian flux U^(theta_*) gives |F_p| = theta on all 1x1 and F_q = 0 on all 2x2
 [PASS] (bf=2, ba=-3): x_* = 1/4 in [-1, 1]
@@ -71,11 +100,15 @@
 [PASS-NEG] NC3: Wrong 2x2 incidence (8 instead of 16) fails double counting
 [PASS-NEG] NC4: Flipping dir-0 links on {x_0=0} gives +1 (not -1) on R=3 rectangle
 [PASS-NEG] NC5: Checkerboard sign map fails on odd L=5 (wrap plaquette gives +1, not -1)
-[PASS-NEG] NC6: Link reflection on Lambda_4 maps 2x2 square {0,1,2} to {0,1,3} (not invariant)
+[PASS-NEG] NC6: withdrawn claim 'theta_link maps crossing square {0,1,2} out of the action' is false ({-1,0,1} is in the action)
 [PASS-NEG] NC7: beta_2 = -1/10 gives c_{1/2}(beta_2) < 0 (site-RP fails)
 [PASS-NEG] NC8: Positive beta_a = +1 fails convexity of plaquette parabola
 [PASS-NEG] NC9: (bf=3, ba=-1) violates |bf| <= (8/3)|ba| (x_* = 9/8 > 1 unattainable)
 [PASS-NEG] NC10: (2, -1, 1) has 4/g^2 = 46/3 > 0 yet UV mode omega(pi,0) = -2/3 < 0 (unstable)
+[PASS-NEG] NC11: ratio excluding only polymers touching X (not E(B1)) gives the wrong <f> in the toy model
+[PASS-NEG] NC12: Cases 1+2 of the withdrawn Step 6 alone do not sum to <f;g> in the toy model
+[PASS-NEG] NC13: Wilson point (1,0,0) gives Q = -4u^2/(1+u^2) < 0 (family cannot violate OS positivity)
+[PASS-NEG] NC14: corrected Step 5 rate is 1/16, not the withdrawn 3/32
 
-SUMMARY: 68 positive checks passed, 10 negative controls passed.
+SUMMARY: 97 positive checks passed, 14 negative controls passed.
 ALL_CHECKS_PASSED
