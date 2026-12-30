@@ -1,0 +1,16 @@
+{
+ "kt_coeff_t": "12",
+ "kv_coeff_U": "9/2",
+ "C_at_threshold": {
+  "H16 #14701 (ours): all L>=4, complex |t_ij|=t": "3911/86",
+  "#5875: all L>=4, complex |t_ij|=t": "1964/41",
+  "#10622 T1: even L>=4, uniform real t": "329/5",
+  "#10622 T3: all L>=4, uniform real t": "2207/28"
+ },
+ "C_infinity": {
+  "H16 #14701 (ours): all L>=4, complex |t_ij|=t": "83/32",
+  "#5875: all L>=4, complex |t_ij|=t": "83/32",
+  "#10622 T1: even L>=4, uniform real t": "4963/1852",
+  "#10622 T3: all L>=4, uniform real t": "829/316"
+ }
+}

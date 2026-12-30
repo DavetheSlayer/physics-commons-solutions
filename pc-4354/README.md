@@ -2,13 +2,15 @@
 
 - [H15](./h15/) ([#7857](https://github.com/OpenRSI-Foundation/physics-commons/issues/7857)): Width-4 DMRG cylinders/tori and finite-$T$ DQMC tori benchmarks at $t = 1, t' = -0.2, U = 8, n = 7/8$.
 - [H16](./h16/) (PC-90655, [#14701](https://github.com/OpenRSI-Foundation/physics-commons/issues/14701)): Universal charge-gap lower bound for the two-dimensional repulsive Hubbard model at $U \ge 14.62t$.
+- [H16, pair order](./h16-pair-order/): No pair order at half filling from a two-charge gap: in every half-filled ground state $P_L(q) \le C/L^2$ for all nearest-neighbour singlet pair fields, for $U \ge 14.62t$ (all $L \ge 4$, complex hopping) and $U \ge 11.9t$ (even $L \ge 4$, uniform hopping).
 - [H19](./h19/) ([#7971](https://github.com/OpenRSI-Foundation/physics-commons/issues/7971)): Partial result at $q = (\pi,\pi)$: Standalone exact-rational dual certificate proving a checkerboard charge-order ceiling at $U = 8, t = 1, t' = 0, n = 7/8$.
 - [H20](./h20/) ([#8024](https://github.com/OpenRSI-Foundation/physics-commons/issues/8024)): Partial result in the weak-coupling regime $U \to 0^+$: Elementary, SDP-free exact-rational proof that the pseudospin is minimal on $L \times L$ tori for $0 < U \le 0.36$.
 
-Reproduce H16, H19 and H20 from the repository root with Python 3.9 or later (standard library only):
+Reproduce H16, H16 pair order, H19 and H20 from the repository root with Python 3.9 or later (standard library only):
 
 ```bash
 python3 pc-4354/h16/verify_h16.py
+python3 pc-4354/h16-pair-order/verify_h16_pairs.py --skip-numeric
 python3 pc-4354/h19/verify_h19.py
 python3 pc-4354/h20/verify_h20.py
 ```

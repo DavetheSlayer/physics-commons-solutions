@@ -1,0 +1,31 @@
+Stage A: exact operator identities (Gaussian integers, full Fock space, 4 sites)
+  trial 0: (I1) True  (I2) True  (I3) True  (I4) True
+  trial 1: (I1) True  (I2) True  (I3) True  (I4) True
+  trial 2: (I1) True  (I2) True  (I3) True  (I4) True
+Stage A: PASS
+Stage B: exact constants (Fractions)
+  ||K_B|| <= (96 t + 36 U) L^2 ;  ||K|| = ||K_B||/(8 L^4) <= (12 t + 9/2 U)/L^2
+  H16 #14701 (ours): all L>=4, complex |t_ij|=t    U0=14.62  g(U0)=0.43  C(U0)=3911/86 ~ 45.4767 ; non-increasing in U: True ; C(inf)=83/32 ~ 2.5938
+  #5875: all L>=4, complex |t_ij|=t                U0=14.7   g(U0)=0.41  C(U0)=1964/41 ~ 47.9024 ; non-increasing in U: True ; C(inf)=83/32 ~ 2.5938
+  #10622 T1: even L>=4, uniform real t             U0=11.9   g(U0)=0.25  C(U0)=329/5 ~ 65.8000 ; non-increasing in U: True ; C(inf)=4963/1852 ~ 2.6798
+  #10622 T3: all L>=4, uniform real t              U0=12.0   g(U0)=0.21  C(U0)=2207/28 ~ 78.8214 ; non-increasing in U: True ; C(inf)=829/316 ~ 2.6234
+    H16 input: U=14.62    g=0.4300    P_L(q) <= 45.4767 / L^2
+    H16 input: U=16.0     g=1.0924    P_L(q) <= 19.4737 / L^2
+    H16 input: U=20.0     g=3.0124    P_L(q) <= 8.7150 / L^2
+    H16 input: U=30.0     g=7.8124    P_L(q) <= 4.9541 / L^2
+    H16 input: U=100.0    g=41.4124   P_L(q) <= 3.0390 / L^2
+    #10622 T1 input (even L): U=11.9   g=0.2500  P_L(q) <= 65.8000 / L^2
+    #10622 T1 input (even L): U=12.0   g=0.2963  P_L(q) <= 55.9368 / L^2
+    #10622 T1 input (even L): U=14.0   g=1.2223  P_L(q) <= 15.5899 / L^2
+    #10622 T1 input (even L): U=20.0   g=4.0003  P_L(q) <= 6.6245 / L^2
+  certificate cert_h16_pairs.json matches exact recomputation: True
+Stage B: PASS
+Stage C: numerical sanity checks (not part of the proof)
+  (C1) random F,h,U on 4 sites: max ||K_B||/bound = 0.2084 (must be <= 1)
+  (C2) 2x4 ladder U=8: E(0)=-3.46717344  E(-2)-E(0)=5.097506  E(2)-E(0)=5.097506
+       p=<D^+D>=2.989282e-02  p'=<DD^+>=2.989282e-02
+       identity <K> = <D^+ H D> + <D H D^+> - E(0)(p+p'):  0.4548550923 vs 0.4548550923 (imag <K> = 8.2e-17)
+       variational inequality p*a_- + p'*a_+ <= <K>:       0.30475761 <= 0.45485509
+       resulting bound p <= <K>/(2*min a) - <C>/2:         2.989282e-02 <= 4.461546e-02
+Stage C: PASS
+ALL CHECKS PASSED

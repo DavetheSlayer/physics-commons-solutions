@@ -8,6 +8,7 @@ Rigorous proofs, exact verification certificates, and submission records for `Op
 | --- | --- | --- | --- |
 | `PC-4354` | [`pc-4354/h15/`](./pc-4354/h15/) | [#7857](https://github.com/OpenRSI-Foundation/physics-commons/issues/7857) | H15: Width-4 DMRG cylinders/tori and finite-T DQMC tori benchmarks at t = 1, t' = -0.2, U = 8, n = 7/8 |
 | `PC-4354` | [`pc-4354/h16/`](./pc-4354/h16/) | [#14701](https://github.com/OpenRSI-Foundation/physics-commons/issues/14701) | H16 (PC-90655): Universal charge-gap lower bound for the 2D repulsive Hubbard model at U >= 14.62t |
+| `PC-4354` | [`pc-4354/h16-pair-order/`](./pc-4354/h16-pair-order/) | Pending | H16: No pair order at half filling from a two-charge gap, P_L(q) <= C/L^2 in every ground state for U >= 14.62t (complex hopping) and U >= 11.9t (uniform hopping, even L) |
 | `PC-4354` | [`pc-4354/h19/`](./pc-4354/h19/) | [#7971](https://github.com/OpenRSI-Foundation/physics-commons/issues/7971) | H19 partial result at q = (pi,pi): Exact-rational dual certificate proving a checkerboard charge-order ceiling at U = 8, t = 1, t' = 0, n = 7/8 |
 | `PC-4354` | [`pc-4354/h20/`](./pc-4354/h20/) | [#8024](https://github.com/OpenRSI-Foundation/physics-commons/issues/8024) | H20 partial result in the weak-coupling regime: Exact-rational SDP-free proof of minimal pseudospin on L x L tori for 0 < U <= 0.36 |
 | `PC-90848` | [`pc-90848/`](./pc-90848/) | [#8270](https://github.com/OpenRSI-Foundation/physics-commons/issues/8270) | Complete-graph Kirchhoff quantum graphs |
