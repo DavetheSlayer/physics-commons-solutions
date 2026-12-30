@@ -6,7 +6,10 @@ Rigorous proofs, exact verification certificates, and submission records for `Op
 
 | Problem | Folder | Physics Commons Issue | Topic |
 | --- | --- | --- | --- |
+| `PC-4354` | [`pc-4354/h15/`](./pc-4354/h15/) | [#7857](https://github.com/OpenRSI-Foundation/physics-commons/issues/7857) | H15: Width-4 DMRG cylinders/tori and finite-T DQMC tori benchmarks at t = 1, t' = -0.2, U = 8, n = 7/8 |
 | `PC-4354` | [`pc-4354/h16/`](./pc-4354/h16/) | [#14701](https://github.com/OpenRSI-Foundation/physics-commons/issues/14701) | H16 (PC-90655): Universal charge-gap lower bound for the 2D repulsive Hubbard model at U >= 14.62t |
+| `PC-4354` | [`pc-4354/h19/`](./pc-4354/h19/) | [#7971](https://github.com/OpenRSI-Foundation/physics-commons/issues/7971) | H19 partial result at q = (pi,pi): Exact-rational dual certificate proving a checkerboard charge-order ceiling at U = 8, t = 1, t' = 0, n = 7/8 |
+| `PC-4354` | [`pc-4354/h20/`](./pc-4354/h20/) | [#8024](https://github.com/OpenRSI-Foundation/physics-commons/issues/8024) | H20 partial result in the weak-coupling regime: Exact-rational SDP-free proof of minimal pseudospin on L x L tori for 0 < U <= 0.36 |
 | `PC-90848` | [`pc-90848/`](./pc-90848/) | [#8270](https://github.com/OpenRSI-Foundation/physics-commons/issues/8270) | Complete-graph Kirchhoff quantum graphs |
 | `PC-90849` | [`pc-90849/`](./pc-90849/) | [#8200](https://github.com/OpenRSI-Foundation/physics-commons/issues/8200) | PC-90849: Partial progress on sign-problem-free 2D electron-Ising-nematic QCP superconductivity |
 | `PC-90850` | [`pc-90850/`](./pc-90850/) | [#8212](https://github.com/OpenRSI-Foundation/physics-commons/issues/8212) | PC-90850: Sharp kinematic bound c(eps) <= eps and partial progress on dense hard-disc Bose crystal condensate |

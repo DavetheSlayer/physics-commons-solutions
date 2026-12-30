@@ -1,0 +1,41 @@
+{
+  "problem": "Physics Commons PC-4354 Block H20 (Hubbard.MinimalPseudospinAt U)",
+  "method": "Exact momentum-space 2x2 Gram-matrix + adding-electron stability closed-form bound with exact-integer Riemann/trapezoidal certification",
+  "scale": "1000000000000",
+  "machin_K5": 10,
+  "machin_K239": 6,
+  "pi_lo_int": "3141592653589",
+  "pi_hi_int": "3141592653590",
+  "regimes": [
+    {
+      "name": "weak_U_L16",
+      "U_max_num": 4,
+      "U_max_den": 25,
+      "U_max_decimal": "0.16",
+      "L_min": 16,
+      "m_min": 3,
+      "N_grid": 128,
+      "L_star": 84
+    },
+    {
+      "name": "weak_U_L24",
+      "U_max_num": 8,
+      "U_max_den": 25,
+      "U_max_decimal": "0.32",
+      "L_min": 24,
+      "m_min": 5,
+      "N_grid": 256,
+      "L_star": 356
+    },
+    {
+      "name": "weak_U_L32",
+      "U_max_num": 9,
+      "U_max_den": 25,
+      "U_max_decimal": "0.36",
+      "L_min": 32,
+      "m_min": 7,
+      "N_grid": 512,
+      "L_star": 920
+    }
+  ]
+}
