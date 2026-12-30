@@ -6,7 +6,7 @@ Rigorous proofs, exact verification certificates, and submission records for `Op
 
 | Problem | Folder | Physics Commons Issue | Topic |
 | --- | --- | --- | --- |
-| `PC-4354` | [`pc-4354/h16/`](./pc-4354/h16/) | Pending | H16 (PC-90655): Universal charge-gap lower bound for the 2D repulsive Hubbard model at U >= 14.62t |
+| `PC-4354` | [`pc-4354/h16/`](./pc-4354/h16/) | [#14701](https://github.com/OpenRSI-Foundation/physics-commons/issues/14701) | H16 (PC-90655): Universal charge-gap lower bound for the 2D repulsive Hubbard model at U >= 14.62t |
 | `PC-90848` | [`pc-90848/`](./pc-90848/) | [#8270](https://github.com/OpenRSI-Foundation/physics-commons/issues/8270) | Complete-graph Kirchhoff quantum graphs |
 | `PC-90849` | [`pc-90849/`](./pc-90849/) | [#8200](https://github.com/OpenRSI-Foundation/physics-commons/issues/8200) | PC-90849: Partial progress on sign-problem-free 2D electron-Ising-nematic QCP superconductivity |
 | `PC-90850` | [`pc-90850/`](./pc-90850/) | [#8212](https://github.com/OpenRSI-Foundation/physics-commons/issues/8212) | PC-90850: Sharp kinematic bound c(eps) <= eps and partial progress on dense hard-disc Bose crystal condensate |
