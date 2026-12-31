@@ -1,0 +1,12 @@
+J=1.0 alpha=0.5 s=0.05: C0/s^6 = 0.031101  predicted leading 0.031250  rel.dev -4.76e-03
+J=1.0 alpha=0.5 s=0.1: C0/s^6 = 0.030658  predicted leading 0.031250  rel.dev -1.89e-02
+J=1.0 alpha=0.5 s=0.15: C0/s^6 = 0.029933  predicted leading 0.031250  rel.dev -4.21e-02
+J=1.0 alpha=1.0 s=0.05: C0/s^6 = 0.062189  predicted leading 0.062500  rel.dev -4.97e-03
+J=1.0 alpha=1.0 s=0.1: C0/s^6 = 0.061265  predicted leading 0.062500  rel.dev -1.98e-02
+J=1.0 alpha=1.0 s=0.15: C0/s^6 = 0.059754  predicted leading 0.062500  rel.dev -4.39e-02
+J=2.0 alpha=0.0 s=0.05: C0/s^6 = 0.082921  predicted leading 0.083333  rel.dev -4.94e-03
+J=2.0 alpha=0.0 s=0.1: C0/s^6 = 0.081697  predicted leading 0.083333  rel.dev -1.96e-02
+J=2.0 alpha=0.0 s=0.15: C0/s^6 = 0.079695  predicted leading 0.083333  rel.dev -4.37e-02
+J=0.7 alpha=1.5 s=0.05: C0/s^6 = 0.055869  predicted leading 0.056146  rel.dev -4.93e-03
+J=0.7 alpha=1.5 s=0.1: C0/s^6 = 0.055046  predicted leading 0.056146  rel.dev -1.96e-02
+J=0.7 alpha=1.5 s=0.15: C0/s^6 = 0.053701  predicted leading 0.056146  rel.dev -4.35e-02
