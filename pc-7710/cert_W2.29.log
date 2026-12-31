@@ -1,0 +1,264 @@
+we=1/10 wm=3/10 S=10 W=229/100 wint={'m': 3, 'e': 1}
+{"Nu": 0, "Nd": 1, "char": 0, "n": 4, "ok": true, "c": 4.010125564946072e-11, "lam_unnorm": 557.7389964799357}
+{"Nu": 0, "Nd": 1, "char": 1, "n": 2, "ok": true, "c": 4.124700581087386e-12, "lam_unnorm": 882.383953798672}
+{"Nu": 0, "Nd": 1, "char": 2, "n": 2, "ok": true, "c": 4.124700581087386e-12, "lam_unnorm": 882.383953798672}
+{"Nu": 0, "Nd": 1, "char": 3, "n": 1, "ok": true, "c": 4.583000645652649e-13, "lam_unnorm": 1032.0}
+sector (0,1) done 1s
+{"Nu": 0, "Nd": 2, "char": 0, "n": 8, "ok": true, "c": 9.811351731059432e-11, "lam_unnorm": 1884.094655803027}
+{"Nu": 0, "Nd": 2, "char": 1, "n": 10, "ok": true, "c": 1.610676036989395e-10, "lam_unnorm": 1423.2928603122782}
+{"Nu": 0, "Nd": 2, "char": 2, "n": 10, "ok": true, "c": 1.610676036989395e-10, "lam_unnorm": 1423.292860312278}
+{"Nu": 0, "Nd": 2, "char": 3, "n": 8, "ok": true, "c": 6.645883843248176e-11, "lam_unnorm": 1523.4689366952314}
+sector (0,2) done 0s
+{"Nu": 0, "Nd": 3, "char": 0, "n": 16, "ok": true, "c": 3.0919800053652755e-10, "lam_unnorm": 2455.3440085729076}
+{"Nu": 0, "Nd": 3, "char": 1, "n": 22, "ok": true, "c": 8.618208369171109e-10, "lam_unnorm": 1994.7206392444893}
+{"Nu": 0, "Nd": 3, "char": 2, "n": 22, "ok": true, "c": 8.618208369171109e-10, "lam_unnorm": 1994.7206392444873}
+{"Nu": 0, "Nd": 3, "char": 3, "n": 24, "ok": true, "c": 9.754419494356708e-10, "lam_unnorm": 1822.0614617352328}
+sector (0,3) done 0s
+{"Nu": 0, "Nd": 4, "char": 0, "n": 30, "ok": true, "c": 1.4634622402809478e-09, "lam_unnorm": 2574.3089652508997}
+{"Nu": 0, "Nd": 4, "char": 1, "n": 30, "ok": true, "c": 1.4771188716622572e-09, "lam_unnorm": 2754.485398714345}
+{"Nu": 0, "Nd": 4, "char": 2, "n": 30, "ok": true, "c": 1.4771188716622572e-09, "lam_unnorm": 2754.4853987143442}
+{"Nu": 0, "Nd": 4, "char": 3, "n": 36, "ok": true, "c": 2.6085018589583665e-09, "lam_unnorm": 2560.4283683195404}
+sector (0,4) done 0s
+{"Nu": 0, "Nd": 5, "char": 0, "n": 36, "ok": true, "c": 2.6752129400620433e-09, "lam_unnorm": 2987.8027550519164}
+{"Nu": 0, "Nd": 5, "char": 1, "n": 30, "ok": true, "c": 1.528221105218124e-09, "lam_unnorm": 3113.8740750017205}
+{"Nu": 0, "Nd": 5, "char": 2, "n": 30, "ok": true, "c": 1.528221105218124e-09, "lam_unnorm": 3113.8740750017214}
+{"Nu": 0, "Nd": 5, "char": 3, "n": 30, "ok": true, "c": 1.5864269897747526e-09, "lam_unnorm": 2979.4798563781596}
+sector (0,5) done 0s
+{"Nu": 0, "Nd": 6, "char": 0, "n": 24, "ok": true, "c": 1.1248335596292331e-09, "lam_unnorm": 2823.9463563569007}
+{"Nu": 0, "Nd": 6, "char": 1, "n": 22, "ok": true, "c": 9.62531387926909e-10, "lam_unnorm": 3090.0896178763132}
+{"Nu": 0, "Nd": 6, "char": 2, "n": 22, "ok": true, "c": 9.62531387926909e-10, "lam_unnorm": 3090.0896178763096}
+{"Nu": 0, "Nd": 6, "char": 3, "n": 16, "ok": true, "c": 3.564881723150413e-10, "lam_unnorm": 3352.781218758484}
+sector (0,6) done 0s
+{"Nu": 0, "Nd": 7, "char": 0, "n": 8, "ok": true, "c": 9.705836134799057e-11, "lam_unnorm": 3073.081831408077}
+{"Nu": 0, "Nd": 7, "char": 1, "n": 10, "ok": true, "c": 2.115001507263522e-10, "lam_unnorm": 2974.919632705207}
+{"Nu": 0, "Nd": 7, "char": 2, "n": 10, "ok": true, "c": 2.115001507263522e-10, "lam_unnorm": 2974.9196327052045}
+{"Nu": 0, "Nd": 7, "char": 3, "n": 8, "ok": true, "c": 1.1665868271393298e-10, "lam_unnorm": 3245.2256893045537}
+sector (0,7) done 0s
+{"Nu": 0, "Nd": 8, "char": 0, "n": 1, "ok": true, "c": 1.3855583347321964e-12, "lam_unnorm": 3120.0}
+{"Nu": 0, "Nd": 8, "char": 1, "n": 2, "ok": true, "c": 7.833733661755113e-12, "lam_unnorm": 3006.3959910941103}
+{"Nu": 0, "Nd": 8, "char": 2, "n": 2, "ok": true, "c": 7.833733661755113e-12, "lam_unnorm": 3006.3959910941103}
+{"Nu": 0, "Nd": 8, "char": 3, "n": 4, "ok": true, "c": 5.4267701443677736e-11, "lam_unnorm": 2803.3287022843474}
+sector (0,8) done 0s
+{"Nu": 0, "Nd": 9, "char": 3, "n": 1, "ok": true, "c": 4.1211478674085835e-12, "lam_unnorm": 9280.0}
+sector (0,9) done 0s
+{"Nu": 1, "Nd": 1, "char": 0, "n": 25, "ok": true, "c": 1.462133525365074e-09, "lam_unnorm": 750.5666022751501}
+{"Nu": 1, "Nd": 1, "char": 1, "n": 20, "ok": true, "c": 5.250093693121053e-10, "lam_unnorm": 1172.034899519771}
+{"Nu": 1, "Nd": 1, "char": 2, "n": 20, "ok": true, "c": 5.250093693121053e-10, "lam_unnorm": 1172.03489951977}
+{"Nu": 1, "Nd": 1, "char": 3, "n": 16, "ok": true, "c": 2.2594193183067672e-10, "lam_unnorm": 1269.6414094695147}
+sector (1,1) done 0s
+{"Nu": 1, "Nd": 2, "char": 0, "n": 80, "ok": true, "c": 1.1076116024355842e-08, "lam_unnorm": 1699.7197659562617}
+{"Nu": 1, "Nd": 2, "char": 1, "n": 82, "ok": true, "c": 1.1235336216941816e-08, "lam_unnorm": 1253.8110779101014}
+{"Nu": 1, "Nd": 2, "char": 2, "n": 82, "ok": true, "c": 1.1235336216941816e-08, "lam_unnorm": 1253.8110779101094}
+{"Nu": 1, "Nd": 2, "char": 3, "n": 80, "ok": true, "c": 9.416547541718755e-09, "lam_unnorm": 1423.1031778635606}
+sector (1,2) done 0s
+{"Nu": 1, "Nd": 3, "char": 0, "n": 176, "ok": true, "c": 5.122546120617546e-08, "lam_unnorm": 2178.3207575425877}
+{"Nu": 1, "Nd": 3, "char": 1, "n": 190, "ok": true, "c": 6.927130691281477e-08, "lam_unnorm": 1712.231216832466}
+{"Nu": 1, "Nd": 3, "char": 2, "n": 190, "ok": true, "c": 6.927130691281477e-08, "lam_unnorm": 1712.231216832462}
+{"Nu": 1, "Nd": 3, "char": 3, "n": 200, "ok": true, "c": 7.756469067033387e-08, "lam_unnorm": 1471.7704423687665}
+sector (1,3) done 0s
+{"Nu": 1, "Nd": 4, "char": 0, "n": 276, "ok": true, "c": 1.417642767620595e-07, "lam_unnorm": 1819.4841654534714}
+{"Nu": 1, "Nd": 4, "char": 1, "n": 282, "ok": true, "c": 1.559282623020555e-07, "lam_unnorm": 1995.5026792366962}
+{"Nu": 1, "Nd": 4, "char": 2, "n": 282, "ok": true, "c": 1.559282623020555e-07, "lam_unnorm": 1995.5026792367173}
+{"Nu": 1, "Nd": 4, "char": 3, "n": 294, "ok": true, "c": 1.814442729397748e-07, "lam_unnorm": 1815.200917526961}
+sector (1,4) done 0s
+{"Nu": 1, "Nd": 5, "char": 0, "n": 294, "ok": true, "c": 1.84149815396513e-07, "lam_unnorm": 1789.3272240173062}
+{"Nu": 1, "Nd": 5, "char": 1, "n": 282, "ok": true, "c": 1.5750375226277022e-07, "lam_unnorm": 2076.5447977330505}
+{"Nu": 1, "Nd": 5, "char": 2, "n": 282, "ok": true, "c": 1.5750375226277022e-07, "lam_unnorm": 2076.5447977330587}
+{"Nu": 1, "Nd": 5, "char": 3, "n": 276, "ok": true, "c": 1.524403039354779e-07, "lam_unnorm": 1776.8586862179584}
+sector (1,5) done 0s
+{"Nu": 1, "Nd": 6, "char": 0, "n": 200, "ok": true, "c": 8.499842429899332e-08, "lam_unnorm": 1477.6225008790725}
+{"Nu": 1, "Nd": 6, "char": 1, "n": 190, "ok": true, "c": 7.170092075626146e-08, "lam_unnorm": 1745.0175224600953}
+{"Nu": 1, "Nd": 6, "char": 2, "n": 190, "ok": true, "c": 7.170092075626146e-08, "lam_unnorm": 1745.0175224601035}
+{"Nu": 1, "Nd": 6, "char": 3, "n": 176, "ok": true, "c": 5.5437995527544076e-08, "lam_unnorm": 1975.9896035962806}
+sector (1,6) done 0s
+{"Nu": 1, "Nd": 7, "char": 0, "n": 80, "ok": true, "c": 1.1521008147497325e-08, "lam_unnorm": 1472.7974655403443}
+{"Nu": 1, "Nd": 7, "char": 1, "n": 82, "ok": true, "c": 1.3210557980869818e-08, "lam_unnorm": 1254.1436175362041}
+{"Nu": 1, "Nd": 7, "char": 2, "n": 82, "ok": true, "c": 1.3210557980869818e-08, "lam_unnorm": 1254.1436175362123}
+{"Nu": 1, "Nd": 7, "char": 3, "n": 80, "ok": true, "c": 1.1245324671449757e-08, "lam_unnorm": 1349.6510573805294}
+sector (1,7) done 0s
+{"Nu": 1, "Nd": 8, "char": 0, "n": 16, "ok": true, "c": 3.2909852620832866e-10, "lam_unnorm": 2123.3207377349627}
+{"Nu": 1, "Nd": 8, "char": 1, "n": 20, "ok": true, "c": 7.084679509716858e-10, "lam_unnorm": 2079.033110804193}
+{"Nu": 1, "Nd": 8, "char": 2, "n": 20, "ok": true, "c": 7.084679509716858e-10, "lam_unnorm": 2079.0331108041937}
+{"Nu": 1, "Nd": 8, "char": 3, "n": 25, "ok": true, "c": 1.3045493574281975e-09, "lam_unnorm": 1597.5100947118751}
+sector (1,8) done 0s
+{"Nu": 1, "Nd": 9, "char": 0, "n": 1, "ok": true, "c": 1.3855583347321964e-12, "lam_unnorm": 3120.0}
+{"Nu": 1, "Nd": 9, "char": 1, "n": 2, "ok": true, "c": 7.833733661755113e-12, "lam_unnorm": 3006.3959910941103}
+{"Nu": 1, "Nd": 9, "char": 2, "n": 2, "ok": true, "c": 7.833733661755113e-12, "lam_unnorm": 3006.3959910941103}
+{"Nu": 1, "Nd": 9, "char": 3, "n": 4, "ok": true, "c": 5.4267701443677736e-11, "lam_unnorm": 2803.3287022843474}
+sector (1,9) done 0s
+{"Nu": 2, "Nd": 2, "char": 0, "n": 328, "ok": true, "c": 2.1425239182806382e-07, "lam_unnorm": 1456.622756674053}
+{"Nu": 2, "Nd": 2, "char": 1, "n": 320, "ok": true, "c": 1.9002950679693854e-07, "lam_unnorm": 1699.8611115233941}
+{"Nu": 2, "Nd": 2, "char": 2, "n": 320, "ok": true, "c": 1.9002950679693854e-07, "lam_unnorm": 1699.8611115233934}
+{"Nu": 2, "Nd": 2, "char": 3, "n": 328, "ok": true, "c": 2.0166629255415892e-07, "lam_unnorm": 1444.317381712298}
+sector (2,2) done 0s
+{"Nu": 2, "Nd": 3, "char": 0, "n": 760, "ok": true, "c": 1.229063428809552e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 3, "char": 1, "n": 752, "ok": true, "c": 1.1899581267019385e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 3, "char": 2, "n": 752, "ok": true, "c": 1.1899581267019385e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 3, "char": 3, "n": 760, "ok": true, "c": 1.2344490301078114e-06, "lam_unnorm": null}
+sector (2,3) done 1s
+{"Nu": 2, "Nd": 4, "char": 0, "n": 1128, "ok": true, "c": 2.799406821908321e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 4, "char": 1, "n": 1140, "ok": true, "c": 2.9478764531643098e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 4, "char": 2, "n": 1140, "ok": true, "c": 2.9478764531643098e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 4, "char": 3, "n": 1128, "ok": true, "c": 2.877814118563665e-06, "lam_unnorm": null}
+sector (2,4) done 2s
+{"Nu": 2, "Nd": 5, "char": 0, "n": 1128, "ok": true, "c": 2.863651229035835e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 5, "char": 1, "n": 1140, "ok": true, "c": 2.975968222075374e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 5, "char": 2, "n": 1140, "ok": true, "c": 2.975968222075374e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 5, "char": 3, "n": 1128, "ok": true, "c": 2.903480595507472e-06, "lam_unnorm": null}
+sector (2,5) done 14s
+{"Nu": 2, "Nd": 6, "char": 0, "n": 760, "ok": true, "c": 1.3098880025100835e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 6, "char": 1, "n": 752, "ok": true, "c": 1.2414582748479845e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 6, "char": 2, "n": 752, "ok": true, "c": 1.2414582748479845e-06, "lam_unnorm": null}
+{"Nu": 2, "Nd": 6, "char": 3, "n": 760, "ok": true, "c": 1.2806024436432444e-06, "lam_unnorm": null}
+sector (2,6) done 3s
+{"Nu": 2, "Nd": 7, "char": 0, "n": 328, "ok": true, "c": 2.2992072956642703e-07, "lam_unnorm": 566.7820406847109}
+{"Nu": 2, "Nd": 7, "char": 1, "n": 320, "ok": true, "c": 2.0790788823890075e-07, "lam_unnorm": 570.6541084749213}
+{"Nu": 2, "Nd": 7, "char": 2, "n": 320, "ok": true, "c": 2.0790788823890075e-07, "lam_unnorm": 570.6541084748768}
+{"Nu": 2, "Nd": 7, "char": 3, "n": 328, "ok": true, "c": 2.1733463029252213e-07, "lam_unnorm": 459.60460423115643}
+sector (2,7) done 0s
+{"Nu": 2, "Nd": 8, "char": 0, "n": 80, "ok": true, "c": 1.1521008147497325e-08, "lam_unnorm": 1472.7974655403518}
+{"Nu": 2, "Nd": 8, "char": 1, "n": 82, "ok": true, "c": 1.3210557980869818e-08, "lam_unnorm": 1254.1436175362069}
+{"Nu": 2, "Nd": 8, "char": 2, "n": 82, "ok": true, "c": 1.3210557980869818e-08, "lam_unnorm": 1254.1436175362069}
+{"Nu": 2, "Nd": 8, "char": 3, "n": 80, "ok": true, "c": 1.1245324671449757e-08, "lam_unnorm": 1349.6510573805347}
+sector (2,8) done 0s
+{"Nu": 2, "Nd": 9, "char": 0, "n": 8, "ok": true, "c": 9.705836134799057e-11, "lam_unnorm": 3073.081831408078}
+{"Nu": 2, "Nd": 9, "char": 1, "n": 10, "ok": true, "c": 2.115001507263522e-10, "lam_unnorm": 2974.9196327052086}
+{"Nu": 2, "Nd": 9, "char": 2, "n": 10, "ok": true, "c": 2.115001507263522e-10, "lam_unnorm": 2974.919632705205}
+{"Nu": 2, "Nd": 9, "char": 3, "n": 8, "ok": true, "c": 1.1665868271393298e-10, "lam_unnorm": 3245.225689304553}
+sector (2,9) done 0s
+{"Nu": 3, "Nd": 3, "char": 0, "n": 1800, "ok": true, "c": 7.813176619469144e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 3, "char": 1, "n": 1760, "ok": true, "c": 7.208310545796301e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 3, "char": 2, "n": 1760, "ok": true, "c": 7.208310545796301e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 3, "char": 3, "n": 1736, "ok": true, "c": 6.959596003501407e-06, "lam_unnorm": null}
+sector (3,3) done 5s
+{"Nu": 3, "Nd": 4, "char": 0, "n": 2664, "ok": true, "c": 1.7591538874499674e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 4, "char": 1, "n": 2652, "ok": true, "c": 1.7320851469564174e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 4, "char": 2, "n": 2652, "ok": true, "c": 1.7320851469564174e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 4, "char": 3, "n": 2616, "ok": true, "c": 1.6613662925394394e-05, "lam_unnorm": null}
+sector (3,4) done 43s
+{"Nu": 3, "Nd": 5, "char": 0, "n": 2616, "ok": true, "c": 1.6670702791558122e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 5, "char": 1, "n": 2652, "ok": true, "c": 1.7537540252037197e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 5, "char": 2, "n": 2652, "ok": true, "c": 1.7537540252037197e-05, "lam_unnorm": null}
+{"Nu": 3, "Nd": 5, "char": 3, "n": 2664, "ok": true, "c": 1.7731674475401003e-05, "lam_unnorm": null}
+sector (3,5) done 31s
+{"Nu": 3, "Nd": 6, "char": 0, "n": 1736, "ok": true, "c": 7.087269139564803e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 6, "char": 1, "n": 1760, "ok": true, "c": 7.4106715004561726e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 6, "char": 2, "n": 1760, "ok": true, "c": 7.4106715004561726e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 6, "char": 3, "n": 1800, "ok": true, "c": 7.924976515032748e-06, "lam_unnorm": null}
+sector (3,6) done 13s
+{"Nu": 3, "Nd": 7, "char": 0, "n": 760, "ok": true, "c": 1.3098880025100835e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 7, "char": 1, "n": 752, "ok": true, "c": 1.2414582748479845e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 7, "char": 2, "n": 752, "ok": true, "c": 1.2414582748479845e-06, "lam_unnorm": null}
+{"Nu": 3, "Nd": 7, "char": 3, "n": 760, "ok": true, "c": 1.2806024436432444e-06, "lam_unnorm": null}
+sector (3,7) done 0s
+{"Nu": 3, "Nd": 8, "char": 0, "n": 200, "ok": true, "c": 8.499842429899332e-08, "lam_unnorm": 1477.622500879082}
+{"Nu": 3, "Nd": 8, "char": 1, "n": 190, "ok": true, "c": 7.170092075626146e-08, "lam_unnorm": 1745.0175224601057}
+{"Nu": 3, "Nd": 8, "char": 2, "n": 190, "ok": true, "c": 7.170092075626146e-08, "lam_unnorm": 1745.0175224601053}
+{"Nu": 3, "Nd": 8, "char": 3, "n": 176, "ok": true, "c": 5.5437995527544076e-08, "lam_unnorm": 1975.9896035962956}
+sector (3,8) done 0s
+{"Nu": 3, "Nd": 9, "char": 0, "n": 24, "ok": true, "c": 1.1248335596292331e-09, "lam_unnorm": 2823.9463563568943}
+{"Nu": 3, "Nd": 9, "char": 1, "n": 22, "ok": true, "c": 9.62531387926909e-10, "lam_unnorm": 3090.0896178763082}
+{"Nu": 3, "Nd": 9, "char": 2, "n": 22, "ok": true, "c": 9.62531387926909e-10, "lam_unnorm": 3090.0896178763087}
+{"Nu": 3, "Nd": 9, "char": 3, "n": 16, "ok": true, "c": 3.564881723150413e-10, "lam_unnorm": 3352.7812187584836}
+sector (3,9) done 0s
+{"Nu": 4, "Nd": 4, "char": 0, "n": 3996, "ok": true, "c": 4.1646208710999154e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 4, "char": 1, "n": 3960, "ok": true, "c": 4.0132493662578746e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 4, "char": 2, "n": 3960, "ok": true, "c": 4.0132493662578746e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 4, "char": 3, "n": 3960, "ok": true, "c": 3.999199583054338e-05, "lam_unnorm": null}
+sector (4,4) done 86s
+{"Nu": 4, "Nd": 5, "char": 0, "n": 3960, "ok": true, "c": 4.0376239951509496e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 5, "char": 1, "n": 3960, "ok": true, "c": 4.027269597633759e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 5, "char": 2, "n": 3960, "ok": true, "c": 4.027269597633759e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 5, "char": 3, "n": 3996, "ok": true, "c": 4.1200620742697815e-05, "lam_unnorm": null}
+sector (4,5) done 70s
+{"Nu": 4, "Nd": 6, "char": 0, "n": 2616, "ok": true, "c": 1.6670702791558122e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 6, "char": 1, "n": 2652, "ok": true, "c": 1.7537540252037197e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 6, "char": 2, "n": 2652, "ok": true, "c": 1.7537540252037197e-05, "lam_unnorm": null}
+{"Nu": 4, "Nd": 6, "char": 3, "n": 2664, "ok": true, "c": 1.7731674475401003e-05, "lam_unnorm": null}
+sector (4,6) done 22s
+{"Nu": 4, "Nd": 7, "char": 0, "n": 1128, "ok": true, "c": 2.863651229035835e-06, "lam_unnorm": null}
+{"Nu": 4, "Nd": 7, "char": 1, "n": 1140, "ok": true, "c": 2.975968222075374e-06, "lam_unnorm": null}
+{"Nu": 4, "Nd": 7, "char": 2, "n": 1140, "ok": true, "c": 2.975968222075374e-06, "lam_unnorm": null}
+{"Nu": 4, "Nd": 7, "char": 3, "n": 1128, "ok": true, "c": 2.903480595507472e-06, "lam_unnorm": null}
+sector (4,7) done 2s
+{"Nu": 4, "Nd": 8, "char": 0, "n": 294, "ok": true, "c": 1.84149815396513e-07, "lam_unnorm": 1789.3272240173221}
+{"Nu": 4, "Nd": 8, "char": 1, "n": 282, "ok": true, "c": 1.5750375226277022e-07, "lam_unnorm": 2076.5447977330778}
+{"Nu": 4, "Nd": 8, "char": 2, "n": 282, "ok": true, "c": 1.5750375226277022e-07, "lam_unnorm": 2076.5447977330728}
+{"Nu": 4, "Nd": 8, "char": 3, "n": 276, "ok": true, "c": 1.524403039354779e-07, "lam_unnorm": 1776.8586862179666}
+sector (4,8) done 0s
+{"Nu": 4, "Nd": 9, "char": 0, "n": 36, "ok": true, "c": 2.6752129400620433e-09, "lam_unnorm": 2987.8027550519128}
+{"Nu": 4, "Nd": 9, "char": 1, "n": 30, "ok": true, "c": 1.528221105218124e-09, "lam_unnorm": 3113.8740750017223}
+{"Nu": 4, "Nd": 9, "char": 2, "n": 30, "ok": true, "c": 1.528221105218124e-09, "lam_unnorm": 3113.8740750017178}
+{"Nu": 4, "Nd": 9, "char": 3, "n": 30, "ok": true, "c": 1.5864269897747526e-09, "lam_unnorm": 2979.479856378156}
+sector (4,9) done 0s
+{"Nu": 5, "Nd": 5, "char": 0, "n": 3996, "ok": true, "c": 4.1646208710999154e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 5, "char": 1, "n": 3960, "ok": true, "c": 4.0132493662578746e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 5, "char": 2, "n": 3960, "ok": true, "c": 4.0132493662578746e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 5, "char": 3, "n": 3960, "ok": true, "c": 3.999199583054338e-05, "lam_unnorm": null}
+sector (5,5) done 73s
+{"Nu": 5, "Nd": 6, "char": 0, "n": 2664, "ok": true, "c": 1.7591538874499674e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 6, "char": 1, "n": 2652, "ok": true, "c": 1.7320851469564174e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 6, "char": 2, "n": 2652, "ok": true, "c": 1.7320851469564174e-05, "lam_unnorm": null}
+{"Nu": 5, "Nd": 6, "char": 3, "n": 2616, "ok": true, "c": 1.6613662925394394e-05, "lam_unnorm": null}
+sector (5,6) done 15s
+{"Nu": 5, "Nd": 7, "char": 0, "n": 1128, "ok": true, "c": 2.799406821908321e-06, "lam_unnorm": null}
+{"Nu": 5, "Nd": 7, "char": 1, "n": 1140, "ok": true, "c": 2.9478764531643098e-06, "lam_unnorm": null}
+{"Nu": 5, "Nd": 7, "char": 2, "n": 1140, "ok": true, "c": 2.9478764531643098e-06, "lam_unnorm": null}
+{"Nu": 5, "Nd": 7, "char": 3, "n": 1128, "ok": true, "c": 2.877814118563665e-06, "lam_unnorm": null}
+sector (5,7) done 1s
+{"Nu": 5, "Nd": 8, "char": 0, "n": 276, "ok": true, "c": 1.417642767620595e-07, "lam_unnorm": 1819.4841654534634}
+{"Nu": 5, "Nd": 8, "char": 1, "n": 282, "ok": true, "c": 1.559282623020555e-07, "lam_unnorm": 1995.5026792367291}
+{"Nu": 5, "Nd": 8, "char": 2, "n": 282, "ok": true, "c": 1.559282623020555e-07, "lam_unnorm": 1995.5026792367194}
+{"Nu": 5, "Nd": 8, "char": 3, "n": 294, "ok": true, "c": 1.814442729397748e-07, "lam_unnorm": 1815.2009175269563}
+sector (5,8) done 0s
+{"Nu": 5, "Nd": 9, "char": 0, "n": 30, "ok": true, "c": 1.4634622402809478e-09, "lam_unnorm": 2574.308965250902}
+{"Nu": 5, "Nd": 9, "char": 1, "n": 30, "ok": true, "c": 1.4771188716622572e-09, "lam_unnorm": 2754.4853987143442}
+{"Nu": 5, "Nd": 9, "char": 2, "n": 30, "ok": true, "c": 1.4771188716622572e-09, "lam_unnorm": 2754.4853987143433}
+{"Nu": 5, "Nd": 9, "char": 3, "n": 36, "ok": true, "c": 2.6085018589583665e-09, "lam_unnorm": 2560.4283683195413}
+sector (5,9) done 0s
+{"Nu": 6, "Nd": 6, "char": 0, "n": 1800, "ok": true, "c": 7.813176619469144e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 6, "char": 1, "n": 1760, "ok": true, "c": 7.208310545796301e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 6, "char": 2, "n": 1760, "ok": true, "c": 7.208310545796301e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 6, "char": 3, "n": 1736, "ok": true, "c": 6.959596003501407e-06, "lam_unnorm": null}
+sector (6,6) done 2s
+{"Nu": 6, "Nd": 7, "char": 0, "n": 760, "ok": true, "c": 1.229063428809552e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 7, "char": 1, "n": 752, "ok": true, "c": 1.1899581267019385e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 7, "char": 2, "n": 752, "ok": true, "c": 1.1899581267019385e-06, "lam_unnorm": null}
+{"Nu": 6, "Nd": 7, "char": 3, "n": 760, "ok": true, "c": 1.2344490301078114e-06, "lam_unnorm": null}
+sector (6,7) done 1s
+{"Nu": 6, "Nd": 8, "char": 0, "n": 176, "ok": true, "c": 5.122546120617546e-08, "lam_unnorm": 2178.320757542583}
+{"Nu": 6, "Nd": 8, "char": 1, "n": 190, "ok": true, "c": 6.927130691281477e-08, "lam_unnorm": 1712.2312168324775}
+{"Nu": 6, "Nd": 8, "char": 2, "n": 190, "ok": true, "c": 6.927130691281477e-08, "lam_unnorm": 1712.2312168324586}
+{"Nu": 6, "Nd": 8, "char": 3, "n": 200, "ok": true, "c": 7.756469067033387e-08, "lam_unnorm": 1471.7704423687896}
+sector (6,8) done 0s
+{"Nu": 6, "Nd": 9, "char": 0, "n": 16, "ok": true, "c": 3.0919800053652755e-10, "lam_unnorm": 2455.3440085729094}
+{"Nu": 6, "Nd": 9, "char": 1, "n": 22, "ok": true, "c": 8.618208369171109e-10, "lam_unnorm": 1994.7206392444903}
+{"Nu": 6, "Nd": 9, "char": 2, "n": 22, "ok": true, "c": 8.618208369171109e-10, "lam_unnorm": 1994.7206392444887}
+{"Nu": 6, "Nd": 9, "char": 3, "n": 24, "ok": true, "c": 9.754419494356708e-10, "lam_unnorm": 1822.0614617352228}
+sector (6,9) done 0s
+{"Nu": 7, "Nd": 7, "char": 0, "n": 328, "ok": true, "c": 2.1425239182806382e-07, "lam_unnorm": 1456.622756674047}
+{"Nu": 7, "Nd": 7, "char": 1, "n": 320, "ok": true, "c": 1.9002950679693854e-07, "lam_unnorm": 1699.8611115233737}
+{"Nu": 7, "Nd": 7, "char": 2, "n": 320, "ok": true, "c": 1.9002950679693854e-07, "lam_unnorm": 1699.8611115233832}
+{"Nu": 7, "Nd": 7, "char": 3, "n": 328, "ok": true, "c": 2.0166629255415892e-07, "lam_unnorm": 1444.317381712326}
+sector (7,7) done 0s
+{"Nu": 7, "Nd": 8, "char": 0, "n": 80, "ok": true, "c": 1.1076116024355842e-08, "lam_unnorm": 1699.7197659562507}
+{"Nu": 7, "Nd": 8, "char": 1, "n": 82, "ok": true, "c": 1.1235336216941816e-08, "lam_unnorm": 1253.8110779101078}
+{"Nu": 7, "Nd": 8, "char": 2, "n": 82, "ok": true, "c": 1.1235336216941816e-08, "lam_unnorm": 1253.8110779101016}
+{"Nu": 7, "Nd": 8, "char": 3, "n": 80, "ok": true, "c": 9.416547541718755e-09, "lam_unnorm": 1423.1031778635465}
+sector (7,8) done 0s
+{"Nu": 7, "Nd": 9, "char": 0, "n": 8, "ok": true, "c": 9.811351731059432e-11, "lam_unnorm": 1884.0946558030275}
+{"Nu": 7, "Nd": 9, "char": 1, "n": 10, "ok": true, "c": 1.610676036989395e-10, "lam_unnorm": 1423.2928603122782}
+{"Nu": 7, "Nd": 9, "char": 2, "n": 10, "ok": true, "c": 1.610676036989395e-10, "lam_unnorm": 1423.2928603122791}
+{"Nu": 7, "Nd": 9, "char": 3, "n": 8, "ok": true, "c": 6.645883843248176e-11, "lam_unnorm": 1523.4689366952307}
+sector (7,9) done 0s
+{"Nu": 8, "Nd": 8, "char": 0, "n": 25, "ok": true, "c": 1.462133525365074e-09, "lam_unnorm": 750.5666022751501}
+{"Nu": 8, "Nd": 8, "char": 1, "n": 20, "ok": true, "c": 5.250093693121053e-10, "lam_unnorm": 1172.034899519771}
+{"Nu": 8, "Nd": 8, "char": 2, "n": 20, "ok": true, "c": 5.250093693121053e-10, "lam_unnorm": 1172.03489951977}
+{"Nu": 8, "Nd": 8, "char": 3, "n": 16, "ok": true, "c": 2.2594193183067672e-10, "lam_unnorm": 1269.6414094695147}
+sector (8,8) done 0s
+{"Nu": 8, "Nd": 9, "char": 0, "n": 4, "ok": true, "c": 4.010125564946072e-11, "lam_unnorm": 557.7389964799357}
+{"Nu": 8, "Nd": 9, "char": 1, "n": 2, "ok": true, "c": 4.124700581087386e-12, "lam_unnorm": 882.383953798672}
+{"Nu": 8, "Nd": 9, "char": 2, "n": 2, "ok": true, "c": 4.124700581087386e-12, "lam_unnorm": 882.383953798672}
+{"Nu": 8, "Nd": 9, "char": 3, "n": 1, "ok": true, "c": 4.583000645652649e-13, "lam_unnorm": 1032.0}
+sector (8,9) done 0s
+ALL_POSITIVE_DEFINITE

@@ -1,0 +1,44 @@
+we=0.03 W=2.3 (5,4) lmin=-0.037676
+we=0.07 W=2.3 (5,4) lmin=0.013902
+we=0.09 W=2.3 (5,4) lmin=0.024454
+we=0.05 W=2.28 (5,4) lmin=-0.047410
+we=0.05 W=2.32 (5,4) lmin=0.034967
+we=0.11 W=2.28 (5,4) lmin=-0.014922
+we=0.13 W=2.28 (5,4) lmin=-0.022052
+we=0.09 W=2.26 (5,4) lmin=-0.057643
+we=0.09 W=2.28 (5,4) lmin=-0.016593
+we=0.15 W=2.26 (5,4) lmin=-0.079296
+we=0.15 W=2.28 (5,4) lmin=-0.038165
+we=0.1 W=2.285 (5,4) lmin=-0.004399
+we=0.1 W=2.29 (5,4) lmin=0.005860
+we=0.05 W=2.3 N=9 Nu=5 Nd=4 dim=15876 lmin=-0.006220
+we=0.05 W=2.3 N=9 Nu=6 Nd=3 dim=7056 lmin=0.004940
+we=0.05 W=2.3 N=9 Nu=7 Nd=2 dim=1296 lmin=0.023754
+we=0.05 W=2.3 N=9 Nu=8 Nd=1 dim=81 lmin=0.049499
+we=0.05 W=2.3 N=9 Nu=9 Nd=0 dim=1 lmin=0.600000
+we=0.05 W=2.3 N=8 Nu=4 Nd=4 dim=15876 lmin=0.081325
+we=0.05 W=2.3 N=8 Nu=5 Nd=3 dim=10584 lmin=0.092520
+we=0.05 W=2.3 N=8 Nu=6 Nd=2 dim=3024 lmin=0.109484
+we=0.05 W=2.3 N=8 Nu=7 Nd=1 dim=324 lmin=0.130507
+we=0.05 W=2.3 N=8 Nu=8 Nd=0 dim=9 lmin=0.600000
+we=0.05 W=2.3 N=10 Nu=5 Nd=5 dim=15876 lmin=0.081325
+we=0.05 W=2.3 N=10 Nu=6 Nd=4 dim=10584 lmin=0.092520
+we=0.05 W=2.3 N=10 Nu=7 Nd=3 dim=3024 lmin=0.109484
+we=0.05 W=2.3 N=10 Nu=8 Nd=2 dim=324 lmin=0.130507
+we=0.05 W=2.3 N=10 Nu=9 Nd=1 dim=9 lmin=0.600000
+we=0.05 W=2.3 N=7 Nu=4 Nd=3 dim=10584 lmin=0.171960
+we=0.05 W=2.3 N=7 Nu=5 Nd=2 dim=4536 lmin=0.185995
+we=0.05 W=2.3 N=7 Nu=6 Nd=1 dim=756 lmin=0.200809
+we=0.05 W=2.3 N=7 Nu=7 Nd=0 dim=36 lmin=0.653865
+we=0.05 W=2.3 N=11 Nu=6 Nd=5 dim=10584 lmin=0.171960
+we=0.05 W=2.3 N=11 Nu=7 Nd=4 dim=4536 lmin=0.185995
+we=0.05 W=2.3 N=11 Nu=8 Nd=3 dim=756 lmin=0.200809
+we=0.05 W=2.3 N=11 Nu=9 Nd=2 dim=36 lmin=0.653865
+we=0.05 W=2.3 N=6 Nu=3 Nd=3 dim=7056 lmin=0.270890
+we=0.05 W=2.3 N=6 Nu=4 Nd=2 dim=4536 lmin=0.270890
+we=0.05 W=2.3 N=6 Nu=5 Nd=1 dim=1134 lmin=0.281417
+we=0.05 W=2.3 N=6 Nu=6 Nd=0 dim=84 lmin=0.678390
+we=0.05 W=2.3 N=12 Nu=6 Nd=6 dim=7056 lmin=0.270890
+we=0.05 W=2.3 N=12 Nu=7 Nd=5 dim=4536 lmin=0.270890
+we=0.05 W=2.3 N=12 Nu=8 Nd=4 dim=1134 lmin=0.281417
+we=0.05 W=2.3 N=12 Nu=9 Nd=3 dim=84 lmin=0.678390

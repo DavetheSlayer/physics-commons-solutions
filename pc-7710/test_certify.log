@@ -1,0 +1,4 @@
+2 1 2.36 cross 0.0 ok [True, True, True, True] lmin_float 0.3626842331462213 lmin_int 0.36268423314621434
+2 1 2.0 cross 0.0 ok [True, False, False, True] lmin_float -0.03868292217774139 lmin_int -0.03868292217774181
+3 2 2.36 cross 0.0 ok [True, True, True, True] lmin_float 0.48085867329709614 lmin_int 0.4808586732970892
+3 2 2.0 cross 0.0 ok [False, False, False, False] lmin_float -0.13691761105908506 lmin_int -0.13691761105911038

@@ -1,0 +1,16 @@
+== Kuang star / bond sanity ==
+star W* 2.355806350708008 (Kuang 2.35581)
+bond W* 2.732053756713867 (1+sqrt3=2.7320508)
+== A: 3x3 certificate at W=2.288 ==
+ALL_POSITIVE_DEFINITE
+== B: variational upper side at V=-2.16 ==
+{
+ "V0": -2.16,
+ "e_trial": -4.640384027115713,
+ "e_completePS": -4.640000000000001,
+ "margin": 0.0003840271157127262,
+ "slope_s": 1.973729252335792,
+ "norm_err": 0.0,
+ "resid": 1.4052302361471394e-12,
+ "complete_PS_excluded_for_all_V_ge_V0": true
+}
