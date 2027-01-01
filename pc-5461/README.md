@@ -56,7 +56,7 @@ Confidence labels: **[verified]** = exact check; **[numerical, high/moderate/low
    On any finite ladder the infinite-temperature equilibrium state is exactly uniform in (x_A, x_B), so its connected
    excess is exactly zero; the remainder is concentrated on the starting rung and its mirror image (a finite-size memory of
    the initial condition), and it decreases with L. Together with the L-independent α = 0 plateau, this is evidence that
-   on the infinite ladder the fixed-window excess C_d vanishes at long times for every α > 0 tested (and ratio_d → 1;
+   on the infinite ladder the fixed-window excess C_d vanishes at long times for every tested α in 0 < α ≤ 1.1 (for α = 1.5–3 see Revision 1: the remainder also shrinks from L = 6 to 7, but these are only two lengths) (and ratio_d → 1;
    e.g. ratio₁(t = 60) at α = 0.2 is 1.036, 1.026, 1.021 for L = 6, 7, 8, versus 1.20–1.27 at α = 0 on the same ladders).
 
 4. **[numerical, moderate] Lifetime ∝ 1/α at weak exchange.** Model-free lifetime: t½ = time after the peak at which C₁
@@ -69,7 +69,8 @@ Confidence labels: **[verified]** = exact check; **[numerical, high/moderate/low
    | t½ (L = 8) | — | — | 10.1 | — | 6.6 | — | — | 5.7 |
 
    So α·t½ ≈ 1.7–2.0 for α = 0.1–0.3 (the lifetime diverges as ≈ 2/α as α → 0, in units of 1/t∥ at J = 5t), while for
-   α ≳ 0.5 t½ saturates at ≈ 5–6/t∥ (hopping-limited). t½ is converged in L at α = 1 (4.7, 5.6, 5.7) and drifts upward by
+   0.5 ≲ α ≤ 1.1 t½ levels off at ≈ 5–6/t∥ (hopping-limited). **Revision 1:** this plateau does not extend to larger α:
+   on L = 7, t½ = 7.3 at α = 1.5 and 13.4 at α = 2, and no half-life is resolved at α = 3 by t = 120 (see "Revision 1" below). t½ is converged in L at α = 1 (4.7, 5.6, 5.7) and drifts upward by
    about 10% per rung at α = 0.2–0.4, so the weak-α values are lower bounds of roughly that accuracy. A collapse against αJt
    holds only approximately (Fig. 1, right).
    **[numerical, moderate for J = 4–8] J dependence** at α = 0.2, L = 6: t½ = 4.7, 6.0, 8.5, 10.3, 19.9 for J/t∥ = 3, 4, 5, 6, 8
@@ -79,7 +80,8 @@ Confidence labels: **[verified]** = exact check; **[numerical, high/moderate/low
 
 5. **[numerical, moderate] Unbinding is a crossover, not a sharp change.** The peak excess falls smoothly with α (C₁ peak
    0.108, 0.098, 0.087, 0.076, 0.061, 0.054, 0.050 for α = 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.0 at J = 5), the lifetime
-   varies smoothly with a single divergence at α = 0 (≈ 1/α), and nothing singular appears at any α > 0 on L = 6–8.
+   varies smoothly with a single divergence at α = 0 (≈ 1/α), and nothing singular appears for 0 < α ≤ 1.1 on L = 6–8.
+   (Revision 1: the crossover statement is limited to α ≤ 1.1. For α ≥ 1.5 the lifetime rises again, see below.)
    The only sharp point is α = 0, where the lifetime is infinite (persistent excess, result 2). A sharp transition in the
    infinite ladder at some α_c > 0 cannot be excluded by finite numerics, but none is indicated.
 
@@ -91,9 +93,27 @@ Confidence labels: **[verified]** = exact check; **[numerical, high/moderate/low
 * *Persistent excess or decay?* For α > 0 the close-pair excess decays: transient pairing, no persistent excess
   (evidence: finite-size remainders shrink with L for α ∈ [0.2, 1] at J = 5t, e.g. by a factor 5.7 from L = 6 to 8 at α = 0.4; at α = 0 it is persistent and
   L-converged).
-* *Lifetime:* t½ ≈ 2/α (units 1/t∥) for α ≲ 0.3 at J = 5t, saturating at ≈ 5–6/t∥ for α ≳ 0.5; increases with J at
+* *Lifetime:* t½ ≈ 2/α (units 1/t∥) for α ≲ 0.3 at J = 5t, ≈ 5–6/t∥ for 0.5 ≲ α ≤ 1.1, and longer again at α = 1.5–2 (7.3 and 13.4 on L = 7; Revision 1); increases with J at
   fixed α (t½ ∝ J^p with p ≈ 1.4–1.9 for J = 4–8).
-* *Crossover or sharp?* Crossover; the only singular point is α = 0.
+* *Crossover or sharp?* Crossover for 0 < α ≤ 1.1; the only singular point in that range is α = 0.
+
+## Revision 1 (Jan 1, 2027): large α, answering review on #16987
+The reviewer asked to limit the α ≳ 0.5 saturation, "every tested α" and crossover statements to the resolved range, or to add L ≥ 7 data
+at α = 1.5–3. New exact runs at J = 5t (L = 7, R = 4 vectors per S_z sector, t ≤ 120; script and data in
+[`../pc-5461-v2/`](../pc-5461-v2/): `largea.py`, `data/L7_J5_a{1.5,2,3}_R4_T120.npz`):
+
+| α | t½ L = 6 | t½ L = 7 | late ⟨C₁⟩ (t ≥ 40) L = 6 | L = 7 | L = 8 |
+|---|---|---|---|---|---|
+| 1.0 | 4.7 | 5.6 | 0.029 | 0.012 | 0.0054 |
+| 1.5 | 22.7 (remainder-dominated) | 7.3 | 0.023 | 0.0093 | — |
+| 2 | none | 13.4 | 0.034 | 0.0115 | running |
+| 3 | none | none by t = 120 | 0.057 | 0.022 | — |
+
+(statistical errors on late ⟨C₁⟩ ≈ 0.001.) So the reviewer's L = 7 observation is confirmed: at α = 2 the excess decays with t½ ≈ 13, not 5–6.
+The 5–6/t∥ plateau holds only for 0.5 ≲ α ≤ 1.1, and the lifetime grows again at larger α, as expected when exchange is
+fast compared with hopping (strong XY exchange also dresses the holes). The late remainder shrinks by a factor 2.5–3 from L = 6 to 7 at
+α = 1.5–3, which is consistent with decay there too, but two lengths are not enough to claim it; the statements "decays for
+every tested α" and "crossover" are therefore limited to 0 < α ≤ 1.1.
 
 ## What remains open
 * A proof of any infinite-length statement; the asymptotic form of the decay (exponential versus power law) on the
@@ -109,18 +129,18 @@ Confidence labels: **[verified]** = exact check; **[numerical, high/moderate/low
   except across a hole; rung bonds pair squeezed indices i − [i > x_A] and i − [i > x_B]. Matrix-free Numba H·v,
   S_z-sector blocks (sectors n_up and n − n_up equal by global spin flip), Chebyshev propagation (tolerance 10⁻¹³,
   spectral bounds from Lanczos), Gaussian typicality vectors (R = 8, 4, 2 for L = 6, 7, 8), or the exact trace
-  (\`run_exact\`) for checks.
+  (`run_exact`) for checks.
 * **ising_large.py**: α = 0 exact per configuration on L up to 40 (dense diagonalization of the L²×L² problem).
 * **thalf.py / residual.py / fit_lifetime.py / collapse.py / summarize.py**: analysis; **make_figs.py**: Fig. 1.
-* Resource limits: each process < 450 MB, run under \`nice -n 19\`.
+* Resource limits: each process < 450 MB, run under `nice -n 19`.
 
 ## Verification and reproduction
-\`\`\`
+```
 bash verify.sh              # full-basis check (PASS, 1.8e-14), #7427 coefficient (exact trace, L=7), regenerate results_tables.md
 bash verify.sh --quick      # skip the 30-minute early-time check (its output is in verify_early.out)
 bash reproduce.sh           # regenerate all data from runs.txt / runs_ising.txt into data_repro/ (hours)
-\`\`\`
-\`results_tables.md\` holds every number quoted here, regenerated from \`data/*.npz\`.
+```
+`results_tables.md` holds every number quoted here, regenerated from `data/*.npz`.
 
 ## Tools
 Python 3.13, NumPy 2.5.5, SciPy 1.18.1, Numba 0.68.1, Matplotlib 3.11.2.
