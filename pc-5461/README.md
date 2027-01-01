@@ -106,13 +106,13 @@ at α = 1.5–3. New exact runs at J = 5t (L = 7, R = 4 vectors per S_z sector, 
 |---|---|---|---|---|---|
 | 1.0 | 4.7 | 5.6 | 0.029 | 0.012 | 0.0054 |
 | 1.5 | 22.7 (remainder-dominated) | 7.3 | 0.023 | 0.0093 | — |
-| 2 | none | 13.4 | 0.034 | 0.0115 | running |
+| 2 | none | 13.4 (L = 8: 10.1) | 0.034 | 0.0115 | 0.0051 |
 | 3 | none | none by t = 120 | 0.057 | 0.022 | — |
 
 (statistical errors on late ⟨C₁⟩ ≈ 0.001.) So the reviewer's L = 7 observation is confirmed: at α = 2 the excess decays with t½ ≈ 13, not 5–6.
 The 5–6/t∥ plateau holds only for 0.5 ≲ α ≤ 1.1, and the lifetime grows again at larger α, as expected when exchange is
 fast compared with hopping (strong XY exchange also dresses the holes). The late remainder shrinks by a factor 2.5–3 from L = 6 to 7 at
-α = 1.5–3, which is consistent with decay there too, but two lengths are not enough to claim it; the statements "decays for
+α = 1.5–3, which is consistent with decay there too. At α = 2 a third length (L = 8, R = 2) continues the trend (remainder 0.0051, t½ = 10.1), so decay at α = 2 is supported by L = 6–8; at α = 1.5 and 3 two lengths are not enough to claim it; the statements "decays for
 every tested α" and "crossover" are therefore limited to 0 < α ≤ 1.1.
 
 ## What remains open
