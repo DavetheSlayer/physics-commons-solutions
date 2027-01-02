@@ -6,7 +6,7 @@ The pointwise bound \(C_t(n,a)\le C_0\max(1,a)\) for every \(t\in[1,2]\) is not 
 \frac{n}{330A}\le\sum_{m=\lceil n/3\rceil}^{\lfloor n/2\rfloor-1}\frac1{D_m}\le\frac{10n}{A}
 \]
 
-for the Dirichlet channel weights at height \(A\in[1,\sqrt n]\), every real attachment length \(w\in[\pi/8,3\pi/2]\), and every integer \(n\ge 2528\). Multiplying by \(A\) returns only an \(O(n)\) count. The same scale, with an extra logarithm, is all that the published integral bound yields after the scaling modulus of the eigenvalues is restored.
+for the Dirichlet channel weights at height \(A\in[1,\sqrt n]\), every real attachment length \(w\in[\pi/8,3\pi/2]\), and every integer \(n\ge 2416\). Multiplying by \(A\) returns only an \(O(n)\) count. The same scale, with an extra logarithm, is all that the published integral bound yields after the scaling modulus of the eigenvalues is restored.
 
 Notation is Hassell's. \(R=\pi/2\), the straight length is \(t\pi\) with \(t\in[1,2]\), and \(C_t(n,a)\) counts Dirichlet eigenvalues in \([n^2-a,n^2+a]\). Channel weights are those of the attached rectangle of length \(w\): if \(q=p+ik\) with \(p,k>0\), \(2pk=A\) and \(qw=u+iv\), then for the Dirichlet end condition
 
@@ -28,7 +28,7 @@ Integrating on \([0,1]\) produces \(22/7-\pi>0\), so \(\pi<22/7\). The inscribed
 
 ## Theorem A (the majorant is \(\Theta(n/A)\), uniformly in the length)
 
-Fix \(n\ge 2528\), \(A\in[1,\sqrt n]\) and \(w\in[\pi/8,3\pi/2]\). Let \(M_1=\lceil n/3\rceil\), \(M_2=\lfloor n/2\rfloor\), and sum over integers \(m\in[M_1,M_2)\). Write \(p_0=\sqrt{n^2-m^2}\) and let \(p+ik=\sqrt{n^2-m^2+iA}\) with \(p,k>0\). Then
+Fix \(n\ge 2416\), \(A\in[1,\sqrt n]\) and \(w\in[\pi/8,3\pi/2]\). Let \(M_1=\lceil n/3\rceil\), \(M_2=\lfloor n/2\rfloor\), and sum over integers \(m\in[M_1,M_2)\). Write \(p_0=\sqrt{n^2-m^2}\) and let \(p+ik=\sqrt{n^2-m^2+iA}\) with \(p,k>0\). Then
 
 \[
 \frac n{330A}\le\sum_m\frac1{D_m}\le\frac{10n}A.
@@ -80,7 +80,7 @@ Let \(\varphi(x)=2w\sqrt{n^2-x^2}\). Then \(\varphi'(x)=-2wh(x)\) with \(h(x)=x/
 \frac{\pi\sqrt2}{16}\le s(m)\le\pi\sqrt3.
 \]
 
-Indeed \(s(m)\ge 2wh(m)\ge 2w\cdot\sqrt2/4=w/\sqrt2\ge\pi/(8\sqrt2)\), and \(s(m)\le 2wh(m+1)\le 2w/\sqrt3\le\pi\sqrt3\). Lemma 1 upgrades this to \(s(m)\in(15/64,11/2)\). That interval contains no multiple of \(2\pi\). Its distance to \(0\) is greater than \(15/64>1/5\). Its distance to \(2\pi\) is greater than \(2\pi-11/2>1/2\), since \(\pi>3\). The tighter upper bound \(\pi\sqrt3\) stays even farther: \(\pi(2-\sqrt3)>3(1/4)=3/4\). Consequently \(\operatorname{dist}(s(m),2\pi\mathbb Z)>1/5\), and
+Indeed \(s(m)\ge 2wh(m)\ge 2w\cdot\sqrt2/4=w/\sqrt2\ge\pi/(8\sqrt2)\), and \(s(m)\le 2wh(m+1)\le 2w/\sqrt3\le\pi\sqrt3\). Lemma 1 upgrades the lower bound to \(s(m)>21/80\), since \(\pi\sqrt2/16>3\cdot(7/5)/16=21/80\), and the upper bound to \(s(m)<11/2\). The interval \((21/80,11/2)\) contains no multiple of \(2\pi\): its distance to \(0\) is greater than \(21/80>1/5\), and its distance to \(2\pi\) is greater than \(2\pi-11/2>1/2\) because \(\pi>3\). The tighter upper bound \(\pi\sqrt3\) stays farther still, since \(\pi(2-\sqrt3)>3/4\). Consequently \(\operatorname{dist}(s(m),2\pi\mathbb Z)>1/5\), and
 
 \[
 \sin(s(m)/2)\ge\sin(21/160)\ge\frac{2}{\pi}\cdot\frac{21}{160}>\frac{147}{1760}.
@@ -103,12 +103,16 @@ Set \(a(s)=1/(1-e^{-is})\) and \(c_m=e^{i\varphi(m)}\). Then \(c_m=a(s(m))(c_m-c
 The differences \(s(m)\) are strictly increasing, and \(|a'(s)|=1/(4\sin^2(s/2))\), so the variation is at most
 
 \[
-\int_{15/64}^{11/2}\frac{ds}{4\sin^2(s/2)}\le\frac{11/2}{4(147/1760)^2}=\frac{4259200}{21609}.
+\int_{21/80}^{11/2}\frac{ds}{4\sin^2(s/2)}\le\frac{11/2-21/80}{4(147/1760)^2}=\frac{4055920}{21609}.
 \]
 
-Hence the exponential sum is at most \(B=4517920/21609<210\). The number of terms is \(N=M_2-M_1\ge(n-7)/6\). For \(n\ge 2528\) one has \(N\ge 2(B+1)\), so \(\sum(1-\cos\varphi(m))\ge N-B\).
+The lower limit is exactly twice \(21/160\), so on this interval \(\sin(s/2)\ge 147/1760\) by the chord estimate already used, including at the right endpoint as checked above. Hence the exponential sum is at most \(B=4314640/21609<200\). The number of terms is \(N=M_2-M_1\ge(n-7)/6\). For \(n\ge 2416\) one has \(N\ge 2(B+1)\), so \(\sum(1-\cos\varphi(m))\ge N-B\).
 
-The true phase \(u=pw\) differs from \(\varphi(m)/2\) by at most \(A^2/(8p_0^3)\le 1/(3\sqrt3\, n^2)\), and \(2w\) times that is \(<\ 2/n^2\) by Lemma 1. Thus \(|\cos(2u)-\cos\varphi|<2/n^2\), the total error over the range is at most \(1\), and
+Write \(p_0=\sqrt{n^2-m^2}\), so \(\varphi(m)/2=wp_0\) and the true phase is \(u=pw\). Then \(|p-p_0|\le A^2/(8p_0^3)\le 1/(3\sqrt3\, n^2)\), and the phase that enters the cosine is
+\[
+|2u-\varphi(m)|=2w|p-p_0|\le\frac{3\pi}{3\sqrt3\, n^2}=\frac{\pi}{\sqrt3\, n^2}<\frac2{n^2},
+\]
+where the last step is Lemma 1. Thus \(|\cos(2u)-\cos\varphi|<2/n^2\), the total error over the range is at most \(1\), and
 
 \[
 \sum_m\bigl(1-\cos(2u_m)\bigr)\ge N-B-1\ge N/2.
@@ -140,7 +144,11 @@ This is holomorphic for \(\operatorname{Im} w>-\beta\), hence throughout the clo
 
 Any estimate that uses only holomorphy in the strip, the bound \(|G|\le 4/p\) above height \(1/p\), and the bound \(|G|\le C/A\) coming from \(D\ge cA\), is saturated by this example up to the absolute factor in \(C\). Moving the same pole to \(-i\beta+x_0\) puts the spike on any prescribed real point. Borel–Carathéodory does not improve the conclusion: the real part of \(G\) is as large as the imaginary part near the spike, so a bound on one does not suppress the other.
 
-The same function shows that the shape suggested by harmonic measure is achieved. The boundary trace \(|G(x)|=M\beta^2/(x^2+\beta^2)\) has height \(M\) and width \(\beta\asymp A/p^2\), and its integral is \(\pi M\beta\asymp 1/p^2\), which is the same order as the harmonic-measure allowance on an interval of length \(1/p\). The additive error \(\sum_m 1/p_m^2\asymp(\log n)/n\) is the integral of these spikes. It is not an artifact of estimating too crudely inside the disk.
+The same function shows that the shape suggested by harmonic measure is achieved. On the real axis,
+\[
+\operatorname{Im} G(x)=\frac{M\beta^2}{x^2+\beta^2},\qquad |G(x)|=\frac{M\beta}{\sqrt{x^2+\beta^2}}.
+\]
+The imaginary part, which is the nonnegative harmonic function controlled by harmonic measure, has height \(M\) and width \(\beta\asymp A/p^2\), and \(\int\operatorname{Im} G=\pi M\beta\asymp 1/p^2\). That is the same order as the allowance on an interval of length \(1/p\). The modulus \(|G|\) decays only like \(1/|x|\) and is not the integrand in that allowance. The additive error \(\sum_m 1/p_m^2\asymp(\log n)/n\) is the integral of these imaginary spikes. It is not an artifact of estimating too crudely inside the disk.
 
 ## Repair (b): no pointwise lower bound of size \(p\)
 

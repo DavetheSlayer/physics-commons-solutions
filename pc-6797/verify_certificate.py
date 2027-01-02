@@ -2,7 +2,7 @@
 """Exact-arithmetic certificate for the stadium window obstruction.
 
 Checks every rational comparison used in proof.md, the Gaussian-integer
-construction of square multiplicities, and the numerical threshold n >= 2528.
+construction of square multiplicities, and the numerical threshold n >= 2416.
 No floating-point claims are asserted.
 """
 
@@ -45,16 +45,17 @@ def check_sqrt_and_pi_bounds():
     assert sin_lo == Fraction(147, 1760)
     a_max = 1 / (2 * sin_lo)
     assert a_max == Fraction(880, 147)
-    delta_s = Fraction(11, 2)
-    integral = delta_s / (4 * sin_lo ** 2)
-    assert integral == Fraction(4259200, 21609)
+    # Integrate on (21/80, 11/2), where sin(s/2) >= sin(21/160).
+    length = Fraction(11, 2) - Fraction(21, 80)
+    assert length == Fraction(419, 80)
+    integral = length / (4 * sin_lo ** 2)
+    assert integral == Fraction(4055920, 21609)
     B = 2 * a_max + integral
-    assert B == Fraction(4517920, 21609)
-    assert B < 210
-    # (n-7)/6 >= 2(B+1) first holds at n = 2528
-    n = 2528
-    assert Fraction(n - 7, 6) >= 2 * (B + 1)
-    assert Fraction(2527 - 7, 6) < 2 * (B + 1)
+    assert B == Fraction(4314640, 21609)
+    assert B < 200
+    # (n-7)/6 >= 2(B+1) first holds at n = 2416
+    assert Fraction(2416 - 7, 6) >= 2 * (B + 1)
+    assert Fraction(2415 - 7, 6) < 2 * (B + 1)
     # N >= n/7 for n >= 49, and 1/pi > 7/22 gives denominator 330
     assert Fraction(1, 7) / 15 == Fraction(1, 105)
     assert Fraction(1, 105) * Fraction(7, 22) == Fraction(1, 330)
