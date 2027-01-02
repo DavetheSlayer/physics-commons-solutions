@@ -1,0 +1,9 @@
+PC-5974 Prange amplification certificate
+positive checks: 55
+negative controls: 8
+threshold prime lower bound: p >= 2^21 = 2097152
+polynomial trial budget: T <= p^10
+excess over the Prange center: < 1/s + 2^(-s) for 2^s <= p
+two independent trials: expected satisfaction > 11/20
+phase lemma exhaustive cases: 378000
+RESULT: PASS
