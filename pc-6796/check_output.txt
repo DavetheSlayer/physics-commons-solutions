@@ -1,16 +1,17 @@
-PC-6796 conditional disk certificate
-quasimode: chi(x)=(L^2-x^2)^2 on [-L,L], L=pi/2
-identity: K^2 = 504/pi^4
-window half-width a = 6
-multiplicity bound M = 1
-disk radius rho = 31/20
-n0 = 40
+PC-6796 Weyl-compatible phase-space certificate
+centered residual: R^2 = 360/pi^4
+window half-width a = 4
+multiplicity bound M = 18
+Weyl main term at t=2 is < 18
+angular width delta = 1/500
+boundary strip dy = 1/1000
+n0 = 50000
 checks: algebra = 1
-checks: disk inside stadium = 1
-checks: spectral mass positive = 1
-checks: overlap exceeds exterior mass = 1
-checks: disk excess over area fraction = 1
-checks: margin > 1/50 = 1
-margin_millionths = 35979
+checks: mean below M = 1
+checks: phase-space excess = 1
+checks: excess > 5 times Liouville proportion = 1
+checks: rectangle pigeonhole fails = 1
+mean_millionths_upper = 17501172
+margin_millionths = 28108
 negative_controls = 3
 VERDICT: ALL_CHECKS_PASS

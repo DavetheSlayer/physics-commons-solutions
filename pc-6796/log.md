@@ -63,9 +63,23 @@ The disk B(0, 31/20) lies inside every S_t. Most of the quasimode mass lies in t
 
 Wider windows or multiplicities M >= 2 were tested while choosing constants. For M >= 2 and half-width at most 10, the overlap does not clear the mass of the quasimode outside the disk. The stated hypothesis is the strongest clean condition for which the disk excess is positive. It is also much stronger than the Weyl main term, which is larger than 16 at t = 1, and it is not proved for any t.
 
-## 20:45. Certificate
+## 20:45. First certificate, later withdrawn
 
-`verify_certificate.py` was run with `python3 -I -B` twice and the outputs matched. `python3 -O` exits 2. Negative controls: half-width 2, disk radius 2, and the false numerator 503.
+A conditional disk excess was certified under the hypothesis that [n^2 - 6, n^2 + 6] contains at most one eigenvalue. The Weyl main term of that window is larger than 16. The maintainer correctly called the reduction vacuous.
+
+## 19:52. Why the disk cannot be saved by raising the multiplicity
+
+The centered residual on the full vertical side is R with R^2 = 360/pi^4, about 1.92. Any window that captures a positive fraction of the quasimode has half-width larger than R, and the Weyl main term is then several eigenvalues (about 17.5 at t = 2 for half-width 4). The best squared overlap is at most the window mass divided by that main term, which is below 1/18. The rectangle occupies a fraction 4/(4+pi) of S_1, about 0.56. An eigenfunction that carries only the overlap on the quasimode and the rest of its mass in the caps has rectangle mass equal to the squared overlap, below the equidistributed value. The estimate is sharp. A smaller disk either fails to contain enough of the quasimode, or has area fraction still larger than the overlap. This rules out the physical pigeonhole at a Weyl-sized multiplicity. It is now Theorem 5 and a check in the certificate.
+
+## 19:56. Phase-space replacement
+
+Liouville measure of the set where the horizontal momentum is at most delta can be made smaller than any fixed positive overlap, by taking delta small, while the quasimode's horizontal momentum is O(1) and the semiclassical tail is O(1/n) by Chebyshev. With delta = 1/500, a boundary strip of height 1/1000, multiplicity 18, and n >= 50000, the elementary lower bound exceeds the Liouville proportion by more than a factor five. Multiplicity 18 is strictly above 4 pi + pi^2/2, the main term at t = 2. The hypothesis is still open, but it is no longer below the main term.
+
+A growing multiplicity, even n to a small positive power, sends the overlap to 0 and closes the gap. That version is not claimed.
+
+## 20:00. Certificate rewritten
+
+`verify_certificate.py` was replaced. `python3 -I -B` matches `check_output.txt` on a second run. `python3 -O` exits 2. Negative controls: false residual numerator 359, a claim that the main term is below 10, and angular width 1/2.
 
 ## Dead ends not claimed
 
