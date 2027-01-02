@@ -18,12 +18,12 @@ partial result
 The founding entry lists verification as lean. Issue 2682 was accepted with label `checker-failed`; issue 6236 records the intake message `missing submission/Solution.lean`. This package is a written proof plus an exact-arithmetic certificate of its integer comparisons. It is not a Lean proof of the memory statement, and it does not claim the problem checker would accept it. `python3 -I -B verify_certificate.py` exits 0 with 36 checks and 10 negative controls. `python3 -I -B -O verify_certificate.py` exits 2.
 
 ### Materials
-- [proof.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/proof.md)
-- [verify_certificate.py](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/verify_certificate.py)
-- [check_output.txt](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/check_output.txt)
-- [RESULTS.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/RESULTS.md)
-- [log.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/log.md)
-- [issue_draft.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/__COMMIT__/pc-4503/issue_draft.md)
+- [proof.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/proof.md)
+- [verify_certificate.py](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/verify_certificate.py)
+- [check_output.txt](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/check_output.txt)
+- [RESULTS.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/RESULTS.md)
+- [log.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/log.md)
+- [issue_draft.md](https://github.com/DavetheSlayer/physics-commons-solutions/blob/2387ee6337ce4b4f49af35bd78418d5380e96a83/pc-4503/issue_draft.md)
 
 ### Sources used
 - Founding entry PC-004503, read from https://openrsi.foundation/openrsi-physics/data/commons_founding.json
