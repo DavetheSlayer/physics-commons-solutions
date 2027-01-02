@@ -1,0 +1,25 @@
+PC-225 forward-FESR certificate
+hypotheses: epsilon=1/100, y in [1/100,1], even spin J>=0
+moments: E[y^2]=1/4, E[y^4]=1/6, E[y^6]=1/8, E[y^8]=1/10, E[G]=2, E[N18/y^22]<=0
+objective: C=1/50+E[K]
+dual beta_scaled=34456584533/10000000000 (multiplies N18/10^76)
+rational lower bound B=-29434789509769229/300000000000
+B truncated toward zero (40 digits)=-98115.9650325640966666666666666666666666666666
+floor(B)=-98116
+three-moment enclosure upper end=-523128059186014332245402533671197078866123147/5000000000000000000000000000000000000000
+B exceeds that enclosure end: yes
+B exceeds integer record -104626: yes
+exact spins checked: 0,2,...,360 (181 spins)
+Bernstein leaves=275
+spin tail from J=362: pass
+N18 product and recurrence agree: yes
+kernel expansions agree on 4 samples: yes
+Bernstein engine controls: 1 pass, 1 fail-as-required
+negative controls: 6/6 rejected as required
+  reject doubled_l3_negative_at_spin0_y1
+  reject negated_beta_makes_a_negative_sample
+  reject zero_beta_tail_rejected
+  reject wrong_y8_rhs_differs
+  reject l0_shifted_by_one_million_goes_negative
+  reject bound_is_not_the_old_integer
+result: PASS
