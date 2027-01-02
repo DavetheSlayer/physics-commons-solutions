@@ -1,0 +1,9 @@
+PC-5599 exact certificate
+arithmetic: fractions.Fraction only
+constant_curvature_per_orbit_cap: 1/4
+surface_flip_cap: Lambda/(2(Lambda+lambda))
+wide_example: lambda=1 Lambda=1000 cap=1000/2002
+monodromy_expanding_eigenvalues: 2 and 5
+checks: 120
+negative_controls: 39
+result: PASS
