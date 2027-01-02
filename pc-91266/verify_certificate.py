@@ -607,6 +607,68 @@ def part_h():
     H_STATE["frac"] = frac
 
 
+def part_i():
+    say("[H9] Lemma 7(a): paired bound, and the rejected O(M^3 sigma) estimate")
+    for k in range(2, 40):
+        check(Q(1, k * k) <= Q(1, k - 1) - Q(1, k), "k^{-2} <= (k-1)^{-1} - k^{-1}")
+    say("  [H9a] telescoping comparison 1/k^2 <= 1/(k-1) - 1/k for k = 2..39  OK")
+
+    def wgt(k, p):
+        return 1 / (4 + k * k * p)
+
+    p = Q(10)
+    K, length = 5, 8
+    check(all(wgt(k, p) > wgt(k + 1, p) for k in range(K, K + length)), "sample weights decrease")
+    drops = sum((wgt(K + 2 * j, p) - wgt(K + 2 * j + 1, p) for j in range(length // 2)), Q(0))
+    full = wgt(K, p) - wgt(K + length - 1, p)
+    check(Q(0) < drops <= full <= wgt(K, p), "paired drops are at most the full telescope")
+    say("  [H9b] paired weight drops telescope on a decreasing sample  OK")
+
+    def ab(x):
+        return -x if x < 0 else x
+
+    bad = False
+    n_ok = 0
+    for wn in (0, 1, 2, 5):
+        for vn in (0, 1, 2, 5):
+            if vn > wn:
+                continue
+            ww, vv = Q(wn, 4), Q(vn, 4)
+            for s in (Q(0), Q(1, 5), Q(1), Q(3, 2)):
+                for A in (Q(-1), Q(-1, 2), Q(0), Q(1, 3), Q(1)):
+                    for B in (Q(-1), Q(-1, 3), Q(0), Q(1, 2), Q(1)):
+                        if ab(A) <= 1 and ab(B) <= 1 and ab(A - B) <= s:
+                            lhs = ab(ww * A - vv * B)
+                            rhs = (ww - vv) * ab(A) + vv * ab(A - B)
+                            if lhs > rhs or rhs > (ww - vv) + vv * s:
+                                bad = True
+                            else:
+                                n_ok += 1
+    check((not bad) and n_ok > 100, "pairing inequality on the rational grid")
+    say("  [H9c] |w A - v B| <= (w-v) + v s on %d rational samples  OK" % n_ok)
+
+    # M = 16 = 2^4, so M^{5/4} = 32 and M^{7/4} = 128 and M^{-1/4} = 1/2.
+    M = 16
+    sigma = Q(1, 32)
+    check(M ** 3 * sigma == 128, "M^3 sigma = M^{7/4} at M=16")
+    check((M ** 3 * sigma) / Q(1, 2) == M * M, "M^{7/4} / M^{-1/4} = M^2")
+    # Algebraic skeleton of the paired constants, cancelled before inserting pi.
+    check(2 / (PI_LO * PI_LO * (4 / (PI_LO * PI_LO))) == Q(1, 2), "2/(pi^2 tau) = 1/2")
+    x = PI_HI
+    tau_x = 4 / (x * x)
+    check(1 / (x * x * tau_x * tau_x) == x * x / 16, "1/(pi^2 tau^2) = pi^2/16")
+    x_lo, x_hi = PI_LO * PI_LO, PI_HI * PI_HI
+    # K >= tau M^2 >= 4 M^2 / pi^2, and pi^2 <= x_hi, so K >= 4 M^2 / x_hi.
+    # sum w <= 2/(pi^2 K) <= 2 x_hi / (x_lo * 4 M^2).
+    sum_hi = 2 * x_hi / (x_lo * 4 * M * M)
+    wK_hi = x_hi * x_hi / (x_lo * 16 * M ** 4)
+    bound = M ** 3 * wK_hi + M ** 3 * sigma * sum_hi
+    check(bound < Q(1, 2), "paired bound at M=16 is below 1/2")
+    check(bound < M ** 3 * sigma, "paired bound is smaller than the rejected M^3 sigma")
+    check(H_STATE["frac"] == Q(1, 3), "Lemma 7 correction leaves the constant C0/3")
+    say("  [H9d] at M=16 the paired bound is %s and M^3 sigma = 128; C0/3 unchanged  OK" % dec(bound, 6))
+
+
 # ---------------------------------------------------------------------------
 # Part G. Adversarial negative controls.
 # ---------------------------------------------------------------------------
@@ -681,6 +743,14 @@ def part_g(ks_lo, ks_hi, old_hi):
     negative(Q(2, 3) > Q(665, 1000),
              "claim that |I(x)| <= 0.665 for all x >= 0 (fails at x=0)")
 
+    # Revision 3: the step that produced O(M sigma) is false, and O(M^{7/4}) does not tend to 0.
+    # Weights 4,3,2,1 and b_k = (-1)^k, so |b_k| <= 1, while the alternating sum of the weights is 2
+    # and the signed sum against b_k is 10.
+    alt = 4 - 3 + 2 - 1
+    signed = 4 * 1 + 3 * 1 + 2 * 1 + 1 * 1
+    negative(signed > alt, "claim |sum w_k b_k| <= (sup |b|) |sum (-1)^k w_k|")
+    negative(Q(128) > Q(1, 2), "claim M^3 sigma = O(M^{-1/4}) at M=16 (128 <= 1/2)")
+
 
 def main():
     say("PC-91266 exact certificate (total-hopping budget near an ideal Chern band)")
@@ -691,6 +761,7 @@ def main():
     part_e()
     part_f()
     part_h()
+    part_i()
     part_g(ks_lo, ks_hi, old_hi)
     say("-" * 74)
     say("TOTAL exact checks: %d (including %d adversarial negative controls)" % (CHECKS[0], NEG[0]))

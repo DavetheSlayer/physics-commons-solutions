@@ -1,10 +1,11 @@
 # PC-91263 (Issue #11300): spectral and conservation-law constraints on unequal-mass equally spaced choreographies
 
-**Status: Partial progress.** This note does not decide Chenciner's question. The spectral constraints in Theorems 1 and 3 are known results of Chenciner, or immediate corollaries of them, as detailed below. The contribution offered here consists of the Fourier-gap constraints of Theorems 2 and 4 on $L=p\wedge\dot p$, $h$, $w$, $C_k$ and $R_k$, which are necessary conditions for an unequal-mass choreography in every $n$ and every Euclidean dimension $d\ge 2$.
+**Status: Partial progress.** This note does not decide Chenciner's question. The spectral constraints in Theorems 1 and 3 are known results of Chenciner, or immediate corollaries of them, as detailed below. The quadratic relation $\sum_{i<j}\mu_i\mu_j/r_{ij}=0$ for $\mu=m-\bar m\mathbf 1$ is due to Celli, as detailed under Theorem 2. What this note adds is the polarised form of that relation on the whole space $D$, the cosine and phase identities, and the Fourier gaps of $C_k$, $R_k$, $L=p\wedge\dot p$, $h$ and $w$. These are necessary conditions for an unequal-mass choreography in every $n$ and every Euclidean dimension $d\ge 2$. The gap for $p$ itself is Chenciner's.
 
 References for the revision:
 - [Ch] A. Chenciner, *Are there perverse choreographies?*, https://perso.imcce.fr/alain-chenciner/choreos_perverses.2001.pdf. Theorems 1, 3(a) and the no-full-spectrum statement are attributed to this paper.
 - [Ti] P. Tibboel, *Equal masses results for choreographies n-body problems*, arXiv:2003.10694v4.
+- [Ce] M. Celli, *Sur les distances mutuelles d'une chorégraphie à masses distinctes*, C. R. Acad. Sci. Paris, Ser. I **337** (2003), 715-720, https://doi.org/10.1016/j.crma.2003.10.014. Read from the Numdam pdf. The abridged English version on p. 716, Lemma 1.2 and Lemma 2.1 are the parts used below. Lemma 1.3 of that note is a different identity, $\sum_{i<j}\mu_i\mu_j\|q_j-q_i\|^2=0$, and is not the relation credited here.
 
 ## 0. Setting and notation
 
@@ -40,7 +41,12 @@ Equivalently, $C_k(\tau)=\sum_{s=1}^{n-1}\cos\frac{2\pi ks}{n}\,\rho_s(\tau)^{-1
 
 *Proof.* For any symmetric weights $w_{ij}$ there is the algebraic identity $\sum_i\delta_i\langle x_i,\sum_{j\ne i}\delta_j(x_j-x_i)w_{ij}\rangle=-\sum_{i<j}\delta_i\delta_j r_{ij}^2w_{ij}$: pair $(i,j)$ with $(j,i)$. This is checked exactly in [D] of the verifier. Take $w_{ij}=r_{ij}^{-3}$. The inner sum is $F_i[\delta]\equiv 0$, so the quadratic form $Q_t(\delta)=\sum_{i<j}\delta_i\delta_j/r_{ij}$ vanishes on $D$, and polarization gives the bilinear statement. Now take $\delta=\mathrm{Re}(e^{\mathrm i\varphi}\chi_k)\in D$ and $\theta_j=2\pi kj/n$. Then $\delta_i\delta_j=\frac12[\cos(\theta_i-\theta_j)+\cos(\theta_i+\theta_j+2\varphi)]$, and since $Q_t(\delta)=0$ for every $\varphi$, both displayed sums vanish. For the choreography form, write $j=i+s$. The ordered double sum gives $\sum_i C_k(t+iT/n)\equiv 0$ and $\sum_i\omega^{2ki}R_k(t+iT/n)\equiv0$. The $m$-th Fourier coefficient of $\sum_i\omega^{ci}g(t+iT/n)$ is $\hat g_m\sum_i\omega^{(c+m)i}=n[\,n\mid c+m\,]\hat g_m$; these character sums are checked exactly in [E]. $\square$
 
-Theorem 2 is in the spirit of Celli (2003), who bounds the ratio of the smallest to the largest mutual distance. We state it in exact pointwise and bilinear form because Theorem 4 uses it.
+**Credit (Celli).** The quadratic relation for the single vector $\mu_i=m_i-\bar m$ is due to Celli [Ce]. The abridged English version on p. 716 states that, in a choreography, the configuration is at every instant an absolute equilibrium for the masses $\mu_i=m_i-m$, and that such an equilibrium satisfies $\sum_{1\le i<j\le N}\mu_i\mu_j/\|q_j-q_i\|^\alpha=0$. Lemma 1.2 is that absolute equilibrium. Lemma 2.1 states that a zero-multiplier central configuration for masses of sum zero satisfies $\sum_{1\le i<j\le N}m_im_j/\|q_j-q_i\|^\alpha=-\lambda\cdot F$, where $F$ is the common value of the forces; the abridged version applies this to the equilibrium, where the right-hand side vanishes. For the Newtonian exponent $\alpha=1$ the identity is $\sum_{i<j}\mu_i\mu_j/r_{ij}=0$. The distance-ratio bound in [Ce, Theorem 0.1] is a consequence of this identity. The earlier sentence in this note, which credited Celli only with a bound on the ratio of mutual distances, is withdrawn.
+
+**What Theorem 2 adds to [Ce].** Celli's identity is $Q_t(\mu)=0$ for this one vector $\mu$. Theorem 2 adds three statements, which are the ones used below.
+1. The polarised form $\sum_{i<j}(\delta_i\delta'_j+\delta_j\delta'_i)/r_{ij}=0$ for every pair $\delta,\delta'\in D$, not only for $\delta=\delta'=\mu$. Vanishing of the quadratic form on the line $\mathbb R\mu$ does not imply vanishing on a larger space $D$.
+2. The cosine and phase identities $\sum_{i<j}\cos(2\pi k(j-i)/n)/r_{ij}=0$ and $\sum_{i<j}\omega^{k(i+j)}/r_{ij}=0$, for every $k\in S$ and every $t$.
+3. The Fourier gaps of $C_k$ and $R_k$: every multiple of $n$ is a zero of the Fourier series of $C_k$, and every frequency $m\equiv-2k\pmod n$ is a zero of the Fourier series of $R_k$.
 
 ## 3. Known spectral obstruction by collision, and the reach of the extreme-body argument
 
@@ -89,7 +95,7 @@ Take the coefficient of $s$ in each.
 (iv) gives $\sum_i\delta_iw(t+iT/n)\equiv0$.
 Since $\varphi$ is arbitrary, each relation also holds with $\delta=\chi_k$. For a continuous $T$-periodic $g$, the $m$-th coefficient of $\sum_i\omega^{ki}g(t+iT/n)$ is $n[\,n\mid k+m\,]\hat g_m$ ([E]). A constant has no coefficient at $m\ne0$, and $m\equiv-k\not\equiv0$, so $\hat g_m=0$ for all $m\equiv-k$. Finally $-k\in S$ gives the same for $m\equiv k$. The $s^2$ coefficients of (iii) and (iv) reproduce Theorem 2. $\square$
 
-The statement for $p$ is Chenciner's known Fourier-gap observation ([Ch, equation (*) and Proposition 2]). The gaps for $L$, $h$ and $w$, together with Theorem 2's $C_k,R_k$ gaps, are what this note offers beyond the cited results of Chenciner and Tibboel. They extend the known gap to quantities that can be read off a candidate orbit. They follow by taking first variations of the standard conservation laws and the Lagrange-Jacobi identity along the known family of admissible masses. Any certified equal-mass choreography whose $p$, $L$, $h$, $w$, $C_k$ or $R_k$ has a nonzero coefficient in the forbidden residue classes, for every $k$ allowed by Theorem 3, cannot carry unequal masses.
+The statement for $p$ is Chenciner's known Fourier-gap observation ([Ch, equation (*) and Proposition 2]). The quadratic relation for $\mu=m-\bar m\mathbf 1$ is Celli's [Ce]. Beyond [Ch], [Ti] and [Ce], this note offers the polarised form on $D$, the cosine and phase identities, the Fourier gaps of $C_k$ and $R_k$, and the gaps for $L$, $h$ and $w$. They extend the known gap to quantities that can be read off a candidate orbit. They follow by taking first variations of the standard conservation laws and the Lagrange-Jacobi identity along the known family of admissible masses. Any certified equal-mass choreography whose $p$, $L$, $h$, $w$, $C_k$ or $R_k$ has a nonzero coefficient in the forbidden residue classes, for every $k$ allowed by Theorem 3, cannot carry unequal masses.
 
 ## 5. Theorem-to-check map
 
@@ -102,8 +108,9 @@ The statement for $p$ is Chenciner's known Fourier-gap observation ([Ch, equatio
 | Character sums $\sum_i\omega^{(l+m)i}=n[n\mid l+m]$ (Thms 2, 4) | [E] |
 | Lemma 0 / sign pattern on exact random configurations | [F] |
 | Collision derivation of Theorem 3(a); scope of the cited results for $n=4,5,6$ | [G] |
-| 17 adversarial negative controls | [N] |
+| Celli quadratic relation on one vector, failure on a second sum-zero vector, polarisation, cosine product at $n=6$, Lemma 1.3 versus $1/r$ | [R3] |
+| 20 adversarial negative controls | [N] |
 
 ## 6. What remains open
 
-The question itself remains open in general. By [Ch, Propositions 3-4] there is no planar unequal-mass choreography for $n\le5$, and for $n=6$ in the plane only $S=\{3\}$ can occur; [Ti, Theorem 1.2] covers the higher-dimensional cases listed in Section 3. Theorem 3 alone is weaker than these results. The Fourier gaps give only necessary conditions. The proposers' unreviewed analysis claims exclusion for $n\le7$; we neither reprove nor rely on that analysis. We cite the exclusion results of [Ch] and [Ti] without reproving them.
+The question itself remains open in general. By [Ch, Propositions 3-4] there is no planar unequal-mass choreography for $n\le5$, and for $n=6$ in the plane only $S=\{3\}$ can occur; [Ti, Theorem 1.2] covers the higher-dimensional cases listed in Section 3. Theorem 3 alone is weaker than these results. The relation $\sum_{i<j}\mu_i\mu_j/r_{ij}=0$ for $\mu=m-\bar m\mathbf 1$ is cited from [Ce] and is not offered as new. The polarised form, the cosine and phase identities, and the Fourier gaps give only necessary conditions. The proposers' unreviewed analysis claims exclusion for $n\le7$; we neither reprove nor rely on that analysis. We cite the exclusion results of [Ch] and [Ti], and Celli's identity, without reproving them.

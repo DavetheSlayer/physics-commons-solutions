@@ -35,3 +35,10 @@
 - The earlier entries above are retained as history; their descriptions of the contribution are superseded by this entry.
 - verify_certificate.py: 23,815 exact checks plus 17/17 negative controls.
 - Status: Partial progress.
+
+## 2026-01-02 Revision 3
+
+- Opened the Numdam pdf of M. Celli, C. R. Acad. Sci. Paris, Ser. I 337 (2003) 715-720, doi:10.1016/j.crma.2003.10.014. Read the abridged English version on p. 716, Lemma 1.2, Lemma 2.1 and, for the distinction, Lemma 1.3. The abstract-only note in the literature list above is superseded.
+- Credited $\sum_{i<j}\mu_i\mu_j/r_{ij}=0$ for $\mu=m-\bar m\mathbf 1$ to that paper. The distance-ratio bound is a consequence, not the identity itself. Lemma 1.3 is $\sum_{i<j}\mu_i\mu_j r_{ij}^2=0$ and is not this relation.
+- Restated the contribution of Theorem 2 as the polarised form on $D$, the cosine and phase identities, and the Fourier gaps of $C_k$ and $R_k$.
+- verify_certificate.py: 23,857 exact checks plus 20/20 negative controls. Two runs gave byte-identical stdout, and `python3 -I -B -O` exits 2.

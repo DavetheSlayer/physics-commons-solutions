@@ -752,6 +752,131 @@ def verify_revision_2():
                 "NC-R2: the chain-relation invariant rejects the incompatible phase tuple")
 
 
+def _add3(u, v):
+    return tuple(u[i] + v[i] for i in range(3))
+
+
+def _sub3(u, v):
+    return tuple(u[i] - v[i] for i in range(3))
+
+
+def _scale3(t, u):
+    return tuple(t * u[i] for i in range(3))
+
+
+def _Tv(u1, u2, v):
+    # (u1 u1^T + u2 u2^T) v
+    return _add3(_scale3(dot3(u1, v), u1), _scale3(dot3(u2, v), u2))
+
+
+def _chi(u1, u2, v):
+    return det3(_add3(u1, u2), _Tv(u1, u2, v), v)
+
+
+def _chi_rhs(u1, u2, v):
+    return dot3(_sub3(u2, u1), v) * det3(u1, u2, v)
+
+
+def _psi(x, y, z):
+    return det3(x, _scale3(dot3(y, z), y), z)
+
+
+def verify_revision_3():
+    """Shell partition (2,1): the maintainer's chiral example and the order-3 invariant."""
+    u1 = (Fraction(1), Fraction(0), Fraction(0))
+    u2 = (Fraction(3, 5), Fraction(4, 5), Fraction(0))
+    v = (Fraction(2, 7), Fraction(3, 7), Fraction(6, 7))
+    check(is_unit(u1) and is_unit(u2) and is_unit(v), "R3: maintainer example vectors are unit")
+    check(dot3(u1, v) == Fraction(2, 7), "R3: u1.v = 2/7")
+    check(dot3(u2, v) == Fraction(18, 35), "R3: u2.v = 18/35")
+    check(dot3(u1, v) != dot3(u2, v), "R3: the two shell dots differ")
+    D = det3(u1, u2, v)
+    check(D == Fraction(24, 35), "R3: det(u1,u2,v) = 24/35")
+    check(dot3(_sub3(u2, u1), _add3(u1, u2)) == 0, "R3: (u2-u1) is orthogonal to (u1+u2)")
+    check(dot3(_sub3(u2, u1), v) == Fraction(8, 35), "R3: (u2-u1).v = 8/35")
+
+    chi = _chi(u1, u2, v)
+    check(chi == _chi_rhs(u1, u2, v) == Fraction(192, 1225), "R3: chi equals ((u2-u1).v) det on the example")
+
+    # Multilinearity steps, on the example and on further rational triples.
+    samples = [
+        (u1, u2, v),
+        ((Fraction(1), Fraction(2), Fraction(3)), (Fraction(-1), Fraction(4), Fraction(1)), (Fraction(2), Fraction(-3), Fraction(5))),
+        ((Fraction(0), Fraction(1), Fraction(0)), (Fraction(1), Fraction(0), Fraction(0)), (Fraction(1), Fraction(1), Fraction(1))),
+        ((Fraction(1), Fraction(0), Fraction(0)), (Fraction(0), Fraction(1), Fraction(0)), (Fraction(1), Fraction(1), Fraction(0))),
+        ((Fraction(2), Fraction(-1), Fraction(4)), (Fraction(1), Fraction(1), Fraction(-2)), (Fraction(-3), Fraction(5), Fraction(1))),
+        ((Fraction(1), Fraction(1), Fraction(1)), (Fraction(1), Fraction(-2), Fraction(3)), (Fraction(4), Fraction(0), Fraction(-1))),
+    ]
+    for idx, (a, b, c) in enumerate(samples):
+        mu = _add3(a, b)
+        d1, d2 = dot3(a, c), dot3(b, c)
+        step1 = d1 * det3(mu, a, c) + d2 * det3(mu, b, c)
+        step2 = d1 * det3(b, a, c) + d2 * det3(a, b, c)
+        step3 = (d2 - d1) * det3(a, b, c)
+        check(
+            _chi(a, b, c) == step1 == step2 == step3 == _chi_rhs(a, b, c),
+            f"R3: expansion of det(mu, T v, v) on triple #{idx}",
+        )
+        check(_psi(a, a, c) == 0 and _psi(b, b, c) == 0, f"R3: diagonal summands vanish on triple #{idx}")
+        check(
+            _psi(a, b, c) + _psi(b, a, c) == _chi(a, b, c),
+            f"R3: chi is the sum of the separate-degree-2 polynomial on triple #{idx}",
+        )
+        t = Fraction(3)
+        check(
+            _psi(_scale3(t, a), b, c) == t * _psi(a, b, c)
+            and _psi(a, _scale3(t, b), c) == t * t * _psi(a, b, c)
+            and _psi(a, b, _scale3(t, c)) == t * t * _psi(a, b, c),
+            f"R3: separate degrees 1, 2, 2 on triple #{idx}",
+        )
+
+    # Traceless tensor gives the same scalar on unit vectors: det(mu, v, v) = 0.
+    Tv = _Tv(u1, u2, v)
+    Ttf_v = _sub3(Tv, _scale3(Fraction(2, 3), v))
+    check(
+        det3(_add3(u1, u2), Ttf_v, v) == chi and det3(_add3(u1, u2), v, v) == 0,
+        "R3: traceless T^(2) does not change chi",
+    )
+
+    # Mirror image through the coordinate plane z = 0. Dots of u1, u2 with v are unchanged.
+    vm = (v[0], v[1], -v[2])
+    check(is_unit(vm), "R3: mirror vector is unit")
+    s1 = dot3(u1, v) + dot3(u2, v)
+    s2 = dot3(u1, v) ** 2 + dot3(u2, v) ** 2
+    check(
+        dot3(u1, vm) + dot3(u2, vm) == s1 and dot3(u1, vm) ** 2 + dot3(u2, vm) ** 2 == s2,
+        "R3: mirror agrees on s1 and s2",
+    )
+    check(dot3(u1, u2) == Fraction(3, 5), "R3: u1.u2 = 3/5 on both orientations")
+    Dm = det3(u1, u2, vm)
+    check(Dm == -D and _chi(u1, u2, vm) == -chi and chi != 0, "R3: mirror flips det and chi")
+
+    # Neither S_2 representative of the mirror lies in the SO(3) orbit of the original.
+    # Original orbit, as ordered triples up to label swap: dots (p, q) with det D, or dots (q, p) with det -D.
+    p, q = dot3(u1, v), dot3(u2, v)
+    check(p != q and D != 0, "R3: dots and determinant separate the labels and the orientation")
+    check((p, q, Dm) != (p, q, D) and (p, q, Dm) != (q, p, -D), "R3: labeled mirror is not in the SO(3) x S2 orbit")
+    Dswap = det3(u2, u1, vm)
+    check(Dswap == D and (q, p, Dswap) != (q, p, -D), "R3: label-swapped mirror is not in the SO(3) x S2 orbit")
+
+    # Equal dots: chi vanishes, including when the determinant does not.
+    a = (Fraction(1), Fraction(0), Fraction(0))
+    b = (Fraction(0), Fraction(1), Fraction(0))
+    c = (Fraction(1), Fraction(1), Fraction(1))
+    check(dot3(a, c) == dot3(b, c) and det3(a, b, c) != 0 and _chi(a, b, c) == 0, "R3: equal dots force chi = 0")
+    c0 = (Fraction(1), Fraction(1), Fraction(0))
+    check(det3(a, b, c0) == 0 and _chi(a, b, c0) == 0, "R3: a coplanar triple has chi = 0")
+
+    # Each control is a true statement refuting the named false claim.
+    neg_control(dot3(_sub3(u2, u1), v) != 0, "NC-R3: the stated reflection swaps u1 and u2 on the example")
+    neg_control(
+        s1 == (dot3(u1, vm) + dot3(u2, vm)) and s2 == (dot3(u1, vm) ** 2 + dot3(u2, vm) ** 2),
+        "NC-R3: s1 and s2 separate the example from its mirror",
+    )
+    neg_control(D != 0 and p != q, "NC-R3: the example is achiral")
+    neg_control(_chi(u1, u2, v) != _chi(u1, u2, vm), "NC-R3: chi agrees on the two orientations")
+
+
 def main():
     verify_theorem_1()
     verify_theorem_2()
@@ -759,6 +884,7 @@ def main():
     verify_theorem_4()
     verify_theorem_5()
     verify_revision_2()
+    verify_revision_3()
     print("PC-91229 EXACT CERTIFICATE VERIFIER (ZERO FLOATS, PURE STDLIB)")
     print(f"THEOREM_CHECKS_PASSED: {CHECKS_PASSED}")
     print(f"ADVERSARIAL_NEGATIVE_CONTROLS_PASSED: {NEG_CONTROLS_PASSED}")

@@ -21,6 +21,7 @@ The accepted submission [Nataliya Polikarpova, #12096](https://github.com/OpenRS
      $$I_{234}(\hat{u}_1, \hat{u}_2, \hat{u}_3) = -\det(\hat{u}_1, \hat{u}_2, \hat{u}_3)\,(d_{12} - d_{13})(d_{12} - d_{23})(d_{13} - d_{23}),$$
      which vanishes if and only if $\{\hat{u}_1, \hat{u}_2, \hat{u}_3\}$ is achiral.
    - Shows that the 10 simple-graph multilinear $S_4$-invariants $\{P_H : \emptyset \neq H \subseteq K_4\}$ separate all $S_4$-orbits of $4 \times 4$ real symmetric matrices via exact opposite-edge factorization and $P_{K_3}(A) - P_{K_{1,3}}(A) = -6(a-f)(b-e)(c-d)$, yielding single-shell $\mathrm{O}(3) \times S_4$ completeness at $\ell_{\max} = 6$. This does not determine $\ell_{\max}^{\mathrm{crit}}(4)$.
+   - For the shell partition $(2, 1)$, not every configuration is achiral. The example $\hat{u}_1=(1,0,0)$, $\hat{u}_2=(3/5,4/5,0)$, $v=(2/7,3/7,6/7)$ is chiral and agrees with its mirror image on $\hat{u}_1\cdot\hat{u}_2$, $s_1$ and $s_2$. The invariant $\det(\mu_{1,1}, T^{(2)}(\widehat{U}_1)v, v)=((\hat{u}_2-\hat{u}_1)\cdot v)\det(\hat{u}_1,\hat{u}_2,v)$ has correlation order $3$ and cutoff $2$, and $\ell_{\max}^{\mathrm{crit}}(3)=4$ is unchanged.
 
 3. **Theorem 2 (Single-Shell Linear Lower Bound, Bijection-Isolation Reduction, and Multi-Degree Constraint):**
    - Establishes the lower bound $\ell_{\max}^{\mathrm{crit}}(M) \ge M - 1$ already on **single-shell ($s = 1$)** environments for all $M \ge 2$ (and all $\nu_{\max} \ge 1$, even $\nu_{\max} = \infty$) using an exact rational-latitude configuration on $S^2$; the numerical lower bound itself is from the proposal #10981 and is also used in #12096.
@@ -39,7 +40,7 @@ The accepted submission [Nataliya Polikarpova, #12096](https://github.com/OpenRS
 
 - Verifier: `verify_certificate.py` (pure Python stdlib only; zero floats; deterministic stdout; fail-closed exit 2 under `-O`).
 - Command: `python3 -I -B verify_certificate.py`
-- Result: **15,808 exact checks passed** (15,772 theorem checks + 36 adversarial negative controls).
+- Result: **15,854 exact checks passed** (15,814 theorem checks + 40 adversarial negative controls).
 
 ## What Remains Open
 
