@@ -1,0 +1,158 @@
+PC-5543 certificate
+arithmetic: Fraction
+PASS pure-state Pauli slot equals 1/5
+PASS fifteen slots sum to 3
+PASS E[ZI^2+IZ^2]=2/5
+PASS E[ZZ^2]=1/5
+PASS depth-one mean factor at t=1/5
+PASS depth-one second moment at t=1/5
+PASS taylor gap positive at t=1/5
+PASS variance branch of Bernstein at t=1/5
+PASS depth-one mean factor at t=1/2
+PASS depth-one second moment at t=1/2
+PASS taylor gap positive at t=1/2
+PASS variance branch of Bernstein at t=1/2
+PASS depth-one mean factor at t=4/5
+PASS depth-one second moment at t=4/5
+PASS taylor gap positive at t=4/5
+PASS variance branch of Bernstein at t=4/5
+PASS depth-one mean factor at t=1
+PASS depth-one second moment at t=1
+PASS taylor gap positive at t=1
+PASS variance branch of Bernstein at t=1
+PASS L=1 mean n=2 t=1/5
+PASS L=1 mean n=2 t=1/2
+PASS L=1 mean n=2 t=1
+PASS L=1 mean n=4 t=1/5
+PASS L=1 mean n=4 t=1/2
+PASS L=1 mean n=4 t=1
+PASS L=1 mean n=6 t=1/5
+PASS L=1 mean n=6 t=1/2
+PASS L=1 mean n=6 t=1
+PASS L=1 mean n=8 t=1/5
+PASS L=1 mean n=8 t=1/2
+PASS L=1 mean n=8 t=1
+PASS leading t^L n=2 L=1
+PASS lower powers vanish n=2 L=1
+PASS stored coefficients nonnegative n=2 L=1
+PASS leading t^L n=2 L=2
+PASS lower powers vanish n=2 L=2
+PASS stored coefficients nonnegative n=2 L=2
+PASS leading t^L n=2 L=3
+PASS lower powers vanish n=2 L=3
+PASS stored coefficients nonnegative n=2 L=3
+PASS leading t^L n=2 L=4
+PASS lower powers vanish n=2 L=4
+PASS stored coefficients nonnegative n=2 L=4
+PASS leading t^L n=2 L=5
+PASS lower powers vanish n=2 L=5
+PASS stored coefficients nonnegative n=2 L=5
+PASS leading t^L n=4 L=1
+PASS lower powers vanish n=4 L=1
+PASS stored coefficients nonnegative n=4 L=1
+PASS leading t^L n=4 L=2
+PASS lower powers vanish n=4 L=2
+PASS stored coefficients nonnegative n=4 L=2
+PASS leading t^L n=4 L=3
+PASS lower powers vanish n=4 L=3
+PASS stored coefficients nonnegative n=4 L=3
+PASS leading t^L n=4 L=4
+PASS lower powers vanish n=4 L=4
+PASS stored coefficients nonnegative n=4 L=4
+PASS leading t^L n=4 L=5
+PASS lower powers vanish n=4 L=5
+PASS stored coefficients nonnegative n=4 L=5
+PASS leading t^L n=6 L=1
+PASS lower powers vanish n=6 L=1
+PASS stored coefficients nonnegative n=6 L=1
+PASS leading t^L n=6 L=2
+PASS lower powers vanish n=6 L=2
+PASS stored coefficients nonnegative n=6 L=2
+PASS leading t^L n=6 L=3
+PASS lower powers vanish n=6 L=3
+PASS stored coefficients nonnegative n=6 L=3
+PASS leading t^L n=6 L=4
+PASS lower powers vanish n=6 L=4
+PASS stored coefficients nonnegative n=6 L=4
+PASS leading t^L n=6 L=5
+PASS lower powers vanish n=6 L=5
+PASS stored coefficients nonnegative n=6 L=5
+PASS leading grid size 15
+PASS mass bound n=2 L=1 t=1/5
+PASS mass bound n=2 L=1 t=1/2
+PASS mass bound n=2 L=1 t=4/5
+PASS mass bound n=2 L=1 t=1
+PASS mass bound n=2 L=2 t=1/5
+PASS mass bound n=2 L=2 t=1/2
+PASS mass bound n=2 L=2 t=4/5
+PASS mass bound n=2 L=2 t=1
+PASS mass bound n=2 L=4 t=1/5
+PASS mass bound n=2 L=4 t=1/2
+PASS mass bound n=2 L=4 t=4/5
+PASS mass bound n=2 L=4 t=1
+PASS mass bound n=4 L=1 t=1/5
+PASS mass bound n=4 L=1 t=1/2
+PASS mass bound n=4 L=1 t=4/5
+PASS mass bound n=4 L=1 t=1
+PASS mass bound n=4 L=2 t=1/5
+PASS mass bound n=4 L=2 t=1/2
+PASS mass bound n=4 L=2 t=4/5
+PASS mass bound n=4 L=2 t=1
+PASS mass bound n=4 L=4 t=1/5
+PASS mass bound n=4 L=4 t=1/2
+PASS mass bound n=4 L=4 t=4/5
+PASS mass bound n=4 L=4 t=1
+PASS mass bound n=6 L=1 t=1/5
+PASS mass bound n=6 L=1 t=1/2
+PASS mass bound n=6 L=1 t=4/5
+PASS mass bound n=6 L=1 t=1
+PASS mass bound n=6 L=2 t=1/5
+PASS mass bound n=6 L=2 t=1/2
+PASS mass bound n=6 L=2 t=4/5
+PASS mass bound n=6 L=2 t=1
+PASS mass bound n=6 L=4 t=1/5
+PASS mass bound n=6 L=4 t=1/2
+PASS mass bound n=6 L=4 t=4/5
+PASS mass bound n=6 L=4 t=1
+PASS character sum n=1 t=0
+PASS character sum n=1 t=1/5
+PASS character sum n=1 t=1/2
+PASS character sum n=1 t=1
+PASS character sum n=2 t=0
+PASS character sum n=2 t=1/5
+PASS character sum n=2 t=1/2
+PASS character sum n=2 t=1
+PASS character sum n=3 t=0
+PASS character sum n=3 t=1/5
+PASS character sum n=3 t=1/2
+PASS character sum n=3 t=1
+PASS character sum n=4 t=0
+PASS character sum n=4 t=1/5
+PASS character sum n=4 t=1/2
+PASS character sum n=4 t=1
+PASS character sum n=5 t=0
+PASS character sum n=5 t=1/5
+PASS character sum n=5 t=1/2
+PASS character sum n=5 t=1
+PASS t=1/2 mu is 5/4
+PASS t=1/2 var is 1/30
+PASS t=1/2 gamma is 4/1215
+PASS t=1/2 pair rate is 20/1215^2
+PASS mu^4 exceeds 2
+PASS mu at the pair threshold exceeds 2
+PASS pair threshold meets the deviation budget
+VALUE pair_threshold 608
+VALUE gamma_1/2 4/1215
+VALUE rate_per_pair_1/2 4/295245
+VALUE second_over_mean_sq_1/2 383/375
+PASS series gap above 9/1000 at t=1/2
+PASS series gap below 11/1000 at t=1/2
+PASS series gap above taylor gap
+VALUE series_gap_low_1/2 1293687530271066143570257/133191397620335742187500000
+VALUE series_gap_high_1/2 1299080968575033155289007/133191397620335742187500000
+PASS negative control leading coefficient
+PASS negative control mass bound
+PASS negative control Dirichlet density
+PASS negative control depth-one mean
+ALL CHECKS PASSED
+negative_controls 4
