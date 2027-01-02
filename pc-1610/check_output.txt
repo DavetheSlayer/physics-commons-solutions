@@ -1,0 +1,87 @@
+PASS P2 square integral equals 8/5
+PASS spherical mean of P2^2 equals 1/5
+PASS ball Hartree at unit radius and charge 2 is 12/5
+PASS uniform-ball quadrupole Hartree coefficient is 36/625
+PASS L=2 second-variation gap 138/125 exceeds 1
+PASS 175 exceeds 162
+PASS degree 2 meets the W<=1 threshold
+PASS degree 3 meets the W<=1 threshold
+PASS degree 4 meets the W<=1 threshold
+PASS degree 5 meets the W<=1 threshold
+PASS degree 6 meets the W<=1 threshold
+PASS degree 7 meets the W<=1 threshold
+PASS degree 8 meets the W<=1 threshold
+PASS degree 9 meets the W<=1 threshold
+PASS degree 10 meets the W<=1 threshold
+PASS degree 11 meets the W<=1 threshold
+PASS degree 12 meets the W<=1 threshold
+PASS degree 13 meets the W<=1 threshold
+PASS degree 14 meets the W<=1 threshold
+PASS degree 15 meets the W<=1 threshold
+PASS degree 16 meets the W<=1 threshold
+PASS degree 17 meets the W<=1 threshold
+PASS degree 18 meets the W<=1 threshold
+PASS degree 19 meets the W<=1 threshold
+PASS degree 20 meets the W<=1 threshold
+PASS degree 21 meets the W<=1 threshold
+PASS degree 22 meets the W<=1 threshold
+PASS degree 23 meets the W<=1 threshold
+PASS degree 24 meets the W<=1 threshold
+PASS degree 25 meets the W<=1 threshold
+PASS degree 26 meets the W<=1 threshold
+PASS degree 27 meets the W<=1 threshold
+PASS degree 28 meets the W<=1 threshold
+PASS degree 29 meets the W<=1 threshold
+PASS degree 30 meets the W<=1 threshold
+PASS degree 31 meets the W<=1 threshold
+PASS degree 32 meets the W<=1 threshold
+PASS degree 33 meets the W<=1 threshold
+PASS degree 34 meets the W<=1 threshold
+PASS degree 35 meets the W<=1 threshold
+PASS degree 36 meets the W<=1 threshold
+PASS degree 37 meets the W<=1 threshold
+PASS degree 38 meets the W<=1 threshold
+PASS degree 39 meets the W<=1 threshold
+PASS degree 40 meets the W<=1 threshold
+PASS negative odd degree L=1 does not meet the W<=1 test
+PASS pair integral upper bound is below 27/40
+PASS negative 4-panel pair integral is not below 27/40
+PASS H - 27/40 equals 69/40
+PASS Taylor remainder beats 36/625 on (0,2/5]
+PASS negative inflated threshold 500 fails the Taylor integer test
+PASS grid 8/20 to 9/20 quadrupole decreases
+PASS grid 9/20 to 10/20 quadrupole decreases
+PASS grid 10/20 to 11/20 quadrupole decreases
+PASS grid 11/20 to 12/20 quadrupole decreases
+PASS grid 12/20 to 13/20 quadrupole decreases
+PASS grid 13/20 to 14/20 quadrupole decreases
+PASS grid 14/20 to 15/20 quadrupole decreases
+PASS grid 15/20 to 16/20 quadrupole decreases
+PASS grid 16/20 to 17/20 quadrupole decreases
+PASS grid 17/20 to 18/20 quadrupole decreases
+PASS grid 18/20 to 19/20 quadrupole decreases
+PASS grid 19/20 to 20/20 quadrupole decreases
+PASS grid 20/20 to 21/20 quadrupole decreases
+PASS grid 21/20 to 22/20 quadrupole decreases
+PASS grid 22/20 to 23/20 quadrupole decreases
+PASS grid 23/20 to 24/20 quadrupole decreases
+PASS grid 24/20 to 25/20 quadrupole decreases
+PASS grid 25/20 to 26/20 quadrupole decreases
+PASS grid 26/20 to 27/20 quadrupole decreases
+PASS grid 27/20 to 28/20 quadrupole decreases
+PASS grid 28/20 to 29/20 quadrupole decreases
+PASS grid 29/20 to 30/20 quadrupole decreases
+PASS grid 30/20 to 31/20 quadrupole decreases
+PASS grid 31/20 to 32/20 quadrupole decreases
+PASS grid 32/20 to 33/20 quadrupole decreases
+PASS grid 33/20 to 34/20 quadrupole decreases
+PASS grid 34/20 to 35/20 quadrupole decreases
+PASS grid 35/20 to 36/20 quadrupole decreases
+PASS grid 36/20 to 37/20 quadrupole decreases
+PASS grid 37/20 to 38/20 quadrupole decreases
+PASS grid 38/20 to 39/20 quadrupole decreases
+PASS grid 39/20 to 40/20 quadrupole decreases
+PASS all 32 grid steps passed
+PASS negative zero angular lower bound does not prove decrease at eps=1
+PASS negative cube root one ulp too large fails the cube test
+SUMMARY passed=81 negative_controls=5 failed=0
