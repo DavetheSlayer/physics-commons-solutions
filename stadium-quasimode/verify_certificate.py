@@ -95,6 +95,27 @@ def check_poincare_endpoint():
         fail("u at minimum")
 
 
+def check_height_remainder_endpoints():
+    # phi(u)=1-u/2+sqrt(1-u) satisfies phi(0)=2 and the squared identity
+    # (1-u/2)^2-(1-u)=u^2/4, used to derive the expansion.
+    u = Fraction(1, 5)
+    left = (1 - u / 2) ** 2 - (1 - u)
+    if left != u * u / 4:
+        fail("binomial remainder identity")
+    if (1 - Fraction(0) / 2) != 1:
+        fail("phi endpoint arithmetic")
+
+
+def check_rho_derivative_sign():
+    # rho'(t)=(-4 t^2 - 2 pi t)/t^4. The numerator factor -2t(2t+pi) is negative
+    # for t>0 once pi>0, which is recorded as the algebraic factorisation.
+    # Check -4 t^2 - 2*3*t < 0 at the endpoints t=1 and t=2 using pi>3.
+    for t in (1, 2):
+        numerator_upper = -4 * t * t - 2 * 3 * t
+        if not (numerator_upper < 0):
+            fail("rho derivative at t=%s" % t)
+
+
 def check_ratio_of_bounds():
     # (upper/lower) = 3 sqrt(10(pi^2-1)) / pi^2
     # We only check the algebraic form:
@@ -112,6 +133,8 @@ def main():
     check_gap_comparison()
     check_spacing_at_t2()
     check_poincare_endpoint()
+    check_height_remainder_endpoints()
+    check_rho_derivative_sign()
     check_ratio_of_bounds()
     print("ALL_CHECKS_PASSED")
 

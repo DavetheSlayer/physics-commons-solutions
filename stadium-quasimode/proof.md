@@ -57,15 +57,24 @@ classically. The caps contribute nothing if the zero extension has no interface 
 
 The segment \(\{x=L\}\times(-R,R)\) is interior to \(\Omega\). For the zero extension to lie in \(H^1(\Omega)\), the traces from the rectangle and from the cap must agree in \(L^2(-R,R)\). The cap trace is \(0\), and the rectangle trace is \(\psi(L)e_n\). Since \(e_n\not\equiv 0\), necessarily \(\psi(L)=0\), and likewise \(\psi(-L)=0\).
 
-Now suppose \(\psi(L)=0\) but the value of \(\psi'(L)\) is unrestricted, and test the distributional derivative against \(\Phi(x,y)=\eta(x)e_n(y)\) with \(\eta\in C_c^\infty(\mathbb R)\) supported in a neighbourhood of \(x=L\) that stays inside \((-R,R)\) in the \(y\)-direction. Integrating in \(y\) first,
+The product \(\eta(x)e_n(y)\) is not an admissible test function on \(\Omega\): \(e_n\) does not vanish on the curved boundary, so this product does not have compact support in the open stadium once \(\eta\) meets a cap. The interface term is detected by a cutoff that stays away from \(\partial\Omega\).
+
+Since \(e_n\) is continuous and not identically zero, there is a point \(y_0\in(-R,R)\) with \(e_n(y_0)\ne 0\). Choose \(\zeta\in C_c^\infty((-R,R))\) supported in \([-R/2,R/2]\), with \(\int_{-R}^{R}e_n(y)\zeta(y)\,dy\ne 0\), and choose \(\eta\in C_c^\infty((L-R/2,L+R/2))\) with \(\eta(L)\ne 0\). The support of \(\Phi(x,y)=\eta(x)\zeta(y)\) lies in \(\Omega\). Indeed, if \(|y|\le R/2\) and \(x\le L\), the point is in the open rectangle as soon as \(|x|\) is not on \(\partial\Omega\); if \(L<x<L+R/2\) and \(|y|\le R/2\), then
 \[
-\int_\Omega v\,\partial_{xx}\Phi\,dx\,dy=\int_{-\infty}^{L}\psi(x)\,\eta''(x)\,dx.
+(x-L)^2+y^2<\Bigl(\frac R2\Bigr)^2+\Bigl(\frac R2\Bigr)^2=\frac{R^2}{2}<R^2,
 \]
-Two integrations by parts, using \(\psi(L)=0\), give
+so the point is in the open cap. The same construction applies at \(x=-L\). Thus \(\Phi\in C_c^\infty(\Omega)\).
+
+Fix such a \(\zeta\), and for \(0<\varepsilon<R/2\) set \(\eta_\varepsilon(x)=\varepsilon^{-1}\eta((x-L)/\varepsilon)\) with \(\eta\in C_c^\infty((-1,1))\), \(\eta(0)\ne 0\), and \(\int\eta=1\). Then \(\Phi_\varepsilon(x,y)=\eta_\varepsilon(x)\zeta(y)\) still lies in \(C_c^\infty(\Omega)\). Integrating in \(y\) first and integrating by parts in \(x\), using \(\psi(L)=0\),
 \[
-\int_{-\infty}^{L}\psi\,\eta''\,dx=-\psi'(L)\,\eta(L)+\int_{-\infty}^{L}\psi''\,\eta\,dx.
+\int_\Omega v\,\partial_{xx}\Phi_\varepsilon\,dx\,dy
+=\Bigl(\int e_n\zeta\,dy\Bigr)\Bigl(-\psi'(L)\,\eta_\varepsilon(L)+\int_{-\infty}^{L}\psi''\eta_\varepsilon\,dx\Bigr).
 \]
-The same computation at \(x=-L\) produces the interface term \(\psi'(-L)\eta(-L)\). Therefore the distributional second derivative contains the measures \(-\psi'(L)\delta_{x=L}\) and \(\psi'(-L)\delta_{x=-L}\). These are absent from \(L^2\) unless \(\psi'(\pm L)=0\). When they vanish, \(\Delta v\) reduces to the classical expression on the rectangle and equals zero on the caps, which is the identity of the lemma. The \(L^2\) norm factors because \(\|e_n\|_{L^2(-R,R)}=1\). \(\square\)
+Here \(\eta_\varepsilon(L)=\varepsilon^{-1}\eta(0)\). The integral against \(\psi''\) is \(O(\varepsilon^{-1/2})\), because \(\|\eta_\varepsilon\|_{L^2}=O(\varepsilon^{-1/2})\) and \(\psi''\in L^2\). If \(\psi'(L)\ne 0\), the explicit term \(-\psi'(L)\eta_\varepsilon(L)\) has size \(c/\varepsilon\) for some \(c>0\), so for every sufficiently small \(\varepsilon\) the whole pairing has absolute value at least \(c/(2\varepsilon)\).
+
+If \(\partial_{xx}v\) were an \(L^2\) function \(g\), the same pairing would equal \(\int g\Phi_\varepsilon\), hence would be \(O(\|\Phi_\varepsilon\|_2)\). Since \(\|\Phi_\varepsilon\|_2=O(\varepsilon^{-1/2})\), this is incompatible with a lower bound of order \(\varepsilon^{-1}\). Thus \(\psi'(L)=0\), and the symmetric argument at \(x=-L\) gives \(\psi'(-L)=0\).
+
+Conversely, if \(\psi'(\pm L)=0\), the zero extension of \(\psi\) is in \(H^2(\mathbb R)\): its weak second derivative is the zero extension of \(\psi''\), with no interface measure, because the same integration by parts has vanishing boundary terms. On the rectangle the classical formula \((\Delta-(n^2+E))(\psi e_n)=(-\psi''-E\psi)e_n\) holds, and \(v=0\) on the caps, so \(\Delta v\in L^2(\Omega)\) and the identity of the lemma follows. The norm factors because \(\|e_n\|_{L^2(-R,R)}=1\). \(\square\)
 
 In particular, if \(\psi(\pm L)=\psi'(\pm L)=0\) fails, the distributional residual is not an \(L^2\) function, so \(v\notin\operatorname{Dom}(\Delta)\).
 
@@ -285,11 +294,15 @@ Both this quantity and the error \(6\sqrt{10}/(\pi^2 t^2)\) are \(\Theta(1)\) fo
 \[
 \frac{3\sqrt{10}\,(4t+\pi)}{8\pi t^2}.
 \]
-This ratio is strictly greater than \(1\) for every \(t\in[1,2]\). Indeed the map
+This ratio is strictly greater than \(1\) for every \(t\in[1,2]\). The ratio equals a positive constant times
 \[
-t\mapsto\frac{(4t+\pi)^2}{t^4}
+\rho(t)=\frac{4t+\pi}{t^2}.
 \]
-is decreasing on \([1,2]\) (it equals \((4+\pi/t)^2\)), so the ratio is smallest at \(t=2\), and the inequality \(45(8+\pi)^2>512\pi^2\) is the \(t=2\) case of \(45(4t+\pi)^2>32\pi^2 t^4\). Using \(333/106<\pi<22/7\),
+Its derivative is
+\[
+\rho'(t)=\frac{4t^2-(4t+\pi)\,2t}{t^4}=\frac{-4t^2-2\pi t}{t^4}<0
+\]
+on \((0,\infty)\), so \(\rho\) is decreasing on \([1,2]\) and the ratio is smallest at \(t=2\). The inequality \(45(8+\pi)^2>512\pi^2\) is the \(t=2\) case of \(45(4t+\pi)^2>32\pi^2 t^4\). Using \(333/106<\pi<22/7\),
 \[
 2880+720\cdot\frac{333}{106}>5141>4613>467\cdot\Bigl(\frac{22}{7}\Bigr)^2,
 \]
@@ -323,13 +336,17 @@ Therefore
 \[
 h(L+s)=2R-\frac{s^2}{R}-\frac{s^4}{2R^3\bigl(1-u/2+\sqrt{1-u}\bigr)}.
 \]
-The denominator is at least \(1\), so the remainder after \(2R-s^2/R\) is positive and at most \(s^4/(2R^3)\).
+Let \(\varphi(u)=1-u/2+\sqrt{1-u}\). Then \(\varphi'(u)=-1/2-1/(2\sqrt{1-u})<0\) on \([0,1)\), so \(\varphi\) decreases from \(\varphi(0)=2\) to \(\lim_{u\to 1^-}\varphi(u)=1/2\). In particular \(1/2<\varphi(u)\le 2\) for \(0\le u<1\), and the remainder after \(2R-s^2/R\) satisfies
+\[
+\frac{s^4}{4R^3}\le\frac{s^4}{2R^3\,\varphi(u)}<\frac{s^4}{R^3}.
+\]
+(The denominator is not bounded below by \(1\): it equals \(1/2\) in the limit \(s\to R\).)
 
 The effective potential \(V=( \pi/h)^2-1\) vanishes on the rectangle. In the cap, \(h^2=\pi^2-4s^2\), so
 \[
 V(L+s)=\frac{4s^2}{\pi^2-4s^2}=\frac{s^2}{R^2}\cdot\frac{1}{1-s^2/R^2}=\frac{s^2}{R^2}+\frac{s^4}{R^2(R^2-s^2)}.
 \]
-The second summand is the exact remainder in the expansion \(V=s^2/R^2+O(s^4)\). For \(0\le s\le R/2\) it is at most \(2s^4/R^4\).
+The second summand is the exact remainder in the expansion \(V=s^2/R^2+O(s^4)\). For \(0\le s\le R/2\) one has \(R^2-s^2\ge 3R^2/4\), so the remainder is at most \(4s^4/(3R^4)\).
 
 No quasimode in this note is built from this expansion. A product \(\psi(x)\varphi_n(y;x)\) that uses the \(x\)-dependent transverse ground state of the slice of height \(h(x)\) has an additional residual \(-2\psi'\partial_x\varphi_n-\psi\partial_{xx}\varphi_n\). That residual was not proved to be \(o(1)\), and no rate tending to \(0\) is claimed for it.
 
