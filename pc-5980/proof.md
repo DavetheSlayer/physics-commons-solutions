@@ -15,7 +15,7 @@ The target is the live statement of Physics Commons PC-5980 (entry `no = 5980` i
 
 **Question addressed.** For every even L, can one uniform algorithm prepare a state rho_L with Tr(Pi_{0,L} rho_L) >= n^{-c} for some c independent of L, with n = L^2, in total polynomial cost?
 
-**What is proved.** For L = 2 the ground state is the explicit singlet of Theorem 2, so the weight is 1. The energy -7/4 and the gap 1 on the 2 by 2 square were already recorded by Titov in the proof attached to issue 507; Theorem 2 rederives them from the characteristic polynomials and writes the coordinate vector. For every even L there is an explicit product trial, prepared by a constant-depth circuit of size O(n), whose energy and energy variance are the closed forms in Theorems 3 and 4. Those two closed forms are not in issue 507. The inverse-polynomial lower bound for every even L is not proved.
+**What is proved.** For L = 2 the ground state is the plaquette singlet, so the weight is 1. That singlet, its energy -2 J1 + J2/2, and the product-of-plaquettes idea are in Zhitomirsky and Ueda, Phys. Rev. B 54, 9007 (1996), cond-mat/9603152. At J2 = J1/2 their formula is -7/4, and their state is (1/sqrt(3)) times the sum of the two dimer coverings. Titov, in the proof for issue 507, records the same 2 by 2 energy and gap. Theorem 2 rederives the spectrum from the characteristic polynomials and writes the coordinate vector. For every even L the product of these singlets has energy exactly -7 L^2/16 and variance exactly (L-2)(43 L-18)/384. Those two closed forms are not in the 1996 paper or in issue 507. The 1996 energies for the extended lattice are approximate (bond-operator value -0.466 J1 and second-order perturbation -0.63 J1 at J2/J1 = 1/2). The inverse-polynomial lower bound for every even L is not proved.
 
 **What is not changed.** The square-lattice family, the ratio J2/J1 = 1/2, open boundaries, and even L are exactly the live statement. Issue 507 solved a different, permutation-invariant family. Its square-lattice paragraph stops at the 2 by 2 spectrum and says the asymptotic target remains open.
 
@@ -77,7 +77,7 @@ the ground vector is proportional to (1, 1, -2, -2, 1, 1). Its squared norm in t
 
 Row reduction of H + (7/4)I over Q in the S^z = 0 sector has a one-dimensional kernel, spanned by (1, 1, -2, -2, 1, 1). Direct matrix-vector multiplication confirms the eigenvalue equation. The one-site S^z expectations and the total-spin expectation are finite rational sums on this vector and equal 0. QED.
 
-**Relation to dimer coverings.** Let |h> be the product of singlets on the two horizontal edges and |v> the product of singlets on the two vertical edges, with the phase
+**Relation to dimer coverings.** Zhitomirsky and Ueda write the same singlet as (1/sqrt(3)) times the sum of the two dimer coverings of the plaquette, with energy -2 J1 + J2/2. The coordinate calculation below matches that state at J2 = J1/2. Let |h> be the product of singlets on the two horizontal edges and |v> the product of singlets on the two vertical edges, with the phase
 
 singlet(i, j) = (|up_i down_j> - |down_i up_j>) / sqrt(2).
 
@@ -204,7 +204,8 @@ The L = 4 figure shows that the tiled state is a majority component of the true 
 - The Schmidt circuit was multiplied in Q(sqrt(2), sqrt(3)) and compared amplitude by amplitude. A wrong Schmidt weight is a negative control and does not match.
 - Cross-tile expectations were computed on two-tile product states, not inferred from the large-L energy formula alone.
 - The variance quadratic was derived by enumerating translation types and was recomputed by applying all cross bonds at L = 2, 4, and 6.
-- Issue 507 and its proof were read. That proof already gives the 2 by 2 energy -7/4, gap 1, and unique singlet, plus Neel weight 1/3. It does not give the tiled family, the variance, or the open-boundary identity for general L. Those are the additions here. The 2 by 2 spectrum is recorded as a confirmation.
+- Issue 507 and its proof were read. That proof already gives the 2 by 2 energy -7/4, gap 1, and unique singlet, plus Neel weight 1/3.
+- Zhitomirsky and Ueda, cond-mat/9603152, already give the plaquette singlet and propose a product of such plaquettes on the extended lattice. Their extended-lattice energies are approximate. The additions here are the exact product energy and variance for every even open L, the open-boundary operator identity, and the certificate.
 - No claim is made that the gap of H_L stays open, that adiabatic preparation is polynomial, or that the tiled overlap is inverse-polynomial for all even L.
 
 ## 11. References actually opened
@@ -217,5 +218,6 @@ The L = 4 figure shows that the tiled state is a majority component of the true 
 6. M. L. Sims-Goh, F. Hasselgren, and H. Jnane, "Spin-adapted state preparation for quantum chemistry", arXiv:2611.30014. Abstract opened. The paper is about spin-adapted matrix-product preparation for molecules. It is listed by the commons entry as a restatement; it is not a theorem about the square-lattice magnet.
 7. GitHub issue 507, https://github.com/OpenRSI-Foundation/physics-commons/issues/507 . The linked proof was opened at https://raw.githubusercontent.com/DTitovAI/physics-commons-research/39519187b5cca2aedbf44170e446739f6d9524d3/pc-5980-collective-spin-trials/proof.md . Its square-lattice paragraph gives energy -7/4 and gap 1 for the 2 by 2 lattice and says the asymptotic registered target remains open.
 8. GitHub issue 9286, https://github.com/OpenRSI-Foundation/physics-commons/issues/9286 , the wording challenge. The live JSON statement used here is the square-lattice statement adopted after that discussion.
+9. M. E. Zhitomirsky and K. Ueda, "Valence-bond crystal phase of a frustrated spin-1/2 square-lattice antiferromagnet", Phys. Rev. B 54, 9007 (1996), cond-mat/9603152, https://ar5iv.labs.arxiv.org/html/cond-mat/9603152 . Equation for the isolated plaquette: energy Es = -2 J1 + J2/2 and state (1/sqrt(3)) times the sum of the two dimer coverings. At J2 = J1/2 this is -7 J1/4. Their Figure 2 and the surrounding text give approximate extended-lattice energies, not the exact product-state variance.
 
 A search of open and closed issues in OpenRSI-Foundation/physics-commons for PC-5980 returned six hits. Only 507 and 9286 are about this problem. The other four (11761, 11889, 7367, 13630) match the digit string inside unrelated text.

@@ -50,6 +50,10 @@ Route not taken to a theorem: adiabatic continuation from the tile Hamiltonian. 
 
 Wrote the certificate. Negative controls: the all-ones vector, the dimer energy -3/2 as a fake eigenvalue, a wrong variance numerator, a fake cross-bond expectation -3/4, saturation of the sum-of-squares bound, a wrong Schmidt weight, equality of Neel and tiled energies, and a two-dimensional kernel. All of those claims fail, as required.
 
+## 19:56
+
+Literature pass from the parallel reading confirmed the overlap question is still open and named Zhitomirsky and Ueda, Phys. Rev. B 54, 9007 (1996), cond-mat/9603152. I opened that HTML. Their isolated-plaquette singlet is (1/sqrt(3)) times the sum of the two dimer coverings, with energy -2 J1 + J2/2. They also propose a plaquette product on the extended lattice and quote approximate energies -0.466 J1 and -0.63 J1 at J2/J1 = 1/2. The exact product energy -7/16 per site and the variance formula are not in that paper. The write-up was corrected to credit them before any claim that the tiling idea is new.
+
 ## Decision
 
 Partial result worth submitting: uniform trial, exact energy, exact variance, L = 2 settled by an explicit vector, general overlap bound left open. Not a solution of PC-5980.

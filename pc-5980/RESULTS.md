@@ -7,7 +7,7 @@ Partial progress on the open square-lattice spin-1/2 J1-J2 antiferromagnet at J2
 1. Open-boundary sum of squares. For every integer L >= 2,
    H = (1/4) sum of plaquette spin squares + (1/2) sum of the four boundary edges - (3/4)(L-1)^2.
    The resulting lower bound is -(3/2)(L-1) - (3/4)(L-1)^2.
-2. The 2 by 2 plaquette has unique ground energy -7/4 and gap 1. Titov (issue 507) already recorded those two numbers. The coordinate singlet (1, 1, -2, -2, 1, 1) and the horizontal-plus-vertical dimer form are written out here, and the weight of that vector is 1.
+2. The 2 by 2 plaquette singlet, energy -2 J1 + J2/2, is in Zhitomirsky and Ueda, Phys. Rev. B 54, 9007 (1996). At J2 = J1/2 that energy is -7/4. Titov (issue 507) records the same 2 by 2 energy and gap. The coordinate vector is written out here, and its weight on the 2 by 2 ground space is 1. The product-of-plaquettes idea is also in that 1996 paper. What is new is the exact energy -7 L^2/16 and the exact variance for every even open L.
 3. For every even L, the product of these plaquette ground states on the disjoint 2 by 2 tiling is prepared by a constant-depth circuit of size O(L^2). Its energy is exactly -7 L^2/16. Cross-tile bonds have expectation 0.
 4. The energy variance of that state is exactly (L-2)(43 L - 18)/384. It is an eigenstate if and only if L = 2.
 5. The same energy is lower than every product of two-site singlets by L^2/16, and lower than the Neel product energy -(L^2-1)/4.
