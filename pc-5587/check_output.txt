@@ -1,0 +1,6 @@
+PC-5587 certificate
+checks 242
+negative_controls 57
+alpha 7/4 weak_exponent 1/7
+hardy_line alpha<2
+status PASS
