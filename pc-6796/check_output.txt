@@ -1,0 +1,16 @@
+PC-6796 conditional disk certificate
+quasimode: chi(x)=(L^2-x^2)^2 on [-L,L], L=pi/2
+identity: K^2 = 504/pi^4
+window half-width a = 6
+multiplicity bound M = 1
+disk radius rho = 31/20
+n0 = 40
+checks: algebra = 1
+checks: disk inside stadium = 1
+checks: spectral mass positive = 1
+checks: overlap exceeds exterior mass = 1
+checks: disk excess over area fraction = 1
+checks: margin > 1/50 = 1
+margin_millionths = 35979
+negative_controls = 3
+VERDICT: ALL_CHECKS_PASS
