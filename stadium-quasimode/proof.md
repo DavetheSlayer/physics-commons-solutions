@@ -59,7 +59,7 @@ The segment \(\{x=L\}\times(-R,R)\) is interior to \(\Omega\). For the zero exte
 
 The product \(\eta(x)e_n(y)\) is not an admissible test function on \(\Omega\): \(e_n\) does not vanish on the curved boundary, so this product does not have compact support in the open stadium once \(\eta\) meets a cap. The interface term is detected by a cutoff that stays away from \(\partial\Omega\).
 
-Since \(e_n\) is continuous and not identically zero, there is a point \(y_0\in(-R,R)\) with \(e_n(y_0)\ne 0\). Choose \(\zeta\in C_c^\infty((-R,R))\) supported in \([-R/2,R/2]\), with \(\int_{-R}^{R}e_n(y)\zeta(y)\,dy\ne 0\), and choose \(\eta\in C_c^\infty((L-R/2,L+R/2))\) with \(\eta(L)\ne 0\). The support of \(\Phi(x,y)=\eta(x)\zeta(y)\) lies in \(\Omega\). Indeed, if \(|y|\le R/2\) and \(x\le L\), the point is in the open rectangle as soon as \(|x|\) is not on \(\partial\Omega\); if \(L<x<L+R/2\) and \(|y|\le R/2\), then
+Since \(e_n\) is continuous and not identically zero, there is a point \(y_0\in(-R,R)\) with \(e_n(y_0)\ne 0\). Choose \(\zeta\in C_c^\infty((-R,R))\) supported in \([-R/2,R/2]\), with \(\int_{-R}^{R}e_n(y)\zeta(y)\,dy\ne 0\), and choose \(\eta\in C_c^\infty((L-R/2,L+R/2))\) with \(\eta(L)\ne 0\). The support of \(\Phi(x,y)=\eta(x)\zeta(y)\) lies in the open stadium. If \(|y|\le R/2\) and \(L-R/2<x<L\), the point is in the open rectangle. If \(x=L\) and \(|y|\le R/2\), the point lies on the interface, which is interior to \(\Omega\) and is not part of the open rectangle. If \(L<x<L+R/2\) and \(|y|\le R/2\), then
 \[
 (x-L)^2+y^2<\Bigl(\frac R2\Bigr)^2+\Bigl(\frac R2\Bigr)^2=\frac{R^2}{2}<R^2,
 \]
@@ -72,9 +72,13 @@ Fix such a \(\zeta\), and for \(0<\varepsilon<R/2\) set \(\eta_\varepsilon(x)=\v
 \]
 Here \(\eta_\varepsilon(L)=\varepsilon^{-1}\eta(0)\). The integral against \(\psi''\) is \(O(\varepsilon^{-1/2})\), because \(\|\eta_\varepsilon\|_{L^2}=O(\varepsilon^{-1/2})\) and \(\psi''\in L^2\). If \(\psi'(L)\ne 0\), the explicit term \(-\psi'(L)\eta_\varepsilon(L)\) has size \(c/\varepsilon\) for some \(c>0\), so for every sufficiently small \(\varepsilon\) the whole pairing has absolute value at least \(c/(2\varepsilon)\).
 
-If \(\partial_{xx}v\) were an \(L^2\) function \(g\), the same pairing would equal \(\int g\Phi_\varepsilon\), hence would be \(O(\|\Phi_\varepsilon\|_2)\). Since \(\|\Phi_\varepsilon\|_2=O(\varepsilon^{-1/2})\), this is incompatible with a lower bound of order \(\varepsilon^{-1}\). Thus \(\psi'(L)=0\), and the symmetric argument at \(x=-L\) gives \(\psi'(-L)=0\).
+The same lower bound passes to the Laplacian. For any \(\Phi\in C_c^\infty(\Omega)\), integrate by parts in \(y\) on each vertical slice. On the rectangle the slice is \((-R,R)\) and \(v=\psi(x)e_n(y)\) vanishes at \(y=\pm R\); on a cap the slice is shorter and \(v=0\). There is no jump in the \(y\)-direction, so
+\[
+\int_\Omega v\,\partial_{yy}\Phi\,dx\,dy=\int_{\mathcal R}(-n^2 v)\,\Phi\,dx\,dy.
+\]
+Thus the distributional derivative \(\partial_{yy}v\) is the \(L^2\) function \(-n^2 v\) on the rectangle and \(0\) on the caps. Since \(\Delta v=-\partial_{xx}v-\partial_{yy}v\), the assumption \(\Delta v\in L^2(\Omega)\) forces \(\partial_{xx}v\in L^2(\Omega)\). But if \(\partial_{xx}v\) were an \(L^2\) function \(g\), the \(\partial_{xx}\) pairing with \(\Phi_\varepsilon\) would equal \(\int g\Phi_\varepsilon\), hence would be \(O(\|\Phi_\varepsilon\|_2)=O(\varepsilon^{-1/2})\), which contradicts the lower bound of order \(\varepsilon^{-1}\). Thus \(\psi'(L)=0\), and the symmetric argument at \(x=-L\) gives \(\psi'(-L)=0\).
 
-Conversely, if \(\psi'(\pm L)=0\), the zero extension of \(\psi\) is in \(H^2(\mathbb R)\): its weak second derivative is the zero extension of \(\psi''\), with no interface measure, because the same integration by parts has vanishing boundary terms. On the rectangle the classical formula \((\Delta-(n^2+E))(\psi e_n)=(-\psi''-E\psi)e_n\) holds, and \(v=0\) on the caps, so \(\Delta v\in L^2(\Omega)\) and the identity of the lemma follows. The norm factors because \(\|e_n\|_{L^2(-R,R)}=1\). \(\square\)
+Conversely, assume both \(\psi(\pm L)=0\) and \(\psi'(\pm L)=0\). The zero extension of \(\psi\) is then continuous, and it lies in \(H^2(\mathbb R)\): its weak second derivative is the zero extension of \(\psi''\), with no interface measure, because the \(x\)-integration by parts has vanishing boundary terms once both \(\psi(\pm L)\) and \(\psi'(\pm L)\) are zero. On the rectangle the classical formula \((\Delta-(n^2+E))(\psi e_n)=(-\psi''-E\psi)e_n\) holds, and \(v=0\) on the caps, so \(\Delta v\in L^2(\Omega)\) and the identity of the lemma follows. The norm factors because \(\|e_n\|_{L^2(-R,R)}=1\). \(\square\)
 
 In particular, if \(\psi(\pm L)=\psi'(\pm L)=0\) fails, the distributional residual is not an \(L^2\) function, so \(v\notin\operatorname{Dom}(\Delta)\).
 
