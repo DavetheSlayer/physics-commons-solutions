@@ -1,0 +1,86 @@
+PC-5980 exact certificate
+arithmetic: Fraction and Q(sqrt(2), sqrt(3)); no floats
+PASS T2 charpoly nup=0
+PASS T2 degree nup=0
+PASS T2 charpoly nup=1
+PASS T2 degree nup=1
+PASS T2 charpoly nup=2
+PASS T2 degree nup=2
+PASS T2 charpoly nup=3
+PASS T2 degree nup=3
+PASS T2 charpoly nup=4
+PASS T2 degree nup=4
+PASS T2 unique ground energy -7/4
+PASS T2 gap equals 1
+PASS T2 kernel dimension 1
+PASS T2 ground vector (1,1,-2,-2,1,1)
+PASS T2 residual of integer vector at -7/4
+PASS T2 basis order
+PASS T2 norm squared 12
+PASS T2 <Sz> site 0 is 0
+PASS T2 <Sz> site 1 is 0
+PASS T2 <Sz> site 2 is 0
+PASS T2 <Sz> site 3 is 0
+PASS T2 total spin expectation 0
+PASS T2 Rayleigh quotient -7/4
+PASS T3 Schmidt preparation matches the ground vector
+PASS T3 every amplitude lies in Q*sqrt(3)
+PASS T3 Born weights sum to 1
+PASS T3 nonzero Born weights are 1/12 or 1/3
+PASS T1 SOS coefficients L=2
+PASS T1 SOS coefficients L=3
+PASS T1 SOS coefficients L=4
+PASS T1 SOS coefficients L=5
+PASS T1 SOS coefficients L=6
+PASS T1 SOS coefficients L=8
+PASS T1 SOS coefficients L=10
+PASS T5 tiled below dimer L=2
+PASS T5 tiled below Neel L=2
+PASS T5 tiled below dimer L=4
+PASS T5 tiled below Neel L=4
+PASS T5 tiled below dimer L=6
+PASS T5 tiled below Neel L=6
+PASS T5 tiled below dimer L=8
+PASS T5 tiled below Neel L=8
+PASS T5 tiled below dimer L=10
+PASS T5 tiled below Neel L=10
+PASS T5 tiled below dimer L=12
+PASS T5 tiled below Neel L=12
+PASS T5 tiled below dimer L=20
+PASS T5 tiled below Neel L=20
+PASS T4 variance zero only at L=2 among even L<=20
+PASS T4 variance at L=4 is 77/96
+PASS T4 variance at L=6 is 5/2
+PASS T4 variance at L=8 is 163/32
+PASS T3 horizontal inter-tile correlation 0
+PASS T3 vertical inter-tile correlation 0
+PASS T3 diagonal inter-tile correlation 0
+PASS T3 one-tile energy -7/4
+PASS T4 class count is 34
+PASS T4 quadratic coefficient 43/96
+PASS T4 linear coefficient -52/96
+PASS T4 constant coefficient 9/96
+PASS T4 closed form matches the class polynomial
+PASS T4 class sum equals closed form m=1
+PASS T4 class sum equals closed form m=2
+PASS T4 class sum equals closed form m=3
+PASS T4 class sum equals closed form m=4
+PASS T4 class sum equals closed form m=5
+PASS T4 brute variance L=2
+PASS T4 brute variance L=4
+PASS T4 brute variance L=6
+PASS T4 L=2 variance 0
+PASS T4 L=2 trial energy equals -7/4
+PASS NEG ones vector is not the ground vector
+PASS NEG dimer energy -3/2 is not a Sz=0 eigenvalue
+PASS NEG wrong variance numerator 42
+PASS NEG inter-tile bond is not a singlet correlation -3/4
+PASS NEG SOS lower bound does not equal the tiled energy at L=4
+PASS NEG wrong Schmidt weight does not reproduce the ground vector
+PASS NEG Neel energy is not the tiled energy at L=4
+PASS NEG kernel is not two-dimensional
+positive_passed 71
+positive_failed 0
+negative_passed 8
+negative_failed 0
+ALL_CHECKS_PASSED
