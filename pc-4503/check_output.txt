@@ -1,0 +1,14 @@
+PC-4503 certificate
+Lambda = 5400000000000000000000000
+M0 = 9609602400
+sparsity exponent 241/100: PASS
+growth constant < 10^85: PASS
+Bernstein gamma >= 10^30 at S = 10^900: PASS
+colored gamma >= 10^28: PASS
+schedule exponent 11/100 for alpha = 5/2: PASS
+schedule exponent negative for alpha = 3: PASS
+LLL closure: PASS
+density >= 10^(-12) and range <= 10^820 for large N: PASS
+checks = 36
+negative_controls = 10
+ALL PASSED
