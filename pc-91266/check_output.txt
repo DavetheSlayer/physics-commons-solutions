@@ -38,6 +38,11 @@ PC-91266 exact certificate (total-hopping budget near an ideal Chern band)
   [H6] (C0/3)/(C0/6) = 2; (C0/3)/(2a^2/(9 pi^3)) = 3 pi^2/4 in [7.40220, 7.40220]  OK
   [H7] identity z^2 - (4/3) z^3 = 1/12 - (z - 1/2)^2 (4z/3 + 1/3), z = 0, 1/10, ..., 2  OK
   [H8] weighted alternating sums and summation by parts on finite samples  OK
+[H9] Lemma 7(a): paired bound, and the rejected O(M^3 sigma) estimate
+  [H9a] telescoping comparison 1/k^2 <= 1/(k-1) - 1/k for k = 2..39  OK
+  [H9b] paired weight drops telescope on a decreasing sample  OK
+  [H9c] |w A - v B| <= (w-v) + v s on 500 rational samples  OK
+  [H9d] at M=16 the paired bound is 0.288553 and M^3 sigma = 128; C0/3 unchanged  OK
 Adversarial negative controls (each must be rejected):
   [N1] claim S_2^2 <= 1.4490 (true sup = 1.44922...) : rejected  OK
   [N2] claim Psi_64 >= pi + 0.001 (block barrier Psi <= pi) : rejected  OK
@@ -54,6 +59,8 @@ Adversarial negative controls (each must be rejected):
   [N13] claim that summing absolute amplitudes over the whole tail already gives C0/3 : rejected  OK
   [N14] claim that every cutoff tau gives C0/3 (counterexample tau=2/pi^2) : rejected  OK
   [N15] claim that |I(x)| <= 0.665 for all x >= 0 (fails at x=0) : rejected  OK
+  [N16] claim |sum w_k b_k| <= (sup |b|) |sum (-1)^k w_k| : rejected  OK
+  [N17] claim M^3 sigma = O(M^{-1/4}) at M=16 (128 <= 1/2) : rejected  OK
 --------------------------------------------------------------------------
-TOTAL exact checks: 295 (including 15 adversarial negative controls)
+TOTAL exact checks: 345 (including 17 adversarial negative controls)
 ALL CHECKS PASSED

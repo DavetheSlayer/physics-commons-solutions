@@ -28,3 +28,9 @@ Runtime: rmpr4-alpha `4.0.0-alpha.5`, manifest `daafd06fbc9c2e38e8cfe054d60d7281
 11. **Review response.** Addressed the single point in the maintainer's review of Issue #12395. Withdrew the closing claim of the Section 5 remark: the third-component samples at $k\pi$ do allow a constant above $C_0/6$. Restricted Theorem 5 to disjoint blocks of length fixed as $M$ grows, each bounded separately.
 12. **Whole-tail bound.** Followed the maintainer's suggestion and proved Theorem 6: under Input R, the lower constant is $C_0/3=a^2/(6\pi)$, with $\tau=4/\pi^2$. Added Lemmas 6 and 7 in Section 5.1. The gain comes from retaining the fixed phase of the Hankel approximation across the tail. The earlier conclusions about the barrier's scope in entries 4, 8 and 10 are historical and are superseded by this entry.
 13. **Verification.** Added Part H and five negative controls to the exact checker, using the existing DLMF inputs. Result: 295 exact checks, including 15 negative controls. No new external source was introduced.
+
+## 2026-01-02 Revision 3
+
+14. **Lemma 7(a).** The estimate $|J_0(ks)-1|\le(T+1)M^2\sigma$, times $\sum w_k=O(M^{-2})$, times $M^3$, is $O(M^{7/4})$ and does not tend to $0$. Re-read DLMF 10.14.1: it gives both $|J_0|\le 1$ and $|J_1|\le 2^{-1/2}$. Pairing consecutive terms gives $|w_k J_0(ks)-w_{k+1}J_0((k+1)s)|\le(w_k-w_{k+1})+w_{k+1}s$, and then $|P_M(s)|\le\pi^2/(16M)+\tfrac12 M^{-1/4}$. The inequalities used are the decrease of $w_k$, the telescope over a subset of positive steps, $k^{-2}\le(k-1)^{-1}-k^{-1}$, $K\ge\tau M^2$, and $s\le M^{-5/4}$.
+15. **Constant.** Case (c) still supplies the limsup bound of Lemma 7. Theorem 6 keeps $C_0/3$. Checked $M^3\sigma=128$ at $M=16$, against a paired upper bound below $1/2$.
+16. **Verification.** 345 exact checks, including 17 negative controls. Two runs gave byte-identical stdout, and `python3 -I -B -O` exits 2.

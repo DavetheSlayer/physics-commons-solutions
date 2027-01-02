@@ -481,6 +481,69 @@ negative(cd[5][2] == planar_known[5], "superseded n=5 list agrees with Chenciner
 negative(cd[6][2] == planar_known[6], "superseded n=6 list agrees with Chenciner in the plane")
 negative(any(tibboel(n, 3) == "none" for n in (4, 5, 6)), "superseded n=4,5,6 lists unimproved by Tibboel in dimension 3")
 
+# ------------------------------------ Revision 3: Celli's quadratic relation and what it does not give
+def quad_form(mu, w):
+    total = Fraction(0)
+    nloc = len(mu)
+    for i in range(nloc):
+        for j in range(i + 1, nloc):
+            total += mu[i] * mu[j] * w[i][j]
+    return total
+
+def bilinear(d1, d2, w):
+    # Polarisation: Q(d1+d2) - Q(d1) - Q(d2) = sum_{i<j} (d1_i d2_j + d1_j d2_i) w_ij
+    return quad_form([d1[i] + d2[i] for i in range(len(d1))], w) - quad_form(d1, w) - quad_form(d2, w)
+
+secR = 0
+# One sum-zero vector on which Q vanishes, and another on which it does not.
+mu = [1, 1, -2]
+delta = [1, -1, 0]
+w = [[Fraction(0)] * 3 for _ in range(3)]
+w[0][1] = w[1][0] = Fraction(4)
+w[0][2] = w[2][0] = Fraction(1)
+w[1][2] = w[2][1] = Fraction(1)
+check(sum(mu) == 0 and sum(delta) == 0, "R3 both deviations have sum zero")
+secR += 1
+check(quad_form(mu, w) == 0, "R3 Celli quadratic form vanishes on mu")
+secR += 1
+check(quad_form(delta, w) == -4, "R3 the same weights do not kill every sum-zero vector")
+secR += 1
+# Polarisation reproduces the symmetric bilinear expression.
+bil = Fraction(0)
+for i in range(3):
+    for j in range(i + 1, 3):
+        bil += (mu[i] * delta[j] + mu[j] * delta[i]) * w[i][j]
+check(bilinear(mu, delta, w) == bil, "R3 polarisation identity")
+secR += 1
+# Rational cosine product identity behind the phase expansion, n = 6.
+# cos(pi m / 3) for m = 0..5.
+cos6 = [Fraction(1), Fraction(1, 2), Fraction(-1, 2), Fraction(-1), Fraction(-1, 2), Fraction(1, 2)]
+for i in range(6):
+    for j in range(6):
+        left = cos6[i] * cos6[j]
+        right = (cos6[(i - j) % 6] + cos6[(i + j) % 6]) / 2
+        check(left == right, "R3 cos product n=6 i=%d j=%d" % (i, j))
+        secR += 1
+# A single vanishing sum of the two Fourier pieces does not force each piece to vanish.
+# Weights 1, and the two pair-sums on {0,1,2} with rational cosines of n=6 restricted to three indices.
+# Use explicit rationals: A + B = 0 with A != 0.
+A = Fraction(3)
+B = Fraction(-3)
+check(A + B == 0 and A != 0 and B != 0, "R3 one linear relation does not split into two")
+secR += 1
+# Lemma 1.3 is sum mu_i mu_j r_ij^2 = 0, from sum mu_i = 0 and sum mu_i q_i = 0.
+# Positions (0,0), (1,0), (1/2, 0) and mu = (1, 1, -2): the centre-of-mass sum vanishes,
+# the squared-distance sum vanishes, and the Newtonian sum does not.
+r2_sum = Fraction(1) * Fraction(1) * Fraction(1) + Fraction(1) * Fraction(-2) * Fraction(1, 4) + Fraction(1) * Fraction(-2) * Fraction(1, 4)
+inv_sum = Fraction(1) / Fraction(1) + Fraction(-2) / Fraction(1, 2) + Fraction(-2) / Fraction(1, 2)
+check(r2_sum == 0 and inv_sum == -7, "R3 squared-distance sum can vanish while the 1/r sum does not")
+secR += 1
+print("[R3] Celli quadratic relation, polarisation, and the cosine product identity: %d checks" % secR)
+
+negative(quad_form(delta, w) == 0, "vanishing of Q on mu implies vanishing of Q on every sum-zero vector")
+negative(A == 0 and B == 0, "a single vanishing sum of the cosine and phase pieces forces each piece to vanish")
+negative(r2_sum == 0 and inv_sum == 0, "the squared-distance relation of Celli Lemma 1.3 is the 1/r identity")
+
 print("[N] adversarial negative controls: %d" % COUNT["neg"])
 
 if FAILED:

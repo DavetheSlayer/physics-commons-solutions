@@ -30,7 +30,7 @@ The proposers' endpoint is $2a^2/(9\pi^3)=0.0222698\ldots$; the improvement fact
 
 Pair case: $u_*\in[1.165561,1.165562]$ solves $\tan u=2u$, $g_*^2=8u_*/(1+4u_*^2)\in[1.4492220,1.4492228]$, and $\Psi_2=(1+4u_*^2)/(2u_*)$. The sharp squared increment constant is $(2/\pi)g_*^2<0.9228$, against the proposers' $3$.
 
-**Verifier.** `python3 -I -B verify_certificate.py`: 295 exact checks, including 15 adversarial negative controls. Exit 0. Exit 2 under `-O`. Standard library only (`fractions`, `sys`), no floats.
+**Verifier.** `python3 -I -B verify_certificate.py`: 345 exact checks, including 17 adversarial negative controls. Exit 0. Exit 2 under `-O`. Standard library only (`fractions`, `sys`), no floats. The correction of Lemma 7(a) is certified in [H9], [N16] and [N17]. The constant $C_0/3$ is unchanged.
 
 **Open.**
 

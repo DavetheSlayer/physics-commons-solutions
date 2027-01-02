@@ -36,6 +36,7 @@
 [F] extreme-body sign certificates on random exact configurations: 98 checks
   [G] Tibboel Theorem 1.2 scope: {4: {1: 'alternating', 2: 'equal', 3: 'equal'}, 5: {2: 'equal', 3: 'equal', 4: 'equal'}, 6: {3: 'alternating', 4: 'equal', 5: 'equal'}}
 [G] collision derivation of Theorem 3(a) and cited small-n constraints (superseded census retained): 123 checks
-[N] adversarial negative controls: 17
-TOTAL exact checks: 23815 ; negative controls detected: 17/17
+[R3] Celli quadratic relation, polarisation, and the cosine product identity: 42 checks
+[N] adversarial negative controls: 20
+TOTAL exact checks: 23857 ; negative controls detected: 20/20
 VERDICT: PASS (PC-91263 Theorems 1-4 exact certificates)

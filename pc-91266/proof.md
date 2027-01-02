@@ -31,7 +31,7 @@ $$
 \Bigl|J_0(x)-\sqrt{\tfrac{2}{\pi x}}\cos\omega\Bigr|\le\sqrt{\tfrac{2}{\pi}}\;\tfrac{275}{1024}\;x^{-3/2}\le\tfrac13\sqrt{\tfrac2\pi}\,x^{-3/2}.\tag{0.1}
 $$
 
-**Input D2 (DLMF 10.14.1).** $|J_1(x)|\le2^{-1/2}$ for real $x$.
+**Input D2 (DLMF 10.14.1, both clauses).** For real $x$, $|J_\nu(x)|\le 1$ when $\nu\ge 0$, and $|J_\nu(x)|\le 2^{-1/2}$ when $\nu\ge 1$. In particular $|J_0(x)|\le 1$ and $|J_1(x)|\le 2^{-1/2}$. The second clause is the one used for the block estimates; the first is needed in Lemma 7(a).
 
 ## 1. The interpolation identity (proposers' Section 8, re-derived)
 
@@ -212,11 +212,45 @@ $$
 
 *Proof.* Write $P_M(s)$ for $M^3$ times the sum inside the supremum, and set $\sigma=M^{-5/4}$. All sums below run over $k\in\mathcal K_M$. For large $M$, $\tau M^2\le k\le(T+1)M^2$, $w_k\le1/(k^2\pi^2)$, and $\sum_kw_k=O_\tau(M^{-2})$.
 
-*(a) $0\le s\le\sigma$.* Since $J_0(0)=1$ and $|J_0'|=|J_1|\le1$, $|J_0(ks)-1|\le ks\le(T+1)M^2\sigma$. The weights decrease, so grouping consecutive pairs shows
+*(a) $0\le s\le\sigma$.* The index set $\mathcal K_M$ contains $E-K$ integers, an even number, so the sum pairs as $(K,K+1)$, $(K+2,K+3)$, ..., $(E-2,E-1)$. The $k$-th pair, with $k=K+2j$, contributes
 $$
-\left|\sum_k(-1)^kw_k\right|\le w_K=O_\tau(M^{-4}).
+(-1)^k\bigl(w_k J_0(ks)-w_{k+1}J_0((k+1)s)\bigr).
 $$
-Therefore $|P_M(s)|=O_{\tau,T}(M\sigma)+O_\tau(M^{-1})=O_{\tau,T}(M^{-1/4})$.
+By Input D2, $|J_0|\le 1$ and $|J_1|\le 2^{-1/2}$. Since $J_0'=-J_1$, the mean value theorem gives $|J_0(ks)-J_0((k+1)s)|\le s/\sqrt2\le s$. The weights are strictly decreasing for $k\ge 0$:
+$$
+w_k-w_{k+1}=\frac{\pi^2(2k+1)}{(4+k^2\pi^2)\bigl(4+(k+1)^2\pi^2\bigr)}>0.
+$$
+Hence
+\begin{align*}
+\bigl|w_k J_0(ks)-w_{k+1}J_0((k+1)s)\bigr|
+&=\bigl|(w_k-w_{k+1})J_0(ks)+w_{k+1}\bigl(J_0(ks)-J_0((k+1)s)\bigr)\bigr|\\
+&\le(w_k-w_{k+1})\,|J_0(ks)|+w_{k+1}s\\
+&\le(w_k-w_{k+1})+w_{k+1}s.
+\end{align*}
+Summing the differences of weights over the pairs only drops terms of the full telescope, and every dropped step $w_{m}-w_{m+1}$ is nonnegative, so
+$$
+\sum_{j\ge 0}\bigl(w_{K+2j}-w_{K+2j+1}\bigr)\le\sum_{m=K}^{E-2}(w_m-w_{m+1})=w_K-w_{E-1}\le w_K.
+$$
+The second pieces are at most $s\sum_{k\in\mathcal K_M}w_k$. Therefore
+$$
+\Bigl|\sum_{k\in\mathcal K_M}(-1)^kw_k J_0(ks)\Bigr|\le w_K+s\sum_{k\in\mathcal K_M}w_k.
+$$
+
+The estimate written in the previous version does not give this decay. The bound $|J_0(ks)-1|\le ks\le(T+1)M^2\sigma$, multiplied by $\sum_k w_k$, uses $\sum_k w_k=O_\tau(M^{-2})$ and produces only
+$$
+\Bigl|\sum_k w_k\bigl(J_0(ks)-1\bigr)\Bigr|\le(T+1)M^2\sigma\sum_k w_k=O_{\tau,T}(\sigma).
+$$
+After multiplication by $M^3$ this is $O_{\tau,T}(M^3\sigma)=O_{\tau,T}(M^{7/4})$, which tends to infinity, not the $O(M\sigma)$ claimed before. That smaller expression would follow from pulling $|J_0(ks)-1|$ out of the alternating sum as $(\sup|J_0-1|)\,|\sum_k(-1)^kw_k|$, and that comparison is false.
+
+For the paired bound, $K=\lceil\tau M^2\rceil\ge\tau M^2$. For $M\ge 2$ one has $\tau M^2\ge 16/\pi^2>1$, so $K\ge 2$. Also $w_k\le 1/(\pi^2 k^2)$, and $k^{-2}\le(k-1)^{-1}-k^{-1}$, so $\sum_{k\ge K}k^{-2}\le 1/(K-1)$. Since $K-1\ge K/2$,
+$$
+\sum_{k\in\mathcal K_M}w_k\le\frac{1}{\pi^2(K-1)}\le\frac{2}{\pi^2 K}\le\frac{2}{\pi^2\tau M^2}=\frac{1}{2M^2},
+$$
+and $w_K\le 1/(\pi^2 K^2)\le 1/(\pi^2\tau^2 M^4)=\pi^2/(16M^4)$. With $s\le\sigma=M^{-5/4}$,
+$$
+|P_M(s)|\le M^3 w_K+M^3 s\sum_k w_k\le\frac{\pi^2}{16M}+\frac12 M^{-1/4}=O(M^{-1/4}).
+$$
+Case (a) therefore tends to $0$, uniformly in $s$. The constant in the limsup of Lemma 7 is read from case (c) and is unchanged, so the constant $C_0/3$ of Theorem 6 is unchanged.
 
 Now let $\sigma\le s\le\pi$. Then $ks\ge\tau M^{3/4}\ge1$ for large $M$. By (0.1), replacing every $J_0(ks)$ by $\sqrt{2/(\pi ks)}\cos(ks-\pi/4)$ changes $P_M(s)$ by at most
 $$
@@ -318,7 +352,8 @@ shows that $c=4$ maximizes this endpoint value. We do not claim that $C_0/3$ is 
 | Input D1 coefficients $a_1,a_2,a_3$ and $275/1024\le1/3$; the integral $A^3/(12C^2)$; the threshold $20>2\pi^2$ of Theorem 2 | [E1], [E2], [E4] |
 | Sanity check of Input D1 at $x=4,6,10,15,20$ (exact power series for $J_0$); not a proof step | [F] |
 | Lemma 6: bound on the whole-tail integral; Theorem 6: constant $C_0/3$, ratio to the proposers' constant, choice of cutoff, finite checks of weighted sums | [H1]–[H8] |
-| Adversarial negative controls | [N1]–[N15] |
+| Lemma 7(a): telescoping comparison, paired weight drops, the pairing inequality, and the orders $M^{7/4}$ and $M^{-1/4}$ at $M=16$ | [H9] |
+| Adversarial negative controls | [N1]–[N17] |
 
 The checker uses exact rational arithmetic with outward-rounded dyadic enclosures for $\pi$, $\sin$, $\cos$, $\exp$ and square roots. The suprema in Theorem 4 are certified by adaptive bisection of $(0,\pi]$. Each piece $[s_1,s_2]$ uses the bound $r_N^2\le\min\{N^2/s_1,\ (|\sin(Ns_1/2)|+N(s_2-s_1)/2)^2/(\sin^2((\pi-s_2)/2)\,s_1)\}$, with $\sin x\ge x-x^3/6+x^5/120-x^7/5040$ on $[0,2]$. The end pieces are $(0,s_0]$, bounded by $|\sin y|\le|y|$, and $[\pi_{\rm lo},\pi]$, bounded by the Dirichlet bound $r_N^2\le N^2/s$.
 
